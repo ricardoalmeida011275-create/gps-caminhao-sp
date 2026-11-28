@@ -71,7 +71,7 @@ function situacao(m, viagensIndicados) {
 
 /* ---------- Telas (por cima do app) ---------- */
 const css = `
-.rl-tela{position:fixed;inset:0;z-index:100000;background:#0b1a33;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.rl-tela{position:fixed;inset:0;z-index:100000;background:#14171a;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .rl-caixa{background:#fff;color:#14202e;border-radius:18px;max-width:420px;width:100%;padding:22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .rl-caixa h2{margin:0 0 8px;font-size:22px}
 .rl-caixa p{margin:6px 0 12px;font-size:16px;line-height:1.4;color:#33475b}
@@ -79,7 +79,7 @@ const css = `
 .rl-caixa input,.rl-caixa select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border:1px solid #c5d0dd;border-radius:12px;background:#fff;color:#14202e}
 .rl-caixa .rl-chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}
 .rl-caixa .rl-chk input{width:22px;height:22px;flex:none;margin-top:1px}
-.rl-btn{display:block;width:100%;box-sizing:border-box;margin-top:14px;font:inherit;font-weight:800;font-size:18px;padding:15px;border:0;border-radius:14px;background:#ffd400;color:#0b1a33;cursor:pointer;text-align:center;text-decoration:none}
+.rl-btn{display:block;width:100%;box-sizing:border-box;margin-top:14px;font:inherit;font-weight:800;font-size:18px;padding:15px;border:0;border-radius:14px;background:#ffd400;color:#14171a;cursor:pointer;text-align:center;text-decoration:none}
 .rl-btn.rl-sec{background:#e8eef6;color:#0b3d7a;font-size:16px;padding:12px}
 .rl-btn.rl-zap{background:#1f7a3d;color:#fff}
 .rl-btn.rl-google{background:#fff;color:#14202e;border:2px solid #c5d0dd;display:flex;gap:10px;align-items:center;justify-content:center}
@@ -87,7 +87,7 @@ const css = `
 .rl-erro{color:#b71c1c;font-weight:700;min-height:1.2em;margin-top:10px}
 .rl-logo{font-size:44px;text-align:center}
 .rl-mini{font-size:13px!important;color:#5d6f82!important}
-.rl-codigo{font-size:30px;font-weight:900;letter-spacing:4px;text-align:center;background:#fff7cc;border:2px dashed #e0b800;border-radius:12px;padding:10px;margin:8px 0;color:#0b1a33}
+.rl-codigo{font-size:30px;font-weight:900;letter-spacing:4px;text-align:center;background:#fff7cc;border:2px dashed #e0b800;border-radius:12px;padding:10px;margin:8px 0;color:#14171a}
 .rl-menu-info{padding:6px 4px 2px;font-size:15px;line-height:1.4}
 .rl-menu-info b{font-size:16px}
 `;
@@ -180,7 +180,7 @@ function avisoPlanoGratis() {
   sessionStorage.setItem("rlAvisoGratis", "1");
   const t = document.createElement("div");
   t.className = "rl-faixa-gratis";
-  t.style.cssText = "position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99990;background:#0b1a33;color:#fff;border-radius:14px;padding:12px 14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+  t.style.cssText = "position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99990;background:#14171a;color:#fff;border-radius:14px;padding:12px 14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)";
   t.innerHTML = "🔒 Seu teste grátis acabou. As funções grátis continuam; as PLUS mostram o cadeado. " +
     '<a style="color:#8fd3ff" target="_blank" rel="noopener" href="' + linkZap("Oi Ricardo, quero assinar o Rota Liberada Plus.") + '">Assinar para liberar</a> ' +
     '<button type="button" style="margin-left:6px;background:#ffffff22;color:#fff;border:0;border-radius:8px;padding:4px 10px;font:inherit">OK</button>';

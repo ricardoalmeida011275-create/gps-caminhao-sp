@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Ícone do app Rota Liberada">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0b1a33">
+<meta name="theme-color" content="#14171a">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/apple-icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,9 +44,9 @@
   --atencao-fundo: #fff0d1;
   --aviso: #ffcf33;        /* amarelo de placa de advertência */
   --aviso-texto: #1d2226;
-  --foco: #0b5cad;
+  --foco: #9a6b00;
   --rota: #1565c0;         /* linha da rota */
-  --nav-fundo: #0f3557;    /* faixa da próxima manobra */
+  --nav-fundo: #17191c;    /* faixa da próxima manobra */
   --nav-texto: #ffffff;
   --f-titulo: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --f-texto: "Barlow", "Segoe UI", Roboto, Arial, sans-serif;
@@ -54,18 +54,18 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --asfalto: #eef3f8; --fundo: #162230; --papel: #1d2b3a; --linha: #2c3e52; --suave: #9fb2c6;
+    --asfalto: #f2f2ef; --fundo: #121417; --papel: #1c1f23; --linha: #30353b; --suave: #a9b0b7;
     --proibido: #ff5a6e; --proibido-fundo: #3d1a20; --liberado: #5fd38a; --liberado-fundo: #16301f;
-    --atencao: #ffb44d; --atencao-fundo: #3a2a10; --aviso: #ffcf33; --aviso-texto: #1d2226; --foco: #7db7ff;
-    --rota: #1565c0; --nav-fundo: #123a5e; --nav-texto: #ffffff;
+    --atencao: #ffb44d; --atencao-fundo: #3a2a10; --aviso: #ffcf33; --aviso-texto: #1d2226; --foco: #ffd400;
+    --rota: #1565c0; --nav-fundo: #0c0d0f; --nav-texto: #ffffff;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --asfalto: #eef3f8; --fundo: #162230; --papel: #1d2b3a; --linha: #2c3e52; --suave: #9fb2c6;
+  --asfalto: #f2f2ef; --fundo: #121417; --papel: #1c1f23; --linha: #30353b; --suave: #a9b0b7;
   --proibido: #ff5a6e; --proibido-fundo: #3d1a20; --liberado: #5fd38a; --liberado-fundo: #16301f;
-  --atencao: #ffb44d; --atencao-fundo: #3a2a10; --aviso: #ffcf33; --aviso-texto: #1d2226; --foco: #7db7ff;
-  --rota: #1565c0; --nav-fundo: #123a5e; --nav-texto: #ffffff;
+  --atencao: #ffb44d; --atencao-fundo: #3a2a10; --aviso: #ffcf33; --aviso-texto: #1d2226; --foco: #ffd400;
+  --rota: #1565c0; --nav-fundo: #0c0d0f; --nav-texto: #ffffff;
   color-scheme: dark;
 }
 
@@ -567,9 +567,9 @@ body.navegando .leaflet-control-attribution { font-size: 9px; opacity: .6; paddi
 .marcador.b { background: #1d2226; }
 
 /* ===== Botões de menu bem destacados (não se confundem com o texto) ===== */
-:root { --botao-fundo: #e3eefb; --botao-borda: #0b5cad; --botao-texto: #0a3a70; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --botao-fundo: #183654; --botao-borda: #7db7ff; --botao-texto: #e8f2ff; } }
-:root[data-theme="dark"] { --botao-fundo: #183654; --botao-borda: #7db7ff; --botao-texto: #e8f2ff; }
+:root { --botao-fundo: #fff4c2; --botao-borda: #1d2226; --botao-texto: #1d2226; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --botao-fundo: #22262a; --botao-borda: #ffd400; --botao-texto: #ffffff; } }
+:root[data-theme="dark"] { --botao-fundo: #22262a; --botao-borda: #ffd400; --botao-texto: #ffffff; }
 
 body { font-size: 16px; }
 .btn-pequeno, .btn-painel {
@@ -4006,9 +4006,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     while (fim < r.coords.length - 1 && r.acum[fim] - r.acum[i0] < 80) fim++;
     var linhas = r.coords.slice(ini, fim + 1).map(function (c) { return [c[1], c[0]]; });
     giro.destaque = L.layerGroup([
-      L.polyline(linhas, { color: "#0b2740", weight: 15, opacity: 0.85, interactive: false }),
+      L.polyline(linhas, { color: "#14171a", weight: 15, opacity: 0.85, interactive: false }),
       L.polyline(linhas, { color: "#ffd400", weight: 9, opacity: 1, interactive: false }),
-      L.circleMarker([r.coords[i0][1], r.coords[i0][0]], { radius: 9, color: "#0b2740", weight: 3, fillColor: "#ffd400", fillOpacity: 1, interactive: false })
+      L.circleMarker([r.coords[i0][1], r.coords[i0][0]], { radius: 9, color: "#14171a", weight: 3, fillColor: "#ffd400", fillOpacity: 1, interactive: false })
     ]).addTo(mapa);
     giro.destaqueIdx = k;
   }
@@ -6991,8 +6991,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <!-- ===== Botão "Instalar app" ===== -->
 <style>
 #instalarApp{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:99999;display:none;align-items:center;gap:8px;
-  background:linear-gradient(135deg,#1565c0,#0b1a33);color:#fff;border:1px solid rgba(120,190,255,.6);border-radius:999px;
-  padding:8px 10px 8px 8px;font:600 14px/1 Barlow,system-ui,sans-serif;box-shadow:0 4px 18px rgba(21,101,192,.45);cursor:pointer}
+  background:linear-gradient(135deg,#2a2d31,#0c0d0f);color:#fff;border:2px solid #ffd400;border-radius:999px;
+  padding:8px 10px 8px 8px;font:600 14px/1 Barlow,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}
 #instalarApp img{width:30px;height:30px;border-radius:8px}
 #instalarApp .fechar{margin-left:4px;padding:2px 6px;border-radius:50%;background:rgba(255,255,255,.18);font-size:13px}
 #dicaIphone{position:fixed;inset:0;z-index:100000;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
