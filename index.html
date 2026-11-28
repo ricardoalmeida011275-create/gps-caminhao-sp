@@ -619,6 +619,7 @@ body.modo-inicio .leaflet-bottom.leaflet-right { bottom: calc(var(--alt-base, 15
   display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 14px; border-radius: 999px;
   background: var(--vidro); color: var(--asfalto); box-shadow: var(--sombra);
 }
+.ini-logo { width: 34px; height: 34px; border-radius: 9px; flex: none; margin-left: -6px; }
 .ini-marca strong { font-family: var(--f-titulo); font-weight: 700; font-size: 21px; letter-spacing: .02em; white-space: nowrap; }
 .ini-marca .selo-piloto { box-shadow: none; font-size: 10px; padding: 2px 7px; }
 @media (max-width: 340px) { .ini-marca .selo-piloto { display: none; } }
@@ -1096,7 +1097,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     <!-- ===== Tela inicial: mapa limpo, "Para onde?" e atalhos ===== -->
     <div class="ini-topo ini-so">
       <button class="btn-menu" type="button" id="btnMenu" aria-label="Abrir o menu" aria-haspopup="dialog" aria-controls="menuFundo"><span aria-hidden="true">☰</span><span class="selo-num" id="seloMenu" hidden>1</span></button>
-      <div class="ini-marca"><strong><span aria-hidden="true">🚚</span> Rota Liberada</strong><span class="selo-piloto">Versão beta</span></div>
+      <div class="ini-marca"><img class="ini-logo" src="icones/icone-192.png" alt="" width="34" height="34"><strong>Rota Liberada</strong><span class="selo-piloto">Versão beta</span></div>
     </div>
     <button class="btn-novidade ini-so" type="button" id="btnNovidadeIni" hidden aria-label="Tem novidade do Rota Liberada: toque para ver"><span aria-hidden="true">📢</span><span class="selo-num" aria-hidden="true">1</span></button>
     <button class="btn-minhapos ini-so" type="button" id="btnMinhaPos" aria-label="Mostrar minha posição no mapa"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
