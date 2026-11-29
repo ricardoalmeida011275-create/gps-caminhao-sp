@@ -5698,7 +5698,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   el("btnRotVer").addEventListener("click", abrirRoteiro);
   el("btnFimProxima").addEventListener("click", irParaProxima);
   (function () {   // item no menu ☰
-    var b = document.createElement("button"); b.type = "button"; b.className = "menu-item";
+    var b = document.createElement("button"); b.type = "button"; b.className = "menu-item"; b.id = "btnEntregasMenu";
     b.innerHTML = '<span class="mi-icone" aria-hidden="true">📦</span><span class="mi-texto">Várias entregas<small>Roteiro com todas as paradas do dia</small></span>';
     b.addEventListener("click", abrirRoteiro);
     el("menuCorpo").insertBefore(b, el("secVeiculo"));
@@ -7058,6 +7058,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="chegada.js"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
+<!-- Ordem do menu ☰: caminhão primeiro, depois conta, ferramentas e app -->
+<script src="ordem-menu.js"></script>
 <!-- Conta do motorista: login Google, cadastro, controle de acesso e indicação (Firebase) -->
 <script type="module" src="conta.js"></script>
 </body>
