@@ -60,7 +60,7 @@
     if (c === "Rodoviárias") return "onibus";
     if (c === "Comércio") return "turismo";
     if (c === "Pontos") {
-      if (/^estacao /.test(n)) return "trem";   // Luz, Barra Funda, Lapa (CPTM)
+      if (/^estacao /.test(n)) return "trem";   // Luz, Barra Funda, Lapa (trem; metrô vem do mapa)
       if (/hospital|santa casa|pronto.socorro/.test(n)) return "hosp";
       if (/parque|zoologico|horto|jardim botanico/.test(n)) return "parque";
       if (/masp|teatro|museu|se \(|marco zero|sesc|catedral|mosteiro|pinacoteca/.test(n)) return "turismo";
@@ -82,9 +82,15 @@
     if (tags.aeroway === "aerodrome") return "aero";
     if (tags.amenity === "bus_station") return "onibus";
     if (tags.railway === "station") {
-      if (tags.station === "subway" || tags.station === "monorail" || tags.subway === "yes" || /metr[oô]/i.test(tags.network || "") || /metr[oô]/i.test(tags.operator || "")) return "metro";
-      if (tags.station === "light_rail" || tags.station === "funicular" || tags.usage === "tourism" || tags.tourism) return null;
-      return "trem";
+      // Não depende da empresa: vale para CPTM, ViaMobilidade (linhas 5, 8 e 9), ViaQuatro (linha 4),
+      // Metrô (1, 2, 3, 15), TIC/trem intercidades. Estação que tem os dois (ex.: Luz, Brás) aparece nos dois.
+      var op = (tags.network || "") + " " + (tags.operator || "") + " " + (tags.line || "");
+      if (tags.usage === "tourism" || tags.tourism || tags.station === "funicular") return null;   // trem turístico
+      var ehMetro = tags.station === "subway" || tags.station === "monorail" || tags.subway === "yes" || tags.monorail === "yes" || /metr(o\b|ô)|viaquatro|via quatro/i.test(op);
+      var ehTrem = tags.station === "train" || tags.train === "yes" || /cptm|trem|tic\b|intercidades/i.test(op);
+      if (!ehMetro && !ehTrem && tags.station !== "light_rail") ehTrem = true;   // estação sem detalhe: trem
+      var tipos = []; if (ehTrem) tipos.push("trem"); if (ehMetro) tipos.push("metro");
+      return tipos.length ? tipos : null;
     }
     if (tags.shop === "mall") return "shopping";
     if (/^(exhibition_centre|events_venue|conference_centre)$/.test(tags.amenity || "")) return "evento";
@@ -133,11 +139,14 @@
         (j.elements || []).forEach(function (x) {
           var la = x.lat !== undefined ? x.lat : (x.center && x.center.lat), lo = x.lon !== undefined ? x.lon : (x.center && x.center.lon);
           if (la === undefined || lo === undefined) return;
-          var tags = x.tags || {}, t = classificar(tags), c = celula(la, lo);
-          if (!t || !novo[c]) return;
-          var nome = String(tags.name).slice(0, 60), k = t + "|" + semAcento(nome);
-          if (vistos[k]) return; vistos[k] = 1;   // o mesmo lugar marcado como ponto e como área
-          novo[c].push([Number(la.toFixed(5)), Number(lo.toFixed(5)), t, nome]);
+          var tags = x.tags || {}, ts = classificar(tags), c = celula(la, lo);
+          if (!ts || !novo[c]) return;
+          var nome = String(tags.name).slice(0, 60);
+          [].concat(ts).forEach(function (t) {
+            var k = t + "|" + semAcento(nome);
+            if (vistos[k]) return; vistos[k] = 1;   // o mesmo lugar marcado como ponto e como área
+            novo[c].push([Number(la.toFixed(5)), Number(lo.toFixed(5)), t, nome]);
+          });
         });
         Object.keys(novo).forEach(function (c) { cache[c] = { t: agora, l: novo[c] }; });
         guardarCache();
