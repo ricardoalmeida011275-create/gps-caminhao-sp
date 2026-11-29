@@ -68,6 +68,12 @@
     corpo.scrollTop = 0;
   }
 
+  // Nome do item como aparece na tela (sem emoji e sem o texto pequeno de baixo)
+  function rotulo(no) {
+    var t = no.querySelector(".mi-texto") || no.querySelector("h2, h3, h4, summary, legend, strong") || no, txt = "";
+    for (var i = 0; i < t.childNodes.length && !txt.trim(); i++) { var c = t.childNodes[i]; if (c.nodeType === 3 || !/^(SMALL)$/.test(c.nodeName)) txt += c.textContent; }
+    return (txt.trim() || t.textContent || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  }
   var PAG_DO_ID = {}, CONHECIDOS = {};
   Object.keys(PAGINAS).forEach(function (p) { PAGINAS[p].forEach(function (g) { g[1].forEach(function (id) { PAG_DO_ID[id] = p; CONHECIDOS[id] = true; }); }); });
 
@@ -94,9 +100,14 @@
       Object.keys(PAGINAS).forEach(function (pag) {
         if (topos[pag]) topos[pag].forEach(function (n) { por(n, pag); });
         PAGINAS[pag].forEach(function (g, n) {
+          var grupos = [];
+          g[1].forEach(function (id) { if (blocos[id]) grupos.push(blocos[id]); });
+          if (pag === "funcoes" && n === 0) soltos.forEach(function (k) { grupos.push([k]); });   // itens sem lugar definido: funções adicionais
+          // Submenus (Funções adicionais e Conta): itens em ordem alfabética dentro de cada grupo.
+          // O menu principal fica na ordem definida acima (coisas do motorista primeiro).
+          if (pag !== "principal") grupos.sort(function (a, b) { return rotulo(a[0]).localeCompare(rotulo(b[0]), "pt-BR", { sensitivity: "base", numeric: true }); });
           var itens = [];
-          g[1].forEach(function (id) { if (blocos[id]) itens = itens.concat(blocos[id]); });
-          if (pag === "funcoes" && n === 0) itens = itens.concat(soltos);   // itens sem lugar definido: funções adicionais
+          grupos.forEach(function (bl) { itens = itens.concat(bl); });
           if (!itens.length) return;
           var t = document.createElement("p"); t.className = "menu-secao"; t.textContent = g[0];
           por(t, pag);

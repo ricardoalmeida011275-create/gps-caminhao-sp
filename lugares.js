@@ -34,6 +34,12 @@
   function semAcento(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function lerJ(k, p) { var v = RL.lerJsonLocal(k, p); return v === null || v === undefined ? p : v; }
   function gravarJ(k, v) { return RL.gravar(k, JSON.stringify(v)); }
+  // Ordem alfabética em português, ignorando emoji, ⭐, acentos e maiúsculas
+  function nomeOrdem(n) { return String(n || "").replace(/^[^\p{L}\p{N}]+/u, ""); }
+  function porNome(a, b) { return nomeOrdem(a.nome).localeCompare(nomeOrdem(b.nome), "pt-BR", { sensitivity: "base", numeric: true }); }
+  var CHAVE_MODO = "rotaCaminhaoSP.lugaresModo";
+  CATS.sort(porNome);   // tipos de lugar em ordem alfabética na tela
+  var modo = lerJ(CHAVE_MODO, "az") === "perto" ? "perto" : "az";
 
   var ligados = lerJ(CHAVE_LIGADOS, []);
   if (!Array.isArray(ligados)) ligados = [];
@@ -142,14 +148,29 @@
   }
   var perto = [];   // lugares do mapa gratuito já carregados
   function todos() {
-    // famosos primeiro; tira da lista do mapa os que já estão entre os famosos (mesmo nome, perto)
-    var nomes = {};
-    famosos.forEach(function (f) { nomes[semAcento(f.nome).slice(0, 14)] = f; });
-    var extra = perto.filter(function (p) {
-      var f = nomes[semAcento(p.nome).slice(0, 14)];
-      return !(f && Math.abs(f.lat - p.lat) < 0.01 && Math.abs(f.lon - p.lon) < 0.01);
-    });
-    return medir(famosos.concat(extra));
+    // famosos primeiro; depois os do mapa gratuito, sem repetir lugar igual ou quase igual a menos de 300 m
+    // (ex.: "Nubank Parque (antigo Allianz Parque)" ⭐ e "Nubank Parque" viram um só, fica o ⭐)
+    var saida = [], porChave = {};
+    function chave(n) { return semAcento(n).replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim(); }
+    function repetido(p) {
+      var k = chave(p.nome); if (!k) return false;
+      var lista = porChave[k.slice(0, 4)] || [];
+      return lista.some(function (q) {
+        var mesmo = q.k === k || (Math.min(q.k.length, k.length) >= 5 && (q.k.indexOf(k) === 0 || k.indexOf(q.k) === 0));
+        if (!mesmo) return false;
+        var dy = (p.lat - q.p.lat) * 111000, dx = (p.lon - q.p.lon) * 102000;
+        return dx * dx + dy * dy < 90000;
+      });
+    }
+    function por(p) {
+      if (repetido(p)) return;
+      var k = chave(p.nome), g = k.slice(0, 4);
+      (porChave[g] = porChave[g] || []).push({ k: k, p: p });
+      saida.push(p);
+    }
+    famosos.forEach(por);
+    perto.forEach(por);
+    return medir(saida);
   }
   function km(m) { return m < 1000 ? Math.round(m / 10) * 10 + " m" : (m < 10000 ? (m / 1000).toFixed(1).replace(".", ",") : Math.round(m / 1000)) + " km"; }
 
@@ -167,7 +188,11 @@
     ".lug-lista .ll-txt{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25}" +
     ".lug-lista .ll-txt small{display:block;font-weight:500;font-size:13px;color:var(--suave)}" +
     ".lug-lista .ll-ir{flex:none;font:inherit;font-weight:800;font-size:15px;padding:10px 14px;border-radius:999px;border:0;background:#ffd400;color:#14171a;cursor:pointer}" +
-    ".lug-vazio{color:var(--suave);font-size:15px;margin:8px 2px}";
+    ".lug-vazio{color:var(--suave);font-size:15px;margin:8px 2px}" +
+    ".lug-modo{display:flex;gap:6px;margin:10px 0 2px;padding:4px;border-radius:999px;background:var(--fundo);border:1px solid var(--linha)}" +
+    ".lug-modo button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--asfalto);font:inherit;font-weight:800;font-size:15px;cursor:pointer}" +
+    ".lug-modo button[aria-pressed=true]{background:#ffd400;color:#14171a}" +
+    ".lug-lista li.ll-letra{display:block;padding:12px 4px 4px;border-bottom:0;font-family:var(--f-titulo);font-weight:800;font-size:20px;color:#ffd400;line-height:1}";
   document.head.appendChild(css);
 
   var camada = L.layerGroup().addTo(mapa);
@@ -218,6 +243,7 @@
         '<p class="lug-vazio" style="margin-top:0">Ligue o que quer ver no mapa. Toque no nome e em <b>Ir</b>: a rota de caminhão já sai, sem precisar do endereço.</p>' +
         '<div class="lug-chips" id="lugChips"></div>' +
         '<input class="x-campo" id="lugBusca" type="search" autocomplete="off" placeholder="🔎 Procurar pelo nome (ex.: Clínicas)">' +
+        '<div class="lug-modo" role="group" aria-label="Ordem da lista"><button type="button" data-modo="az">A–Z</button><button type="button" data-modo="perto">📍 Mais perto</button></div>' +
         '<p class="lug-vazio" id="lugInfo"></p><ul class="lug-lista" id="lugLista"></ul>' +
         '<div class="x-grade"><button type="button" class="x-btn" id="lugLimpar">🧹 Tirar tudo do mapa</button><button type="button" class="x-btn x-fechar" id="lugFechar">Fechar</button></div></div>';
       el("lugChips").innerHTML = CATS.map(function (c) {
@@ -232,6 +258,10 @@
         if (i < 0) RL.avisoRapido(CAT[id].ic + " " + CAT[id].nome + " no mapa" + (n ? "" : " (nada perto daqui ainda)") + ".");
       });
       el("lugBusca").addEventListener("input", atualizarLista);
+      t.querySelector(".lug-modo").addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-modo]"); if (!b) return;
+        modo = b.getAttribute("data-modo"); gravarJ(CHAVE_MODO, modo); atualizarLista();
+      });
       el("lugLimpar").addEventListener("click", function () { ligados = []; gravarJ(CHAVE_LIGADOS, ligados); desenhar(); atualizar(); RL.avisoRapido("Lugares tirados do mapa."); });
       el("lugFechar").addEventListener("click", function () { t.hidden = true; });
       el("lugLista").addEventListener("click", function (ev) {
@@ -262,14 +292,22 @@
       lista = lista.filter(function (p) { return p.famoso; });   // nada ligado: mostra os lugares famosos
     }
     lista.sort(function (a, b) { return a.dist - b.dist; });
-    mostrados = lista.slice(0, 40);
+    mostrados = lista.slice(0, 60);          // os 60 mais perto…
+    if (modo === "az") mostrados.sort(porNome);   // …em ordem alfabética (botão A–Z)
+    [].forEach.call(document.querySelectorAll(".lug-modo button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-modo") === modo ? "true" : "false"); });
     el("lugInfo").textContent = carregando ? "Procurando lugares perto de você…" :
       busca ? (mostrados.length ? "" : "Não achei com esse nome. Tente outra palavra ou use a busca \"Para onde?\".") :
-      ligados.length ? (mostrados.length ? "Mais perto de você:" : "Nada desse tipo perto daqui.") + avisoCarga :
-      "Lugares famosos de SP (os mais perto primeiro):" + avisoCarga;
+      ligados.length ? (mostrados.length ? (modo === "az" ? "Perto de você, de A a Z:" : "Mais perto de você:") : "Nada desse tipo perto daqui.") + avisoCarga :
+      (modo === "az" ? "Lugares famosos de SP, de A a Z:" : "Lugares famosos de SP (os mais perto primeiro):") + avisoCarga;
+    var letraAntes = "";
     el("lugLista").innerHTML = mostrados.map(function (p, i) {
-      var c = CAT[p.t];
-      return '<li data-i="' + i + '"><span class="ll-ic" style="background:' + c.cor + '">' + c.ic + '</span><span class="ll-txt">' + (p.famoso ? "⭐ " : "") + esc(p.nome) +
+      var c = CAT[p.t], cab = "";
+      if (modo === "az") {
+        var l = semAcento(nomeOrdem(p.nome)).charAt(0).toUpperCase();
+        if (!/[A-Z]/.test(l)) l = "#";
+        if (l !== letraAntes) { cab = '<li class="ll-letra" aria-hidden="true">' + l + '</li>'; letraAntes = l; }
+      }
+      return cab + '<li data-i="' + i + '"><span class="ll-ic" style="background:' + c.cor + '">' + c.ic + '</span><span class="ll-txt">' + (p.famoso ? "⭐ " : "") + esc(p.nome) +
         '<small>' + esc(c.nome) + ' · ' + km(p.dist) + '</small></span><button type="button" class="ll-ir">🚚 Ir</button></li>';
     }).join("");
   }
