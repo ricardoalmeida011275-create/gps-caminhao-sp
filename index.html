@@ -6690,14 +6690,14 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   riscoAreas.forEach(function (a) {
     var n = NIVEL_RISCO[a.nivel];
     L.geoJSON(a.f, { pane: "riscos", renderer: rendRisco, interactive: false,
-      style: { color: n.cor, weight: 1.5, dashArray: "2 6", opacity: 0.8, fillColor: n.cor, fillOpacity: n.fundo } }).addTo(camadaRisco);
+      style: { color: n.cor, weight: 1.5, dashArray: "2 6", opacity: 0.8, fillColor: n.cor, fillOpacity: 0 } }).addTo(camadaRisco);
   });
   var camadaPontosRisco = L.layerGroup().addTo(camadaRisco);
   var pontosRisco = lerJsonLocal(CHAVE_PONTOS_RISCO, []) || [];
   function desenharPontosRisco() {
     camadaPontosRisco.clearLayers();
     pontosRisco.filter(function (p) { return p.ate > Date.now(); }).forEach(function (p) {
-      L.circle([p.lat, p.lon], { pane: "riscos", renderer: rendRisco, interactive: false, radius: 200, color: "#f9a825", weight: 2, dashArray: "2 5", fillColor: "#f9a825", fillOpacity: 0.18 }).addTo(camadaPontosRisco);
+      L.circle([p.lat, p.lon], { pane: "riscos", renderer: rendRisco, interactive: false, radius: 200, color: "#f9a825", weight: 2, dashArray: "2 5", fillColor: "#f9a825", fillOpacity: 0 }).addTo(camadaPontosRisco);
     });
   }
   desenharPontosRisco();
