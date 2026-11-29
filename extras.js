@@ -662,7 +662,7 @@
       el("vcAbrir").onclick = function () { t.hidden = true; telaDocs(); };
     });
     if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
-      navigator.serviceWorker.ready.then(function (r) { r.showNotification("Rota Liberada – vencimentos", { body: msgs.join("\n"), icon: "icones/icone-192.png", tag: "vencimentos" }); }).catch(function () {});
+      navigator.serviceWorker.ready.then(function (r) { r.showNotification("Rota Liberada – vencimentos", { body: msgs.join("\n"), icon: "icones/logo-192.png", tag: "vencimentos" }); }).catch(function () {});
     }
   }
   // Na abertura: espera a tela de login/conta sair e não aparece durante a navegação

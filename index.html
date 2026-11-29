@@ -11,15 +11,15 @@
 <meta property="og:title" content="Rota Liberada - GPS de caminhão que respeita as restrições">
 <meta property="og:description" content="Rota que respeita as restrições da CET em São Paulo (ZMRC, rodízio e horários). Versão de teste.">
 <meta property="og:url" content="https://ricardoalmeida011275-create.github.io/gps-caminhao-sp/">
-<meta property="og:image" content="https://ricardoalmeida011275-create.github.io/gps-caminhao-sp/icones/icone-512.png">
+<meta property="og:image" content="https://ricardoalmeida011275-create.github.io/gps-caminhao-sp/icones/logo-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Ícone do app Rota Liberada">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#14171a">
-<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
-<link rel="apple-touch-icon" href="icones/apple-icone.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/logo-192.png">
+<link rel="apple-touch-icon" href="icones/logo-apple.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rota Liberada">
@@ -1099,7 +1099,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     <!-- ===== Tela inicial: mapa limpo, "Para onde?" e atalhos ===== -->
     <div class="ini-topo ini-so">
       <button class="btn-menu" type="button" id="btnMenu" aria-label="Abrir o menu" aria-haspopup="dialog" aria-controls="menuFundo"><span aria-hidden="true">☰</span><span class="selo-num" id="seloMenu" hidden>1</span></button>
-      <div class="ini-marca"><img class="ini-logo" src="icones/icone-192.png" alt="" width="34" height="34"><strong>Rota Liberada</strong><span class="selo-piloto">Versão beta</span></div>
+      <div class="ini-marca"><img class="ini-logo" src="icones/logo-192.png" alt="" width="34" height="34"><strong>Rota Liberada</strong><span class="selo-piloto">Versão beta</span></div>
     </div>
     <button class="btn-novidade ini-so" type="button" id="btnNovidadeIni" hidden aria-label="Tem novidade do Rota Liberada: toque para ver"><span aria-hidden="true">📢</span><span class="selo-num" aria-hidden="true">1</span></button>
     <button class="btn-minhapos ini-so" type="button" id="btnMinhaPos" aria-label="Mostrar minha posição no mapa"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -6171,7 +6171,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   }
   function notificar(titulo, corpo) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    var op = { body: corpo, icon: "icones/icone-192.png", badge: "icones/icone-192.png", vibrate: [300, 150, 300], tag: "rota-liberada", renotify: true };
+    var op = { body: corpo, icon: "icones/logo-192.png", badge: "icones/logo-192.png", vibrate: [300, 150, 300], tag: "rota-liberada", renotify: true };
     function direto() { try { new Notification(titulo, op); } catch (e) {} }
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
       navigator.serviceWorker.getRegistration().then(function (reg) { if (reg) reg.showNotification(titulo, op); else direto(); }).catch(direto);
@@ -7004,7 +7004,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 #dicaIphone button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#1565c0;color:#fff;font:600 16px Barlow,system-ui,sans-serif}
 </style>
 <button id="instalarApp" type="button" aria-label="Instalar o Rota Liberada">
-  <img src="icones/icone-192.png" alt="">📲 Instalar o GPS<span class="fechar" aria-label="Fechar">✕</span>
+  <img src="icones/logo-192.png" alt="">📲 Instalar o GPS<span class="fechar" aria-label="Fechar">✕</span>
 </button>
 <div id="dicaIphone" role="dialog" aria-label="Como instalar no iPhone">
   <div class="caixa">
