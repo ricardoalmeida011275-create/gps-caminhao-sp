@@ -2,7 +2,8 @@
    Rota Liberada – LUGARES NO MAPA (pedido de 28/11/2026)
    Menu ☰ > "Lugares no mapa": o motorista liga e desliga tipos de lugar
    (hospitais, pontos turísticos, parques, eventos, supermercados e atacadistas,
-   shoppings, aeroportos e rodoviárias, delegacias). Os ícones só aparecem
+   shoppings, aeroportos, terminais de ônibus, estações de trem,
+   estações de metrô, delegacias). Os ícones só aparecem
    no mapa quando ele escolhe, como os postos de diesel.
    Tocando no nome ou no ícone: "Ir para cá" já traça a rota de caminhão,
    sem o motorista precisar saber o endereço.
@@ -23,12 +24,15 @@
     { id: "evento", nome: "Eventos e exposições", ic: "🎪", cor: "#ad1457" },
     { id: "mercado", nome: "Supermercados e atacadistas", ic: "🛒", cor: "#ef6c00" },
     { id: "shopping", nome: "Shoppings", ic: "🛍️", cor: "#1565c0" },
-    { id: "transp", nome: "Aeroportos e rodoviárias", ic: "✈️", cor: "#37474f" },
+    { id: "aero", nome: "Aeroportos", ic: "✈️", cor: "#37474f" },
+    { id: "onibus", nome: "Terminais de ônibus", ic: "🚌", cor: "#00838f" },
+    { id: "trem", nome: "Estações de trem", ic: "🚆", cor: "#5d4037" },
+    { id: "metro", nome: "Estações de metrô", ic: "🚇", cor: "#283593" },
     { id: "policia", nome: "Delegacias", ic: "🚓", cor: "#0d47a1" }
   ];
   var CAT = {}; CATS.forEach(function (c) { CAT[c.id] = c; });
 
-  var CHAVE_LIGADOS = "rotaCaminhaoSP.lugaresLigados", CHAVE_CACHE = "rotaCaminhaoSP.lugares";
+  var CHAVE_LIGADOS = "rotaCaminhaoSP.lugaresLigados", CHAVE_CACHE = "rotaCaminhaoSP.lugares2";   // v2: estações de trem e metrô separadas
   var VALIDADE = 7 * 86400000, GRADE = 0.1, MAX_CELULAS = 15, POR_CATEGORIA = 40;
 
   function semAcento(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -43,6 +47,8 @@
 
   var ligados = lerJ(CHAVE_LIGADOS, []);
   if (!Array.isArray(ligados)) ligados = [];
+  // Quem já tinha ligado "Aeroportos e rodoviárias" continua com aeroportos e terminais ligados
+  if (ligados.indexOf("transp") >= 0) { ligados = ligados.filter(function (id) { return id !== "transp"; }).concat(["aero", "onibus"]); gravarJ(CHAVE_LIGADOS, ligados); }
   ligados = ligados.filter(function (id) { return CAT[id]; });
 
   /* ---------- Lugares famosos já conferidos (locais-sp.js) ---------- */
@@ -50,12 +56,14 @@
     var c = l.categoria || "", n = semAcento(l.nome);
     if (c === "Eventos" || c === "Estádios") return "evento";
     if (c === "Shoppings") return "shopping";
-    if (c === "Aeroportos e cargas" || c === "Rodoviárias") return "transp";
+    if (c === "Aeroportos e cargas") return /^aeroporto/.test(n) ? "aero" : null;   // só aeroporto (terminais de carga ficam fora)
+    if (c === "Rodoviárias") return "onibus";
     if (c === "Comércio") return "turismo";
     if (c === "Pontos") {
+      if (/^estacao /.test(n)) return "trem";   // Luz, Barra Funda, Lapa (CPTM)
       if (/hospital|santa casa|pronto.socorro/.test(n)) return "hosp";
       if (/parque|zoologico|horto|jardim botanico/.test(n)) return "parque";
-      if (/masp|teatro|museu|se \(|marco zero|sesc|catedral|mosteiro|pinacoteca|estacao da luz/.test(n)) return "turismo";
+      if (/masp|teatro|museu|se \(|marco zero|sesc|catedral|mosteiro|pinacoteca/.test(n)) return "turismo";
     }
     return null;
   }
@@ -71,7 +79,13 @@
     if (!nome) return null;
     if (tags.amenity === "hospital") return "hosp";
     if (tags.amenity === "police") return "policia";
-    if (tags.amenity === "bus_station" || tags.aeroway === "aerodrome") return "transp";
+    if (tags.aeroway === "aerodrome") return "aero";
+    if (tags.amenity === "bus_station") return "onibus";
+    if (tags.railway === "station") {
+      if (tags.station === "subway" || tags.station === "monorail" || tags.subway === "yes" || /metr[oô]/i.test(tags.network || "") || /metr[oô]/i.test(tags.operator || "")) return "metro";
+      if (tags.station === "light_rail" || tags.station === "funicular" || tags.usage === "tourism" || tags.tourism) return null;
+      return "trem";
+    }
     if (tags.shop === "mall") return "shopping";
     if (/^(exhibition_centre|events_venue|conference_centre)$/.test(tags.amenity || "")) return "evento";
     if (tags.leisure === "stadium") return "evento";
@@ -90,6 +104,7 @@
       'nwr["leisure"="stadium"]["name"]' + bb + ';' +
       'nwr["shop"~"^(supermarket|wholesale|mall)$"]["name"]' + bb + ';' +
       'nwr["aeroway"="aerodrome"]["name"]' + bb + ';' +
+      'nwr["railway"="station"]["name"]' + bb + ';' +
       ');out center tags;';
   }
   var cache = (function () { var c = lerJ(CHAVE_CACHE, {}); return c && typeof c === "object" && !Array.isArray(c) ? c : {}; })();
