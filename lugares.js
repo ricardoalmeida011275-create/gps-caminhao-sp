@@ -3,7 +3,7 @@
    Menu ☰ > "Lugares no mapa": o motorista liga e desliga tipos de lugar
    (hospitais, pontos turísticos, parques, eventos, supermercados e atacadistas,
    shoppings, aeroportos, terminais de ônibus, estações de trem,
-   estações de metrô, delegacias, borracharias e oficinas). Os ícones só aparecem
+   estações de metrô, delegacias, borracharias, oficinas e autopeças de pesados). Os ícones só aparecem
    no mapa quando ele escolhe, como os postos de diesel.
    Tocando no nome ou no ícone: "Ir para cá" já traça a rota de caminhão,
    sem o motorista precisar saber o endereço.
@@ -29,11 +29,11 @@
     { id: "trem", g: "transp", nome: "Estações de trem", ic: "🚆", cor: "#5d4037" },
     { id: "metro", g: "transp", nome: "Estações de metrô", ic: "🚇", cor: "#283593" },
     { id: "policia", nome: "Delegacias", ic: "🚓", cor: "#0d47a1" },
-    { id: "borracha", nome: "Borracharias e oficinas", ic: "🔧", cor: "#455a64" }   // 29/11/2026: borracharia e oficina de caminhão/diesel
+    { id: "borracha", nome: "Borracharias, oficinas e autopeças", ic: "🔧", cor: "#455a64" }   // 29/11/2026: borracharia, oficina e autopeças de caminhão/diesel
   ];
   var CAT = {}; CATS.forEach(function (c) { CAT[c.id] = c; });
 
-  var CHAVE_LIGADOS = "rotaCaminhaoSP.lugaresLigados", CHAVE_CACHE = "rotaCaminhaoSP.lugares3";   // v3: borracharias e oficinas de caminhão
+  var CHAVE_LIGADOS = "rotaCaminhaoSP.lugaresLigados", CHAVE_CACHE = "rotaCaminhaoSP.lugares4";   // v4: borracharias, oficinas e autopeças de caminhão
   var VALIDADE = 7 * 86400000, GRADE = 0.1, MAX_CELULAS = 15, POR_CATEGORIA = 40;
 
   function semAcento(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -94,7 +94,7 @@
       return tipos.length ? tipos : null;
     }
     if (tags.shop === "tyres") return "borracha";
-    if (tags.shop === "car_repair") return "borracha";   // a consulta já traz só oficina de caminhão/diesel
+    if (tags.shop === "car_repair" || tags.shop === "car_parts" || tags.shop === "truck_parts") return "borracha";   // a consulta já traz só oficina/autopeças de caminhão e diesel
     if (tags.shop === "mall") return "shopping";
     if (/^(exhibition_centre|events_venue|conference_centre)$/.test(tags.amenity || "")) return "evento";
     if (tags.leisure === "stadium") return "evento";
@@ -115,6 +115,8 @@
       'nwr["aeroway"="aerodrome"]["name"]' + bb + ';' +
       'nwr["shop"="tyres"]["name"]' + bb + ';' +
       'nwr["shop"="car_repair"]["name"~"caminh|diesel|truck|pesad|bomba injet|freio|mola|scania|iveco",i]' + bb + ';' +
+      'nwr["shop"="truck_parts"]["name"]' + bb + ';' +
+      'nwr["shop"="car_parts"]["name"~"caminh|diesel|truck|pesad|bomba injet|freio|mola|scania|iveco|carret|onibus|ônibus",i]' + bb + ';' +
       'nwr["railway"="station"]["name"]' + bb + ';' +
       ');out center tags;';
   }
