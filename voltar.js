@@ -65,6 +65,9 @@
     if (c.id === "menuFundo") {
       var g = c.querySelector("details.menu-grupo[open]");
       if (g) { g.open = false; return; }
+      // Numa página do menu (Funções adicionais, Conta e configurações): volta para o menu principal
+      var mc = $("menuCorpo");
+      if (mc && mc.getAttribute("data-pag") && mc.getAttribute("data-pag") !== "principal") { mc.setAttribute("data-pag", "principal"); mc.scrollTop = 0; return; }
     }
     var b = FECHAR[c.id] && $(FECHAR[c.id]);
     if (!botaoVisivel(b)) {

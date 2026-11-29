@@ -1,0 +1,306 @@
+/* =====================================================================
+   Rota Liberada – LUGARES NO MAPA (pedido de 28/11/2026)
+   Menu ☰ > "Lugares no mapa": o motorista liga e desliga tipos de lugar
+   (hospitais, pontos turísticos, parques, eventos, supermercados e atacadistas,
+   shoppings, aeroportos e rodoviárias, delegacias). Os ícones só aparecem
+   no mapa quando ele escolhe, como os postos de diesel.
+   Tocando no nome ou no ícone: "Ir para cá" já traça a rota de caminhão,
+   sem o motorista precisar saber o endereço.
+   De onde vêm os lugares:
+   - os lugares famosos já conferidos em locais-sp.js (valem para a cidade toda);
+   - o mapa gratuito (OpenStreetMap / Overpass) em volta de onde o motorista está,
+     guardado no celular por 7 dias para não consultar o serviço toda hora.
+   ===================================================================== */
+(function () {
+  "use strict";
+  var RL = window.RL; if (!RL || !window.L) return;
+  var el = RL.el, esc = RL.escapar, mapa = RL.mapa, estado = RL.estado, nav = RL.nav;
+
+  var CATS = [
+    { id: "hosp", nome: "Hospitais", ic: "🏥", cor: "#c62828" },
+    { id: "turismo", nome: "Pontos turísticos", ic: "🏛️", cor: "#6a1b9a" },
+    { id: "parque", nome: "Parques", ic: "🌳", cor: "#2e7d32" },
+    { id: "evento", nome: "Eventos e exposições", ic: "🎪", cor: "#ad1457" },
+    { id: "mercado", nome: "Supermercados e atacadistas", ic: "🛒", cor: "#ef6c00" },
+    { id: "shopping", nome: "Shoppings", ic: "🛍️", cor: "#1565c0" },
+    { id: "transp", nome: "Aeroportos e rodoviárias", ic: "✈️", cor: "#37474f" },
+    { id: "policia", nome: "Delegacias", ic: "🚓", cor: "#0d47a1" }
+  ];
+  var CAT = {}; CATS.forEach(function (c) { CAT[c.id] = c; });
+
+  var CHAVE_LIGADOS = "rotaCaminhaoSP.lugaresLigados", CHAVE_CACHE = "rotaCaminhaoSP.lugares";
+  var VALIDADE = 7 * 86400000, GRADE = 0.1, MAX_CELULAS = 15, POR_CATEGORIA = 40;
+
+  function semAcento(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function lerJ(k, p) { var v = RL.lerJsonLocal(k, p); return v === null || v === undefined ? p : v; }
+  function gravarJ(k, v) { return RL.gravar(k, JSON.stringify(v)); }
+
+  var ligados = lerJ(CHAVE_LIGADOS, []);
+  if (!Array.isArray(ligados)) ligados = [];
+  ligados = ligados.filter(function (id) { return CAT[id]; });
+
+  /* ---------- Lugares famosos já conferidos (locais-sp.js) ---------- */
+  function categoriaDoFamoso(l) {
+    var c = l.categoria || "", n = semAcento(l.nome);
+    if (c === "Eventos" || c === "Estádios") return "evento";
+    if (c === "Shoppings") return "shopping";
+    if (c === "Aeroportos e cargas" || c === "Rodoviárias") return "transp";
+    if (c === "Comércio") return "turismo";
+    if (c === "Pontos") {
+      if (/hospital|santa casa|pronto.socorro/.test(n)) return "hosp";
+      if (/parque|zoologico|horto|jardim botanico/.test(n)) return "parque";
+      if (/masp|teatro|museu|se \(|marco zero|sesc|catedral|mosteiro|pinacoteca|estacao da luz/.test(n)) return "turismo";
+    }
+    return null;
+  }
+  var famosos = (window.LOCAIS_SP || []).map(function (l) {
+    var t = categoriaDoFamoso(l);
+    return t && typeof l.lat === "number" ? { lat: l.lat, lon: l.lon, t: t, nome: l.nome, famoso: true, bairro: l.bairro || "" } : null;
+  }).filter(Boolean);
+
+  /* ---------- Lugares do mapa gratuito em volta do motorista ---------- */
+  var REDES = /atacad|assa[ií]|carrefour|\bextra\b|p[aã]o de a[cç][uú]car|makro|tenda|roldao|roldão|sonda|\bdia\b|mambo|st\.? march|\boba\b|walmart|sam'?s|spani|nagumo|hirota|sacol[aã]o|max atacad|fort atacad|comper|cooper|savegnago|semar|joanin|barbosa|andorinha|enxuto|covabra|mercad[aã]o|hipermercado/i;
+  function classificar(tags) {
+    var nome = tags.name || "";
+    if (!nome) return null;
+    if (tags.amenity === "hospital") return "hosp";
+    if (tags.amenity === "police") return "policia";
+    if (tags.amenity === "bus_station" || tags.aeroway === "aerodrome") return "transp";
+    if (tags.shop === "mall") return "shopping";
+    if (/^(exhibition_centre|events_venue|conference_centre)$/.test(tags.amenity || "")) return "evento";
+    if (tags.leisure === "stadium") return "evento";
+    if (tags.shop === "wholesale") return "mercado";
+    if (tags.shop === "supermarket") return (REDES.test(nome) || REDES.test(tags.brand || "")) ? "mercado" : null;
+    if (tags.leisure === "park") return /parque|bosque|horto|jardim bot|zool/i.test(nome) ? "parque" : null;
+    if (tags.tourism) return "turismo";
+    return null;
+  }
+  function consulta(s, w, n, e) {
+    var bb = "(" + s.toFixed(3) + "," + w.toFixed(3) + "," + n.toFixed(3) + "," + e.toFixed(3) + ")";
+    return '[out:json][timeout:40];(' +
+      'nwr["amenity"~"^(hospital|police|bus_station|exhibition_centre|events_venue|conference_centre)$"]["name"]' + bb + ';' +
+      'nwr["tourism"~"^(attraction|museum|zoo|theme_park|gallery)$"]["name"]' + bb + ';' +
+      'wr["leisure"="park"]["name"]' + bb + ';' +
+      'nwr["leisure"="stadium"]["name"]' + bb + ';' +
+      'nwr["shop"~"^(supermarket|wholesale|mall)$"]["name"]' + bb + ';' +
+      'nwr["aeroway"="aerodrome"]["name"]' + bb + ';' +
+      ');out center tags;';
+  }
+  var cache = (function () { var c = lerJ(CHAVE_CACHE, {}); return c && typeof c === "object" && !Array.isArray(c) ? c : {}; })();
+  function guardarCache() {
+    var ks = Object.keys(cache);
+    if (ks.length > MAX_CELULAS) ks.sort(function (a, b) { return cache[a].t - cache[b].t; }).slice(0, ks.length - MAX_CELULAS).forEach(function (k) { delete cache[k]; });
+    if (!gravarJ(CHAVE_CACHE, cache)) {   // sem espaço no celular: fica só com o mais novo
+      ks = Object.keys(cache).sort(function (a, b) { return cache[b].t - cache[a].t; });
+      ks.slice(1).forEach(function (k) { delete cache[k]; });
+      gravarJ(CHAVE_CACHE, cache);
+    }
+  }
+  function celula(lat, lon) { return Math.floor(lat / GRADE) + "_" + Math.floor(lon / GRADE); }
+  // Busca a célula de ~11 km onde o motorista está e as vizinhas (uma consulta só, num retângulo)
+  function lugaresPerto(lat, lon) {
+    var c0 = celula(lat, lon), p = c0.split("_"), ia = Number(p[0]), ib = Number(p[1]), cels = [];
+    for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) cels.push((ia + a) + "_" + (ib + b));
+    var agora = Date.now();
+    var faltam = cels.filter(function (c) { return !cache[c] || agora - cache[c].t > VALIDADE; });
+    var pedido = Promise.resolve(), falhou = false;
+    if (faltam.length) {
+      var s = (ia - 1) * GRADE, w = (ib - 1) * GRADE, n = (ia + 2) * GRADE, e = (ib + 2) * GRADE;
+      pedido = RL.pedirOverpass(consulta(s, w, n, e)).then(function (j) {
+        var novo = {}; cels.forEach(function (c) { novo[c] = []; });
+        var vistos = {};
+        (j.elements || []).forEach(function (x) {
+          var la = x.lat !== undefined ? x.lat : (x.center && x.center.lat), lo = x.lon !== undefined ? x.lon : (x.center && x.center.lon);
+          if (la === undefined || lo === undefined) return;
+          var tags = x.tags || {}, t = classificar(tags), c = celula(la, lo);
+          if (!t || !novo[c]) return;
+          var nome = String(tags.name).slice(0, 60), k = t + "|" + semAcento(nome);
+          if (vistos[k]) return; vistos[k] = 1;   // o mesmo lugar marcado como ponto e como área
+          novo[c].push([Number(la.toFixed(5)), Number(lo.toFixed(5)), t, nome]);
+        });
+        Object.keys(novo).forEach(function (c) { cache[c] = { t: agora, l: novo[c] }; });
+        guardarCache();
+      }, function () { falhou = true; });   // sem internet: usa o que já estava guardado (mesmo velho)
+    }
+    return pedido.then(function () {
+      var out = [];
+      cels.forEach(function (c) { (cache[c] ? cache[c].l : []).forEach(function (a) { out.push({ lat: a[0], lon: a[1], t: a[2], nome: a[3] }); }); });
+      return { lista: out, falhou: falhou };
+    });
+  }
+
+  /* ---------- Distância e junção ---------- */
+  function origem() {
+    var p = RL.posicao && RL.posicao();
+    if (p) return p;
+    var c = mapa.getCenter(); return { lat: c.lat, lon: c.lng };
+  }
+  function medir(lista) {
+    var o = origem(), a = RL.xy(o.lon, o.lat);
+    lista.forEach(function (p) { var b = RL.xy(p.lon, p.lat); p.dist = Math.hypot(a[0] - b[0], a[1] - b[1]); });
+    return lista;
+  }
+  var perto = [];   // lugares do mapa gratuito já carregados
+  function todos() {
+    // famosos primeiro; tira da lista do mapa os que já estão entre os famosos (mesmo nome, perto)
+    var nomes = {};
+    famosos.forEach(function (f) { nomes[semAcento(f.nome).slice(0, 14)] = f; });
+    var extra = perto.filter(function (p) {
+      var f = nomes[semAcento(p.nome).slice(0, 14)];
+      return !(f && Math.abs(f.lat - p.lat) < 0.01 && Math.abs(f.lon - p.lon) < 0.01);
+    });
+    return medir(famosos.concat(extra));
+  }
+  function km(m) { return m < 1000 ? Math.round(m / 10) * 10 + " m" : (m < 10000 ? (m / 1000).toFixed(1).replace(".", ",") : Math.round(m / 1000)) + " km"; }
+
+  /* ---------- Ícones no mapa ---------- */
+  var css = document.createElement("style");
+  css.textContent =
+    ".pino-lugar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}" +
+    ".lug-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}" +
+    ".lug-chip{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-weight:700;font-size:15px;line-height:1.2;min-height:56px;padding:8px 10px;border-radius:14px;border:2px solid var(--linha);background:var(--papel);color:var(--asfalto);cursor:pointer}" +
+    ".lug-chip .lc-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px}" +
+    ".lug-chip[aria-pressed=true]{border-color:#ffd400;background:#ffd400;color:#14171a}" +
+    ".lug-lista{list-style:none;margin:6px 0 10px;padding:0}" +
+    ".lug-lista li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--linha)}" +
+    ".lug-lista .ll-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff}" +
+    ".lug-lista .ll-txt{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25}" +
+    ".lug-lista .ll-txt small{display:block;font-weight:500;font-size:13px;color:var(--suave)}" +
+    ".lug-lista .ll-ir{flex:none;font:inherit;font-weight:800;font-size:15px;padding:10px 14px;border-radius:999px;border:0;background:#ffd400;color:#14171a;cursor:pointer}" +
+    ".lug-vazio{color:var(--suave);font-size:15px;margin:8px 2px}";
+  document.head.appendChild(css);
+
+  var camada = L.layerGroup().addTo(mapa);
+  function desenhar() {
+    camada.clearLayers();
+    if (!ligados.length) return 0;
+    var lista = todos(), n = 0;
+    ligados.forEach(function (id) {
+      var c = CAT[id];
+      lista.filter(function (p) { return p.t === id; })
+        .sort(function (a, b) { return a.dist - b.dist; }).slice(0, POR_CATEGORIA)
+        .forEach(function (p) {
+          n++;
+          L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: '<div class="pino-lugar" style="background:' + c.cor + '">' + c.ic + '</div>', iconSize: [32, 32], iconAnchor: [16, 16] }),
+            keyboard: false, zIndexOffset: 250, title: p.nome }).on("click", function () { abrirPopup(p); }).addTo(camada);
+        });
+    });
+    return n;
+  }
+  function abrirPopup(p) {
+    var c = CAT[p.t], div = document.createElement("div"); div.className = "popup-posto";
+    div.innerHTML = '<strong></strong><small></small><button type="button" class="btn-rota">🚚 Ir para cá</button>';
+    div.querySelector("strong").textContent = p.nome;
+    div.querySelector("small").textContent = c.ic + " " + c.nome + (p.dist ? " · a " + km(p.dist) + " em linha reta" : "");
+    var pop = L.popup({ maxWidth: 280, autoPan: !nav.ativo }).setLatLng([p.lat, p.lon]).setContent(div).openOn(mapa);
+    div.querySelector("button").addEventListener("click", function () { mapa.closePopup(pop); irPara(p); });
+  }
+
+  /* ---------- "Ir para cá": traça a rota de caminhão até o lugar ---------- */
+  function irPara(p) {
+    var t = el("telaLugares"); if (t) t.hidden = true;
+    if (nav.ativo) { RL.irParaPosto({ lat: p.lat, lon: p.lon, nome: p.nome, t: p.t }); return; }   // troca o destino e guarda o antigo
+    RL.estado.A = null; var ta = el("txtA"); if (ta) ta.value = "";
+    RL.definirPonto("B", p.lat, p.lon, p.nome, { tipo: "lugar" });
+    mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), 15));
+    RL.tracarAteDestino();
+  }
+
+  /* ---------- Tela "Lugares no mapa" ---------- */
+  var carregando = false, avisoCarga = "";
+  function janela() {
+    var t = el("telaLugares");
+    if (!t) {
+      t = document.createElement("div"); t.id = "telaLugares"; t.className = "nav-opcoes"; t.setAttribute("role", "dialog"); t.setAttribute("aria-modal", "true");
+      document.body.appendChild(t);
+      t.addEventListener("click", function (ev) { if (ev.target === t) t.hidden = true; });
+      t.innerHTML = '<div class="nav-opcoes-caixa x-caixa"><p class="nav-opcoes-titulo">📍 Lugares no mapa</p>' +
+        '<p class="lug-vazio" style="margin-top:0">Ligue o que quer ver no mapa. Toque no nome e em <b>Ir</b>: a rota de caminhão já sai, sem precisar do endereço.</p>' +
+        '<div class="lug-chips" id="lugChips"></div>' +
+        '<input class="x-campo" id="lugBusca" type="search" autocomplete="off" placeholder="🔎 Procurar pelo nome (ex.: Clínicas)">' +
+        '<p class="lug-vazio" id="lugInfo"></p><ul class="lug-lista" id="lugLista"></ul>' +
+        '<div class="x-grade"><button type="button" class="x-btn" id="lugLimpar">🧹 Tirar tudo do mapa</button><button type="button" class="x-btn x-fechar" id="lugFechar">Fechar</button></div></div>';
+      el("lugChips").innerHTML = CATS.map(function (c) {
+        return '<button type="button" class="lug-chip" data-cat="' + c.id + '" aria-pressed="false"><span class="lc-ic" style="background:' + c.cor + '">' + c.ic + '</span>' + esc(c.nome) + '</button>';
+      }).join("");
+      el("lugChips").addEventListener("click", function (ev) {
+        var b = ev.target.closest(".lug-chip"); if (!b) return;
+        var id = b.getAttribute("data-cat"), i = ligados.indexOf(id);
+        if (i >= 0) ligados.splice(i, 1); else ligados.push(id);
+        gravarJ(CHAVE_LIGADOS, ligados);
+        var n = desenhar(); atualizar();
+        if (i < 0) RL.avisoRapido(CAT[id].ic + " " + CAT[id].nome + " no mapa" + (n ? "" : " (nada perto daqui ainda)") + ".");
+      });
+      el("lugBusca").addEventListener("input", atualizarLista);
+      el("lugLimpar").addEventListener("click", function () { ligados = []; gravarJ(CHAVE_LIGADOS, ligados); desenhar(); atualizar(); RL.avisoRapido("Lugares tirados do mapa."); });
+      el("lugFechar").addEventListener("click", function () { t.hidden = true; });
+      el("lugLista").addEventListener("click", function (ev) {
+        var li = ev.target.closest("li[data-i]"); if (!li) return;
+        var p = mostrados[Number(li.getAttribute("data-i"))]; if (!p) return;
+        if (ev.target.closest(".ll-ir")) { irPara(p); return; }
+        t.hidden = true;   // tocou no nome: mostra o lugar no mapa
+        mapa.setView([p.lat, p.lon], Math.max(mapa.getZoom(), 15));
+        abrirPopup(p);
+      });
+    }
+    return t;
+  }
+  var mostrados = [];
+  function atualizar() {
+    [].forEach.call(document.querySelectorAll("#lugChips .lug-chip"), function (b) { b.setAttribute("aria-pressed", ligados.indexOf(b.getAttribute("data-cat")) >= 0 ? "true" : "false"); });
+    atualizarLista();
+    atualizarItem();
+  }
+  function atualizarLista() {
+    var busca = semAcento(el("lugBusca") ? el("lugBusca").value : "").trim(), lista = todos();
+    if (busca) {
+      var partes = busca.split(/\s+/);
+      lista = lista.filter(function (p) { var n = semAcento(p.nome + " " + (p.bairro || "")); return partes.every(function (x) { return n.indexOf(x) >= 0; }); });
+    } else if (ligados.length) {
+      lista = lista.filter(function (p) { return ligados.indexOf(p.t) >= 0; });
+    } else {
+      lista = lista.filter(function (p) { return p.famoso; });   // nada ligado: mostra os lugares famosos
+    }
+    lista.sort(function (a, b) { return a.dist - b.dist; });
+    mostrados = lista.slice(0, 40);
+    el("lugInfo").textContent = carregando ? "Procurando lugares perto de você…" :
+      busca ? (mostrados.length ? "" : "Não achei com esse nome. Tente outra palavra ou use a busca \"Para onde?\".") :
+      ligados.length ? (mostrados.length ? "Mais perto de você:" : "Nada desse tipo perto daqui.") + avisoCarga :
+      "Lugares famosos de SP (os mais perto primeiro):" + avisoCarga;
+    el("lugLista").innerHTML = mostrados.map(function (p, i) {
+      var c = CAT[p.t];
+      return '<li data-i="' + i + '"><span class="ll-ic" style="background:' + c.cor + '">' + c.ic + '</span><span class="ll-txt">' + (p.famoso ? "⭐ " : "") + esc(p.nome) +
+        '<small>' + esc(c.nome) + ' · ' + km(p.dist) + '</small></span><button type="button" class="ll-ir">🚚 Ir</button></li>';
+    }).join("");
+  }
+  function abrirTela() {
+    RL.fecharMenu();
+    var t = janela(); t.hidden = false;
+    atualizar();
+    var o = origem();
+    carregando = true; avisoCarga = ""; atualizarLista();
+    lugaresPerto(o.lat, o.lon).then(function (r) {
+      perto = r.lista; carregando = false;
+      avisoCarga = r.falhou && !r.lista.length ? " (sem internet agora: mostrando só os famosos)" : "";
+      desenhar(); atualizarLista();
+    }).catch(function () { carregando = false; avisoCarga = " (sem internet agora: mostrando só os famosos)"; atualizarLista(); });
+  }
+
+  /* ---------- Item no menu ☰ ---------- */
+  var item = document.createElement("button");
+  item.type = "button"; item.className = "menu-item"; item.id = "btnLugares";
+  function atualizarItem() {
+    item.innerHTML = '<span class="mi-icone" aria-hidden="true">📍</span><span class="mi-texto">Lugares no mapa<small>' +
+      (ligados.length ? ligados.map(function (id) { return CAT[id].ic; }).join(" ") + " ligados no mapa" : "Hospitais, parques, mercados, shoppings, eventos…") + '</small></span>';
+  }
+  atualizarItem();
+  item.addEventListener("click", abrirTela);
+  var corpo = el("menuCorpo"), ref = el("btnPostosMenu");
+  if (ref && ref.parentNode === corpo) corpo.insertBefore(item, ref.nextSibling); else corpo.appendChild(item);
+
+  // Ao abrir o app com tipos já ligados, carrega os lugares em volta (sem atrapalhar a abertura)
+  if (ligados.length) setTimeout(function () {
+    var o = origem();
+    lugaresPerto(o.lat, o.lon).then(function (r) { perto = r.lista; desenhar(); }).catch(function () { desenhar(); });
+  }, 4000);
+})();
