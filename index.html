@@ -322,9 +322,11 @@ body.navegando .leaflet-control-attribution { font-size: 9px; opacity: .6; paddi
 @keyframes aparecer { from { opacity: .25; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .nav-topo, .nav-alerta, .nav-base, .troca { animation: none; } }
 
-/* Mapa de fundo escuro no modo noturno: azul-acinzentado suave (sem o marrom) */
-:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.92) contrast(.88) sepia(.35) hue-rotate(185deg) saturate(1.5); }
-:root[data-theme="dark"] .leaflet-container { background: #1a2633; }
+/* Mapa de fundo mais vivo (28/11/2026): cores das ruas e parques mais fortes */
+.leaflet-tile-pane { filter: saturate(1.3) contrast(1.06); }
+/* Modo noturno: mapa escuro mantendo as cores (avenidas laranja/amarelo, parques verdes), estilo GPS noturno */
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(1.05) contrast(1.05) saturate(1.45); }
+:root[data-theme="dark"] .leaflet-container { background: #16181b; }
 .btn-navegar { margin-top: 4px; background: var(--liberado); }
 .opcoes { display: flex; flex-direction: column; gap: 6px; }
 .opcao-rota {
