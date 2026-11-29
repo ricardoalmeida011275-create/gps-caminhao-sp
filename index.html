@@ -57,7 +57,7 @@
     --asfalto: #f2f2ef; --fundo: #121417; --papel: #1c1f23; --linha: #30353b; --suave: #a9b0b7;
     --proibido: #ff5a6e; --proibido-fundo: #3d1a20; --liberado: #5fd38a; --liberado-fundo: #16301f;
     --atencao: #ffb44d; --atencao-fundo: #3a2a10; --aviso: #ffcf33; --aviso-texto: #1d2226; --foco: #ffd400;
-    --rota: #1565c0; --nav-fundo: #0c0d0f; --nav-texto: #ffffff;
+    --rota: #2f80ed; --nav-fundo: #0c0d0f; --nav-texto: #ffffff;
     color-scheme: dark;
   }
 }
@@ -65,7 +65,7 @@
   --asfalto: #f2f2ef; --fundo: #121417; --papel: #1c1f23; --linha: #30353b; --suave: #a9b0b7;
   --proibido: #ff5a6e; --proibido-fundo: #3d1a20; --liberado: #5fd38a; --liberado-fundo: #16301f;
   --atencao: #ffb44d; --atencao-fundo: #3a2a10; --aviso: #ffcf33; --aviso-texto: #1d2226; --foco: #ffd400;
-  --rota: #1565c0; --nav-fundo: #0c0d0f; --nav-texto: #ffffff;
+  --rota: #2f80ed; --nav-fundo: #0c0d0f; --nav-texto: #ffffff;
   color-scheme: dark;
 }
 
@@ -325,8 +325,11 @@ body.navegando .leaflet-control-attribution { font-size: 9px; opacity: .6; paddi
 /* Mapa de fundo (28/11/2026): visual calmo. Modo claro com cores um pouco mais firmes */
 .leaflet-tile-pane { filter: saturate(1.12) contrast(1.04); }
 /* Modo noturno: azul-escuro acinzentado e suave, mantendo parques verdes e rios azuis (cores da natureza) */
-:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) saturate(1.2) brightness(1.1) contrast(1.05); opacity: .6; }
-:root[data-theme="dark"] .leaflet-container { background: #2c405a; }
+/* Modo noite (v59): mapa escuro próprio (CARTO), clareado e tingido de azul-acinzentado, suave para a vista */
+:root[data-theme="dark"] .leaflet-tile-pane { filter: none; opacity: 1; }
+:root[data-theme="dark"] .leaflet-tile-pane > .leaflet-layer:not(.camada-noite) { filter: invert(1) hue-rotate(185deg) saturate(1.2) brightness(1.1) contrast(1.05); opacity: .6; } /* mapa salvo (sem internet) */
+:root[data-theme="dark"] .camada-noite { filter: brightness(2.45) contrast(1.05); opacity: .7; }
+:root[data-theme="dark"] .leaflet-container { background: #355d93; }
 .btn-navegar { margin-top: 4px; background: var(--liberado); }
 .opcoes { display: flex; flex-direction: column; gap: 6px; }
 .opcao-rota {
@@ -1396,7 +1399,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
           <li>Rodízio por placa: <a href="https://www.cetsp.com.br/consultas/rodizio-municipal.aspx" target="_blank" rel="noopener">CET, Rodízio Municipal</a>; liberação do VUC cadastrado: <a href="https://www.cetsp.com.br/media/808826/Portaria-DSV-G-09_19-cadastro-Rodizio.pdf" target="_blank" rel="noopener">Portaria DSV.G 09/19</a>.</li>
           <li>Cálculo da rota: <a href="https://openrouteservice.org" target="_blank" rel="noopener">OpenRouteService</a> (HeiGIT), com mapas do OpenStreetMap.</li>
           <li>Busca de endereços: TomTom; reservas: OpenRouteService e OpenStreetMap (Nominatim); CEP: <a href="https://viacep.com.br" target="_blank" rel="noopener">ViaCEP</a>.</li>
-          <li>Mapa de fundo: © colaboradores do OpenStreetMap.</li>
+          <li>Mapa de fundo: © colaboradores do OpenStreetMap; modo noite: © CARTO.</li>
         </ol>
         <p class="nota"><a href="privacidade.html">Política de privacidade e aviso de uso</a> · Rota Liberada, mantido por Ricardo Almeida · <a href="mailto:contato@topvtrine.com">contato@topvtrine.com</a></p>
       </section>
@@ -1761,6 +1764,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var raiz = document.documentElement, novo = escuro ? "dark" : "light";
     var mudou = raiz.getAttribute("data-theme") !== novo;
     raiz.setAttribute("data-theme", novo);
+    if (mudou && typeof ajustarMapaTema === "function" && camadaOSM) ajustarMapaTema();
     return mudou;
   }
   aplicarTema();
@@ -1772,10 +1776,30 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   }).setView([-23.56, -46.64], 12);
   if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros }; }; } // só para testes no computador
   mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua (é obrigatório)
-  var camadaOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>'
+  var URL_DIA = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  var URL_NOITE = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";   // mapa escuro limpo (ruas claras, nomes legíveis)
+  var CREDITO_OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>';
+  var CREDITO_CARTO = ' © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+  function noiteAgora() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+  var camadaOSM = L.tileLayer(noiteAgora() ? URL_NOITE : URL_DIA, {
+    maxZoom: 19, subdomains: "abcd",
+    attribution: CREDITO_OSM + (noiteAgora() ? CREDITO_CARTO : "")
   }).addTo(mapa);
+  var mapaNoite = null;
+  function ajustarMapaTema() {
+    var noite = noiteAgora();
+    if (noite === mapaNoite) return;
+    mapaNoite = noite;
+    var cont = camadaOSM.getContainer && camadaOSM.getContainer();
+    if (cont) cont.classList.toggle("camada-noite", noite);
+    if (mapa.attributionControl) {
+      mapa.attributionControl.removeAttribution(camadaOSM.options.attribution);
+      camadaOSM.options.attribution = CREDITO_OSM + (noite ? CREDITO_CARTO : "");
+      mapa.attributionControl.addAttribution(camadaOSM.options.attribution);
+    }
+    camadaOSM.setUrl(noite ? URL_NOITE : URL_DIA);
+  }
+  ajustarMapaTema();
 
   function cor(nome) { return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); }
   function escapar(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
@@ -3241,8 +3265,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (camadaRota) mapa.removeLayer(camadaRota);
     var linhas = coords.map(function (c) { return [c[1], c[0]]; });
     camadaRota = L.layerGroup([
-      L.polyline(linhas, { color: "#ffffff", weight: 10, opacity: 0.9, interactive: false }),
-      L.polyline(linhas, { color: cor("--rota"), weight: 6, opacity: 1, interactive: false })
+      L.polyline(linhas, { color: "#ffffff", weight: 12, opacity: 0.95, interactive: false }),
+      L.polyline(linhas, { color: cor("--rota"), weight: 7, opacity: 1, interactive: false })
     ]).addTo(mapa);
     if (ajustarMapa !== false) mapa.fitBounds(L.latLngBounds(linhas), { padding: [30, 30] });
   }
