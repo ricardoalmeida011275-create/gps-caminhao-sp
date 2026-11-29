@@ -202,6 +202,12 @@ body.navegando .leaflet-bottom { bottom: calc(92px + env(safe-area-inset-bottom,
 .op-grupo button[aria-pressed="true"] { background: var(--botao-fundo, #e3eefb); border-color: var(--botao-borda, #0b5cad); color: var(--botao-texto, #0a3a70); }
 .btn-rota.btn-chegada { margin-top: 16px; background: #1f7a3d; }
 .op-fechar { display: block; width: 100%; margin-top: 10px; }
+/* Troca rápida de veículo na navegação (v59) */
+.op-veic-atual { font-weight: 400; color: var(--suave); font-size: 13px; }
+.op-veic-nota { margin: 0 0 6px; font-size: 13px; color: var(--suave); }
+.op-veiculos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.op-veiculos button { min-height: 48px; padding: 6px 4px; border-radius: 10px; border: 2px solid var(--linha); background: var(--papel); color: inherit; font: 600 14px/1.15 var(--f-texto); cursor: pointer; }
+.op-veiculos button[aria-pressed="true"] { background: var(--botao-fundo, #e3eefb); border-color: var(--botao-borda, #0b5cad); color: var(--botao-texto, #0a3a70); }
 .btn-encerrar {
   flex: none; height: 48px; border: 0; border-radius: 14px; padding: 0 14px; cursor: pointer;
   background: var(--proibido); color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 17px;
@@ -1147,6 +1153,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         <button type="button" data-v="perto">🔍 Bem perto</button>
         <button type="button" data-v="normal">Normal</button>
       </div>
+      <p class="op-nome">🚚 Veículo da rota <span class="op-veic-atual" id="opVeicAtual"></span></p>
+      <p class="op-veic-nota">Escolheu errado? Toque no veículo certo: a rota é refeita na hora.</p>
+      <div class="op-veiculos" id="opVeiculos"></div>
       <button type="button" class="btn-rota btn-chegada" id="btnEnviarChegada">📲 Enviar minha chegada (WhatsApp)</button>
       <button type="button" class="btn-pequeno op-fechar" id="btnFecharOpcoes">Fechar</button>
     </div>
@@ -4624,7 +4633,42 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       mostrarOpcoes();
     });
   });
+  /* Troca rápida de veículo durante a navegação: guarda as medidas de cada tipo e refaz a rota na hora */
+  var VEIC_RAPIDO = [["carro", "🚗 Carro"], ["vuc", "VUC"], ["3-4", "3/4"], ["toco", "Toco"], ["truck", "Truck"], ["bitruck", "Bitruck"], ["carreta", "Carreta"], ["bitrem", "Bitrem"], ["rodotrem", "Rodotrem"]];
+  function medidasPorTipo() { try { return JSON.parse(ler("rotaCaminhaoSP.porTipo") || "{}") || {}; } catch (e) { return {}; } }
+  function mostrarVeiculosRapidos() {
+    var atual = estado.caminhao ? estado.caminhao.tipo : "";
+    document.getElementById("opVeicAtual").textContent = estado.caminhao ? "(agora: " + resumoCaminhao(estado.caminhao).split(" · ")[0] + ")" : "(agora: caminhão comum)";
+    document.getElementById("opVeiculos").innerHTML = VEIC_RAPIDO.map(function (v) {
+      return '<button type="button" data-tipo="' + v[0] + '" aria-pressed="' + (v[0] === atual ? "true" : "false") + '">' + v[1] + "</button>";
+    }).join("");
+  }
+  document.getElementById("opVeiculos").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-tipo]"); if (!b) return;
+    var tipo = b.getAttribute("data-tipo");
+    if (estado.caminhao && estado.caminhao.tipo === tipo) return;
+    var guardadas = medidasPorTipo();
+    if (estado.caminhao) guardadas[estado.caminhao.tipo] = estado.caminhao;   // não perde as medidas que o motorista acertou
+    gravar("rotaCaminhaoSP.porTipo", JSON.stringify(guardadas));
+    var c = guardadas[tipo] || Object.assign({ tipo: tipo, perigosa: false, aetc: false }, TIPOS[tipo]);
+    c.tipo = tipo;
+    estado.caminhao = c;
+    gravar("rotaCaminhaoSP.caminhao", JSON.stringify(c));
+    mostrarCaminhao();
+    atualizar();
+    mostrarVeiculosRapidos();
+    var nome = tipo === "carro" ? "carro" : TIPOS[tipo].nome.split(" (")[0];
+    if (nav.ativo && nav.ultimaPos && estado.B) {
+      document.getElementById("navOpcoes").hidden = true;
+      if (estado.rota) estado.rota.desviosTrecho = [];   // outro veículo, outras restrições: começa do zero
+      nav.recalculando = false; nav.ultimaRecalc = 0;
+      recalcular("Veículo trocado para " + nome + ". Refazendo a rota…", nav.ultimaPos.lon, nav.ultimaPos.lat);
+    } else {
+      mostrarMsg("Veículo trocado para " + nome + ". Trace a rota de novo.");
+    }
+  });
   document.getElementById("btnVoz").addEventListener("click", function () {
+    mostrarVeiculosRapidos();
     mostrarOpcoes();
     document.getElementById("navOpcoes").hidden = false;
   });
