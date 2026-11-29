@@ -24,10 +24,10 @@
     { id: "evento", nome: "Eventos e exposições", ic: "🎪", cor: "#ad1457" },
     { id: "mercado", nome: "Supermercados e atacadistas", ic: "🛒", cor: "#ef6c00" },
     { id: "shopping", nome: "Shoppings", ic: "🛍️", cor: "#1565c0" },
-    { id: "aero", nome: "Aeroportos", ic: "✈️", cor: "#37474f" },
-    { id: "onibus", nome: "Terminais de ônibus", ic: "🚌", cor: "#00838f" },
-    { id: "trem", nome: "Estações de trem", ic: "🚆", cor: "#5d4037" },
-    { id: "metro", nome: "Estações de metrô", ic: "🚇", cor: "#283593" },
+    { id: "aero", g: "transp", nome: "Aeroportos", ic: "✈️", cor: "#37474f" },
+    { id: "onibus", g: "transp", nome: "Terminais de ônibus", ic: "🚌", cor: "#00838f" },
+    { id: "trem", g: "transp", nome: "Estações de trem", ic: "🚆", cor: "#5d4037" },
+    { id: "metro", g: "transp", nome: "Estações de metrô", ic: "🚇", cor: "#283593" },
     { id: "policia", nome: "Delegacias", ic: "🚓", cor: "#0d47a1" }
   ];
   var CAT = {}; CATS.forEach(function (c) { CAT[c.id] = c; });
@@ -202,6 +202,7 @@
   var css = document.createElement("style");
   css.textContent =
     ".pino-lugar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}" +
+    ".lug-grupo{margin:10px 0 6px;font-weight:800;font-size:15px;color:var(--asfalto)}" +
     ".lug-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}" +
     ".lug-chip{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-weight:700;font-size:15px;line-height:1.2;min-height:56px;padding:8px 10px;border-radius:14px;border:2px solid var(--linha);background:var(--papel);color:var(--asfalto);cursor:pointer}" +
     ".lug-chip .lc-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px}" +
@@ -265,22 +266,27 @@
       t.addEventListener("click", function (ev) { if (ev.target === t) t.hidden = true; });
       t.innerHTML = '<div class="nav-opcoes-caixa x-caixa"><p class="nav-opcoes-titulo">📍 Lugares no mapa</p>' +
         '<p class="lug-vazio" style="margin-top:0">Ligue o que quer ver no mapa. Toque no nome e em <b>Ir</b>: a rota de caminhão já sai, sem precisar do endereço.</p>' +
-        '<div class="lug-chips" id="lugChips"></div>' +
+        '<p class="lug-grupo">📍 Lugares</p><div class="lug-chips" id="lugChips"></div>' +
+        '<p class="lug-grupo">🚉 Aeroportos, estações e terminais</p><div class="lug-chips" id="lugChipsTransp"></div>' +
         '<input class="x-campo" id="lugBusca" type="search" autocomplete="off" placeholder="🔎 Procurar pelo nome (ex.: Clínicas)">' +
         '<div class="lug-modo" role="group" aria-label="Ordem da lista"><button type="button" data-modo="az">A–Z</button><button type="button" data-modo="perto">📍 Mais perto</button></div>' +
         '<p class="lug-vazio" id="lugInfo"></p><ul class="lug-lista" id="lugLista"></ul>' +
         '<div class="x-grade"><button type="button" class="x-btn" id="lugLimpar">🧹 Tirar tudo do mapa</button><button type="button" class="x-btn x-fechar" id="lugFechar">Fechar</button></div></div>';
-      el("lugChips").innerHTML = CATS.map(function (c) {
+      function chip(c) {
         return '<button type="button" class="lug-chip" data-cat="' + c.id + '" aria-pressed="false"><span class="lc-ic" style="background:' + c.cor + '">' + c.ic + '</span>' + esc(c.nome) + '</button>';
-      }).join("");
-      el("lugChips").addEventListener("click", function (ev) {
+      }
+      el("lugChips").innerHTML = CATS.filter(function (c) { return !c.g; }).map(chip).join("");
+      el("lugChipsTransp").innerHTML = CATS.filter(function (c) { return c.g === "transp"; }).map(chip).join("");
+      function tocarChip(ev) {
         var b = ev.target.closest(".lug-chip"); if (!b) return;
         var id = b.getAttribute("data-cat"), i = ligados.indexOf(id);
         if (i >= 0) ligados.splice(i, 1); else ligados.push(id);
         gravarJ(CHAVE_LIGADOS, ligados);
         var n = desenhar(); atualizar();
         if (i < 0) RL.avisoRapido(CAT[id].ic + " " + CAT[id].nome + " no mapa" + (n ? "" : " (nada perto daqui ainda)") + ".");
-      });
+      }
+      el("lugChips").addEventListener("click", tocarChip);
+      el("lugChipsTransp").addEventListener("click", tocarChip);
       el("lugBusca").addEventListener("input", atualizarLista);
       t.querySelector(".lug-modo").addEventListener("click", function (ev) {
         var b = ev.target.closest("button[data-modo]"); if (!b) return;
@@ -301,7 +307,7 @@
   }
   var mostrados = [];
   function atualizar() {
-    [].forEach.call(document.querySelectorAll("#lugChips .lug-chip"), function (b) { b.setAttribute("aria-pressed", ligados.indexOf(b.getAttribute("data-cat")) >= 0 ? "true" : "false"); });
+    [].forEach.call(document.querySelectorAll("#lugChips .lug-chip, #lugChipsTransp .lug-chip"), function (b) { b.setAttribute("aria-pressed", ligados.indexOf(b.getAttribute("data-cat")) >= 0 ? "true" : "false"); });
     atualizarLista();
     atualizarItem();
   }
