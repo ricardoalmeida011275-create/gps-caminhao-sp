@@ -4,7 +4,7 @@
    - Limite da rua: OpenStreetMap (maxspeed; para caminhão, maxspeed:hgv quando existir), buscado uma vez
      para o caminho da rota (serviço gratuito Overpass). Vale o MENOR entre o meu limite e o da rua.
    - Na navegação: velocidade sempre na tela e a placa do limite da rua quando souber.
-   - Passou do limite + margem: som uma vez, borda da tela vermelha e o fundo do velocímetro piscando (o número não some).
+   - Passou do limite + margem: som uma vez, borda da tela vermelha e o número piscando.
      O som só repete se continuar acima por mais de 10 s. Para quando voltar abaixo.
    ===================================================================== */
 (function () {
@@ -23,9 +23,8 @@
     ".placa-vel[hidden]{display:none}" +
     "body.vel-alerta::after{content:'';position:fixed;inset:0;border:10px solid #e53935;pointer-events:none;z-index:99990}" +
     "body.vel-alerta #velocimetro{background:#e53935;border-color:#b71c1c;color:#fff}body.vel-alerta #velocimetro span{color:#fff}" +
-    "body.vel-alerta #velocimetro{animation:velPisca 1s ease-in-out infinite}" +   // pisca só o fundo: o número fica sempre na tela
-    "@keyframes velPisca{50%{background:#7a0f0f;border-color:#ff8a80}}" +
-    "@media (prefers-reduced-motion:reduce){body.vel-alerta #velocimetro{animation:none}}" +
+    "body.vel-alerta #velNum{animation:velPisca 1s steps(2,start) infinite}" +
+    "@keyframes velPisca{to{visibility:hidden}}" +
     ".vel-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}";
   document.head.appendChild(css);
 
@@ -171,7 +170,7 @@
       '<span class="x-rot">Avisar a partir de quantos km/h acima</span><div class="x-grade3" style="grid-template-columns:repeat(5,1fr)">' +
       margens.map(function (v) { return '<button type="button" class="x-btn" data-mar="' + v + '" aria-pressed="' + (cfg.margem === v) + '">+' + v + '</button>'; }).join("") + '</div>' +
       '<p class="off-txt" style="font-size:14px">Na viagem, quando o mapa souber o limite da rua, a placa aparece ao lado da velocidade e vale o <b>menor</b> entre o seu limite e o da rua. ' +
-      'Passou do limite: som, borda vermelha e o velocímetro piscando. Limites da rua do OpenStreetMap: podem faltar ou estar desatualizados. Siga sempre as placas.</p>';
+      'Passou do limite: som, borda vermelha e o número piscando. Limites da rua do OpenStreetMap: podem faltar ou estar desatualizados. Siga sempre as placas.</p>';
     var t = X.janela("telaVelocidade", "🚦 Alerta de velocidade", h);
     [].forEach.call(t.querySelectorAll("[data-lig]"), function (b) { b.onclick = function () { cfg.ligado = b.getAttribute("data-lig") === "1"; guardar(); if (!cfg.ligado) pararAlerta(); tela(); }; });
     [].forEach.call(t.querySelectorAll("[data-lim]"), function (b) { b.onclick = function () { cfg.limite = +b.getAttribute("data-lim"); guardar(); tela(); }; });
