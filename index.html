@@ -1832,7 +1832,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (!c || c.length < 2) return Promise.resolve(null);
     var pts = pontosParaTomTom(c), a = pts[0], b = pts[pts.length - 1];
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + a.latitude + "," + a.longitude + ":" + b.latitude + "," + b.longitude +
-      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true&travelMode=truck&vehicleCommercial=true&routeRepresentation=summaryOnly&computeTravelTimeFor=all";
+      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true" + (estado.veiculo === "carro" ? "&travelMode=car" : "&travelMode=truck&vehicleCommercial=true") + "&routeRepresentation=summaryOnly&computeTravelTimeFor=all";
     var controle = window.AbortController ? new AbortController() : null;
     var relogio = controle ? setTimeout(function () { controle.abort(); }, 7000) : null;
     return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ supportingPoints: pts }), signal: controle ? controle.signal : undefined })
@@ -1844,6 +1844,43 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
           return s && s.travelTimeInSeconds ? { seg: s.travelTimeInSeconds, atraso: s.trafficDelayInSeconds || 0, em: Date.now() } : null;
         });
       }, function () { clearTimeout(relogio); return null; });
+  }
+  // Carro: caminho que a TomTom faz com o trânsito de agora (parecido com Waze/Google). Devolve os pontos [lon, lat].
+  function tomtomCarro(A, B) {
+    if (Date.now() < transitoDescansaAte) return Promise.resolve(null);
+    var evitar = [];
+    if (opRota.pedagio) evitar.push("&avoid=tollRoads");
+    if (opRota.balsa) evitar.push("&avoid=ferries");
+    var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat + "," + A.lon + ":" + B.lat + "," + B.lon +
+      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true&travelMode=car&routeType=fastest&departAt=now" + evitar.join("");
+    var controle = window.AbortController ? new AbortController() : null;
+    var relogio = controle ? setTimeout(function () { controle.abort(); }, 7000) : null;
+    return fetch(url, { signal: controle ? controle.signal : undefined }).then(function (r) {
+      clearTimeout(relogio);
+      if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 10 * 60000; return null; }
+      return r.json().then(function (j) {
+        var rt = j && j.routes && j.routes[0], pts = [];
+        ((rt && rt.legs) || []).forEach(function (l) { (l.points || []).forEach(function (p) { pts.push([p.longitude, p.latitude]); }); });
+        return pts.length > 1 ? pts : null;
+      });
+    }, function () { clearTimeout(relogio); return null; });
+  }
+  // Escolhe de 3 a 10 pontos espalhados pelo caminho (sem as pontas) para a nossa rota passar por eles
+  function amostrarVia(pts) {
+    var acum = [0];
+    for (var i = 1; i < pts.length; i++) {
+      var a = xy(pts[i - 1][0], pts[i - 1][1]), b = xy(pts[i][0], pts[i][1]);
+      acum.push(acum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+    }
+    var total = acum[acum.length - 1];
+    if (total < 1500) return [];
+    var n = Math.max(3, Math.min(10, Math.round(total / 2000))), out = [], j = 0;
+    for (var k = 1; k <= n; k++) {
+      var alvo = total * k / (n + 1);
+      while (j < acum.length - 1 && acum[j] < alvo) j++;
+      out.push(pts[j]);
+    }
+    return out;
   }
   // Põe o trânsito de agora nas opções de rota (só "Sair agora"; para horário marcado, vale a estimativa normal)
   function comTransito(lista, m, preferencia) {
@@ -3295,15 +3332,18 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   }
 
   // preferencia: "fastest" (mais rápida, puxa para as avenidas) ou "shortest" (mais curta)
-  function pedirRota(orig, dest, desvios, alternativas, preferencia, limiteSeg) {
+  function pedirRota(orig, dest, desvios, alternativas, preferencia, limiteSeg, via) {
     var ehCarro = estado.veiculo === "carro";
+    via = via && via.length ? via : null;
     var corpo = {
-      coordinates: [[orig.lon, orig.lat], [dest.lon, dest.lat]],
+      coordinates: [[orig.lon, orig.lat]].concat(via || []).concat([[dest.lon, dest.lat]]),
       preference: preferencia === "shortest" ? "shortest" : "fastest",
       extra_info: ["waytype"],   // tipo de via, para preferir a opção com menos rua de bairro
-      instructions: true, language: "pt", units: "m", radiuses: [800, 800],
+      instructions: true, language: "pt", units: "m", radiuses: [800].concat((via || []).map(function () { return 200; })).concat([800]),
       options: ehCarro ? {} : { vehicle_type: "hgv" }
     };
+    // Rota "Igual aos apps": passa pelos pontos do caminho que o trânsito de agora indica, sem dar meia-volta neles
+    if (via) corpo.continue_straight = true;
     // Até 3 caminhos diferentes num pedido só (o serviço só aceita em viagens de até 100 km)
     if (alternativas) corpo.alternative_routes = { target_count: 3, weight_factor: 1.6, share_factor: 0.6 };
     // Medidas do caminhão cadastrado: o serviço desvia de viaduto/túnel baixo, vias estreitas e limite de peso
@@ -3499,7 +3539,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       if (aoTentar) aoTentar(tentativa, maxTentativas);
       var polis = desvios.concat(desviosTrecho.map(function (d) { return d.poli; })).concat(opcoes.desviosRisco || []).concat(opcoes.desviosAlertas || []);   // áreas de alto risco (opção do menu) e interdições da CET
       var limite = Math.max(4, Math.round((prazo - Date.now()) / 1000));
-      return pedirRota(orig, alvoSaida || dest, polis, usarAlternativas, preferencia, limite).then(function (r) {
+      return pedirRota(orig, alvoSaida || dest, polis, usarAlternativas, preferencia, limite, alvoSaida ? null : opcoes.viaPontos).then(function (r) {
         var feats = (r && r.features) || [];
         if (!feats.length) throw new Error("O serviço de rotas não devolveu nenhuma rota.");
         if (primeiraDistancia === null) primeiraDistancia = resumo(feats[0]).distance || 0;
@@ -3612,8 +3652,14 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         res.horarioLivre = res.restrito.metros > 0 ? proximoHorarioLivre(res.restrito.itens.map(function (o) { return o.tipo; }), m, res.duracao / 60) : null;
         // Passos (manobras) com o ponto da rota onde cada um começa
         res.passos = [];
-        ((res.f.properties && res.f.properties.segments) || []).forEach(function (sg) {
-          (sg.steps || []).forEach(function (st) { res.passos.push(Object.assign({}, st)); });
+        var segs = (res.f.properties && res.f.properties.segments) || [];
+        segs.forEach(function (sg, si) {
+          (sg.steps || []).forEach(function (st) {
+            // Pontos de passagem (rota "Igual aos apps"): sem "chegou" nem "saia" no meio do caminho
+            if (st.type === 10 && si < segs.length - 1) return;
+            if (st.type === 11 && si > 0) return;
+            res.passos.push(Object.assign({}, st));
+          });
         });
         aplicarFrases(res.passos);   // mesmas frases na tela e na voz
         return res;
@@ -3690,22 +3736,23 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var rodape = '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
     // Lista de opções (quando há mais de uma rota que respeita as restrições)
     var ops = estado.opcoes || [];
-    if (ops.length <= 1 && !nav.ativo) numeros += '<p class="nota" style="margin:0">⛽ Consumo estimado: ~' + litrosTxt(litrosEstimados(res)) + ' de diesel</p>';
+    if (ops.length <= 1 && !nav.ativo) numeros += '<p class="nota" style="margin:0">⛽ Consumo estimado: ~' + litrosTxt(litrosEstimados(res)) + ' de ' + nomeCombustivel() + '</p>';
     if (ops.length > 1 && !nav.ativo) {
       var mesmo = Math.abs(ops[0].distancia - ops[1].distancia) < Math.max(80, ops[0].distancia * 0.01);
       var litros = ops.map(litrosEstimados), lMin = Math.min.apply(null, litros), lMax = Math.max.apply(null, litros);
       var iEco = lMax - lMin >= Math.max(0.3, lMax * 0.04) ? litros.indexOf(lMin) : -1;   // só marca se a economia for de verdade
       numeros = '<div class="tipos-rota" role="group" aria-label="Tipo de rota">' + ops.map(function (o, i) {
-        var nome = o.preferencia === "shortest" ? "📏 Mais curta" : "⚡ Mais rápida";
+        var nome = o.preferencia === "shortest" ? "📏 Mais curta" : o.preferencia === "apps" ? "🗺️ Igual aos apps" : "⚡ Mais rápida";
         return '<button type="button" class="opcao-rota tipo-rota" data-i="' + i + '" aria-pressed="' + (o === res ? "true" : "false") + '">' +
           '<span class="tipo-nome"><span class="cor-rota" style="background:' + CORES_OPCOES[i] + '"></span>' + nome + '</span>' +
           '<span class="op-tempo">' + tempo(o.duracao) + '</span><span class="op-km">' + km(o.distancia) + ' · ⛽ ~' + litrosTxt(litros[i]) + '</span>' +
           (i === iEco && !mesmo ? '<span class="selo-eco">💰 Mais econômica</span>' : "") +
           (o.restrito && o.restrito.metros > 0 ? '<span class="op-restr">⚠️ ' + km(o.restrito.metros) + ' em área restrita</span>' : "") + '</button>';
       }).join("") + '</div><p class="nota" style="margin:0">' +
-        (mesmo ? "" : "Diesel estimado pelo tipo de caminhão, distância e velocidade média (só uma referência)" + (iEco < 0 ? ": as duas gastam quase o mesmo. " : ". ")) +
+        (mesmo ? "" : (estado.veiculo === "carro" ? "Gasolina estimada pela distância e velocidade média de um carro comum (com etanol, gasta uns 30% a mais; só uma referência)" : "Diesel estimado pelo tipo de caminhão, distância e velocidade média (só uma referência)") + (iEco < 0 ? ": " + (ops.length > 2 ? "as opções gastam" : "as duas gastam") + " quase o mesmo. " : ". ")) +
         (mesmo ? "As duas opções dão praticamente o mesmo caminho. " : "A mais curta costuma entrar mais pelos bairros. ") +
-        (ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : "As duas respeitam as restrições conhecidas.") +
+        (ops.some(function (o) { return o.preferencia === "apps"; }) ? "\"Igual aos apps\" segue o caminho que o trânsito de agora indica, como Waze e Google Maps. " : "") +
+        (ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : (ops.length > 2 ? "Todas respeitam" : "As duas respeitam") + " as restrições conhecidas.") +
         ' Toque para escolher.</p>' + numeros;
     }
     if (estado.B && estado.B.aproximado) numeros = '<p class="nota-aprox">⚠️ Número aproximado – confira na chegada.</p>' + numeros;
@@ -3729,9 +3776,10 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 
   /* Diesel estimado (só para comparar as opções; não muda a rota).
      Média de km/l por tipo de caminhão, piorando no anda-e-para (velocidade média baixa). */
-  var KM_POR_LITRO = { vuc: 6, "3-4": 5.5, toco: 4.5, truck: 3.3, bitruck: 3, carreta: 2.4, bitrem: 2, rodotrem: 1.8, outro: 3.3, carro: 10 };
+  var KM_POR_LITRO = { vuc: 6, "3-4": 5.5, toco: 4.5, truck: 3.3, bitruck: 3, carreta: 2.4, bitrem: 2, rodotrem: 1.8, outro: 3.3, carro: 11 };
+  function nomeCombustivel() { return estado.veiculo === "carro" ? "gasolina" : "diesel"; }
   function litrosEstimados(o) {
-    var tipo = estado.caminhao && estado.caminhao.tipo || "truck", kml = KM_POR_LITRO[tipo] || 3.3;
+    var tipo = estado.veiculo === "carro" ? "carro" : (estado.caminhao && estado.caminhao.tipo || "truck"), kml = KM_POR_LITRO[tipo] || 3.3;
     var kmTot = o.distancia / 1000, kmh = kmTot / Math.max(o.duracao / 3600, 0.01);
     var fator = kmh < 20 ? 1.35 : kmh < 35 ? 1.15 : kmh < 60 ? 1 : 0.95;
     return kmTot / kml * fator;
@@ -3781,18 +3829,29 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     }, { alternativas: true, preferencia: "fastest" }).then(function (l) { return l[0]; }, function (e) { return { erro: e }; });
     var pCurta = sair ? Promise.resolve(null) : calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "shortest" })
       .then(function (l) { return l[0]; }, function () { return null; });
-    Promise.all([pRapida, pCurta]).then(function (r) {
+    // Carro, saindo agora: 3ª opção "Igual aos apps" (caminho do trânsito de agora, parecido com Waze/Google)
+    var pApps = (estado.veiculo === "carro" && !sair && estado.modo === "agora" && transitoLiberado())
+      ? tomtomCarro(estado.A, estado.B).then(function (pts) {
+          var via = pts ? amostrarVia(pts) : [];
+          if (!via.length) return null;
+          return calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "fastest", viaPontos: via, prazoSeg: 15 })
+            .then(function (l) { var r = l[0]; if (r) r.preferencia = "apps"; return r || null; });
+        }).catch(function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([pRapida, pCurta, pApps]).then(function (r) {
       clearTimeout(aviso10);
-      var rapida = r[0] && !r[0].erro ? r[0] : null, curta = r[1];
-      if (!rapida && !curta) throw r[0].erro;
-      var lista = [rapida, curta].filter(Boolean);
+      var rapida = r[0] && !r[0].erro ? r[0] : null, curta = r[1], apps = r[2];
+      if (!rapida && !curta && !apps) throw r[0].erro;
+      // Igual à "Mais rápida" (quase a mesma distância): não repete a opção
+      if (apps && rapida && Math.abs(apps.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) apps = null;
+      var lista = [rapida, curta, apps].filter(Boolean);
       mostrarMsg("");
       // Regra principal: só fica a opção (ou as opções) com o MENOR trecho em área restrita.
       // Ex.: se a rápida desvia de tudo e a curta não conseguiu, a curta sai da tela.
       var menor = Math.min.apply(null, lista.map(function (o) { return Math.round(o.restrito.metros / 50); }));
       var descartada = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) > menor; });
       lista = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) === menor; });
-      if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
+      if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
       var ini = 0;
       estado.opcoes = lista; estado.escolhida = ini;
       prepararRota(lista[ini]);
@@ -4957,7 +5016,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
      - Cada celular ganha um código sorteado (não diz quem é) para contar quantos usam o app.
      - Nome e WhatsApp: só de quem preencher e aceitar. Pede UMA vez; quem pular vê de novo em 7 dias.
      - Novidades: aparece só a mais recente, uma vez, e nunca durante a navegação. */
-  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v56";
+  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v75";
   var CHAVE_CAD = "rotaCaminhaoSP.cadastro", CHAVE_PULOU = "rotaCaminhaoSP.cadastroPulado", CHAVE_VISTAS = "rotaCaminhaoSP.novidadesVistas";
   var aparelhoId = (function () {
     var id = ler("rotaCaminhaoSP.aparelho") || "";
@@ -7213,8 +7272,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="estacoes-sp.js?v=74"></script>
-<script src="lugares.js?v=74"></script>
+<script src="estacoes-sp.js?v=75"></script>
+<script src="lugares.js?v=75"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
