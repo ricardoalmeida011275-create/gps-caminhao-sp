@@ -262,12 +262,13 @@ body.navegando .btn-centro { left: max(12px, env(safe-area-inset-left, 0px)); ri
 .chegou-botoes { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .btn-sim-cheguei { display: block; width: 100%; min-height: 76px; border: 3px solid #fff; border-radius: 16px; cursor: pointer; background: #1f7a3d; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 26px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 .btn-cheguei {
-  position: absolute; z-index: 1000; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  min-width: 96px; min-height: 72px; border: 3px solid #fff; border-radius: 16px; padding: 8px 12px; cursor: pointer;
-  background: #1f7a3d; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 17px; line-height: 1.15; box-shadow: 0 4px 14px rgba(0,0,0,.3);
+  /* No meio da tela (antes ficava embaixo à esquerda, escondido atrás do velocímetro) */
+  position: absolute; z-index: 1001; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  min-width: 170px; min-height: 96px; border: 4px solid #fff; border-radius: 20px; padding: 10px 22px; cursor: pointer;
+  background: #1f7a3d; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 24px; line-height: 1.15; box-shadow: 0 6px 20px rgba(0,0,0,.4);
 }
 .btn-cheguei[hidden] { display: none; }
-.btn-cheguei span { display: block; font-size: 26px; }
+.btn-cheguei span { display: block; font-size: 34px; }
 .viagem-concluida {
   position: fixed; z-index: 3400; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: calc(100% - 32px);
   background: #1f7a3d; color: #fff; border-radius: 18px; padding: 18px 26px; font-family: var(--f-titulo); font-weight: 700; font-size: 26px;
