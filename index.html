@@ -1799,6 +1799,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var c = window.RotaConta && window.RotaConta.situacao ? window.RotaConta.situacao() : null;
     if (!c || c.bloqueado) return false;
     if (c.estado === "parceiro") return true;
+    // Enquanto o plano pago não existe (planos.js: COBRANCA_LIGADA = false), todo motorista cadastrado e liberado tem trânsito.
+    // Quando a cobrança ligar, fica só para assinante e parceiro.
+    if (!(window.PLANOS && window.PLANOS.COBRANCA_LIGADA)) return c.estado === "teste" || c.estado === "assinante";
     return c.estado === "assinante" && (!c.fim || c.fim > Date.now());
   }
   var paneTransito = mapa.createPane("transito", mapa.getPane("tilePane").parentNode);
@@ -3664,7 +3667,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       '<p class="nota" style="margin:0">Veículo: ' + escapar(res.veiculoTexto || "") + '</p>' +
       (res.transito ? '<p class="nota" style="margin:0">🚦 ' + (res.transito.atraso >= 60
         ? "Trânsito agora: +" + tempo(res.transito.atraso) + " no caminho (já somado no tempo e na chegada)."
-        : "Trânsito livre no caminho agora.") + " Trânsito ao vivo de assinante.</p>" : "");
+        : "Trânsito livre no caminho agora.") + " Trânsito ao vivo.</p>" : "");
     // Faixas e corredores de ônibus no caminho (só informação; a rota não muda)
     if (!res.onibus) res.onibus = onibusNaRota(res.coords, res.momento);
     var oni = res.onibus;
@@ -7210,7 +7213,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="lugares.js?v=58"></script>
+<script src="estacoes-sp.js?v=74"></script>
+<script src="lugares.js?v=74"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->

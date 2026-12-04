@@ -72,6 +72,11 @@
     var t = categoriaDoFamoso(l);
     return t && typeof l.lat === "number" ? { lat: l.lat, lon: l.lon, t: t, nome: l.nome, famoso: true, bairro: l.bairro || "" } : null;
   }).filter(Boolean);
+  // TODAS as estações de metrô e trem da Grande SP (estacoes-sp.js): aparecem sempre, perto ou longe
+  var estacoesFixas = (window.ESTACOES_SP || []).map(function (e) {
+    return { lat: e[0], lon: e[1], t: e[2], nome: e[3], bairro: e[4] || "", estacao: true };
+  });
+  function ehEstacao(t) { return t === "trem" || t === "metro"; }
 
   /* ---------- Lugares do mapa gratuito em volta do motorista ---------- */
   var REDES = /atacad|assa[ií]|carrefour|\bextra\b|p[aã]o de a[cç][uú]car|makro|tenda|roldao|roldão|sonda|\bdia\b|mambo|st\.? march|\boba\b|walmart|sam'?s|spani|nagumo|hirota|sacol[aã]o|max atacad|fort atacad|comper|cooper|savegnago|semar|joanin|barbosa|andorinha|enxuto|covabra|mercad[aã]o|hipermercado/i;
@@ -83,6 +88,7 @@
     if (tags.aeroway === "aerodrome") return "aero";
     if (tags.amenity === "bus_station") return "onibus";
     if (tags.railway === "station") {
+      if (estacoesFixas.length) return null;   // estações vêm da lista completa (estacoes-sp.js), em qualquer lugar de SP
       // Não depende da empresa: vale para CPTM, ViaMobilidade (linhas 5, 8 e 9), ViaQuatro (linha 4),
       // Metrô (1, 2, 3, 15), TIC/trem intercidades. Estação que tem os dois (ex.: Luz, Brás) aparece nos dois.
       var op = (tags.network || "") + " " + (tags.operator || "") + " " + (tags.line || "");
@@ -199,7 +205,8 @@
       (porChave[g] = porChave[g] || []).push({ k: k, p: p });
       saida.push(p);
     }
-    famosos.forEach(por);
+    estacoesFixas.forEach(function (p) { saida.push(p); });   // a lista oficial não se mistura com os outros
+    famosos.forEach(function (p) { if (!(estacoesFixas.length && ehEstacao(p.t))) por(p); });
     perto.forEach(por);
     return medir(saida);
   }
@@ -235,7 +242,7 @@
     ligados.forEach(function (id) {
       var c = CAT[id];
       lista.filter(function (p) { return p.t === id; })
-        .sort(function (a, b) { return a.dist - b.dist; }).slice(0, POR_CATEGORIA)
+        .sort(function (a, b) { return a.dist - b.dist; }).slice(0, ehEstacao(id) ? 1000 : POR_CATEGORIA)   // estações: todas
         .forEach(function (p) {
           n++;
           L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: '<div class="pino-lugar" style="background:' + c.cor + '">' + c.ic + '</div>', iconSize: [32, 32], iconAnchor: [16, 16] }),
@@ -329,11 +336,13 @@
       lista = lista.filter(function (p) { return p.famoso; });   // nada ligado: mostra os lugares famosos
     }
     lista.sort(function (a, b) { return a.dist - b.dist; });
-    mostrados = lista.slice(0, 60);          // os 60 mais perto…
+    // os 60 mais perto… e as estações todas (lista completa de SP)
+    var outros = 0;
+    mostrados = lista.filter(function (p) { return p.estacao || ++outros <= 60; });
     if (modo === "az") mostrados.sort(porNome);   // …em ordem alfabética (botão A–Z)
     [].forEach.call(document.querySelectorAll(".lug-modo button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-modo") === modo ? "true" : "false"); });
     el("lugInfo").textContent = carregando ? "Procurando lugares perto de você…" :
-      busca ? (mostrados.length ? "" : "Não achei com esse nome. Tente outra palavra ou use a busca \"Para onde?\".") :
+      busca ? (mostrados.length ? "Não é nenhum desses? Toque em \"Procurar em toda SP\" abaixo." : "Não achei perto daqui. Toque em \"Procurar em toda SP\" abaixo.") :
       ligados.length ? (mostrados.length ? (modo === "az" ? "Perto de você, de A a Z:" : "Mais perto de você:") : "Nada desse tipo perto daqui.") + avisoCarga :
       (modo === "az" ? "Lugares famosos de SP, de A a Z:" : "Lugares famosos de SP (os mais perto primeiro):") + avisoCarga;
     var letraAntes = "";
@@ -345,9 +354,20 @@
         if (l !== letraAntes) { cab = '<li class="ll-letra" aria-hidden="true">' + l + '</li>'; letraAntes = l; }
       }
       return cab + '<li data-i="' + i + '"><span class="ll-ic" style="background:' + c.cor + '">' + c.ic + '</span><span class="ll-txt">' + (p.famoso ? "⭐ " : "") + esc(p.nome) +
-        '<small>' + esc(c.nome) + ' · ' + km(p.dist) + '</small></span><button type="button" class="ll-ir">🚚 Ir</button></li>';
-    }).join("");
+        '<small>' + esc(c.nome) + (p.bairro && p.estacao ? " · " + esc(p.bairro) : "") + ' · ' + km(p.dist) + '</small></span><button type="button" class="ll-ir">🚚 Ir</button></li>';
+    }).join("") + (busca ? '<li class="ll-toda-sp"><button type="button" class="x-btn" id="lugTodaSP" style="width:100%">🔎 Procurar "' + esc(el("lugBusca").value.trim()) + '" em toda SP</button></li>' : "");
   }
+  // O lugar não está entre os mais perto: manda o nome para a busca principal ("Para onde?"), que acha em toda SP
+  function procurarEmTodaSP() {
+    var texto = el("lugBusca").value.trim(), botao = el("btnParaOnde"), campo = el("txtBusca");
+    if (!texto || !botao || !campo) return;
+    if (nav.ativo) { RL.avisoRapido("Encerre a viagem para procurar outro destino em toda SP."); return; }
+    var t = el("telaLugares"); if (t) t.hidden = true;
+    botao.click();   // abre a busca "Para onde?" (ela limpa o campo)…
+    campo.value = texto;   // …e já procura o nome digitado
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("click", function (ev) { if (ev.target && ev.target.id === "lugTodaSP") procurarEmTodaSP(); });
   function abrirTela() {
     RL.fecharMenu();
     var t = janela(); t.hidden = false;
