@@ -1787,6 +1787,83 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>'
   }).addTo(mapa);
 
+  /* ===== Trânsito ao vivo (TomTom) — só para ASSINANTES e PARCEIROS =====
+     - Camada de trânsito no mapa (verde = livre, laranja = lento, vermelho = parado).
+     - Tempo de viagem com o trânsito de agora em cada opção de rota (a rota continua a nossa,
+       que respeita as restrições de SP; a TomTom só mede quanto ela vai demorar agora).
+     Plano grátis da TomTom: 2.500 pedidos de rota por dia (a camada do mapa tem cota própria).
+     Se a cota acabar, o app segue sem trânsito, sozinho. */
+  var TOMTOM_TRANSITO = "ncM7RNS5JAM47HC6BDVSam2arpEqRKb0";
+  var transitoDescansaAte = 0;
+  function transitoLiberado() {
+    var c = window.RotaConta && window.RotaConta.situacao ? window.RotaConta.situacao() : null;
+    if (!c || c.bloqueado) return false;
+    if (c.estado === "parceiro") return true;
+    return c.estado === "assinante" && (!c.fim || c.fim > Date.now());
+  }
+  var paneTransito = mapa.createPane("transito", mapa.getPane("tilePane").parentNode);
+  paneTransito.style.zIndex = 250; paneTransito.style.pointerEvents = "none";
+  var camadaTransito = L.tileLayer("https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=256&key=" + TOMTOM_TRANSITO, {
+    pane: "transito", maxZoom: 19, maxNativeZoom: 18, opacity: 0.85, attribution: "Trânsito © TomTom"
+  });
+  var transitoRedesenhadoEm = 0;
+  function ligarCamadaTransito() {
+    var pode = transitoLiberado() && Date.now() >= transitoDescansaAte;
+    if (pode && !mapa.hasLayer(camadaTransito)) { camadaTransito.addTo(mapa); transitoRedesenhadoEm = Date.now(); }
+    else if (!pode && mapa.hasLayer(camadaTransito)) mapa.removeLayer(camadaTransito);
+    else if (pode && Date.now() - transitoRedesenhadoEm > 5 * 60000) { camadaTransito.redraw(); transitoRedesenhadoEm = Date.now(); }   // trânsito novo a cada 5 min
+  }
+  setTimeout(ligarCamadaTransito, 3000);
+  setInterval(ligarCamadaTransito, 30000);
+
+  // Pontos da rota (no máximo ~150) para a TomTom seguir exatamente o nosso caminho
+  function pontosParaTomTom(coords) {
+    var n = coords.length, passo = Math.max(1, Math.ceil(n / 150)), out = [];
+    for (var i = 0; i < n; i += passo) out.push({ latitude: coords[i][1], longitude: coords[i][0] });
+    var u = coords[n - 1], ult = out[out.length - 1];
+    if (ult.latitude !== u[1] || ult.longitude !== u[0]) out.push({ latitude: u[1], longitude: u[0] });
+    return out;
+  }
+  function transitoDaRota(res) {
+    var c = res.coords;
+    if (!c || c.length < 2) return Promise.resolve(null);
+    var pts = pontosParaTomTom(c), a = pts[0], b = pts[pts.length - 1];
+    var url = "https://api.tomtom.com/routing/1/calculateRoute/" + a.latitude + "," + a.longitude + ":" + b.latitude + "," + b.longitude +
+      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true&travelMode=truck&vehicleCommercial=true&routeRepresentation=summaryOnly&computeTravelTimeFor=all";
+    var controle = window.AbortController ? new AbortController() : null;
+    var relogio = controle ? setTimeout(function () { controle.abort(); }, 7000) : null;
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ supportingPoints: pts }), signal: controle ? controle.signal : undefined })
+      .then(function (r) {
+        clearTimeout(relogio);
+        if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 10 * 60000; return null; }
+        return r.json().then(function (j) {
+          var s = j && j.routes && j.routes[0] && j.routes[0].summary;
+          return s && s.travelTimeInSeconds ? { seg: s.travelTimeInSeconds, atraso: s.trafficDelayInSeconds || 0, em: Date.now() } : null;
+        });
+      }, function () { clearTimeout(relogio); return null; });
+  }
+  // Põe o trânsito de agora nas opções de rota (só "Sair agora"; para horário marcado, vale a estimativa normal)
+  function comTransito(lista, m, preferencia) {
+    if (!lista || !lista.length || estado.modo !== "agora" || !transitoLiberado() || Date.now() < transitoDescansaAte) return lista;
+    return Promise.all(lista.map(function (res) {
+      return transitoDaRota(res).then(function (t) {
+        if (!t) return;
+        res.transito = t;
+        res.duracao = t.seg;
+        res.chegada = somarMinutos(m, res.duracao / 60);
+      });
+    })).then(function () {
+      // Mais rápida: com o mesmo trecho em restrição, vem primeiro a que chega antes com o trânsito de agora
+      if (preferencia === "fastest" && lista.some(function (r) { return r.transito; })) {
+        lista.sort(function (x, y) {
+          return (Math.round(x.restrito.metros / 50) - Math.round(y.restrito.metros / 50)) || (x.duracao - y.duracao);
+        });
+        lista.forEach(function (r, i) { r.numero = i; });
+      }
+      return lista;
+    }, function () { return lista; });
+  }
+
   function cor(nome) { return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); }
   function escapar(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
   function linkFonte(t) { return t === "rodizio" ? LINK_RODIZIO : PORTARIA; }
@@ -3541,7 +3618,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         // Regra principal: o menor trecho dentro de restrição vem primeiro (sort estável: o resto mantém a ordem)
         return Math.round(x.restrito.metros / 50) - Math.round(y.restrito.metros / 50);
       });
-    });
+    }).then(function (lista) { return comTransito(lista, m, preferencia); });
   }
   // Metros em "rua de bairro" (tipo de via Street, informado pela HeiGIT)
   function metrosDeBairro(f) {
@@ -3584,7 +3661,10 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 
   function exibirResultado(res) {
     var numeros = '<div class="res-numeros"><div><strong>' + km(res.distancia) + '</strong><span>distância</span></div><div><strong>' + tempo(res.duracao) + '</strong><span>tempo estimado</span></div><div><strong>' + hhmm(res.chegada.minutos) + '</strong><span>chegada prevista</span></div></div>' +
-      '<p class="nota" style="margin:0">Veículo: ' + escapar(res.veiculoTexto || "") + '</p>';
+      '<p class="nota" style="margin:0">Veículo: ' + escapar(res.veiculoTexto || "") + '</p>' +
+      (res.transito ? '<p class="nota" style="margin:0">🚦 ' + (res.transito.atraso >= 60
+        ? "Trânsito agora: +" + tempo(res.transito.atraso) + " no caminho (já somado no tempo e na chegada)."
+        : "Trânsito livre no caminho agora.") + " Trânsito ao vivo de assinante.</p>" : "");
     // Faixas e corredores de ônibus no caminho (só informação; a rota não muda)
     if (!res.onibus) res.onibus = onibusNaRota(res.coords, res.momento);
     var oni = res.onibus;
@@ -3772,7 +3852,21 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   }
   document.addEventListener("visibilitychange", function () {
     if (nav.ativo && document.visibilityState === "visible") pedirTelaLigada();
+    avisoNavegando();
   });
+  // Saiu do app no meio da viagem: fica um aviso fixo "navegando" (tocar volta para o mapa). Volta ou encerra: some.
+  function avisoNavegando() {
+    if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      if (nav.ativo && document.hidden && "Notification" in window && Notification.permission === "granted") {
+        reg.showNotification("🚛 Rota Liberada navegando", { body: "A rota continua. Toque aqui para voltar ao mapa.", icon: "icones/logo-192.png", badge: "icones/logo-192.png",
+          tag: "rota-navegando", requireInteraction: true, silent: true, renotify: false });
+      } else if (reg.getNotifications) {
+        reg.getNotifications({ tag: "rota-navegando" }).then(function (l) { l.forEach(function (n) { n.close(); }); });
+      }
+    }).catch(function () {});
+  }
 
   /* ===== Avisos da navegação: no máximo UM na tela =====
      Cada fonte (alerta geral, área proibida, faixa de ônibus, saída da zona) diz o que quer mostrar;
@@ -4554,12 +4648,14 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     ligarBussola();
     iniciarAnimacao();
     pedirTelaLigada();
+    if ("Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (e) {} }   // para o aviso "navegando" quando sair do app
     falar("Navegação iniciada. Não mexa no celular dirigindo e respeite sempre a sinalização.");
     nav.watch = navigator.geolocation.watchPosition(aoReceberPosicao, aoFalharPosicao, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   }
 
   function encerrarNavegacao(automatico) {
     automatico = automatico === true;   // pelo botão, chega aqui o clique (não é automático)
+    setTimeout(avisoNavegando, 0);   // tira o aviso "navegando" (roda depois que a navegação já foi marcada como encerrada)
     pararContagem(); nav.pertoParadoDesde = null; nav.paradoPertoDesde = null;
     // Onde o caminhão realmente parou (vai junto nos relatos e no "Ajustar ponto de chegada")
     if (!nav.paradaReal && nav.ultimaPos) nav.paradaReal = { lat: nav.ultimaPos.lat, lon: nav.ultimaPos.lon, em: Date.now() };
