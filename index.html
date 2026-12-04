@@ -3738,7 +3738,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var rodape = '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
     // Lista de opções (quando há mais de uma rota que respeita as restrições)
     var ops = estado.opcoes || [];
-    if (ops.length <= 1 && !nav.ativo) numeros += '<p class="nota" style="margin:0">⛽ Consumo estimado: ~' + litrosTxt(litrosEstimados(res)) + ' de ' + nomeCombustivel() + '</p>';
+    if (ops.length <= 1 && !nav.ativo) numeros += '<p class="nota" style="margin:0">⛽ Gasto estimado na viagem: ~' + litrosTxt(litrosEstimados(res)) + ' de ' + nomeCombustivel() + '</p>';
     if (ops.length > 1 && !nav.ativo) {
       var mesmo = Math.abs(ops[0].distancia - ops[1].distancia) < Math.max(80, ops[0].distancia * 0.01);
       var litros = ops.map(litrosEstimados), lMin = Math.min.apply(null, litros), lMax = Math.max.apply(null, litros);
@@ -3747,7 +3747,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         var nome = o.preferencia === "shortest" ? "📏 Mais curta" : o.preferencia === "apps" ? "🗺️ Igual aos apps" : "⚡ Mais rápida";
         return '<button type="button" class="opcao-rota tipo-rota" data-i="' + i + '" aria-pressed="' + (o === res ? "true" : "false") + '">' +
           '<span class="tipo-nome"><span class="cor-rota" style="background:' + CORES_OPCOES[i] + '"></span>' + nome + '</span>' +
-          '<span class="op-tempo">' + tempo(o.duracao) + '</span><span class="op-km">' + km(o.distancia) + ' · ⛽ ~' + litrosTxt(litros[i]) + '</span>' +
+          '<span class="op-tempo">' + tempo(o.duracao) + '</span><span class="op-km">' + km(o.distancia) + ' · ⛽ gasta ~' + litrosTxt(litros[i]) + ' de ' + nomeCombustivel() + '</span>' +
           (i === iEco && !mesmo ? '<span class="selo-eco">💰 Mais econômica</span>' : "") +
           (o.restrito && o.restrito.metros > 0 ? '<span class="op-restr">⚠️ ' + km(o.restrito.metros) + ' em área restrita</span>' : "") + '</button>';
       }).join("") + '</div><p class="nota" style="margin:0">' +
@@ -5040,7 +5040,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
      - Cada celular ganha um código sorteado (não diz quem é) para contar quantos usam o app.
      - Nome e WhatsApp: só de quem preencher e aceitar. Pede UMA vez; quem pular vê de novo em 7 dias.
      - Novidades: aparece só a mais recente, uma vez, e nunca durante a navegação. */
-  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v76";
+  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v77";
   var CHAVE_CAD = "rotaCaminhaoSP.cadastro", CHAVE_PULOU = "rotaCaminhaoSP.cadastroPulado", CHAVE_VISTAS = "rotaCaminhaoSP.novidadesVistas";
   var aparelhoId = (function () {
     var id = ler("rotaCaminhaoSP.aparelho") || "";
@@ -7296,8 +7296,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="estacoes-sp.js?v=76"></script>
-<script src="lugares.js?v=76"></script>
+<script src="estacoes-sp.js?v=77"></script>
+<script src="lugares.js?v=77"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
