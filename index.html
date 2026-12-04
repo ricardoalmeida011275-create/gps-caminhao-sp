@@ -1810,8 +1810,11 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     pane: "transito", maxZoom: 19, maxNativeZoom: 18, opacity: 0.85, attribution: "Trânsito © TomTom"
   });
   var transitoRedesenhadoEm = 0;
+  // Decisão do Ricardo (04/12/2026): o mapa colorido de trânsito carrega a vista. Fica DESLIGADO.
+  // O trânsito ao vivo continua no cálculo e no tempo da rota, e só os trechos parados da PRÓPRIA rota aparecem em vermelho.
+  var MOSTRAR_TRANSITO_NO_MAPA = false;
   function ligarCamadaTransito() {
-    var pode = transitoLiberado() && Date.now() >= transitoDescansaAte;
+    var pode = MOSTRAR_TRANSITO_NO_MAPA && transitoLiberado() && Date.now() >= transitoDescansaAte;
     if (pode && !mapa.hasLayer(camadaTransito)) { camadaTransito.addTo(mapa); transitoRedesenhadoEm = Date.now(); }
     else if (!pode && mapa.hasLayer(camadaTransito)) mapa.removeLayer(camadaTransito);
     else if (pode && Date.now() - transitoRedesenhadoEm > 5 * 60000) { camadaTransito.redraw(); transitoRedesenhadoEm = Date.now(); }   // trânsito novo a cada 5 min
@@ -1832,7 +1835,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (!c || c.length < 2) return Promise.resolve(null);
     var pts = pontosParaTomTom(c), a = pts[0], b = pts[pts.length - 1];
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + a.latitude + "," + a.longitude + ":" + b.latitude + "," + b.longitude +
-      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true" + (estado.veiculo === "carro" ? "&travelMode=car" : "&travelMode=truck&vehicleCommercial=true") + "&routeRepresentation=summaryOnly&computeTravelTimeFor=all";
+      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true" + (estado.veiculo === "carro" ? "&travelMode=car" : "&travelMode=truck&vehicleCommercial=true") + "&routeRepresentation=polyline&sectionType=traffic&computeTravelTimeFor=all";
     var controle = window.AbortController ? new AbortController() : null;
     var relogio = controle ? setTimeout(function () { controle.abort(); }, 7000) : null;
     return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ supportingPoints: pts }), signal: controle ? controle.signal : undefined })
@@ -1840,11 +1843,53 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         clearTimeout(relogio);
         if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 10 * 60000; return null; }
         return r.json().then(function (j) {
-          var s = j && j.routes && j.routes[0] && j.routes[0].summary;
-          return s && s.travelTimeInSeconds ? { seg: s.travelTimeInSeconds, atraso: s.trafficDelayInSeconds || 0, em: Date.now() } : null;
+          var rt = j && j.routes && j.routes[0], s = rt && rt.summary;
+          if (!s || !s.travelTimeInSeconds) return null;
+          // Trechos PARADOS da própria rota (atraso grande ou via fechada) para pintar de vermelho
+          var trechos = [];
+          try {
+            var todos = [];
+            (rt.legs || []).forEach(function (lg) { (lg.points || []).forEach(function (p) { todos.push([p.latitude, p.longitude]); }); });
+            (rt.sections || []).forEach(function (sc) {
+              if (sc.sectionType === "TRAFFIC" && sc.magnitudeOfDelay >= 3 && sc.endPointIndex > sc.startPointIndex) {
+                var t = todos.slice(sc.startPointIndex, sc.endPointIndex + 1);
+                if (t.length > 1) trechos.push(t);
+              }
+            });
+          } catch (e) { trechos = []; }
+          return { seg: s.travelTimeInSeconds, atraso: s.trafficDelayInSeconds || 0, em: Date.now(), trechos: trechos };
         });
       }, function () { clearTimeout(relogio); return null; });
   }
+  // Vermelho discreto só nos trechos parados da rota escolhida (o resto do mapa fica sem cores de trânsito)
+  var camadaLentidao = null, lentidaoDe = null, lentidaoBuscadaEm = 0;
+  function desenharLentidao() {
+    var r = estado.rota, t = r && r.transito, chave = t && t.trechos ? t : null;
+    if (chave === lentidaoDe && (!camadaLentidao || mapa.hasLayer(camadaLentidao))) {
+      if (camadaLentidao) camadaLentidao.eachLayer(function (l) { l.bringToFront(); });
+      return;
+    }
+    if (camadaLentidao) { mapa.removeLayer(camadaLentidao); camadaLentidao = null; }
+    lentidaoDe = chave;
+    if (!chave || !chave.trechos.length) return;
+    camadaLentidao = L.layerGroup(chave.trechos.map(function (t) {
+      return L.polyline(t, { color: "#d50000", weight: 6, opacity: 1, interactive: false });
+    })).addTo(mapa);
+  }
+  setInterval(function () {
+    try {
+      if (!estado.rota) { if (camadaLentidao) { mapa.removeLayer(camadaLentidao); camadaLentidao = null; lentidaoDe = null; } return; }
+      // Navegando: confere o trânsito da rota a cada 5 minutos
+      if (typeof nav !== "undefined" && nav.ativo && estado.modo === "agora" && transitoLiberado() && Date.now() >= transitoDescansaAte &&
+          Date.now() - Math.max(lentidaoBuscadaEm, (estado.rota.transito && estado.rota.transito.em) || 0) > 5 * 60000) {
+        var rotaAgora = estado.rota; lentidaoBuscadaEm = Date.now();
+        transitoDaRota(rotaAgora).then(function (t) {
+          if (t && estado.rota === rotaAgora) { if (rotaAgora.transito) { rotaAgora.transito.trechos = t.trechos; rotaAgora.transito = Object.assign({}, rotaAgora.transito); } else rotaAgora.transito = t; }
+        });
+      }
+      desenharLentidao();
+    } catch (e) {}
+  }, 3000);
   // Carro: caminho que a TomTom faz com o trânsito de agora (parecido com Waze/Google). Devolve os pontos [lon, lat].
   function tomtomCarro(A, B) {
     if (Date.now() < transitoDescansaAte) return Promise.resolve(null);
@@ -5040,7 +5085,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
      - Cada celular ganha um código sorteado (não diz quem é) para contar quantos usam o app.
      - Nome e WhatsApp: só de quem preencher e aceitar. Pede UMA vez; quem pular vê de novo em 7 dias.
      - Novidades: aparece só a mais recente, uma vez, e nunca durante a navegação. */
-  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v77";
+  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v78";
   var CHAVE_CAD = "rotaCaminhaoSP.cadastro", CHAVE_PULOU = "rotaCaminhaoSP.cadastroPulado", CHAVE_VISTAS = "rotaCaminhaoSP.novidadesVistas";
   var aparelhoId = (function () {
     var id = ler("rotaCaminhaoSP.aparelho") || "";
@@ -7296,8 +7341,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="estacoes-sp.js?v=77"></script>
-<script src="lugares.js?v=77"></script>
+<script src="estacoes-sp.js?v=78"></script>
+<script src="lugares.js?v=78"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
