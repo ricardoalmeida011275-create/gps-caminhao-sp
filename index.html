@@ -1865,7 +1865,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       });
     }, function () { clearTimeout(relogio); return null; });
   }
-  // Escolhe de 3 a 10 pontos espalhados pelo caminho (sem as pontas) para a nossa rota passar por eles
+  // Escolhe de 3 a 10 pontos espalhados pelo caminho (sem as pontas) para a nossa rota passar por eles.
+  // Cada ponto: { p: [lon, lat], m: metros desde a saída no caminho da TomTom }; a lista guarda .total (metros)
   function amostrarVia(pts) {
     var acum = [0];
     for (var i = 1; i < pts.length; i++) {
@@ -1878,8 +1879,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     for (var k = 1; k <= n; k++) {
       var alvo = total * k / (n + 1);
       while (j < acum.length - 1 && acum[j] < alvo) j++;
-      out.push(pts[j]);
+      out.push({ p: pts[j], m: acum[j] });
     }
+    out.total = total;
     return out;
   }
   // Põe o trânsito de agora nas opções de rota (só "Sair agora"; para horário marcado, vale a estimativa normal)
@@ -3339,7 +3341,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       coordinates: [[orig.lon, orig.lat]].concat(via || []).concat([[dest.lon, dest.lat]]),
       preference: preferencia === "shortest" ? "shortest" : "fastest",
       extra_info: ["waytype"],   // tipo de via, para preferir a opção com menos rua de bairro
-      instructions: true, language: "pt", units: "m", radiuses: [800].concat((via || []).map(function () { return 200; })).concat([800]),
+      instructions: true, language: "pt", units: "m", radiuses: [800].concat((via || []).map(function () { return 100; })).concat([800]),
       options: ehCarro ? {} : { vehicle_type: "hgv" }
     };
     // Rota "Igual aos apps": passa pelos pontos do caminho que o trânsito de agora indica, sem dar meia-volta neles
@@ -3834,8 +3836,30 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       ? tomtomCarro(estado.A, estado.B).then(function (pts) {
           var via = pts ? amostrarVia(pts) : [];
           if (!via.length) return null;
-          return calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "fastest", viaPontos: via, prazoSeg: 15 })
-            .then(function (l) { var r = l[0]; if (r) r.preferencia = "apps"; return r || null; });
+          var total = via.total;
+          function tracar(v) {
+            return calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "fastest", viaPontos: v.map(function (x) { return x.p; }), prazoSeg: 15 })
+              .then(function (l) { return l[0] || null; });
+          }
+          // Trecho que ficou bem mais longo que o da TomTom (o nosso mapa não deixa passar por ali): tira esses pontos e traça de novo
+          function pontosRuins(r, v) {
+            var segs = (r.f.properties && r.f.properties.segments) || [], marcas = [0].concat(v.map(function (x) { return x.m; })).concat([total]), ruim = {};
+            if (segs.length !== v.length + 1) return ruim;
+            segs.forEach(function (sg, i) {
+              if (sg.distance > (marcas[i + 1] - marcas[i]) * 1.25 + 300) { if (i > 0) ruim[i - 1] = 1; if (i < v.length) ruim[i] = 1; }
+            });
+            return ruim;
+          }
+          return tracar(via).then(function (r) {
+            if (!r) return null;
+            var ruim = pontosRuins(r, via), resto = via.filter(function (x, i) { return !ruim[i]; });
+            return (resto.length < via.length && resto.length) ? tracar(resto).then(function (r2) { return r2 || r; }) : r;
+          }).then(function (r) {
+            // Só mostra se ficou parecida com o caminho dos apps (nada de volta a mais)
+            if (!r || r.distancia > total * 1.12 + 400) return null;
+            r.preferencia = "apps";
+            return r;
+          });
         }).catch(function () { return null; })
       : Promise.resolve(null);
     Promise.all([pRapida, pCurta, pApps]).then(function (r) {
@@ -5016,7 +5040,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
      - Cada celular ganha um código sorteado (não diz quem é) para contar quantos usam o app.
      - Nome e WhatsApp: só de quem preencher e aceitar. Pede UMA vez; quem pular vê de novo em 7 dias.
      - Novidades: aparece só a mais recente, uma vez, e nunca durante a navegação. */
-  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v75";
+  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v76";
   var CHAVE_CAD = "rotaCaminhaoSP.cadastro", CHAVE_PULOU = "rotaCaminhaoSP.cadastroPulado", CHAVE_VISTAS = "rotaCaminhaoSP.novidadesVistas";
   var aparelhoId = (function () {
     var id = ler("rotaCaminhaoSP.aparelho") || "";
@@ -7272,8 +7296,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="estacoes-sp.js?v=75"></script>
-<script src="lugares.js?v=75"></script>
+<script src="estacoes-sp.js?v=76"></script>
+<script src="lugares.js?v=76"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
