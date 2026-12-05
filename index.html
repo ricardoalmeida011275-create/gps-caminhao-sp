@@ -262,13 +262,22 @@ body.navegando .btn-centro { left: max(12px, env(safe-area-inset-left, 0px)); ri
 .chegou-botoes { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .btn-sim-cheguei { display: block; width: 100%; min-height: 76px; border: 3px solid #fff; border-radius: 16px; cursor: pointer; background: #1f7a3d; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 26px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 .btn-cheguei {
-  /* No meio da tela (antes ficava embaixo à esquerda, escondido atrás do velocímetro) */
-  position: absolute; z-index: 1001; left: 50%; top: 42%; transform: translate(-50%, -50%);
-  min-width: 170px; min-height: 96px; border: 4px solid #fff; border-radius: 20px; padding: 10px 22px; cursor: pointer;
-  background: #1f7a3d; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 24px; line-height: 1.15; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+  position: absolute; z-index: 1000; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  width: 66px; height: 66px; border: 3px solid #fff; border-radius: 50%; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #1f7a3d; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 11px; line-height: 1.1; box-shadow: 0 4px 14px rgba(0,0,0,.35);
 }
+.btn-cheguei:active { transform: translateX(-50%) scale(.93); }
 .btn-cheguei[hidden] { display: none; }
-.btn-cheguei span { display: block; font-size: 34px; }
+.btn-cheguei span { display: block; font-size: 24px; line-height: 1; }
+/* "Chegou ao destino?" compacto embaixo, sem tapar o mapa */
+#chegouPergunta { background: transparent; pointer-events: none; align-items: flex-end; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+#chegouPergunta .chegada-caixa { pointer-events: auto; max-width: 280px; padding: 12px 14px; border-radius: 18px; }
+#chegouPergunta .chegada-titulo { font-size: 20px; margin: 0 0 2px; }
+#chegouPergunta .chegada-texto { font-size: 14px; margin: 0 0 8px; }
+#chegouPergunta .chegou-botoes { flex-direction: row; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; }
+#chegouPergunta .btn-sim-cheguei { width: 66px; height: 66px; min-height: 0; padding: 0; border-radius: 50%; font-size: 13px; line-height: 1.1; flex: none; }
+#chegouPergunta .btn-ainda-nao { width: auto; min-height: 46px; padding: 0 16px; font-size: 16px; border-radius: 23px; }
 .viagem-concluida {
   position: fixed; z-index: 3400; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: calc(100% - 32px);
   background: #1f7a3d; color: #fff; border-radius: 18px; padding: 18px 26px; font-family: var(--f-titulo); font-weight: 700; font-size: 26px;
@@ -1187,7 +1196,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       <p class="chegada-titulo" id="chegouTitulo">Chegou ao destino?</p>
       <p class="chegada-texto" id="chegouTexto">Você está parado perto do destino.</p>
       <div class="chegou-botoes">
-        <button type="button" class="btn-sim-cheguei" id="btnSimCheguei">Sim, cheguei</button>
+        <button type="button" class="btn-sim-cheguei" id="btnSimCheguei" aria-label="Sim, cheguei">✓<br>Cheguei</button>
         <button type="button" class="btn-ainda-nao" id="btnChegouNao">Ainda não</button>
       </div>
     </div>
@@ -1346,7 +1355,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
           </div>
           <label class="check" id="linhaPerigosa"><input type="checkbox" id="vPerigosa"> Leva carga perigosa</label>
           <label class="check" id="linhaAetc"><input type="checkbox" id="vAetc"> Tenho autorização da CET para VUC (cadastro/AETC)</label>
-          <p class="nota" style="margin:0">Ao escolher o tipo, aparecem medidas típicas. Corrija com os dados do seu caminhão (documento e carga). A altura é a do caminhão carregado.</p>
+          <button type="button" class="btn-pequeno" id="btnPadraoVeiculo">↩️ Voltar ao padrão</button>
+          <p class="nota" style="margin:0">Ao escolher o tipo, aparecem medidas típicas. Corrija com os dados do seu caminhão (documento e carga). A altura é a do caminhão carregado. As medidas que você acertar ficam salvas para esse tipo; "Voltar ao padrão" volta às medidas típicas.</p>
           <p class="nota veiculo-aviso" id="formAviso" hidden></p>
           <div class="linha-campos">
             <button type="submit" class="btn-pequeno btn-salvar">Confirmar</button>
@@ -1404,7 +1414,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
           <li>Faixas e corredores de ônibus: <a href="https://geosampa.prefeitura.sp.gov.br" target="_blank" rel="noopener">GeoSampa</a> (faixas da CET/Prefeitura e corredores da SPTrans, baixados em 17/11/2026). Regra: Código de Trânsito, art. 184.</li>
           <li>Zonas residenciais (ZER): <a href="https://geosampa.prefeitura.sp.gov.br" target="_blank" rel="noopener">GeoSampa</a>, zoneamento da Lei 18.081/2024 (baixado em 17/11/2026). Regra da ZERC: <a href="https://www.cetsp.com.br/consultas/caminhoes/locais-com-restricao-ao-caminhao/zona-especial-de-restricao-de-circulacao-zerc.aspx" target="_blank" rel="noopener">CET</a>, Decreto 56.920/16 e Portaria 137/18, art. 3º.</li>
           <li>Rodízio por placa: <a href="https://www.cetsp.com.br/consultas/rodizio-municipal.aspx" target="_blank" rel="noopener">CET, Rodízio Municipal</a>; liberação do VUC cadastrado: <a href="https://www.cetsp.com.br/media/808826/Portaria-DSV-G-09_19-cadastro-Rodizio.pdf" target="_blank" rel="noopener">Portaria DSV.G 09/19</a>.</li>
-          <li>Cálculo da rota: <a href="https://openrouteservice.org" target="_blank" rel="noopener">OpenRouteService</a> (HeiGIT), com mapas do OpenStreetMap.</li>
+          <li>Cálculo da rota: <a href="https://www.tomtom.com" target="_blank" rel="noopener">TomTom</a> (rota de caminhão e ordem das entregas) e <a href="https://openrouteservice.org" target="_blank" rel="noopener">OpenRouteService</a> (HeiGIT), com mapas do OpenStreetMap.</li>
           <li>Busca de endereços: TomTom; reservas: OpenRouteService e OpenStreetMap (Nominatim); CEP: <a href="https://viacep.com.br" target="_blank" rel="noopener">ViaCEP</a>.</li>
           <li>Mapa de fundo: © colaboradores do OpenStreetMap.</li>
         </ol>
@@ -1780,12 +1790,14 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     zoomControl: true, preferCanvas: true, zoomSnap: 0.25,
     rotate: true, bearing: 0, touchRotate: false, shiftKeyRotate: false, rotateControl: false
   }).setView([-23.56, -46.64], 12);
-  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros }; }; } // só para testes no computador
+  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia }; }; } // só para testes no computador
   mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua (é obrigatório)
   var camadaOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>'
   }).addTo(mapa);
+  // Crédito da TomTom (rota de caminhão, busca de endereços e trânsito vêm dela)
+  mapa.attributionControl.addAttribution('Rotas e busca © <a href="https://www.tomtom.com" target="_blank" rel="noopener">TomTom</a>');
 
   /* ===== Trânsito ao vivo (TomTom) — só para ASSINANTES e PARCEIROS =====
      - Camada de trânsito no mapa (verde = livre, laranja = lento, vermelho = parado).
@@ -1794,6 +1806,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
      Plano grátis da TomTom: 2.500 pedidos de rota por dia (a camada do mapa tem cota própria).
      Se a cota acabar, o app segue sem trânsito, sozinho. */
   var TOMTOM_TRANSITO = "ncM7RNS5JAM47HC6BDVSam2arpEqRKb0";
+  // Só no computador de testes (localhost): a chave do app é travada no site do app, então o teste usa outra,
+  // guardada no próprio navegador do computador (nunca vai para o código publicado).
+  if (location.hostname === "localhost") { try { TOMTOM_TRANSITO = localStorage.getItem("rotaCaminhaoSP.chaveTesteTomTom") || TOMTOM_TRANSITO; } catch (e) {} }
   var transitoDescansaAte = 0;
   function transitoLiberado() {
     var c = window.RotaConta && window.RotaConta.situacao ? window.RotaConta.situacao() : null;
@@ -1910,6 +1925,229 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       });
     }, function () { clearTimeout(relogio); return null; });
   }
+  /* ===== Rota de CAMINHÃO da TomTom (05/12/2026, troca aprovada pelo Ricardo) =====
+     A TomTom calcula o caminho de caminhão com os dados dela (altura, largura, comprimento, peso, peso por eixo,
+     eixos e carga perigosa) e com o trânsito. O app refaz esse caminho no nosso serviço de rotas, por pontos de
+     passagem, e confere contra TODAS as restrições de SP (CET, ZMRC, ZER, horários), como sempre.
+     Ela só fica em 1º lugar se passar pelas restrições tão bem quanto a rota de antes.
+     Se a TomTom falhar ou a cota do dia acabar, fica a rota de antes, sem o motorista perceber.
+     Plano grátis da TomTom: 2.500 pedidos por dia para todos os motoristas juntos. Por isso as respostas ficam guardadas. */
+  var guardaTomTom = {};
+  function lembrar(chave, validadeMs, criar) {
+    var x = guardaTomTom[chave];
+    if (x && Date.now() - x.em < validadeMs) return x.p;
+    var p = criar().then(function (v) { if (!v) delete guardaTomTom[chave]; return v; }, function () { delete guardaTomTom[chave]; return null; });
+    guardaTomTom[chave] = { em: Date.now(), p: p };
+    var ks = Object.keys(guardaTomTom);
+    if (ks.length > 40) delete guardaTomTom[ks[0]];
+    return p;
+  }
+  // Pedido à TomTom com prazo; cota acabou ou chave recusada: fica 30 min sem pedir (o app usa o jeito de antes)
+  function pedirTomTom(url, init, ms) {
+    if (Date.now() < transitoDescansaAte) return Promise.resolve(null);
+    var controle = window.AbortController ? new AbortController() : null;
+    var relogio = controle ? setTimeout(function () { controle.abort(); }, ms || 8000) : null;
+    init = Object.assign({}, init || {}, { signal: controle ? controle.signal : undefined });
+    return fetch(url, init).then(function (r) {
+      clearTimeout(relogio);
+      if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 30 * 60000; return null; }
+      return r.json();
+    }, function () { clearTimeout(relogio); return null; });
+  }
+  // Medidas do caminhão no formato da TomTom (metros e quilos)
+  function medidasTomTom(c) {
+    var p = {};
+    if (!c || c.tipo === "carro") return p;
+    if (c.altura) p.vehicleHeight = c.altura;
+    if (c.largura) p.vehicleWidth = c.largura;
+    if (c.comprimento) p.vehicleLength = c.comprimento;
+    if (c.peso) p.vehicleWeight = Math.round(c.peso * 1000);
+    if (c.eixoPeso) p.vehicleAxleWeight = Math.round(c.eixoPeso * 1000);
+    if (c.eixos) p.vehicleNumberOfAxles = Math.round(c.eixos);
+    return p;
+  }
+  function tomtomCaminhao(A, B, retangulos) {
+    var q = new URLSearchParams(Object.assign({ key: TOMTOM_TRANSITO, travelMode: "truck", vehicleCommercial: "true", routeType: "fastest",
+      traffic: estado.modo === "agora" ? "true" : "false", sectionType: "traffic" }, medidasTomTom(estado.caminhao)));
+    if (estado.caminhao && estado.caminhao.perigosa) q.append("vehicleLoadType", "otherHazmatGeneral");
+    if (estado.modo === "agora") q.set("departAt", "now");
+    if (opRota.pedagio) q.append("avoid", "tollRoads");
+    if (opRota.balsa) q.append("avoid", "ferries");
+    var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
+    // Áreas e avenidas proibidas agora: a TomTom desvia delas (até 10 retângulos por pedido)
+    var corpo = retangulos && retangulos.length ? JSON.stringify({ avoidAreas: { rectangles: retangulos.slice(0, 10).map(function (b) {
+      return { southWestCorner: { latitude: +b[1].toFixed(5), longitude: +b[0].toFixed(5) }, northEastCorner: { latitude: +b[3].toFixed(5), longitude: +b[2].toFixed(5) } };
+    }) } }) : null;
+    // Mesmo pedido nos últimos 10 minutos (ex.: "Traçar rota" de novo): usa a resposta guardada
+    return lembrar(url + (corpo || ""), 10 * 60000, function () {
+      return pedirTomTom(url, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo } : {}, 8000).then(function (j) {
+        var rt = j && j.routes && j.routes[0], pts = [], todos = [];
+        if (!rt) return null;
+        (rt.legs || []).forEach(function (l) { (l.points || []).forEach(function (p) { pts.push([p.longitude, p.latitude]); todos.push([p.latitude, p.longitude]); }); });
+        if (pts.length < 2) return null;
+        var trechos = [];
+        (rt.sections || []).forEach(function (sc) {
+          if (sc.sectionType === "TRAFFIC" && sc.magnitudeOfDelay >= 3 && sc.endPointIndex > sc.startPointIndex) {
+            var t = todos.slice(sc.startPointIndex, sc.endPointIndex + 1);
+            if (t.length > 1) trechos.push(t);
+          }
+        });
+        var s = rt.summary || {};
+        return { pts: pts, metros: s.lengthInMeters || 0, seg: s.travelTimeInSeconds || 0, atraso: s.trafficDelayInSeconds || 0, trechos: trechos };
+      });
+    });
+  }
+  // Rota final: caminho da TomTom refeito no nosso serviço (com as restrições). Devolve a rota ou null.
+  // Retângulos para a TomTom desviar do que o caminho dela pegou de proibido (área em faixas; avenida pelo trecho usado)
+  function retangulosDosProblemas(problemas, orig, dest, ja) {
+    // Retângulo que encosta na saída ou no destino: corta em volta do ponto (a TomTom não sai/chega dentro de área evitada)
+    var F = 0.004, l = [];
+    function semPontas(b) {
+      var partes = [b];
+      [orig, dest].forEach(function (p) {
+        var nov = [];
+        partes.forEach(function (q) {
+          if (!(p.lon > q[0] - F && p.lon < q[2] + F && p.lat > q[1] - F && p.lat < q[3] + F)) { nov.push(q); return; }
+          if (p.lon - F - q[0] > 0.002) nov.push([q[0], q[1], p.lon - F, q[3]]);
+          if (q[2] - (p.lon + F) > 0.002) nov.push([p.lon + F, q[1], q[2], q[3]]);
+        });
+        partes = nov;
+      });
+      return partes;
+    }
+    problemas.forEach(function (pb) {
+      if (pb.area && areas[pb.tipo] && !dentroDe(pb.tipo, orig.lon, orig.lat) && !dentroDe(pb.tipo, dest.lon, dest.lat)) {
+        if (ja.some(function (x) { return x.tipo === pb.tipo; })) return;
+        areas[pb.tipo].forEach(function (pol) {
+          var b = turf.bbox(pol), FAIXAS = 4, alt = (b[3] - b[1]) / FAIXAS;
+          for (var i = 0; i < FAIXAS; i++) {
+            try {
+              var c = turf.bboxClip(pol, [b[0], b[1] + alt * i, b[2], b[1] + alt * (i + 1)]), bb = turf.bbox(c);
+              if (isFinite(bb[0])) semPontas(bb).forEach(function (x) { l.push({ tipo: pb.tipo, b: x }); });
+            } catch (e) {}
+          }
+        });
+      } else if (pb.pontos && pb.pontos.length > 1) {
+        var bb = turf.bbox(turf.lineString(pb.pontos)), f = 0.0003;
+        bb = [bb[0] - f, bb[1] - f, bb[2] + f, bb[3] + f];
+        semPontas(bb).forEach(function (x) { l.push({ tipo: pb.tipo, b: x }); });
+      }
+    });
+    return ja.concat(l).slice(0, 10);
+  }
+  function rotaPelaTomTom(orig, dest, m, extra) {
+    if (estado.veiculo === "carro") return Promise.resolve(null);
+    // 1º pedido sem desvio; se o caminho dela pegar área/avenida proibida agora, até 2 pedidos a mais desviando delas
+    var desviar = [];
+    function pedir(volta) {
+      return tomtomCaminhao(orig, dest, desviar.map(function (x) { return x.b; })).then(function (tt) {
+        if (!tt || volta >= 2) return tt;
+        var ign = { rodizio: dentroDe("rodizio", orig.lon, orig.lat) || dentroDe("rodizio", dest.lon, dest.lat), zmrc: dentroDe("zmrc", orig.lon, orig.lat) || dentroDe("zmrc", dest.lon, dest.lat) };
+        var pbs = conferir(tt.pts, m, ign).filter(function (pb) { return pb.tipo !== "zerc"; });
+        if (!pbs.length) return tt;
+        var novo = retangulosDosProblemas(pbs, orig, dest, desviar);
+        if (novo.length === desviar.length) return tt;
+        desviar = novo;
+        return pedir(volta + 1).then(function (t2) { return t2 || tt; });
+      });
+    }
+    return pedir(0).then(function (tt) {
+      var via = tt ? amostrarVia(tt.pts) : [];
+      if (!via.length) return null;   // sem resposta, ou viagem curta (menos de 1,5 km): fica a rota de antes
+      var total = via.total;
+      function tracar(v) {
+        return calcularRota(orig, dest, m, null, Object.assign({ alternativas: false, preferencia: "fastest", prazoSeg: 15, semTransito: true }, extra || {},
+          { viaPontos: v.map(function (x) { return x.p; }) })).then(function (l) { return l[0] || null; }, function () {
+          // Ponto de passagem sem rua no nosso mapa: tenta com a metade dos pontos (uma vez)
+          if (v.length < 4 || v.metade) return null;
+          var meio = v.filter(function (x, i) { return i % 2 === 1; }); meio.metade = true;
+          return tracar(meio);
+        });
+      }
+      // Trecho que ficou bem mais longo que o da TomTom (o nosso mapa não deixa passar por ali): tira esses pontos e traça de novo
+      function pontosRuins(r, v) {
+        var segs = (r.f.properties && r.f.properties.segments) || [], marcas = [0].concat(v.map(function (x) { return x.m; })).concat([total]), ruim = {};
+        if (segs.length !== v.length + 1) return ruim;
+        segs.forEach(function (sg, i) {
+          if (sg.distance > (marcas[i + 1] - marcas[i]) * 1.25 + 300) { if (i > 0) ruim[i - 1] = 1; if (i < v.length) ruim[i] = 1; }
+        });
+        return ruim;
+      }
+      return tracar(via).then(function (r) {
+        if (!r) return null;
+        var ruim = pontosRuins(r, via), resto = via.filter(function (x, i) { return !ruim[i]; });
+        return (resto.length < via.length && resto.length) ? tracar(resto).then(function (r2) { return r2 || r; }) : r;
+      }).then(function (r) {
+        // Só vale se ficou parecida com o caminho da TomTom (nada de volta a mais)
+        if (!r || r.distancia > total * 1.12 + 400) return null;
+        r.preferencia = "tomtom";
+        // Mesmo caminho da TomTom: aproveita o tempo com trânsito que ela já mandou (não gasta outro pedido)
+        if (estado.modo === "agora" && transitoLiberado() && tt.seg && Math.abs(r.distancia - tt.metros) < Math.max(300, tt.metros * 0.03)) {
+          r.transito = { seg: tt.seg, atraso: tt.atraso, em: Date.now(), trechos: tt.trechos };
+          r.duracao = tt.seg; r.chegada = somarMinutos(m, r.duracao / 60);
+          return r;
+        }
+        return Promise.resolve(comTransito([r], m, "fastest")).then(function () { return r; });
+      });
+    }).catch(function () { return null; });
+  }
+
+  /* ===== Ordem das entregas pela TomTom (otimizador de paradas, troca aprovada pelo Ricardo em 05/12/2026) =====
+     Usa o tempo de viagem de caminhão de verdade (com as medidas do caminhão). No plano grátis da TomTom cabem
+     12 pontos por pedido (saída + 10 entregas + 1 ponto de chegada); com mais entregas, divide em blocos seguidos.
+     Cada trecho continua sendo traçado com todas as restrições de SP. Falhou: o app usa a ordem pela distância no mapa. */
+  function tomtomOrdem(pontos, origem, destino) {
+    var opcoes = Object.assign({ travelMode: "truck", vehicleCommercial: true, traffic: "historical", departAt: "now",
+      outputExtensions: ["travelTimes", "routeLengths"] }, medidasTomTom(estado.caminhao));
+    delete opcoes.vehicleNumberOfAxles;   // o otimizador da TomTom não usa o número de eixos
+    var restr = {};
+    if (origem) restr.originIndex = 0;
+    if (destino) restr.destinationIndex = pontos.length - 1;
+    if (origem || destino) opcoes.waypointConstraints = restr;
+    var corpo = JSON.stringify({ waypoints: pontos.map(function (p) { return { point: { latitude: +p.lat.toFixed(5), longitude: +p.lon.toFixed(5) } }; }), options: opcoes });
+    var chave = "ordem:" + corpo, salvo = null;
+    try { salvo = JSON.parse(ler("rotaCaminhaoSP.ttOrdem") || "{}") || {}; } catch (e) { salvo = {}; }
+    // Mesmas entregas e mesmo caminhão nas últimas 6 horas: usa a ordem guardada
+    if (salvo[chave] && Date.now() - salvo[chave].em < 6 * 3600000) return Promise.resolve(salvo[chave].v);
+    return pedirTomTom("https://api.tomtom.com/routing/waypointoptimization/1?key=" + encodeURIComponent(TOMTOM_TRANSITO),
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo }, 15000).then(function (j) {
+      var ordem = j && j.optimizedOrder;
+      if (!Array.isArray(ordem) || ordem.length !== pontos.length) return null;
+      var soma = { seg: 0, metros: 0 };
+      ((j.summary && j.summary.legSummaries) || []).forEach(function (l) { soma.seg += l.travelTimeInSeconds || 0; soma.metros += l.lengthInMeters || 0; });
+      var v = { ordem: ordem, seg: soma.seg, metros: soma.metros };
+      salvo[chave] = { em: Date.now(), v: v };
+      var ks = Object.keys(salvo); while (ks.length > 10) delete salvo[ks.shift()];
+      gravar("rotaCaminhaoSP.ttOrdem", JSON.stringify(salvo));
+      return v;
+    });
+  }
+  // pend: entregas que faltam, já na ordem pela distância no mapa. Devolve { lista, seg, metros } ou null.
+  function ordemPelaTomTom(inicio, pend, fimPt) {
+    if (estado.veiculo === "carro" || pend.length < 2) return Promise.resolve(null);
+    var BLOCO = 10, blocos = [];
+    for (var i = 0; i < pend.length; i += BLOCO) blocos.push(pend.slice(i, i + BLOCO));
+    var lista = [], seg = 0, metros = 0, atual = inicio;
+    return blocos.reduce(function (cadeia, bloco, b) {
+      return cadeia.then(function (ok) {
+        if (!ok) return false;
+        // Ponto de chegada do bloco: o fim do dia (último bloco) ou a 1ª entrega do bloco seguinte (para emendar)
+        var chegada = b < blocos.length - 1 ? blocos[b + 1][0] : fimPt;
+        var pts = (atual ? [atual] : []).concat(bloco).concat(chegada ? [chegada] : []);
+        return tomtomOrdem(pts, !!atual, !!chegada).then(function (o) {
+          if (!o) return false;
+          var desloc = atual ? 1 : 0;
+          o.ordem.forEach(function (k) { if (k >= desloc && k < desloc + bloco.length) lista.push(bloco[k - desloc]); });
+          seg += o.seg; metros += o.metros;
+          atual = lista[lista.length - 1];
+          return true;
+        });
+      });
+    }, Promise.resolve(true)).then(function (ok) {
+      return ok && lista.length === pend.length ? { lista: lista, seg: seg, metros: metros, blocos: blocos.length } : null;
+    }, function () { return null; });
+  }
+
   // Escolhe de 3 a 10 pontos espalhados pelo caminho (sem as pontas) para a nossa rota passar por eles.
   // Cada ponto: { p: [lon, lat], m: metros desde a saída no caminho da TomTom }; a lista guarda .total (metros)
   function amostrarVia(pts) {
@@ -1933,6 +2171,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   function comTransito(lista, m, preferencia) {
     if (!lista || !lista.length || estado.modo !== "agora" || !transitoLiberado() || Date.now() < transitoDescansaAte) return lista;
     return Promise.all(lista.map(function (res) {
+      if (res.transito && Date.now() - res.transito.em < 5 * 60000) return null;   // já veio com o trânsito (rota de caminhão da TomTom)
       return transitoDaRota(res).then(function (t) {
         if (!t) return;
         res.transito = t;
@@ -2125,11 +2364,23 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       var f = faixas[k];
       if (isNaN(c[k]) || c[k] < f[0] || c[k] > f[1]) return f[2] + " precisa ficar entre " + numBR(f[0]) + " e " + numBR(f[1]) + ".";
     }
+    if (c.tipo === "carro") return "";
+    if (c.eixoPeso > c.peso) return "O peso por eixo não pode ser maior que o peso total. Confira os números (em toneladas).";
+    if (c.peso / Math.round(c.eixos) > 13) return "Peso total alto demais para " + Math.round(c.eixos) + " eixos. Confira o peso (em toneladas) e o número de eixos.";
+    if (c.altura > c.comprimento) return "A altura está maior que o comprimento. Confira as medidas (em metros).";
     return "";
   }
+  // Trocou o tipo: mostra as medidas que o motorista já acertou para esse tipo (ou as típicas)
+  function medidasSalvasDoTipo(tipo) { try { return (JSON.parse(ler("rotaCaminhaoSP.porTipo") || "{}") || {})[tipo] || null; } catch (e) { return null; } }
   vTipo.addEventListener("change", function () {
-    var t = TIPOS[vTipo.value], atual = lerForm();
-    preencherForm(Object.assign({}, t, { tipo: vTipo.value, perigosa: atual.perigosa, aetc: atual.aetc }));
+    var t = medidasSalvasDoTipo(vTipo.value) || TIPOS[vTipo.value], atual = lerForm();
+    preencherForm(Object.assign({}, TIPOS[vTipo.value], t, { tipo: vTipo.value, perigosa: atual.perigosa, aetc: atual.aetc }));
+    document.getElementById("formAviso").hidden = true;
+  });
+  document.getElementById("btnPadraoVeiculo").addEventListener("click", function () {
+    var atual = lerForm(), aviso = document.getElementById("formAviso");
+    preencherForm(Object.assign({}, TIPOS[vTipo.value], { tipo: vTipo.value, perigosa: atual.perigosa, aetc: atual.aetc }));
+    aviso.textContent = "Medidas típicas de " + TIPOS[vTipo.value].nome + ". Toque em Confirmar para salvar."; aviso.hidden = false;
   });
   document.getElementById("btnEditarVeiculo").addEventListener("click", function () {
     var form = document.getElementById("formVeiculo"), abrir = form.hidden;
@@ -2149,6 +2400,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     c.eixos = Math.round(c.eixos);
     estado.caminhao = c;
     gravar("rotaCaminhaoSP.caminhao", JSON.stringify(c));
+    // Guarda também como as medidas deste tipo (voltam quando escolher o tipo de novo)
+    try { var pt = JSON.parse(ler("rotaCaminhaoSP.porTipo") || "{}") || {}; pt[c.tipo] = c; gravar("rotaCaminhaoSP.porTipo", JSON.stringify(pt)); } catch (e) {}
     document.getElementById("formVeiculo").hidden = true;
     document.getElementById("btnEditarVeiculo").setAttribute("aria-expanded", "false");
     mostrarCaminhao();
@@ -3714,7 +3967,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         // Regra principal: o menor trecho dentro de restrição vem primeiro (sort estável: o resto mantém a ordem)
         return Math.round(x.restrito.metros / 50) - Math.round(y.restrito.metros / 50);
       });
-    }).then(function (lista) { return comTransito(lista, m, preferencia); });
+    }).then(function (lista) { return opcoes.semTransito ? lista : comTransito(lista, m, preferencia); });
   }
   // Metros em "rua de bairro" (tipo de via Street, informado pela HeiGIT)
   function metrosDeBairro(f) {
@@ -3780,7 +4033,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var passos = res.passos.map(function (st) { return '<li>' + escapar(st.instruction) + ' <span>' + km(st.distance) + '</span></li>'; });
     var htmlPassos = passos.length ? '<details class="passos"><summary>Passo a passo (' + passos.length + ')</summary><ol>' + passos.join("") + '</ol></details>' : "";
     var botaoNav = '<button class="btn-rota btn-navegar" type="button" id="btnNavegar">Iniciar navegação</button>';
-    var rodape = '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
+    var rodape = res.preferencia === "tomtom"
+      ? '<p class="nota" style="margin:0">Rota de caminhão da TomTom (com as medidas do seu caminhão), conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>'
+      : '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
     // Lista de opções (quando há mais de uma rota que respeita as restrições)
     var ops = estado.opcoes || [];
     if (ops.length <= 1 && !nav.ativo) numeros += '<p class="nota" style="margin:0">⛽ Gasto estimado na viagem: ~' + litrosTxt(litrosEstimados(res)) + ' de ' + nomeCombustivel() + '</p>';
@@ -3789,7 +4044,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       var litros = ops.map(litrosEstimados), lMin = Math.min.apply(null, litros), lMax = Math.max.apply(null, litros);
       var iEco = lMax - lMin >= Math.max(0.3, lMax * 0.04) ? litros.indexOf(lMin) : -1;   // só marca se a economia for de verdade
       numeros = '<div class="tipos-rota" role="group" aria-label="Tipo de rota">' + ops.map(function (o, i) {
-        var nome = o.preferencia === "shortest" ? "📏 Mais curta" : o.preferencia === "apps" ? "🗺️ Igual aos apps" : "⚡ Mais rápida";
+        var nome = o.preferencia === "shortest" ? "📏 Mais curta" : o.preferencia === "apps" ? "🗺️ Igual aos apps" : o.preferencia === "tomtom" ? "🚚 Caminhão (TomTom)" : "⚡ Mais rápida";
         return '<button type="button" class="opcao-rota tipo-rota" data-i="' + i + '" aria-pressed="' + (o === res ? "true" : "false") + '">' +
           '<span class="tipo-nome"><span class="cor-rota" style="background:' + CORES_OPCOES[i] + '"></span>' + nome + '</span>' +
           '<span class="op-tempo">' + tempo(o.duracao) + '</span><span class="op-km">' + km(o.distancia) + ' · ⛽ gasta ~' + litrosTxt(litros[i]) + ' de ' + nomeCombustivel() + '</span>' +
@@ -3799,6 +4054,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         (mesmo ? "" : (estado.veiculo === "carro" ? "Gasolina estimada pela distância e velocidade média de um carro comum (com etanol, gasta uns 30% a mais; só uma referência)" : "Diesel estimado pelo tipo de caminhão, distância e velocidade média (só uma referência)") + (iEco < 0 ? ": " + (ops.length > 2 ? "as opções gastam" : "as duas gastam") + " quase o mesmo. " : ". ")) +
         (mesmo ? "As duas opções dão praticamente o mesmo caminho. " : "A mais curta costuma entrar mais pelos bairros. ") +
         (ops.some(function (o) { return o.preferencia === "apps"; }) ? "\"Igual aos apps\" segue o caminho que o trânsito de agora indica, como Waze e Google Maps. " : "") +
+        (ops.some(function (o) { return o.preferencia === "tomtom"; }) ? "\"Caminhão (TomTom)\" usa as medidas do seu caminhão nos dados da TomTom. " : "") +
         (ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : (ops.length > 2 ? "Todas respeitam" : "As duas respeitam") + " as restrições conhecidas.") +
         ' Toque para escolher.</p>' + numeros;
     }
@@ -3907,20 +4163,25 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
           });
         }).catch(function () { return null; })
       : Promise.resolve(null);
-    Promise.all([pRapida, pCurta, pApps]).then(function (r) {
+    // Caminhão: rota de caminhão da TomTom (1º lugar, se passar nas restrições tão bem quanto as outras)
+    var rotaCompleta = !(window.PLANOS && !window.PLANOS.liberado("rotaCaminhao"));
+    var pTomTom = (estado.veiculo !== "carro" && !sair && rotaCompleta) ? rotaPelaTomTom(estado.A, estado.B, m) : Promise.resolve(null);
+    Promise.all([pRapida, pCurta, pApps, pTomTom]).then(function (r) {
       clearTimeout(aviso10);
-      var rapida = r[0] && !r[0].erro ? r[0] : null, curta = r[1], apps = r[2];
-      if (!rapida && !curta && !apps) throw r[0].erro;
+      var rapida = r[0] && !r[0].erro ? r[0] : null, curta = r[1], apps = r[2], tomtom = r[3];
+      if (!rapida && !curta && !apps && !tomtom) throw r[0].erro;
       // Igual à "Mais rápida" (quase a mesma distância): não repete a opção
       if (apps && rapida && Math.abs(apps.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) apps = null;
-      var lista = [rapida, curta, apps].filter(Boolean);
+      if (tomtom && rapida && Math.abs(tomtom.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) rapida = null;
+      if (tomtom && curta && Math.abs(tomtom.distancia - curta.distancia) < Math.max(150, curta.distancia * 0.02)) curta = null;
+      var lista = [tomtom, rapida, curta, apps].filter(Boolean);
       mostrarMsg("");
       // Regra principal: só fica a opção (ou as opções) com o MENOR trecho em área restrita.
       // Ex.: se a rápida desvia de tudo e a curta não conseguiu, a curta sai da tela.
       var menor = Math.min.apply(null, lista.map(function (o) { return Math.round(o.restrito.metros / 50); }));
       var descartada = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) > menor; });
       lista = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) === menor; });
-      if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
+      if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : descartada[0].preferencia === "tomtom" ? "Caminhão (TomTom)" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
       var ini = 0;
       estado.opcoes = lista; estado.escolhida = ini;
       prepararRota(lista[ini]);
@@ -4396,10 +4657,20 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     // Mesmo caminhão, mesmas restrições; reaproveita os desvios já descobertos para ser mais rápido
     // Direção em que o caminhão vinha andando (últimos 30 s): a rota nova deve seguir em frente, sem retorno
     var rumoInicial = (giro.rumoMovT && Date.now() - giro.rumoMovT < 30000) ? giro.rumoMov : null;
-    calcularRota(orig, estado.B, momentoAtual(), null, {
-      alternativas: false, desviosAnteriores: estado.rota ? estado.rota.desviosTrecho : [], rumoInicial: rumoInicial, prazoSeg: 15,
-      preferencia: estado.rota ? estado.rota.preferencia : "fastest"   // mesmo tipo de rota que o motorista escolheu
-    }).then(function (lista) {
+    var mRec = momentoAtual();
+    function recalcNormal() {
+      return calcularRota(orig, estado.B, mRec, null, {
+        alternativas: false, desviosAnteriores: estado.rota ? estado.rota.desviosTrecho : [], rumoInicial: rumoInicial, prazoSeg: 15,
+        preferencia: estado.rota ? estado.rota.preferencia : "fastest"   // mesmo tipo de rota que o motorista escolheu
+      });
+    }
+    // Rota de caminhão da TomTom: recalcula por ela; se não passar limpa nas restrições (ou a TomTom falhar), do jeito de antes
+    var pedidoRec = (estado.rota && estado.rota.preferencia === "tomtom" && !precisaSair(orig, estado.B, mRec, rumoInicial))
+      ? rotaPelaTomTom(orig, estado.B, mRec, { rumoInicial: rumoInicial, desviosAnteriores: estado.rota.desviosTrecho || [] }).then(function (r) {
+          return (r && !r.problemas.length && !(r.ruins || []).length) ? [r] : recalcNormal();
+        })
+      : recalcNormal();
+    pedidoRec.then(function (lista) {
       var res = lista[0];
       estado.opcoes = [res]; estado.escolhida = 0;
       prepararRota(res);
@@ -4629,7 +4900,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   function metrosEntre(a, b) { var p = xy(a.lon, a.lat), q = xy(b.lon, b.lat); return Math.hypot(p[0] - q[0], p[1] - q[1]); }
   function vigiarPerguntaChegou(d) {
     var p = nav.ultimaPos, perg = document.getElementById("chegouPergunta");
-    document.getElementById("btnCheguei").hidden = !(nav.ativo && d < CHEGOU.botao);
+    document.getElementById("btnCheguei").hidden = !(nav.ativo && d < CHEGOU.botao && perg.hidden);
     // Lugar sem entrada conferida (só achou a rua mais próxima): avisa uma vez ao chegar perto
     var ch = estado.B && estado.B.chegada;
     if (ch && ch.conferir && d < CHEGOU.raio && !nav.avisouEntrada) {
@@ -4653,7 +4924,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var d = nav.distB;
     document.getElementById("chegouTexto").textContent = "Você está parado " + (d > 30 ? "a " + arredondar(d) + " do ponto que o app marcou como destino." : "no destino.");
     document.getElementById("navOpcoes").hidden = true;
-    document.getElementById("chegouPergunta").hidden = false;
+    document.getElementById("chegouPergunta").hidden = false; document.getElementById("btnCheguei").hidden = true;
     falar("Chegou ao destino?", "manobra");
     vibrar([300, 150, 300]);
   }
@@ -5085,7 +5356,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
      - Cada celular ganha um código sorteado (não diz quem é) para contar quantos usam o app.
      - Nome e WhatsApp: só de quem preencher e aceitar. Pede UMA vez; quem pular vê de novo em 7 dias.
      - Novidades: aparece só a mais recente, uma vez, e nunca durante a navegação. */
-  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v78";
+  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v79";
   var CHAVE_CAD = "rotaCaminhaoSP.cadastro", CHAVE_PULOU = "rotaCaminhaoSP.cadastroPulado", CHAVE_VISTAS = "rotaCaminhaoSP.novidadesVistas";
   var aparelhoId = (function () {
     var id = ler("rotaCaminhaoSP.aparelho") || "";
@@ -5792,7 +6063,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     el("btnRotMapa").disabled = !pend;
     el("btnRotComecar").disabled = !pend;
     el("btnRotComecar").textContent = !n ? "Adicione as entregas" : !pend ? "Todas as entregas feitas ✓" : (r.ativo && feitas ? "▶ Continuar: próxima entrega" : "▶ Começar entregas");
-    el("rotNota").textContent = n > 1 ? "A melhor ordem é organizada pela distância no mapa, a partir de onde você está. Cada trecho é traçado respeitando as restrições do caminhão no horário." : "";
+    el("rotNota").textContent = n > 1 ? "A melhor ordem é organizada pela TomTom, com o tempo de viagem de caminhão, a partir de onde você está (sem resposta dela, pela distância no mapa). Cada trecho é traçado respeitando as restrições do caminhão no horário." : "";
     // Atalhos: favoritos e recentes que ainda não estão na lista
     var cx = el("rotRapidos"); cx.innerHTML = "";
     var vistos = [];
@@ -5805,10 +6076,11 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       cx.appendChild(b);
     });
   }
-  // Melhor ordem: vizinho mais próximo + troca de trechos (2-opt), pela distância em linha reta
-  function organizarOrdem() {
+  // Melhor ordem: vizinho mais próximo + troca de trechos (2-opt), pela distância em linha reta (reserva da TomTom)
+  function organizarOrdemLinhaReta() {
     var r = lerRoteiro(), feitas = r.paradas.filter(function (p) { return p.feita; }), pend = r.paradas.filter(function (p) { return !p.feita; });
     if (pend.length < 2) return;
+    var silencioso = organizarOrdemLinhaReta.silencioso; organizarOrdemLinhaReta.silencioso = false;
     var ori = posInicio ? posInicio.getLatLng() : null, inicio = ori ? { lat: ori.lat, lon: ori.lng } : (r.origem || null);
     function d(a, b) { var p = xy(a.lon, a.lat), q = xy(b.lon, b.lat); return Math.hypot(p[0] - q[0], p[1] - q[1]); }
     var fimPt = r.fim === "saida" ? inicio : (r.fim === "outro" ? r.fimPonto : null);
@@ -5836,7 +6108,37 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     r.paradas = feitas.concat(ordem);
     gravarRoteiro(r);
     var ganho = (antes - custo(ordem)) / 1000;
-    avisoRapido(ganho >= 0.5 ? "🔀 Ordem organizada: cerca de " + ganho.toFixed(1).replace(".", ",") + " km a menos (em linha reta)" : "🔀 A ordem já estava boa.");
+    if (!silencioso) avisoRapido(ganho >= 0.5 ? "🔀 Ordem organizada: cerca de " + ganho.toFixed(1).replace(".", ",") + " km a menos (em linha reta)" : "🔀 A ordem já estava boa.");
+  }
+  // Botão "Organizar ordem": primeiro pela TomTom (tempo de caminhão de verdade); se ela falhar, pela distância no mapa
+  var organizando = false;
+  function organizarOrdem() {
+    if (organizando) return;
+    var r0 = lerRoteiro(), pend0 = r0.paradas.filter(function (p) { return !p.feita; });
+    if (pend0.length < 2) return;
+    if (estado.veiculo === "carro" || Date.now() < transitoDescansaAte) { organizarOrdemLinhaReta(); return; }
+    // 1º a ordem pela distância no mapa (base para dividir em blocos de até 10); depois a TomTom acerta com o tempo de caminhão
+    var guardaAntes = JSON.stringify(r0);
+    organizarOrdemLinhaReta.silencioso = true; organizarOrdemLinhaReta();
+    var antesIds = pend0.map(function (p) { return p.id; }).sort().join(",");
+    var r = lerRoteiro(), feitas = r.paradas.filter(function (p) { return p.feita; }), pend = r.paradas.filter(function (p) { return !p.feita; });
+    var ori = posInicio ? posInicio.getLatLng() : null, inicio = ori ? { lat: ori.lat, lon: ori.lng } : (r.origem || null);
+    var fimPt = r.fim === "saida" ? inicio : (r.fim === "outro" ? r.fimPonto : null);
+    var btn = el("btnRotOrdem"), texto = btn.textContent;
+    organizando = true; btn.disabled = true; btn.textContent = "🔀 Organizando…";
+    ordemPelaTomTom(inicio, pend, fimPt).then(function (o) {
+      var x = lerRoteiro(), pendX = x.paradas.filter(function (p) { return !p.feita; });
+      // A lista mudou enquanto esperava (entrega tirada ou marcada): não mexe
+      if (pendX.map(function (p) { return p.id; }).sort().join(",") !== antesIds) return;
+      if (!o) { gravar(CHAVE_ROT, guardaAntes); organizarOrdemLinhaReta(); return; }
+      x.paradas = x.paradas.filter(function (p) { return p.feita; }).concat(o.lista.map(function (p) {
+        return pendX.filter(function (q) { return q.id === p.id; })[0] || p;
+      }));
+      gravarRoteiro(x);
+      avisoRapido("🔀 Ordem organizada pela TomTom, com o tempo de caminhão" + (o.seg ? ": cerca de " + duracaoTxt(o.seg / 60) + " rodando" : "") + (o.metros ? " (" + kmTxt(o.metros / 1000) + ")" : "") + ".");
+    }).catch(function () { organizarOrdemLinhaReta(); }).then(function () {
+      organizando = false; btn.textContent = texto; desenharRoteiro();
+    });
   }
   function irParaProxima() {
     var r = lerRoteiro(), i = proximaParada(r), p;
@@ -7341,8 +7643,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="estacoes-sp.js?v=78"></script>
-<script src="lugares.js?v=78"></script>
+<script src="estacoes-sp.js?v=79"></script>
+<script src="lugares.js?v=79"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
