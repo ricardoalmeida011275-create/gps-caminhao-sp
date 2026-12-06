@@ -826,6 +826,45 @@ body.navegando .leaflet-bottom { bottom: calc(96px + env(safe-area-inset-bottom,
 .btn-marcar[hidden] { display: none; }
 .btn-marcar span { font-size: 26px; line-height: 1; }
 .btn-marcar small { font-family: var(--f-titulo); font-size: 13px; font-weight: 700; }
+/* ===== Resumo da rota, nome da rua sobre a rota e mapa livre (06/12/2026) ===== */
+.btn-resumo-rota { display: block; width: 100%; margin: 8px 0 0; min-height: 48px; font-weight: 700; }
+.tela-resumo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1600; display: flex; justify-content: center; pointer-events: none; }
+.tela-resumo[hidden] { display: none; }
+.tela-resumo-caixa {
+  pointer-events: auto; width: 100%; max-width: 460px; max-height: 52vh; display: flex; flex-direction: column;
+  background: var(--papel); color: var(--asfalto); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.3);
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.tr-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.tr-topo h2 { flex: 1; margin: 0; font: 700 22px/1.1 var(--f-titulo); }
+.tr-topo h2 small { display: block; font: 500 14px/1.3 var(--f-texto); color: var(--suave); }
+.tr-voltar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--linha); background: var(--papel); color: inherit; font-size: 22px; cursor: pointer; flex: none; }
+.tr-lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border-top: 1px solid var(--linha); }
+.tr-lista li { border-bottom: 1px solid var(--linha); }
+.tr-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 2px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: 500 16px/1.25 var(--f-texto); }
+.tr-item:active { background: rgba(255, 212, 0, .15); }
+.tr-num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #14171a; color: #ffd400; font: 700 13px/26px var(--f-titulo); text-align: center; }
+.tr-nome { flex: 1; font-weight: 600; }
+.tr-nome small { display: block; font-weight: 400; font-size: 13px; color: var(--suave); }
+.tr-km { flex: none; font: 700 15px/1 var(--f-titulo); white-space: nowrap; }
+.tr-iniciar { margin-top: 10px; }
+.tr-nota { margin: 6px 0 0; font-size: 12px; color: var(--suave); }
+/* Botões do mapa livre: ver a rota inteira e norte para cima */
+.mapa-livre-btns { position: absolute; z-index: 1000; top: 74px; right: max(12px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.mapa-livre-btns[hidden] { display: none; }
+.btn-mapa-livre {
+  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--papel); color: var(--asfalto); box-shadow: var(--sombra); font: 700 11px/1 var(--f-titulo); padding: 0;
+}
+.btn-mapa-livre span { font-size: 20px; line-height: 1; }
+.norte-seta { display: block; color: #d50000; transition: transform .15s linear; }
+/* Nome da rua sobre a linha da rota (aparece conforme o zoom) */
+.rua-rota {
+  display: none; position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  background: #14171a; color: #ffd400; border: 2px solid #fff; border-radius: 999px; padding: 2px 9px;
+  font: 700 13px/1.25 var(--f-titulo); box-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+#mapa.nomes-1 .rua-rota.longo, #mapa.nomes-2 .rua-rota.longo, #mapa.nomes-2 .rua-rota.medio, #mapa.nomes-3 .rua-rota { display: block; }
 .btn-visao {
   position: absolute; z-index: 1000; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(194px + env(safe-area-inset-bottom, 0px));
   width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer; flex-direction: column; align-items: center; justify-content: center;
@@ -1074,36 +1113,6 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 .chave-op input:checked::after { left: 27px; }
 .chave-op input:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 #telaEntrega, #telaResumoDia, #telaAviso, #telaPostosEspera, #telaEspera { z-index: 3300; }
-/* ===== 06/12: botões da navegação todos na lateral direita, de baixo para cima (estilo Google Maps).
-   O cartão da manobra ocupa a largura toda; só o velocímetro fica à esquerda. ===== */
-body.navegando .nav-cima { right: max(10px, env(safe-area-inset-right, 0px)); }
-body.navegando .btn-marcar,
-body.navegando .btn-sos,
-body.navegando .btn-visao,
-body.navegando .btn-bussola { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); top: auto; }
-body.navegando .btn-marcar,
-body.navegando .btn-sos,
-body.navegando .btn-visao,
-body.navegando .btn-bussola { width: 56px; height: 56px; right: calc(max(12px, env(safe-area-inset-right, 0px)) + 4px); }
-body.navegando .btn-marcar { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); border-width: 2px; }
-body.navegando .btn-marcar span { font-size: 20px; }
-body.navegando .btn-marcar small { font-size: 10px; }
-body.navegando .btn-sos { bottom: calc(172px + env(safe-area-inset-bottom, 0px)); border-width: 2px; }
-body.navegando .btn-sos { padding: 0; font-size: 18px; line-height: 1; overflow: hidden; }
-body.navegando .btn-sos small { font-size: 8.5px; white-space: nowrap; margin-top: 1px; }
-body.navegando #btnVisao { bottom: calc(236px + env(safe-area-inset-bottom, 0px)); }
-body.navegando .btn-posto-nav, body.navegando.com-roteiro .btn-posto-nav { bottom: calc(300px + env(safe-area-inset-bottom, 0px)); }
-body.navegando.com-roteiro .btn-entregas-mapa { bottom: calc(364px + env(safe-area-inset-bottom, 0px)); }
-body.navegando .btn-bussola {
-  width: 56px; height: 56px; padding: 0; border-radius: 50%; justify-content: center; gap: 0;
-  bottom: calc(364px + env(safe-area-inset-bottom, 0px));
-}
-body.navegando.com-roteiro .btn-bussola { bottom: calc(428px + env(safe-area-inset-bottom, 0px)); }
-body.navegando .btn-bussola .agulha { width: 26px; height: 26px; }
-body.navegando .btn-bussola .agulha b { top: 12px; font-size: 9px; }
-body.navegando .btn-bussola small { font-size: 9px; line-height: 1; }
-body.navegando .btn-visao span { font-size: 20px; }
-body.navegando .btn-visao small { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -1130,6 +1139,10 @@ body.navegando .btn-visao small { font-size: 10px; }
   </div>
   <div class="mapa-caixa">
     <div id="mapa" aria-label="Mapa de São Paulo com as restrições a caminhões"></div>
+    <div class="mapa-livre-btns" id="mapaLivreBtns" hidden>
+      <button type="button" class="btn-mapa-livre" id="btnVerRotaToda" aria-label="Centralizar: ver a rota inteira"><span aria-hidden="true">⤢</span>Rota</button>
+      <button type="button" class="btn-mapa-livre" id="btnNorte" aria-label="Girar o mapa com o norte para cima"><span class="norte-seta" id="norteSeta" aria-hidden="true">▲</span>N</button>
+    </div>
     <button class="btn-centro" type="button" id="btnCentro" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Centralizar</span></button>
     <button class="btn-marcar" type="button" id="btnMarcar" hidden aria-label="Marcar problema neste local"><span aria-hidden="true">⚠️</span><small>Problema</small></button>
     <button class="btn-cheguei" type="button" id="btnCheguei" hidden aria-label="Cheguei: encerrar a viagem agora"><span aria-hidden="true">🏁</span>Cheguei</button>
@@ -1202,6 +1215,18 @@ body.navegando .btn-visao small { font-size: 10px; }
   </div>
 
   <!-- Revisão no fim da viagem: pontos onde saiu da rota ou marcou problema -->
+  <!-- Resumo da rota (06/12/2026): ruas na ordem + rota inteira no mapa, antes de iniciar -->
+  <div class="tela-resumo" id="telaResumo" role="dialog" aria-modal="false" aria-labelledby="trTitulo" hidden>
+    <div class="tela-resumo-caixa">
+      <div class="tr-topo">
+        <button type="button" class="tr-voltar" id="btnResumoVoltar" aria-label="Voltar para a escolha da rota">←</button>
+        <h2 id="trTitulo">Resumo da rota<small id="trSub"></small></h2>
+      </div>
+      <ol class="tr-lista" id="trLista"></ol>
+      <p class="tr-nota">Toque numa rua para ver o trecho no mapa. Arraste, gire e dê zoom com dois dedos.</p>
+      <button type="button" class="btn-rota btn-navegar tr-iniciar" id="btnResumoIniciar">Iniciar navegação</button>
+    </div>
+  </div>
   <div class="nav-opcoes" id="revisao" role="dialog" aria-modal="true" aria-labelledby="revTitulo" hidden>
     <div class="nav-opcoes-caixa">
       <p class="nav-opcoes-titulo" id="revTitulo"></p>
@@ -4062,7 +4087,8 @@ body.navegando .btn-visao small { font-size: 10px; }
     var listaAvisos = res.avisos.map(function (a) { return "<li>" + escapar(a) + "</li>"; }).join("");
     var passos = res.passos.map(function (st) { return '<li>' + escapar(st.instruction) + ' <span>' + km(st.distance) + '</span></li>'; });
     var htmlPassos = passos.length ? '<details class="passos"><summary>Passo a passo (' + passos.length + ')</summary><ol>' + passos.join("") + '</ol></details>' : "";
-    var botaoNav = '<button class="btn-rota btn-navegar" type="button" id="btnNavegar">Iniciar navegação</button>';
+    var botaoNav = (nav.ativo ? "" : '<button class="btn-pequeno btn-resumo-rota" type="button" id="btnResumoRota">🗺️ Resumo da rota: ruas e mapa</button>') +
+      '<button class="btn-rota btn-navegar" type="button" id="btnNavegar">Iniciar navegação</button>';
     var rodape = res.preferencia === "tomtom"
       ? '<p class="nota" style="margin:0">Rota de caminhão da TomTom (com as medidas do seu caminhão), conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>'
       : '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
@@ -4102,6 +4128,7 @@ body.navegando .btn-visao small { font-size: 10px; }
       mostrarResultado("ok", "Rota respeita as restrições conhecidas", numeros + (res.tentativa > 1 ? '<p class="nota" style="margin:0">A rota foi ajustada ' + (res.tentativa - 1) + ' vez(es) para desviar de vias proibidas.</p>' : "") + botaoNav + htmlPassos + rodape);
     }
     document.getElementById("btnNavegar").addEventListener("click", navegarOuConfirmar);
+    if (document.getElementById("btnResumoRota")) document.getElementById("btnResumoRota").addEventListener("click", abrirResumoRota);
     [].forEach.call(document.querySelectorAll(".opcao-rota"), function (b) {
       b.addEventListener("click", function () { escolherOpcao(parseInt(b.getAttribute("data-i"), 10)); });
     });
@@ -4229,6 +4256,130 @@ body.navegando .btn-visao small { font-size: 10px; }
   /* ================= Navegação em tempo real ================= */
   var nav = { ativo: false, watch: null, seguindo: true, voz: true, idx: 0, falados: {}, foraDesde: null,
               ultimaRecalc: 0, recalculando: false, precisaRecalc: false, marcador: null, tela: null, ultimaPos: null, chegou: false };
+
+  /* ===== Resumo da rota, nome da rua sobre a rota e mapa livre (pedido de 06/12/2026, de um motorista testando) =====
+     - "Resumo da rota": ruas e avenidas na ordem, com a distância de cada trecho; o mapa mostra a rota inteira
+       (com as linhas das restrições, que nunca somem). Tocar numa rua mostra o trecho.
+     - O nome da rua aparece sobre a linha da rota, conforme o zoom (de perto, todos; de longe, só os trechos longos).
+     - Fora da navegação o mapa fica livre: arrastar, girar e dar zoom com dois dedos, com os botões "Rota" (ver tudo)
+       e "N" (norte para cima). Na navegação o giro continua sendo o do próprio app. */
+  function trechosDaRota(res) {
+    var l = [];
+    (res && res.passos || []).forEach(function (st) {
+      var wp = st.way_points || [0, 0], nome = String(st.name || "").trim();
+      if (nome === "-") nome = "";
+      if (st.type === 10 || wp[1] <= wp[0]) return;   // chegada (sem trecho)
+      var u = l[l.length - 1];
+      if (u && u.nome === nome) { u.fim = wp[1]; u.metros += st.distance || 0; return; }
+      l.push({ nome: nome, ini: wp[0], fim: wp[1], metros: st.distance || 0 });
+    });
+    return l;
+  }
+  // Ponto que fica a "frac" do caminho de um trecho (para pôr o nome no meio dele)
+  function pontoNoTrecho(coords, ini, fim, frac) {
+    var tot = 0, d = [];
+    for (var i = ini; i < fim; i++) { var a = xy(coords[i][0], coords[i][1]), b = xy(coords[i + 1][0], coords[i + 1][1]); d.push(Math.hypot(b[0] - a[0], b[1] - a[1])); tot += d[d.length - 1]; }
+    var alvo = tot * frac, s = 0;
+    for (var k = 0; k < d.length; k++) {
+      if (s + d[k] >= alvo) { var t = d[k] ? (alvo - s) / d[k] : 0, p = coords[ini + k], q = coords[ini + k + 1]; return [p[1] + (q[1] - p[1]) * t, p[0] + (q[0] - p[0]) * t]; }
+      s += d[k];
+    }
+    var c = coords[fim] || coords[coords.length - 1]; return [c[1], c[0]];
+  }
+  var camadaNomesRota = L.layerGroup().addTo(mapa), nomesDaRota = null;
+  function desenharNomesRota() {
+    var res = estado.rota;
+    if (res === nomesDaRota) return;
+    nomesDaRota = res; camadaNomesRota.clearLayers();
+    if (!res || !res.coords) return;
+    trechosDaRota(res).forEach(function (tr) {
+      if (!tr.nome || tr.metros < 120) return;
+      var classe = tr.metros >= 1500 ? "longo" : tr.metros >= 400 ? "medio" : "curto";
+      // Trecho muito longo: repete o nome a cada ~2,5 km
+      var vezes = Math.min(6, Math.max(1, Math.round(tr.metros / 2500)));
+      for (var v = 0; v < vezes; v++) {
+        L.marker(pontoNoTrecho(res.coords, tr.ini, tr.fim, (v + 0.5) / vezes), {
+          icon: L.divIcon({ className: "", html: '<span class="rua-rota ' + classe + '">' + escapar(tr.nome) + '</span>', iconSize: null }),
+          interactive: false, keyboard: false, zIndexOffset: -200
+        }).addTo(camadaNomesRota);
+      }
+    });
+  }
+  function nomesPorZoom() {
+    var z = mapa.getZoom(), c = mapa.getContainer();
+    c.classList.toggle("nomes-1", z >= 13 && z < 15);
+    c.classList.toggle("nomes-2", z >= 15 && z < 16);
+    c.classList.toggle("nomes-3", z >= 16);
+  }
+  mapa.on("zoomend", nomesPorZoom); nomesPorZoom();
+
+  // Mapa livre fora da navegação (girar com dois dedos); na navegação, quem gira é o app
+  var mapaLivre = null;
+  function ajustarMapaLivre() {
+    var livre = !nav.ativo;
+    if (livre !== mapaLivre) {
+      mapaLivre = livre;
+      try { if (mapa.touchRotate) { if (livre) mapa.touchRotate.enable(); else mapa.touchRotate.disable(); } } catch (e) {}
+    }
+    var mostra = livre && !!estado.rota && (document.body.classList.contains("modo-rota") || !document.getElementById("telaResumo").hidden);
+    document.getElementById("mapaLivreBtns").hidden = !mostra;
+  }
+  function girarSetaNorte() {
+    var g = mapa.getBearing ? mapa.getBearing() : 0;
+    document.getElementById("norteSeta").style.transform = "rotate(" + (-g) + "deg)";
+  }
+  mapa.on("rotate", girarSetaNorte);
+  setInterval(function () { try { desenharNomesRota(); ajustarMapaLivre(); } catch (e) {} }, 1000);
+
+  // Enquadra a rota (ou um trecho) na parte do mapa que fica visível acima do resumo
+  function enquadrar(latlngs) {
+    if (!latlngs.length) return;
+    var caixa = document.getElementById("telaResumo"), baixo = 30;
+    if (!caixa.hidden) {
+      var rm = mapa.getContainer().getBoundingClientRect(), rc = caixa.querySelector(".tela-resumo-caixa").getBoundingClientRect();
+      baixo = Math.max(30, rm.bottom - rc.top + 20);
+    }
+    mapa.fitBounds(L.latLngBounds(latlngs), { paddingTopLeft: [30, 80], paddingBottomRight: [70, baixo] });
+  }
+  function rotaToda() {
+    var r = estado.rota; if (!r) return;
+    enquadrar(r.coords.map(function (c) { return [c[1], c[0]]; }));
+  }
+  document.getElementById("btnVerRotaToda").addEventListener("click", rotaToda);
+  document.getElementById("btnNorte").addEventListener("click", function () { if (mapa.setBearing) mapa.setBearing(0); girarSetaNorte(); });
+
+  function abrirResumoRota() {
+    var r = estado.rota; if (!r || nav.ativo) return;
+    var lista = trechosDaRota(r), ol = document.getElementById("trLista");
+    document.getElementById("trSub").textContent = km(r.distancia) + " · " + tempo(r.duracao) + " · " + lista.length + " trecho" + (lista.length > 1 ? "s" : "");
+    ol.innerHTML = "";
+    lista.forEach(function (tr, i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.className = "tr-item";
+      b.innerHTML = '<span class="tr-num">' + (i + 1) + '</span><span class="tr-nome"></span><span class="tr-km">' + km(tr.metros) + '</span>';
+      var depois = "";
+      if (!tr.nome) { for (var j = i + 1; j < lista.length; j++) if (lista[j].nome) { depois = lista[j].nome; break; } }
+      b.querySelector(".tr-nome").textContent = tr.nome || "Sem nome no mapa";
+      if (depois) { var sm = document.createElement("small"); sm.textContent = "segue para: " + depois; b.querySelector(".tr-nome").appendChild(sm); }
+      b.addEventListener("click", function () {
+        enquadrar(r.coords.slice(tr.ini, tr.fim + 1).map(function (c) { return [c[1], c[0]]; }));
+      });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    if (!lista.length) ol.innerHTML = '<li class="tr-nota">Sem nomes de rua para esta rota.</li>';
+    document.getElementById("telaResumo").hidden = false;
+    setTimeout(rotaToda, 60);
+  }
+  function fecharResumoRota() { document.getElementById("telaResumo").hidden = true; }
+  document.getElementById("btnResumoVoltar").addEventListener("click", fecharResumoRota);
+  document.getElementById("btnResumoIniciar").addEventListener("click", function () {
+    fecharResumoRota();
+    var b = document.getElementById("btnNavegar"); if (b) b.click();
+  });
+  // Começou a navegar, trocou de rota ou saiu da tela da rota: fecha o resumo
+  new MutationObserver(function () {
+    if (document.body.classList.contains("navegando") || !document.body.classList.contains("modo-rota")) fecharResumoRota();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   var SETAS = { 0: "↰", 1: "↱", 2: "↰", 3: "↱", 4: "↖", 5: "↗", 6: "↑", 7: "⟳", 8: "⟳", 9: "↶", 10: "⚑", 11: "↑", 12: "↖", 13: "↗" };
 
@@ -5386,7 +5537,7 @@ body.navegando .btn-visao small { font-size: 10px; }
      - Cada celular ganha um código sorteado (não diz quem é) para contar quantos usam o app.
      - Nome e WhatsApp: só de quem preencher e aceitar. Pede UMA vez; quem pular vê de novo em 7 dias.
      - Novidades: aparece só a mais recente, uma vez, e nunca durante a navegação. */
-  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v79";
+  var CENTRAL_APP = "https://gps.topvtrine.com/app.php", VERSAO_APP = "v80";
   var CHAVE_CAD = "rotaCaminhaoSP.cadastro", CHAVE_PULOU = "rotaCaminhaoSP.cadastroPulado", CHAVE_VISTAS = "rotaCaminhaoSP.novidadesVistas";
   var aparelhoId = (function () {
     var id = ler("rotaCaminhaoSP.aparelho") || "";
@@ -7673,8 +7824,8 @@ body.navegando .btn-visao small { font-size: 10px; }
 <script src="velocidade.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
-<script src="estacoes-sp.js?v=79"></script>
-<script src="lugares.js?v=79"></script>
+<script src="estacoes-sp.js?v=80"></script>
+<script src="lugares.js?v=80"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
