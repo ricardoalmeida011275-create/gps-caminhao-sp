@@ -1081,17 +1081,24 @@ body.navegando .btn-marcar,
 body.navegando .btn-sos,
 body.navegando .btn-visao,
 body.navegando .btn-bussola { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); top: auto; }
-body.navegando .btn-marcar { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
-body.navegando .btn-sos { width: 64px; height: 64px; bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
-body.navegando .btn-visao { width: 56px; height: 56px; right: calc(max(12px, env(safe-area-inset-right, 0px)) + 4px); }
-body.navegando #btnVisao { bottom: calc(262px + env(safe-area-inset-bottom, 0px)); }
-body.navegando .btn-posto-nav, body.navegando.com-roteiro .btn-posto-nav { bottom: calc(326px + env(safe-area-inset-bottom, 0px)); }
-body.navegando.com-roteiro .btn-entregas-mapa { bottom: calc(390px + env(safe-area-inset-bottom, 0px)); }
+body.navegando .btn-marcar,
+body.navegando .btn-sos,
+body.navegando .btn-visao,
+body.navegando .btn-bussola { width: 56px; height: 56px; right: calc(max(12px, env(safe-area-inset-right, 0px)) + 4px); }
+body.navegando .btn-marcar { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); border-width: 2px; }
+body.navegando .btn-marcar span { font-size: 20px; }
+body.navegando .btn-marcar small { font-size: 10px; }
+body.navegando .btn-sos { bottom: calc(172px + env(safe-area-inset-bottom, 0px)); border-width: 2px; }
+body.navegando .btn-sos { padding: 0; font-size: 18px; line-height: 1; overflow: hidden; }
+body.navegando .btn-sos small { font-size: 8.5px; white-space: nowrap; margin-top: 1px; }
+body.navegando #btnVisao { bottom: calc(236px + env(safe-area-inset-bottom, 0px)); }
+body.navegando .btn-posto-nav, body.navegando.com-roteiro .btn-posto-nav { bottom: calc(300px + env(safe-area-inset-bottom, 0px)); }
+body.navegando.com-roteiro .btn-entregas-mapa { bottom: calc(364px + env(safe-area-inset-bottom, 0px)); }
 body.navegando .btn-bussola {
   width: 56px; height: 56px; padding: 0; border-radius: 50%; justify-content: center; gap: 0;
-  right: calc(max(12px, env(safe-area-inset-right, 0px)) + 4px); bottom: calc(390px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(364px + env(safe-area-inset-bottom, 0px));
 }
-body.navegando.com-roteiro .btn-bussola { bottom: calc(454px + env(safe-area-inset-bottom, 0px)); }
+body.navegando.com-roteiro .btn-bussola { bottom: calc(428px + env(safe-area-inset-bottom, 0px)); }
 body.navegando .btn-bussola .agulha { width: 26px; height: 26px; }
 body.navegando .btn-bussola .agulha b { top: 12px; font-size: 9px; }
 body.navegando .btn-bussola small { font-size: 9px; line-height: 1; }
