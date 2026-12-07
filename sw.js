@@ -1,5 +1,5 @@
 // Faz o celular aceitar instalar o app e guarda a última versão para abrir sem internet.
-const CACHE = "rota-caminhao-v80";
+const CACHE = "rota-caminhao-v81";
 const ARQUIVOS = ["./", "./index.html", "./dados-restricoes.js", "./locais-sp.js", "./zer-sp.js", "./onibus-sp.js", "./bloqueios-sp.js", "./riscos-sp.js", "./alertas-cet.js", "./planos.js", "./extras.js", "./offline.js", "./velocidade.js", "./chegada.js", "./estacoes-sp.js?v=80", "./lugares.js?v=80", "./voltar.js", "./ordem-menu.js", "./conta.js", "./manifest.webmanifest", "./icones/logo-192.png", "./icones/logo-512.png"];
 // Bibliotecas de fora (mapa, cálculos, letras, login): guardadas para o app abrir sem internet
 const CACHE_LIBS = "rota-libs-v1";
