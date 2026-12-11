@@ -5977,6 +5977,11 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     grupo("secConvite", ["📲", "Convidar motoristas"], [sConvite]);
     grupo("secAmigo", ["🤝", "Amigo Caminhoneiro", "Em breve"], [amigo]);
     grupo("secSobre", ["ℹ️", "Sobre, fontes e privacidade"], [sFontes, av]);
+    // Divulgação dos outros apps (lista única: nossos-apps.json)
+    var nossos = document.createElement("div"); nossos.setAttribute("data-nossos-apps", ""); nossos.setAttribute("data-app", "rota-liberada");
+    nossos.setAttribute("data-url", "https://ricardoalmeida011275-create.github.io/nossos-apps/nossos-apps.json");
+    grupo("secNossosApps", ["📱", "Conheça nossos outros apps"], [nossos]);
+    if (window.NossosApps) window.NossosApps.atualizar();
     if (extras && !extras.children.length) extras.remove();
     // "Revisar pontos da última viagem" fica na tela inicial, acima do "Para onde?"
     el("iniPendentes").appendChild(el("btnRevisarPendentes"));
@@ -7830,6 +7835,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->
 <script src="ordem-menu.js"></script>
+<script src="nossos-apps.js" defer></script>
 <!-- Conta do motorista: login Google, cadastro, controle de acesso e indicação (Firebase) -->
 <script type="module" src="conta.js"></script>
 </body>

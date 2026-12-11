@@ -21,7 +21,7 @@
     ],
     conta: [
       ["Minha conta", ["secConta", "secIndique", "btnMeuCadastro"]],
-      ["App", ["btnNovidades", "btnYoutube", "secConfig", "secConvite", "secAmigo", "secSobre"]]
+      ["App", ["btnNovidades", "btnYoutube", "secConfig", "secConvite", "secAmigo", "secSobre", "secNossosApps"]]
     ]
   };
   var TITULO_PAG = { funcoes: "🧰 Funções adicionais", conta: "👤 Conta e configurações" };
