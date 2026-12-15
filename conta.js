@@ -106,11 +106,6 @@ const linkZap = (texto) => "https://wa.me/" + WHATS_RICARDO + "?text=" + encodeU
 function telaCarregando(texto) {
   tela('<div class="rl-logo">🚚</div><h2 style="text-align:center">Rota Liberada</h2><p style="text-align:center">' + esc(texto || "Abrindo…") + "</p>");
 }
-function telaSemInternet(tentar) {
-  tela('<div class="rl-logo">📶</div><h2>Sem internet</h2><p>Para entrar pela primeira vez, o celular precisa estar conectado. Depois o app abre mesmo sem internet.</p>' +
-    '<button class="rl-btn" id="rlTentar">Tentar de novo</button>');
-  $("rlTentar").onclick = tentar;
-}
 
 /* ---------- Firebase (carrega só quando precisa) ---------- */
 let fb = null;
@@ -130,28 +125,31 @@ let conta = ler(CHAVE);   // { uid, nome, codigo, tipo, bloqueado, fim, estado, 
 async function iniciar() {
   // Já tem conta guardada e liberada: o app abre na hora e confere em segundo plano
   const liberadoNoCelular = conta && conta.uid && podeUsar(conta);
-  if (!liberadoNoCelular) telaCarregando();
+  // Entrada livre (fundadores.js): quem não tem conta usa o app direto, sem tela de login.
+  if (!liberadoNoCelular && conta && conta.uid) mostrarSituacao();
+  if (!conta) montarMenu();
   try {
     await carregarFirebase();
     const u = await usuarioAtual();
-    if (!u) { gravar(CHAVE, null); conta = null; telaLogin(); return; }
-    await atualizarConta(u);
+    if (!u) { if (conta) { gravar(CHAVE, null); conta = null; } entradaLivre(); return; }
+    await atualizarConta(u, true);
   } catch (e) {
     // Sem internet (ou Firebase fora do ar): vale o que está guardado
-    if (liberadoNoCelular) { montarMenu(); return; }
-    if (conta && conta.uid) { mostrarSituacao(); return; }
-    telaSemInternet(() => iniciar());
+    if (conta && conta.uid) { if (liberadoNoCelular) montarMenu(); else mostrarSituacao(); return; }
+    entradaLivre();
   }
 }
+// Sem conta Google: quem decide se abre é o fundadores.js (teste de 14 dias, fundador, chave)
+function entradaLivre() { fecharTela(); montarMenu(); if (window.Fundadores) window.Fundadores.verificar(); }
 function podeUsar(c) {
   if (c.bloqueado) return false;
   if (c.estado === "parceiro") return true;
   return c.fim > Date.now();
 }
-async function atualizarConta(u) {
+async function atualizarConta(u, aoAbrir) {
   const { fs, db } = fb;
   const snap = await fs.getDoc(fs.doc(db, "motoristas", u.uid));
-  if (!snap.exists()) { telaCadastro(u); return; }
+  if (!snap.exists()) { if (aoAbrir) entradaLivre(); else telaCadastro(u); return; }   // cadastro só quando a pessoa pediu para entrar
   const m = snap.data();
   // Indicações deste motorista que já viajaram (cada uma vale +7 dias – PLANOS.TESTE.DIAS_INDICACAO)
   let viagens = [], indicados = 0;
@@ -169,8 +167,10 @@ async function atualizarConta(u) {
 }
 function mostrarSituacao() {
   montarMenu();
-  if (podeUsar(conta)) { fecharTela(); return; }
+  if (podeUsar(conta)) { fecharTela(); if (window.Fundadores) window.Fundadores.verificar(); return; }
   if (conta.bloqueado) { telaBloqueado(); return; }
+  // O teste da conta acabou: vale o teste do aparelho ou a vaga de fundador; sem isso, pede o cadastro de fundador
+  if (window.Fundadores) { entradaLivre(); return; }
   // Cobrança ligada (planos.js): o teste acabou, mas o app NÃO trava. As funções GRÁTIS continuam e as PLUS mostram o cadeado 🔒.
   if (window.PLANOS && window.PLANOS.COBRANCA_LIGADA) { fecharTela(); avisoPlanoGratis(); return; }
   telaVencido();
@@ -197,6 +197,10 @@ function telaLogin(erro) {
     '<button class="rl-btn rl-google" id="rlGoogle"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Entrar com Google</button>' +
     '<div class="rl-erro" id="rlErro">' + esc(erro || "") + "</div>" +
     '<p class="rl-mini">Usamos seu nome, telefone e tipo de caminhão só para liberar o acesso e falar com você. Veja a <a href="privacidade.html">política de privacidade</a>.</p>');
+  if (window.Fundadores) {
+    const v = document.createElement("button"); v.type = "button"; v.className = "rl-btn rl-sec"; v.id = "rlVoltar"; v.textContent = "Voltar sem entrar";
+    v.onclick = entradaLivre; telaEl.firstChild.appendChild(v);
+  }
   $("rlGoogle").onclick = async function () {
     this.disabled = true; $("rlErro").textContent = "";
     try {
@@ -227,6 +231,10 @@ function telaCadastro(u, erro, dados) {
     '<button class="rl-btn" id="rlSalvar">Começar</button>' +
     '<button class="rl-btn rl-sec" id="rlSair">Usar outra conta Google</button>');
   $("rlSair").onclick = sair;
+  if (window.Fundadores) {
+    const v = document.createElement("button"); v.type = "button"; v.className = "rl-btn rl-sec"; v.id = "rlVoltar"; v.textContent = "Agora não";
+    v.onclick = entradaLivre; telaEl.firstChild.appendChild(v);
+  }
   $("rlSalvar").onclick = async function () {
     const nome = $("rlNome").value.replace(/\s+/g, " ").trim();
     let tel = $("rlTel").value.replace(/\D/g, "");
@@ -298,7 +306,7 @@ async function sair() {
   gravar(CHAVE, null); conta = null;
   const m = $("secConta"); if (m) m.remove();
   const i = $("secIndique"); if (i) i.remove();
-  telaLogin();
+  if (window.Fundadores) entradaLivre(); else telaLogin();
 }
 
 /* ---------- Teste acabou / bloqueado ---------- */
@@ -355,7 +363,18 @@ function textoAcesso(c) {
 }
 function montarMenu() {
   const corpo = $("menuCorpo");
-  if (!corpo || !conta) return;
+  if (!corpo) return;
+  const ent = $("secEntrar");
+  if (!conta) {
+    if (!ent) {   // sem conta: o login com Google fica no menu, para quem já tem cadastro ou quer usar dicas, relatos e viagem ao vivo
+      const b = document.createElement("button"); b.type = "button"; b.className = "menu-item"; b.id = "secEntrar";
+      b.innerHTML = '<span class="mi-icone" aria-hidden="true">🔑</span><span class="mi-texto">Entrar com Google<small>Para quem já tem cadastro</small></span>';
+      b.onclick = () => { const f = $("menuFundo"); if (f) f.hidden = true; telaLogin(); };
+      corpo.appendChild(b);
+    }
+    return;
+  }
+  if (ent) ent.remove();
   if (!document.getElementById("rlCss")) { const s = document.createElement("style"); s.id = "rlCss"; s.textContent = css; document.head.appendChild(s); }
   let a = $("secConta");
   if (!a) {
@@ -492,7 +511,7 @@ async function buscarCorrecoes() {
 /* ---------- Compartilhar viagem ao vivo (aoVivo/{código}) ----------
    O link tem um código sorteado e difícil de adivinhar. Quem tem o link vê só: posição, destino e chegada.
    Para de funcionar ao chegar, ao encerrar, ao parar de compartilhar ou depois de 12 horas (regras do Firestore). */
-async function dbUsuario() { await carregarFirebase(); const u = await usuarioAtual(); if (!u) throw erro("Entre na sua conta para usar esta função."); return { u, fs: fb.fs, db: fb.db }; }
+async function dbUsuario() { await carregarFirebase(); const u = await usuarioAtual(); if (!u) throw erro("Para usar esta função, entre com o Google em ☰ › Conta e configurações."); return { u, fs: fb.fs, db: fb.db }; }
 async function aoVivoIniciar(codigo, d) {
   const { u, fs, db } = await dbUsuario();
   await fs.setDoc(fs.doc(db, "aoVivo", codigo), {
@@ -584,6 +603,8 @@ window.RotaConta = {
   enviarRelato, sugerirCorrecao, buscarCorrecoes, enviarFilasRelatos,
   viagem: () => { marcarViagem(); },
   temConta: () => !!(conta && conta.uid),
-  situacao: () => conta
+  entrar: () => telaLogin(),
+  // Conta Google em dia (ou bloqueada) vale como sempre; senão, a situação do teste, do fundador ou da chave
+  situacao: () => (conta && (conta.bloqueado || podeUsar(conta))) ? conta : ((window.Fundadores && window.Fundadores.situacao()) || conta)
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

@@ -20,7 +20,7 @@
       ["Mapa e alertas", ["btnMapaOff", "btnVelocidade"]]
     ],
     conta: [
-      ["Minha conta", ["secConta", "secIndique", "btnMeuCadastro"]],
+      ["Minha conta", ["secFundador", "secEntrar", "secConta", "secIndique", "btnMeuCadastro"]],
       ["App", ["btnNovidades", "btnYoutube", "secConfig", "secConvite", "secAmigo", "secSobre", "secNossosApps"]]
     ]
   };

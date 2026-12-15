@@ -12,7 +12,7 @@
   var B = document.body, $ = function (id) { return document.getElementById(id); };
 
   /* Telas que cobrem o mapa (todas as janelas do app usam uma destas classes) */
-  var SELETOR = ".nav-opcoes, .chegada-aviso, .menu-fundo, .tela-busca, .fim-fundo, .aj-tela, .rl-tela, .tela-resumo";
+  var SELETOR = ".nav-opcoes, .chegada-aviso, .menu-fundo, .tela-busca, .fim-fundo, .aj-tela, .rl-tela, .fu-tela, .tela-resumo";
   /* Botão que fecha cada tela (o mesmo que o motorista tocaria). Sem botão na lista: procura "Fechar/Voltar" dentro dela. */
   var FECHAR = {
     menuFundo: "btnFecharMenu", telaBusca: "btnVoltarBusca", telaRoteiro: "btnVoltarRoteiro", fimViagem: "btnFimInicio",
@@ -26,14 +26,14 @@
 
   function visivel(e) { return !!e && !e.hidden && e.isConnected && getComputedStyle(e).display !== "none"; }
   // Tela de entrada/bloqueio da conta (login, cadastro, teste acabou): não é "uma tela a mais", é o começo do app
-  function ehPortao(e) { return e.classList.contains("rl-tela") && !e.querySelector("#rlVoltar"); }
+  function ehPortao(e) { return e.classList.contains("fu-cheia") || (e.classList.contains("rl-tela") && !e.querySelector("#rlVoltar")); }
   function camadas() {
     var l = [].filter.call(document.querySelectorAll(SELETOR), function (e) { return visivel(e) && !ehPortao(e); });
     // a de cima é a de maior z-index (empate: a que vem depois na página)
     return l.map(function (e, i) { return { e: e, z: parseInt(getComputedStyle(e).zIndex, 10) || 0, i: i }; })
       .sort(function (a, b) { return a.z - b.z || a.i - b.i; }).map(function (x) { return x.e; });
   }
-  function portaoAberto() { return [].some.call(document.querySelectorAll(".rl-tela"), function (e) { return visivel(e) && ehPortao(e); }); }
+  function portaoAberto() { return [].some.call(document.querySelectorAll(".rl-tela, .fu-cheia"), function (e) { return visivel(e) && ehPortao(e); }); }
   function navegando() { return B.classList.contains("navegando"); }
   function escolhendoRota() { return B.classList.contains("modo-rota") && !navegando(); }
   function naTelaInicial() { return !camadas().length && !navegando() && !escolhendoRota() && !perguntaAberta(); }

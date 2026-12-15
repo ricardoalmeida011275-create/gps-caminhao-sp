@@ -28,7 +28,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="chave-acesso.js" data-app="rota"></script>
+<!-- Entrada livre, teste de 14 dias e fundadores (só do Rota Liberada; a chave-acesso.js só abre se a pessoa pedir) -->
+<script src="fundadores.js"></script>
 <style>
 /* Layout: mapa ocupando a tela; painel embaixo no celular, na lateral direita no computador */
 :root {
@@ -3045,7 +3046,11 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   function lerFavoritos() {
     try { var l = JSON.parse(ler("favoritos") || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; }
   }
-  function gravarFavoritos(l) { gravar("favoritos", JSON.stringify(l)); desenharFavoritos(); }
+  function gravarFavoritos(l) {
+    gravar("favoritos", JSON.stringify(l)); desenharFavoritos();
+    // pede ao celular para não apagar os dados do app quando faltar espaço
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+  }
   function salvarFavorito(ponto) {
     if (!ponto) { mostrarMsg("Primeiro escolha o destino (B): busque o endereço ou segure o dedo no mapa."); return; }
     var sugestao = ponto.nome && ponto.nome !== "Ponto marcado no mapa" ? ponto.nome.split(" – ")[0] : "";
@@ -5559,12 +5564,12 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   function cadastroLocal() { return lerJsonLocal(CHAVE_CAD, null); }
   function precisaCadastro() {
     if (cadastroLocal()) return false;
-    if (window.RotaConta || ler("rotaCaminhaoSP.conta")) return false;   // o cadastro novo (conta Google) já pede nome e telefone
+    if (window.Fundadores || window.RotaConta || ler("rotaCaminhaoSP.conta")) return false;   // o cadastro novo (conta Google) já pede nome e telefone
     var pulou = +(ler(CHAVE_PULOU) || 0);
     return !pulou || Date.now() - pulou > 7 * 86400000;
   }
   function janelaAberta() {
-    return ["resumoRestrito", "confirmaProibido", "revisao", "telaCadastro", "telaNovidade", "navOpcoes", "telaTempos", "chegadaAviso", "chegouPergunta", "telaRelato", "telaAjustar"].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
+    return ["telaFundador", "resumoRestrito", "confirmaProibido", "revisao", "telaCadastro", "telaNovidade", "navOpcoes", "telaTempos", "chegadaAviso", "chegouPergunta", "telaRelato", "telaAjustar"].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
   }
   var novidadePendente = null;
   // Abre UMA janela por vez, só com o app parado (fora da navegação): perguntas > cadastro > novidade

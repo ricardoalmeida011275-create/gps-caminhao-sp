@@ -17,6 +17,8 @@
   function G(k, v) { return RL.gravar(k, JSON.stringify(v)); }
   function exigir(k) { return !window.PLANOS || window.PLANOS.exigir(k); }
   function conta() { return window.RotaConta || null; }
+  // A viagem ao vivo precisa da conta Google; sem conta, nunca mandamos um link que não abriria
+  function temConta() { var c = conta(); return !!(c && c.temConta && c.temConta()); }
   var LINK_APP = location.origin + location.pathname.replace(/[^\/]*$/, "");
   var DIA = 86400000;
   function dinheiro(v) { return "R$ " + (Math.round((+v || 0) * 100) / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
@@ -156,6 +158,7 @@
   btnAoVivo.addEventListener("click", function () {
     if (aoVivo) { pararAoVivo("Você parou de compartilhar a viagem."); return; }
     if (!exigir("compartilhar")) return;
+    if (!temConta()) { RL.mostrarAlertaNav("Para compartilhar ao vivo, entre com o Google antes da viagem: ☰ › Conta e configurações.", "info"); return; }
     var link = comecarAoVivo(false);
     zap("Acompanhe minha viagem pelo Rota Liberada: " + link);
     RL.mostrarAlertaNav("📍 Compartilhando a viagem. Para parar: ⚙️ > Parar de compartilhar.", "info");
@@ -207,16 +210,16 @@
   sos.addEventListener("click", function () { if (!sosTimer) RL.mostrarAlertaNav("🆘 Para pedir ajuda, segure o botão por 2 segundos.", "info"); });
   function dispararEmergencia() {
     RL.vibrar([300, 100, 300]);
-    var p = RL.posicao(), link = comecarAoVivo(true);
+    var p = RL.posicao(), link = temConta() ? comecarAoVivo(true) : "";
     var mapaLink = p ? "https://maps.google.com/?q=" + p.lat.toFixed(5) + "," + p.lon.toFixed(5) : "(sem sinal de GPS)";
-    var msg = "🆘 EMERGÊNCIA – preciso de ajuda. Minha localização: " + mapaLink + "\nAcompanhe ao vivo: " + link;
+    var msg = "🆘 EMERGÊNCIA – preciso de ajuda. Minha localização: " + mapaLink + (link ? "\nAcompanhe ao vivo: " + link : "");
     var cs = contatos();
     var html = '<p class="cp-bloco">Nada é enviado sozinho: toque no que quiser fazer.</p>' +
       (cs.length ? cs.map(function (c, i) { return '<button type="button" class="sos-grande sos-zap" data-i="' + i + '">📲 Pedir ajuda a ' + esc(c.nome) + ' (WhatsApp)</button>'; }).join("")
                  : '<button type="button" class="sos-grande sos-zap" data-i="-1">📲 Pedir ajuda pelo WhatsApp</button><p class="cad-dica">Cadastre contatos no ☰ > Contatos de emergência.</p>') +
       '<a class="sos-grande sos-190" href="tel:190">📞 Ligar 190 (Polícia)</a>' +
       '<a class="sos-grande sos-193" href="tel:193">🚒 Ligar 193 (Bombeiros)</a>' +
-      '<p class="cad-dica">📍 Sua viagem está sendo compartilhada ao vivo (o link vai na mensagem). Para parar: ⚙️ > Parar de compartilhar.</p>';
+      '<p class="cad-dica">📍 ' + (link ? "Sua viagem está sendo compartilhada ao vivo (o link vai na mensagem). Para parar: ⚙️ > Parar de compartilhar." : "Sua localização de agora vai na mensagem.") + '</p>';
     var t = janela("telaSOS", "🆘 Emergência", html);
     [].forEach.call(t.querySelectorAll("[data-i]"), function (b) {
       b.onclick = function () { var i = +b.getAttribute("data-i"); zap(msg, i >= 0 ? cs[i].tel : ""); };
