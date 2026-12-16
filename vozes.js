@@ -1,69 +1,60 @@
-/* Vozes da navegação (pedido do Ricardo, 15/12/2026) — tudo gratuito e sem baixar nada.
-   Usa as vozes em português que já vêm no celular e muda o tom e a velocidade para criar os personagens.
-   A frase do personagem entra só no começo e na chegada: as curvas e os avisos de restrição continuam com o texto igual. */
+/* Voz da navegação (15/12/2026) — gratuita, sem baixar nada: usa as vozes em português que já vêm no celular.
+   Automática = voz feminina, quando o celular informa qual é. Tom e velocidade sempre normais (perfil profissional).
+   Os personagens saíram a pedido do Ricardo no mesmo dia. */
 (function () {
   "use strict";
   var RL = window.RL; if (!RL || !window.speechSynthesis) return;
   var CHAVE = "rotaCaminhaoSP.vozNavegacao", el = RL.el;
-  var ESTILOS = [
-    { id: "normal", ic: "🗣️", nome: "Normal", tom: 1, vel: 1 },
-    { id: "noel", ic: "🎅", nome: "Papai Noel", tom: 0.5, vel: 0.9, ini: "Ho ho ho! ", fim: "Ho ho ho! Feliz Natal! " },
-    { id: "estrada", ic: "🚛", nome: "Parceiro da estrada", tom: 0.75, vel: 1.05, ini: "Bora, parceiro! ", fim: "Aí sim, parceiro! " },
-    { id: "rodeio", ic: "🤠", nome: "Locutor de rodeio", tom: 0.8, vel: 1.2, ini: "Segura, peão! ", fim: "É campeão! " },
-    { id: "vovo", ic: "👵", nome: "Vovó", tom: 1.45, vel: 0.88, ini: "Vai com cuidado, meu bem. ", fim: "Que bom que chegou, meu bem! " },
-    { id: "robo", ic: "🤖", nome: "Robô", tom: 0.1, vel: 0.95, ini: "Sistema ligado. ", fim: "Missão cumprida. " },
-    { id: "esquilo", ic: "🐿️", nome: "Esquilo", tom: 2, vel: 1.15, ini: "Oba, oba! ", fim: "Eba, eba! " }
-  ];
-  var cfg = { estilo: "normal", voz: "" };
-  try { Object.assign(cfg, JSON.parse(RL.ler(CHAVE) || "{}")); } catch (e) {}
-  function estilo() { return ESTILOS.filter(function (x) { return x.id === cfg.estilo; })[0] || ESTILOS[0]; }
+  var FEM = /\b(maria|francisca|thalita|let[ií]cia|manuela|brenda|elza|giovanna|leila|yara|luciana|fernanda|helo[ií]sa|raquel|vit[oó]ria|camila|joana|catarina|in[eê]s|female|feminin[ao])\b|google portugu[eê]s do brasil|pt-br-x-afs/i;
+  var MASC = /\b(daniel|ant[oô]nio|felipe|ricardo|thiago|donato|f[aá]bio|humberto|j[uú]lio|nicolau|val[eé]rio|duarte|joaquim|male|masculin[ao])\b/i;
+  var cfg = { voz: "" };
+  try { cfg.voz = String((JSON.parse(RL.ler(CHAVE) || "{}") || {}).voz || ""); } catch (e) {}
+  function genero(v) { var n = v.name + " " + v.voiceURI; return FEM.test(n) ? "f" : MASC.test(n) ? "m" : ""; }
+  // Brasil antes de Portugal; depois as que funcionam sem internet
   function vozes() {
-    var l = speechSynthesis.getVoices().filter(function (v) { return /^pt([-_]|$)/i.test(v.lang); });
-    return l.sort(function (a, b) { return /br/i.test(b.lang) - /br/i.test(a.lang); });
+    return speechSynthesis.getVoices().filter(function (v) { return /^pt([-_]|$)/i.test(v.lang); })
+      .sort(function (a, b) { return (/br/i.test(b.lang) - /br/i.test(a.lang)) || (b.localService - a.localService); });
+  }
+  function escolhida() {
+    var l = vozes(), br = l.filter(function (v) { return /br/i.test(v.lang); });
+    return (cfg.voz && l.filter(function (v) { return v.voiceURI === cfg.voz; })[0]) || br.filter(function (v) { return genero(v) === "f"; })[0] || br[0] || l[0] || null;
   }
   // Chamado pelo app antes de cada fala
-  function aplicar(u) {
-    var e = estilo(), v = cfg.voz && vozes().filter(function (x) { return x.voiceURI === cfg.voz; })[0];
-    u.pitch = e.tom; u.rate = e.vel;
-    if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); }
-    if (e.ini && /^Navegação iniciada/.test(u.text)) u.text = e.ini + u.text;
-    else if (e.fim && /^Você chegou(!| ao destino| perto do destino)/.test(u.text)) u.text = e.fim + u.text;
-  }
-  function experimentar(t) {
-    var u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR";
-    var br = vozes()[0]; if (br) u.voice = br;
+  function aplicar(u) { var v = escolhida(); if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); } }
+  function exemplo() {
+    var u = new SpeechSynthesisUtterance("Em 200 metros, vire à direita."); u.lang = "pt-BR";
     aplicar(u); speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
-  function exemplo() { var e = estilo(); experimentar((e.ini || "") + "Em 200 metros, vire à direita."); }
-  function guardar() { RL.gravar(CHAVE, JSON.stringify(cfg)); desenhar(); }
 
   var css = document.createElement("style");
-  css.textContent = ".voz-lista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.voz-lista.uma{grid-template-columns:1fr}" +
-    ".voz-lista button{min-height:54px;border-radius:14px;border:2px solid var(--linha,#8a9099);background:transparent;color:inherit;font:inherit;font-weight:700;padding:8px 10px;text-align:left;cursor:pointer}" +
+  css.textContent = ".voz-lista{display:grid;gap:8px;margin:8px 0}" +
+    ".voz-lista button{min-height:54px;border-radius:14px;border:2px solid var(--linha,#8a9099);background:transparent;color:inherit;font:inherit;font-weight:700;padding:8px 12px;text-align:left;cursor:pointer}" +
     '.voz-lista button[aria-pressed="true"]{background:#ffd400;border-color:#ffd400;color:#14171a}';
   document.head.appendChild(css);
   var t = document.createElement("div");
   t.className = "nav-opcoes"; t.id = "telaVozes"; t.hidden = true;
   t.setAttribute("role", "dialog"); t.setAttribute("aria-modal", "true"); t.setAttribute("aria-labelledby", "vozTitulo");
   t.innerHTML = '<div class="nav-opcoes-caixa"><p class="nav-opcoes-titulo" id="vozTitulo">🔊 Voz do GPS</p><p>Toque para ouvir e escolher.</p>' +
-    '<div class="voz-lista" id="vozEstilos"></div><div id="vozBase"><p class="op-nome">Voz do celular</p><div class="voz-lista uma" id="vozLista"></div></div>' +
-    '<p class="cad-dica">O som muda um pouco de um celular para outro, porque usa as vozes que já vêm nele.</p>' +
+    '<div class="voz-lista" id="vozLista"></div>' +
+    '<p class="cad-dica">São as vozes que já vêm no seu celular, por isso a lista muda de um aparelho para outro.</p>' +
     '<button type="button" class="btn-pequeno op-fechar" id="btnVozFechar">Fechar</button></div>';
   document.body.appendChild(t);
-  function botao(txt, marcado, fn) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-pressed", marcado ? "true" : "false");
-    b.addEventListener("click", fn); return b;
+  function rotulo(v, i) {
+    var g = genero(v), nome = v.name.replace(/^(Microsoft|Google)\s+/i, "").replace(/\s+-\s+.*$/, "").slice(0, 30);
+    return (g === "f" ? "Voz feminina" : g === "m" ? "Voz masculina" : "Voz " + (i + 1)) + " · " + nome + (/br/i.test(v.lang) ? "" : " (Portugal)");
   }
   function desenhar() {
-    var a = el("vozEstilos"), b = el("vozLista"), l = vozes();
-    a.textContent = ""; b.textContent = "";
-    ESTILOS.forEach(function (e) { a.appendChild(botao(e.ic + " " + e.nome, estilo().id === e.id, function () { cfg.estilo = e.id; guardar(); exemplo(); })); });
-    el("vozBase").hidden = l.length < 2;
-    b.appendChild(botao("Automática", !cfg.voz || !l.some(function (v) { return v.voiceURI === cfg.voz; }), function () { cfg.voz = ""; guardar(); exemplo(); }));
-    l.slice(0, 12).forEach(function (v, i) {
-      b.appendChild(botao("Voz " + (i + 1) + " · " + v.name.replace(/^(Microsoft|Google)\s+/i, "").slice(0, 34), cfg.voz === v.voiceURI, function () { cfg.voz = v.voiceURI; guardar(); exemplo(); }));
-    });
-    item.querySelector("small").textContent = estilo().ic + " " + estilo().nome;
+    var b = el("vozLista"), l = vozes().slice(0, 12), achou = l.some(function (v) { return v.voiceURI === cfg.voz; });
+    b.textContent = "";
+    function por(txt, marcado, uri) {
+      var x = document.createElement("button"); x.type = "button"; x.textContent = txt; x.setAttribute("aria-pressed", marcado ? "true" : "false");
+      x.addEventListener("click", function () { cfg.voz = uri; RL.gravar(CHAVE, JSON.stringify(cfg)); desenhar(); exemplo(); });
+      b.appendChild(x);
+    }
+    por("Automática (recomendada)", !achou, "");
+    l.forEach(function (v, i) { por(rotulo(v, i), achou && cfg.voz === v.voiceURI, v.voiceURI); });
+    var e = escolhida(), g = e ? genero(e) : "";
+    item.querySelector("small").textContent = g === "f" ? "Voz feminina" : g === "m" ? "Voz masculina" : "Escolha a voz que fala as instruções";
   }
   el("btnVozFechar").addEventListener("click", function () { speechSynthesis.cancel(); t.hidden = true; });
   var item = document.createElement("button");
