@@ -1,0 +1,20 @@
+# Publica em rota.topvtrine.com tudo o que entra na branch main.
+# O servidor baixa os arquivos daqui (atualizar.php); nenhuma senha fica no GitHub.
+# Os robôs chamam o mesmo endereço no fim do trabalho deles.
+name: Publicar no site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Avisar o servidor
+        run: curl -sS --retry 4 --retry-all-errors --retry-delay 70 --fail --max-time 240 https://rota.topvtrine.com/atualizar.php
