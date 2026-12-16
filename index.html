@@ -4441,6 +4441,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       u.lang = "pt-BR"; u.rate = 1;
       var vozes = speechSynthesis.getVoices().filter(function (v) { return /^pt(-|_)BR/i.test(v.lang); });
       if (vozes.length) u.voice = vozes[0];
+      if (window.RLVoz) { try { window.RLVoz.aplicar(u); } catch (e) {} }   // voz escolhida (vozes.js)
       speechSynthesis.cancel();
       if (opc.bip === "sim") { bip(); setTimeout(function () { speechSynthesis.speak(u); }, 250); }
       else speechSynthesis.speak(u);
@@ -7977,6 +7978,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
 <script src="estacoes-sp.js?v=80"></script>
 <script src="lugares.js?v=80"></script>
+<!-- Motoristas no mapa (só para quem liga) e vozes da navegação -->
+<script src="motoristas.js"></script>
+<script src="vozes.js"></script>
 <!-- Botão voltar do celular e setinha ← (volta só uma tela; na navegação pergunta antes de sair) -->
 <script src="voltar.js"></script>
 <!-- Menu ☰ "menu dos menus": principal curto + páginas Funções adicionais e Conta e configurações -->

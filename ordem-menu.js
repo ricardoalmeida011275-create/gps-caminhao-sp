@@ -11,7 +11,7 @@
   "use strict";
   var PAGINAS = {
     principal: [
-      ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares"]],
+      ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
       ["Segurança", ["btnContatosEmerg"]],
       ["Mais", ["btnPagFuncoes", "btnPagConta"]]
     ],
