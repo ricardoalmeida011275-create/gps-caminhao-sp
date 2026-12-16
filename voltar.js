@@ -16,7 +16,7 @@
   /* Botão que fecha cada tela (o mesmo que o motorista tocaria). Sem botão na lista: procura "Fechar/Voltar" dentro dela. */
   var FECHAR = {
     menuFundo: "btnFecharMenu", telaBusca: "btnVoltarBusca", telaRoteiro: "btnVoltarRoteiro", fimViagem: "btnFimInicio",
-    chegadaAviso: "btnAindaNao", chegouPergunta: "btnChegouNao", telaAjustar: "ajCancelar", telaCadastro: "btnCadPular",
+    chegadaAviso: "btnAindaNao", chegouPergunta: "btnChegouNao", desvioAviso: "btnDesvioNao", telaAjustar: "ajCancelar", telaCadastro: "btnCadPular",
     telaEspera: "btnEsFechar", telaEntrega: "btnEnDepois", telaAviso: "btnAvOk", navOpcoes: "btnFecharOpcoes",
     revisao: "btnRevFechar", telaNovidade: "btnNovOk", telaTempos: "btnFecharTempos", telaPostosEspera: "btnPeFechar",
     confirmaProibido: "btnCpVoltar", resumoRestrito: "btnRrFechar", telaResumo: "btnResumoVoltar"

@@ -275,6 +275,13 @@ body.navegando .btn-centro { left: max(12px, env(safe-area-inset-left, 0px)); ri
 .btn-cheguei span { display: block; font-size: 24px; line-height: 1; }
 /* "Chegou ao destino?" compacto embaixo, sem tapar o mapa */
 #chegouPergunta { background: transparent; pointer-events: none; align-items: flex-end; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+#desvioAviso { background: transparent; pointer-events: none; align-items: flex-end; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+#desvioAviso .chegada-caixa { pointer-events: auto; max-width: 360px; padding: 12px 14px; border-radius: 18px; }
+#desvioAviso .chegada-titulo { font-size: 20px; margin: 0 0 2px; }
+#desvioAviso .chegada-texto { font-size: 18px; margin: 0 0 8px; }
+#desvioAviso .chegou-botoes { flex-direction: row; gap: 10px; margin-top: 4px; }
+#desvioAviso .btn-sim-cheguei { flex: 1.3; width: auto; min-height: 64px; font-size: 22px; }
+#desvioAviso .btn-ainda-nao { flex: 1; width: auto; min-height: 64px; margin: 0; font-size: 17px; }
 #chegouPergunta .chegada-caixa { pointer-events: auto; max-width: 280px; padding: 12px 14px; border-radius: 18px; }
 #chegouPergunta .chegada-titulo { font-size: 20px; margin: 0 0 2px; }
 #chegouPergunta .chegada-texto { font-size: 14px; margin: 0 0 8px; }
@@ -1259,6 +1266,17 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       </div>
     </div>
   </div>
+  <!-- Trânsito parado à frente: oferece um caminho mais rápido (só troca se o motorista aceitar) -->
+  <div class="chegada-aviso" id="desvioAviso" role="alertdialog" aria-labelledby="desvioTitulo" hidden>
+    <div class="chegada-caixa">
+      <p class="chegada-titulo" id="desvioTitulo">🚦 Trânsito à frente</p>
+      <p class="chegada-texto">Outro caminho: <b id="desvioMin"></b></p>
+      <div class="chegou-botoes">
+        <button type="button" class="btn-sim-cheguei" id="btnDesvioSim">Aceitar</button>
+        <button type="button" class="btn-ainda-nao" id="btnDesvioNao">Não, seguir</button>
+      </div>
+    </div>
+  </div>
   <div class="viagem-concluida" id="viagemConcluida" role="status" hidden>✅ Viagem concluída</div>
 
   <!-- Resumo depois da viagem: tempo e km dentro de áreas restritas -->
@@ -1848,7 +1866,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     zoomControl: true, preferCanvas: true, zoomSnap: 0.25,
     rotate: true, bearing: 0, touchRotate: false, shiftKeyRotate: false, rotateControl: false
   }).setView([-23.56, -46.64], 12);
-  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia }; }; } // só para testes no computador
+  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia, nav: nav, desvio: desvio, DESVIO: DESVIO, conferirTransitoNavegando: conferirTransitoNavegando, desvioRespeitaRestricoes: desvioRespeitaRestricoes, rotaIgualAosApps: rotaIgualAosApps }; }; } // só para testes no computador
   mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua (é obrigatório)
   var camadaOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -1952,14 +1970,13 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   setInterval(function () {
     try {
       if (!estado.rota) { if (camadaLentidao) { mapa.removeLayer(camadaLentidao); camadaLentidao = null; lentidaoDe = null; } return; }
-      // Navegando: confere o trânsito da rota a cada 5 minutos
+      // Navegando: a cada 5 minutos confere o trânsito do trecho que FALTA e, se estiver parado, procura um desvio
       if (typeof nav !== "undefined" && nav.ativo && estado.modo === "agora" && transitoLiberado() && Date.now() >= transitoDescansaAte &&
           Date.now() - Math.max(lentidaoBuscadaEm, (estado.rota.transito && estado.rota.transito.em) || 0) > 5 * 60000) {
-        var rotaAgora = estado.rota; lentidaoBuscadaEm = Date.now();
-        transitoDaRota(rotaAgora).then(function (t) {
-          if (t && estado.rota === rotaAgora) { if (rotaAgora.transito) { rotaAgora.transito.trechos = t.trechos; rotaAgora.transito = Object.assign({}, rotaAgora.transito); } else rotaAgora.transito = t; }
-        });
+        lentidaoBuscadaEm = Date.now();
+        conferirTransitoNavegando();
       }
+      vigiarDesvio();
       desenharLentidao();
     } catch (e) {}
   }, 3000);
@@ -4163,6 +4180,37 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     estado.rota = res;
   }
 
+  // Carro: refaz no nosso serviço o caminho que o trânsito de agora indica (ou null)
+  function rotaIgualAosApps(orig, dest, m, extra) {
+    return tomtomCarro(orig, dest).then(function (pts) {
+      var via = pts ? amostrarVia(pts) : [];
+      if (!via.length) return null;
+      var total = via.total;
+      function tracar(v) {
+        return calcularRota(orig, dest, m, null, Object.assign({ alternativas: false, preferencia: "fastest", viaPontos: v.map(function (x) { return x.p; }), prazoSeg: 15 }, extra || {}))
+          .then(function (l) { return l[0] || null; });
+      }
+      // Trecho que ficou bem mais longo que o da TomTom (o nosso mapa não deixa passar por ali): tira esses pontos e traça de novo
+      function pontosRuins(r, v) {
+        var segs = (r.f.properties && r.f.properties.segments) || [], marcas = [0].concat(v.map(function (x) { return x.m; })).concat([total]), ruim = {};
+        if (segs.length !== v.length + 1) return ruim;
+        segs.forEach(function (sg, i) {
+          if (sg.distance > (marcas[i + 1] - marcas[i]) * 1.25 + 300) { if (i > 0) ruim[i - 1] = 1; if (i < v.length) ruim[i] = 1; }
+        });
+        return ruim;
+      }
+      return tracar(via).then(function (r) {
+        if (!r) return null;
+        var ruim = pontosRuins(r, via), resto = via.filter(function (x, i) { return !ruim[i]; });
+        return (resto.length < via.length && resto.length) ? tracar(resto).then(function (r2) { return r2 || r; }) : r;
+      }).then(function (r) {
+        // Só mostra se ficou parecida com o caminho dos apps (nada de volta a mais)
+        if (!r || r.distancia > total * 1.12 + 400) return null;
+        r.preferencia = "apps";
+        return r;
+      });
+    }).catch(function () { return null; });
+  }
   document.getElementById("btnRota").addEventListener("click", function () {
     if (!estado.A || !estado.B) { mostrarMsg("Escolha a saída (A) e o destino (B): digite e toque numa sugestão, use sua localização ou toque no mapa."); return; }
 
@@ -4198,34 +4246,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       .then(function (l) { return l[0]; }, function () { return null; });
     // Carro, saindo agora: 3ª opção "Igual aos apps" (caminho do trânsito de agora, parecido com Waze/Google)
     var pApps = (estado.veiculo === "carro" && !sair && estado.modo === "agora" && transitoLiberado())
-      ? tomtomCarro(estado.A, estado.B).then(function (pts) {
-          var via = pts ? amostrarVia(pts) : [];
-          if (!via.length) return null;
-          var total = via.total;
-          function tracar(v) {
-            return calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "fastest", viaPontos: v.map(function (x) { return x.p; }), prazoSeg: 15 })
-              .then(function (l) { return l[0] || null; });
-          }
-          // Trecho que ficou bem mais longo que o da TomTom (o nosso mapa não deixa passar por ali): tira esses pontos e traça de novo
-          function pontosRuins(r, v) {
-            var segs = (r.f.properties && r.f.properties.segments) || [], marcas = [0].concat(v.map(function (x) { return x.m; })).concat([total]), ruim = {};
-            if (segs.length !== v.length + 1) return ruim;
-            segs.forEach(function (sg, i) {
-              if (sg.distance > (marcas[i + 1] - marcas[i]) * 1.25 + 300) { if (i > 0) ruim[i - 1] = 1; if (i < v.length) ruim[i] = 1; }
-            });
-            return ruim;
-          }
-          return tracar(via).then(function (r) {
-            if (!r) return null;
-            var ruim = pontosRuins(r, via), resto = via.filter(function (x, i) { return !ruim[i]; });
-            return (resto.length < via.length && resto.length) ? tracar(resto).then(function (r2) { return r2 || r; }) : r;
-          }).then(function (r) {
-            // Só mostra se ficou parecida com o caminho dos apps (nada de volta a mais)
-            if (!r || r.distancia > total * 1.12 + 400) return null;
-            r.preferencia = "apps";
-            return r;
-          });
-        }).catch(function () { return null; })
+      ? rotaIgualAosApps(estado.A, estado.B, m)
       : Promise.resolve(null);
     // Caminhão: rota de caminhão da TomTom (1º lugar, se passar nas restrições tão bem quanto as outras)
     var rotaCompleta = !(window.PLANOS && !window.PLANOS.liberado("rotaCaminhao"));
@@ -4829,6 +4850,124 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       : "Sem sinal de GPS agora. Continue seguindo as placas; a navegação volta quando o sinal voltar.", "alerta");
   }
 
+  /* ===== Desvio do trânsito durante a viagem (pedido do Ricardo, 15/12/2026) =====
+     A cada 5 minutos confere o trânsito do trecho que falta. Só quando o atraso à frente é de 4 minutos ou mais pede
+     outro caminho à TomTom (economiza a cota do dia). O desvio precisa economizar pelo menos 5 minutos.
+     REGRA PRINCIPAL: a restrição vem antes do tempo. Caminho mais rápido que passa em via ou área proibida não é oferecido.
+     A rota NUNCA troca sozinha: só se o motorista tocar em "Aceitar". Carro: normal, sem as restrições de caminhão. */
+  var DESVIO = { atrasoMin: 240, economiaMin: 300, faltaMin: 3000, longe: 60, antes: 150, segundosNaTela: 60, descansoMs: 10 * 60000 };
+  var desvio = { buscando: false, oferta: null, descansaAte: 0 };
+  // Distância até a linha de uma rota qualquer e quanto dela já passou (não mexe na posição da navegação)
+  function pertoDaLinha(pts, acum, p, ate) {
+    var m = { d: Infinity, s: 0 };
+    for (var i = 0; i < Math.min(pts.length - 1, ate || Infinity); i++) {
+      var a = pts[i], dx = pts[i + 1][0] - a[0], dy = pts[i + 1][1] - a[1], L2 = dx * dx + dy * dy, t = 0;
+      if (L2 > 0) t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
+      var d = Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+      if (d < m.d) m = { d: d, s: acum[i] + t * Math.sqrt(L2) };
+    }
+    return m;
+  }
+  function metrosAcumulados(pts) {
+    var ac = [0];
+    for (var i = 1; i < pts.length; i++) ac.push(ac[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return ac;
+  }
+  function conferirTransitoNavegando() {
+    var r = estado.rota, p = nav.ultimaPos, s = nav.sAtual || 0;
+    if (!r || !r.pts || !p || nav.recalculando || nav.foraDesde || nav.semRedeFora) return;
+    if (window.RL && RL.ganchos.semRede && RL.ganchos.semRede()) return;
+    var falta = r.total - s;
+    if (falta < 500) return;
+    var resto = [[p.lon, p.lat]].concat(r.coords.filter(function (c, i) { return r.acum[i] > s + 5; }));
+    transitoDaRota({ coords: resto }).then(function (t) {
+      if (!t || !nav.ativo || estado.rota !== r) return;
+      r.transito = t;
+      r.duracao = t.seg * r.total / falta;   // tempo restante e hora de chegada com o trânsito de agora
+      if (t.atraso >= DESVIO.atrasoMin && falta >= DESVIO.faltaMin) procurarDesvio(r, t);
+    }).catch(function () {});
+  }
+  // O desvio respeita as restrições? Confere agora e na hora prevista de chegada (uma restrição pode começar no meio do caminho).
+  // Trecho restrito só é aceito quando é inevitável (destino dentro da área) e nunca maior que o da rota de agora.
+  function desvioRespeitaRestricoes(n, r) {
+    if (n.saida || n.problemas.length || (n.ruins || []).length) return false;
+    var m = momentoAtual(), s = nav.sAtual || 0;
+    var resto = r.coords.filter(function (c, i) { return r.acum[i] >= s; });
+    return [m, somarMinutos(m, n.duracao / 60)].every(function (q) {
+      if (conferir(n.coords, q, n.ignorar).length) return false;
+      var novo = medirRestrito(n.coords, q, n.distancia, n.duracao).metros;
+      return novo < 1 || (resto.length > 1 && novo <= medirRestrito(resto, q, n.distancia, n.duracao).metros + 1);
+    });
+  }
+  function procurarDesvio(r, t) {
+    if (desvio.buscando || desvio.oferta || Date.now() < desvio.descansaAte || r.saida) return;
+    var carro = estado.veiculo === "carro", veiculo = estado.veiculo;
+    if (!carro && window.PLANOS && !window.PLANOS.liberado("rotaCaminhao")) return;
+    var p = nav.ultimaPos, m = momentoAtual(), destino = estado.B;
+    var rumoInicial = (giro.rumoMovT && Date.now() - giro.rumoMovT < 30000) ? giro.rumoMov : null;   // seguir em frente, sem retorno
+    desvio.buscando = true;
+    (carro ? rotaIgualAosApps : rotaPelaTomTom)({ lon: p.lon, lat: p.lat, nome: "Posição atual" }, destino, m, { rumoInicial: rumoInicial, desviosAnteriores: r.desviosTrecho || [] }).then(function (n) {
+      if (!n || !n.transito || !nav.ativo || nav.recalculando || estado.rota !== r || estado.B !== destino || estado.veiculo !== veiculo) return;
+      if (!desvioRespeitaRestricoes(n, r)) return;
+      if (typeof riscoNaRota === "function" && querEvitarRisco(destino) &&
+          riscoNaRota(n.coords, p, destino).vermelho > riscoNaRota(r.coords, p, destino).vermelho + 200) return;
+      var economia = t.seg - n.transito.seg;
+      if (economia < DESVIO.economiaMin) return;
+      // Onde o desvio sai da rota de agora (mesmo caminho: não tem o que oferecer)
+      var pts = n.coords.map(function (c) { return xy(c[0], c[1]); }), ac = metrosAcumulados(pts), sai = -1;
+      for (var i = 0; i < pts.length; i++) if (pertoDaLinha(r.pts, r.acum, pts[i]).d > DESVIO.longe) { sai = Math.max(0, ac[i] - DESVIO.longe); break; }
+      if (sai < 0) return;
+      desvio.oferta = { rota: n, base: r, pts: pts, acum: ac, sai: sai, min: Math.floor(economia / 60), desde: 0, criada: Date.now() };
+      vigiarDesvio();
+    }).catch(function () {}).then(function () { desvio.buscando = false; });
+  }
+  // Ainda dá para entrar no desvio? (está na linha dele e a saída ainda está à frente)
+  function desvioAlcancavel(o) {
+    var p = nav.ultimaPos, l = p && pertoDaLinha(o.pts, o.acum, xy(p.lon, p.lat));
+    return !!l && l.d < 45 && o.sai - l.s > DESVIO.antes;
+  }
+  function fecharDesvio() {
+    if (!desvio.oferta) return;
+    desvio.oferta = null; desvio.descansaAte = Date.now() + DESVIO.descansoMs;
+    document.getElementById("desvioAviso").hidden = true;
+  }
+  function vigiarDesvio() {
+    var o = desvio.oferta, el = document.getElementById("desvioAviso");
+    if (!o) return;
+    if (!nav.ativo || nav.recalculando || nav.contagem || estado.rota !== o.base || !desvioAlcancavel(o)) { fecharDesvio(); return; }
+    if (o.desde) { if (Date.now() - o.desde > DESVIO.segundosNaTela * 1000) fecharDesvio(); return; }
+    // Espera terminar a instrução que está sendo falada e qualquer outra janela aberta
+    if (janelaAberta() || (window.speechSynthesis && speechSynthesis.speaking && Date.now() - o.criada < 20000)) return;
+    o.desde = Date.now();
+    document.getElementById("desvioMin").textContent = o.min + " min mais rápido";
+    el.hidden = false;
+    vibrar([200, 100, 200]);
+    falar("Trânsito à frente. Achei um caminho " + o.min + " minutos mais rápido. Se quiser mudar, toque em Aceitar.", "manobra");
+  }
+  document.getElementById("btnDesvioNao").addEventListener("click", function () {
+    fecharDesvio();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  });
+  document.getElementById("btnDesvioSim").addEventListener("click", function () {
+    var o = desvio.oferta;
+    if (!o) return;
+    var vale = nav.ativo && !nav.recalculando && estado.rota === o.base && desvioAlcancavel(o);
+    fecharDesvio();
+    if (vale && !desvioRespeitaRestricoes(o.rota, o.base)) { falar("O desvio passou a ter restrição. Continue na rota atual.", "manobra"); return; }
+    if (!vale) { falar("O desvio já ficou para trás. Continue na rota atual.", "manobra"); return; }
+    var res = o.rota;
+    estado.opcoes = [res]; estado.escolhida = 0;
+    prepararRota(res);
+    desenharRota(res.coords, false);
+    exibirResultado(res);
+    nav.idx = 0; nav.falados = {}; nav.foraDesde = null; nav.precisaRecalc = false; nav.problemaFalado = "";
+    nav.ultimaRecalc = Date.now();
+    limparDestaque();
+    var l = localizarNaRota(nav.ultimaPos.lon, nav.ultimaPos.lat);
+    nav.sAtual = l.s; atualizarBase(l.s);
+    falar("Certo. Seguindo pelo caminho mais rápido.", "manobra");
+  });
+
   function recalcular(motivo, lon, lat) {
     // Espera pelo menos 10 s entre um recálculo e outro (economiza o limite diário de rotas)
     if (nav.recalculando || Date.now() - nav.ultimaRecalc < 10000) return;
@@ -5213,7 +5352,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     ["telaCadastro", "telaNovidade"].forEach(function (id) { document.getElementById(id).hidden = true; });
     document.getElementById("viagemConcluida").hidden = true;
     document.getElementById("btnMarcar").hidden = false; document.getElementById("btnRevisarPendentes").hidden = true;
-    nav.sUltimoOnibus = 0; nav.onibusAtual = null;
+    nav.sUltimoOnibus = 0; nav.onibusAtual = null; desvio.oferta = null; desvio.descansaAte = 0;
     document.body.classList.add("navegando");
     ["navTopo", "navBase"].forEach(function (id) { document.getElementById(id).hidden = false; });
     document.getElementById("btnCentro").hidden = true;
@@ -5258,7 +5397,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     limparDestaque();
     mapa.setBearing(0);
     document.body.classList.remove("navegando");
-    ["navTopo", "navBase", "navAlerta", "navFaixa", "navProibido", "navSaida", "btnBussola", "btnCentro", "velocimetro", "navOpcoes", "btnMarcar", "btnCheguei", "chegouPergunta"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    ["navTopo", "navBase", "navAlerta", "navFaixa", "navProibido", "navSaida", "btnBussola", "btnCentro", "velocimetro", "navOpcoes", "btnMarcar", "btnCheguei", "chegouPergunta", "desvioAviso"].forEach(function (id) { document.getElementById(id).hidden = true; });
     function depoisDaViagem() {
       if (automatico) {
         // Encerrou sozinho na chegada: perguntas só se nesta viagem ele marcou problema ou saiu da rota
@@ -5570,7 +5709,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     return !pulou || Date.now() - pulou > 7 * 86400000;
   }
   function janelaAberta() {
-    return ["telaFundador", "resumoRestrito", "confirmaProibido", "revisao", "telaCadastro", "telaNovidade", "navOpcoes", "telaTempos", "chegadaAviso", "chegouPergunta", "telaRelato", "telaAjustar"].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
+    return ["telaFundador", "resumoRestrito", "confirmaProibido", "revisao", "telaCadastro", "telaNovidade", "navOpcoes", "telaTempos", "chegadaAviso", "chegouPergunta", "desvioAviso", "telaRelato", "telaAjustar"].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
   }
   var novidadePendente = null;
   // Abre UMA janela por vez, só com o app parado (fora da navegação): perguntas > cadastro > novidade
