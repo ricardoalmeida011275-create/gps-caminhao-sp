@@ -20,7 +20,7 @@ const CONFIG = {
   appId: "1:639607872277:web:a9a0dad6237fc5dd0d671c"
 };
 const WHATS_RICARDO = "5511961950268";
-const LINK_APP = "https://ricardoalmeida011275-create.github.io/gps-caminhao-sp/";
+const LINK_APP = "https://rota.topvtrine.com/";
 const CHAVE = "rotaCaminhaoSP.conta";          // situação guardada no celular
 const CHAVE_IND = "rotaCaminhaoSP.codigoIndicacao";
 const CHAVE_VIAGEM = "rotaCaminhaoSP.viagemPendente";
