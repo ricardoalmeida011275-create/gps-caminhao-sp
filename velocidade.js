@@ -20,7 +20,7 @@
     ".placa-vel{position:absolute;z-index:1000;left:calc(max(12px,env(safe-area-inset-left,0px)) + 80px);bottom:calc(116px + env(safe-area-inset-bottom,0px));" +
     "width:56px;height:56px;border-radius:50%;background:#fff;border:6px solid #d32f2f;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
     "font:800 22px/1 var(--f-titulo,system-ui),system-ui,sans-serif;color:#111;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}" +
-    ".placa-vel[hidden]{display:none}" +
+    ".placa-vel[hidden]{display:none}.placa-vel.sem{border-color:#9e9e9e;color:#757575;background:#f2f2f2;font-size:20px}" +
     "body.vel-alerta::after{content:'';position:fixed;inset:0;border:10px solid #e53935;pointer-events:none;z-index:99990}" +
     "body.vel-alerta #velocimetro{background:#e53935;border-color:#b71c1c;color:#fff}body.vel-alerta #velocimetro span{color:#fff}" +
     "body.vel-alerta #velNum{animation:velPisca 1s steps(2,start) infinite}" +
@@ -51,7 +51,7 @@
   }
 
   /* ---------- Limite da rua (OpenStreetMap) ---------- */
-  var ruas = { rota: null, grade: {}, carregando: false, ultima: null, ultimaT: 0 };
+  var ruas = { rota: null, grade: {}, carregando: false, ultima: null, ultimaT: 0, tt: {}, ttVersao: -1, ttQtd: 0 };
   var CEL = 150;   // metros
   function lerLimite(tags) {
     function n(v) {
@@ -110,6 +110,20 @@
       });
     }, Promise.resolve()).then(function () { ruas.carregando = false; });
   }
+  // Limites que a TomTom mandou junto com a rota (preferidos ao OpenStreetMap)
+  function atualizarTomTom() {
+    var L = RL.limitesTomTom && RL.limitesTomTom();
+    if (!L || L.versao === ruas.ttVersao) return;
+    if (L.segs.length < ruas.ttQtd) { ruas.tt = {}; ruas.ttQtd = 0; }
+    for (var i = ruas.ttQtd; i < L.segs.length; i++) {
+      var s = L.segs[i], a = RL.xy(s.a[0], s.a[1]), b = RL.xy(s.b[0], s.b[1]);
+      var x0 = Math.min(a[0], b[0]) - 30, x1 = Math.max(a[0], b[0]) + 30, y0 = Math.min(a[1], b[1]) - 30, y1 = Math.max(a[1], b[1]) + 30;
+      for (var x = Math.floor(x0 / CEL); x <= Math.floor(x1 / CEL); x++) for (var y = Math.floor(y0 / CEL); y <= Math.floor(y1 / CEL); y++) {
+        var k = x + "_" + y; (ruas.tt[k] || (ruas.tt[k] = [])).push({ a: a, b: b, lim: s.lim, n: i });
+      }
+    }
+    ruas.ttQtd = L.segs.length; ruas.ttVersao = L.versao;
+  }
   function distSeg(p, a, b) {
     var dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = 0;
     if (L2 > 0) t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
@@ -118,14 +132,21 @@
   function rumoGraus(a, b) { return (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360; }
   function paralelo(g1, g2) { var d = Math.abs(((g1 - g2) % 180 + 180) % 180); return d < 35 || d > 145; }
   function limiteDaRua(lon, lat, dir) {
-    var p = RL.xy(lon, lat), lista = ruas.grade[chaveCel(p[0], p[1])] || [], melhor = null;
+    atualizarTomTom();
+    var p = RL.xy(lon, lat), cel = chaveCel(p[0], p[1]), melhor = null;
     var temDir = dir !== null && dir !== undefined && !isNaN(dir);
-    lista.forEach(function (s) {
-      var d = distSeg(p, s.a, s.b);
-      if (d > 20) return;
-      if (temDir && !paralelo(dir, rumoGraus(s.a, s.b))) { if (d > 8) return; d += 10; }
-      if (!melhor || d < melhor.d) melhor = { d: d, lim: s.lim };
-    });
+    function procurar(lista) {
+      var m = null;
+      (lista || []).forEach(function (s) {
+        var d = distSeg(p, s.a, s.b);
+        if (d > 20) return;
+        if (temDir && !paralelo(dir, rumoGraus(s.a, s.b))) { if (d > 8) return; d += 10; }
+        // empate (mesma via vinda de pedidos diferentes): vale o pedido mais novo
+        if (!m || d < m.d - 3 || (d <= m.d + 3 && (s.n || 0) > m.n)) m = { d: d, lim: s.lim, n: s.n || 0 };
+      });
+      return m;
+    }
+    melhor = procurar(ruas.tt[cel]) || procurar(ruas.grade[cel]);   // 1º TomTom (veio com a rota), depois OpenStreetMap
     var agora = Date.now();
     if (melhor) { ruas.ultima = melhor.lim; ruas.ultimaT = agora; return melhor.lim; }
     // sem rua na hora (cruzamento, GPS pulou): mantém a última por até 8 s
@@ -141,8 +162,11 @@
     if (!nav.ativo) return;
     if (estado.rota && estado.rota !== ruas.rota) carregarRuasDaRota(estado.rota);
     var rua = limiteDaRua(lon, lat, dir);
-    placa.hidden = !rua;
-    if (rua) placa.textContent = String(rua);
+    // A placa nunca some na navegação: sem limite conhecido fica cinza com "--"
+    placa.hidden = false;
+    placa.classList.toggle("sem", !rua);
+    placa.textContent = rua ? String(rua) : "--";
+    placa.setAttribute("aria-label", rua ? "Limite da via: " + rua + " km/h" : "Limite da via desconhecido");
     if (!cfg.ligado) { pararAlerta(); return; }
     var limite = rua ? Math.min(cfg.limite, rua) : cfg.limite, margem = cfg.margem;
     var agora = Date.now();
@@ -170,7 +194,7 @@
       '<span class="x-rot">Avisar a partir de quantos km/h acima</span><div class="x-grade3" style="grid-template-columns:repeat(5,1fr)">' +
       margens.map(function (v) { return '<button type="button" class="x-btn" data-mar="' + v + '" aria-pressed="' + (cfg.margem === v) + '">+' + v + '</button>'; }).join("") + '</div>' +
       '<p class="off-txt" style="font-size:14px">Na viagem, quando o mapa souber o limite da rua, a placa aparece ao lado da velocidade e vale o <b>menor</b> entre o seu limite e o da rua. ' +
-      'Passou do limite: som, borda vermelha e o número piscando. Limites da rua do OpenStreetMap: podem faltar ou estar desatualizados. Siga sempre as placas.</p>';
+      'Passou do limite: som, borda vermelha e o número piscando. Limites da via: TomTom (vêm junto com a rota) e OpenStreetMap; quando não houver, a placa fica cinza com "--". Podem faltar ou estar desatualizados. Siga sempre as placas.</p>';
     var t = X.janela("telaVelocidade", "🚦 Alerta de velocidade", h);
     [].forEach.call(t.querySelectorAll("[data-lig]"), function (b) { b.onclick = function () { cfg.ligado = b.getAttribute("data-lig") === "1"; guardar(); if (!cfg.ligado) pararAlerta(); tela(); }; });
     [].forEach.call(t.querySelectorAll("[data-lim]"), function (b) { b.onclick = function () { cfg.limite = +b.getAttribute("data-lim"); guardar(); tela(); }; });

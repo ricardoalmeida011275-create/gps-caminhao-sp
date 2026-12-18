@@ -7,6 +7,15 @@
    - Quem já tinha chave (telefone + PIN) ou conta Google continua entrando como antes.
    - No fim do teste pede o cadastro. NADA é apagado (favoritos, rotas, configurações).
    A chave-acesso.js (igual nos outros apps) não muda; aqui ela só abre se a pessoa pedir.
+
+   17/12/2026 – CADASTRO OBRIGATÓRIO (cadastro-api.php):
+   - Só entra quem tem cadastro: tela única com "Entrar com Google" (nome e Gmail) + WhatsApp com DDD. Sem senha e sem SMS.
+     Dentro do Instagram/Facebook (o Google bloqueia o login ali): "Abrir no navegador" ou digitar nome e Gmail.
+   - Cadastrou uma vez, não pede mais. Sem internet ou servidor fora: quem já tem cadastro entra normal.
+   - Até a data de lançamento (Painel ADM), Plus liberado para todos. Depois, X dias de teste (padrão 14) contados
+     do cadastro (ou do lançamento, para quem se cadastrou antes). Fundadores, chave e conta Google não mudam.
+   - Origem pelo link (?o=youtube|tiktok|kwai|instagram|facebook|blog, ?ind=CÓDIGO = parceiro). Vale a 1ª e não muda.
+   - Chave no ADM desliga o cadastro obrigatório: o app volta à entrada livre de antes.
    ===================================================================== */
 (function () {
   "use strict";
@@ -14,6 +23,10 @@
   var API = "https://gps.topvtrine.com/fundadores-api.php";
   if (LOCAL) { try { API = localStorage.getItem("testeApiFundadores") || API; } catch (e) {} }
   var API_CHAVE = "https://gps.topvtrine.com/acesso-api.php";
+  var API_CAD = "https://gps.topvtrine.com/cadastro-api.php";
+  if (LOCAL) { try { API_CAD = localStorage.getItem("testeApiCadastro") || API_CAD; } catch (e) {} }
+  var K_CAD = "rotaLiberada.cadastro", K_CFG = "rotaLiberada.cadastroCfg", K_ORIG = "rotaLiberada.origemLink", K_ABRIU = "rotaLiberada.abriuEnviado",
+      K_PING = "rotaLiberada.cadastroPing", K_VIAGEM = "rotaLiberada.viagemPendente";
   var DIA = 86400000, DIAS_TESTE = 14;
   var K_INICIO = "rotaLiberada.testeInicio", K_FUND = "rotaLiberada.fundador", K_ESPERA = "rotaLiberada.espera",
       K_ORIGEM = "rotaLiberada.origem", K_VISTO = "rotaLiberada.avisoVisto", K_CHAVE = "chaveAcesso:rota", K_CONTA = "rotaCaminhaoSP.conta";
@@ -29,30 +42,77 @@
     if (ind.length === 6 && !ler(K_ORIGEM)) gravar(K_ORIGEM, ind);
   } catch (e) {}
 
+  // Origem pelo link (cadastro obrigatório): a primeira que o aparelho viu, e não muda mais
+  var ORIGENS = { yt: "youtube", youtube: "youtube", tiktok: "tiktok", tk: "tiktok", kwai: "kwai", ig: "instagram", insta: "instagram", instagram: "instagram",
+    fb: "facebook", face: "facebook", facebook: "facebook", blog: "blog", parceiro: "parceiro", direto: "direto" };
+  function noInstagramOuFacebook() { return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger/i.test(navigator.userAgent || ""); }
+  try {
+    if (!ler(K_ORIG)) {
+      var q = new URLSearchParams(location.search), o = String(q.get("o") || q.get("origem") || q.get("utm_source") || "").toLowerCase();
+      var cod = String(q.get("ind") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12), ref = String(document.referrer || "");
+      var org = cod.length >= 3 ? "parceiro" : (ORIGENS[o] || "");
+      if (cod.length < 3) cod = "";
+      if (!org && ler(K_ORIGEM)) { org = "parceiro"; cod = ler(K_ORIGEM); }   // convite guardado antes desta versão
+      if (!org) org = /Instagram/i.test(navigator.userAgent) || /instagram\./i.test(ref) ? "instagram"
+        : /FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(navigator.userAgent) || /facebook\.|fb\.com/i.test(ref) ? "facebook"
+        : /youtube\.|youtu\.be/i.test(ref) ? "youtube" : /tiktok\./i.test(ref) ? "tiktok" : /kwai/i.test(ref) ? "kwai" : "direto";
+      gravar(K_ORIG, { o: org, cod: cod, em: Date.now() });
+    }
+  } catch (e) {}
+  // Mesmo código de aparelho do index.html (sorteado, não diz quem é)
+  function aparelho() {
+    var id = ""; try { id = localStorage.getItem("rotaCaminhaoSP.aparelho") || ""; } catch (e) {}
+    if (!/^[a-z0-9]{16,40}$/.test(id)) {
+      var a = new Uint8Array(12);
+      try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+      id = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      try { localStorage.setItem("rotaCaminhaoSP.aparelho", id); } catch (e) {}
+    }
+    return id;
+  }
+
   // 1º acesso neste aparelho
   var inicio = Number(ler(K_INICIO)) || 0;
   if (!inicio || inicio > Date.now() + DIA) { inicio = Date.now(); gravar(K_INICIO, inicio); }
 
   var semInternetHoje = false;   // o teste acabou, mas não deu para cadastrar (sem sinal): libera só nesta abertura
 
-  function fimDoTeste() { return inicio + DIAS_TESTE * DIA; }
+  /* ---------- Cadastro obrigatório ---------- */
+  var SEMPRE = 4102444800000;   // 2100: "sem data de fim"
+  function cfg() { var c = ler(K_CFG); return c && typeof c === "object" ? c : { ligado: true, texto: "Cadastre-se rápido e use grátis até o lançamento", lancamento: "", diasTeste: DIAS_TESTE }; }
+  function obrigatorio() { return cfg().ligado !== false; }
+  function lancamento() { var l = cfg().lancamento; return /^\d{4}-\d{2}-\d{2}$/.test(l || "") ? new Date(l + "T00:00:00-03:00").getTime() : 0; }
+  function antesDoLancamento() { var l = lancamento(); return !l || Date.now() < l; }
+  function fimCadastro(c) {
+    var l = lancamento(); if (!l) return SEMPRE;
+    var dias = cfg().diasTeste; dias = typeof dias === "number" ? dias : DIAS_TESTE;
+    return Math.max(Date.parse(c.em) || Date.now(), l) + dias * DIA;
+  }
+  function cadastro() { var c = ler(K_CAD); return c && c.id && c.token ? c : null; }
+
+  function fimDoTeste() { var c = obrigatorio() && cadastro(); return c ? fimCadastro(c) : inicio + DIAS_TESTE * DIA; }
   function diasRestantes() { return Math.max(0, Math.ceil((fimDoTeste() - Date.now()) / DIA)); }
   function contaValida() {
     var c = ler(K_CONTA);
     return !!(c && c.uid && !c.bloqueado && (c.estado === "parceiro" || c.fim > Date.now()));
   }
-  /* bloqueado | fundador | chave | conta | teste | espera | fim */
+  /* bloqueado | fundador | chave | conta | cadastro (falta cadastrar) | segurado | teste | espera | fim */
   function estado() {
     var c = ler(K_CONTA), s = ler(K_CHAVE);
     if ((c && c.uid && c.bloqueado) || (s && s.bloqueado)) return "bloqueado";
     if (ler(K_FUND)) return "fundador";
     if (s && s.token) return "chave";
     if (contaValida()) return "conta";
+    if (obrigatorio()) {
+      var cad = cadastro();
+      if (!cad) return semInternetHoje ? "teste" : "cadastro";
+      if (cad.situacao === "segurado") return "segurado";
+    }
     if (diasRestantes() > 0) return "teste";
     if (ler(K_ESPERA)) return "espera";
     return "fim";
   }
-  function liberado() { var e = estado(); return e !== "bloqueado" && (e !== "fim" || semInternetHoje); }
+  function liberado() { var e = estado(); return e !== "bloqueado" && e !== "cadastro" && e !== "segurado" && (e !== "fim" || semInternetHoje); }
 
   function chamar(corpo) {
     var corte = window.AbortController ? new AbortController() : null;
@@ -105,6 +165,7 @@
   function fechar() { if (telaEl) { telaEl.remove(); telaEl = null; } atualizarSelo(); }
 
   function frase(n) { return n === 1 ? "Resta <b>1 vaga</b>." : "Restam <b>" + n + " vagas</b>."; }
+  function textoTeste() { return obrigatorio() && cadastro() && antesDoLancamento() ? "Grátis, com tudo liberado, até o lançamento." : plural(diasRestantes()) + " de teste."; }
   function plural(d) { return d === 1 ? "Falta 1 dia" : "Faltam " + d + " dias"; }
 
   /* Aviso na entrada */
@@ -112,7 +173,7 @@
     tela('<h2>🚚 Bem-vindo!</h2><p id="fuTexto"></p><p class="fu-num" id="fuVagas" aria-live="polite">Conferindo as vagas…</p>' +
       '<button type="button" class="fu-bt" id="fuQuero">Quero garantir minha vaga de fundador</button>' +
       '<button type="button" class="fu-bt fu-sec op-fechar" id="fuDepois">Agora não, quero testar</button>' +
-      '<p class="fu-mini" style="margin:12px 0 0;text-align:center">' + plural(diasRestantes()) + " de teste.</p>");
+      '<p class="fu-mini" style="margin:12px 0 0;text-align:center">' + textoTeste() + "</p>");
     $("fuDepois").onclick = fechar;
     $("fuQuero").onclick = function () { formulario(false); };
     var mostrar = function () {
@@ -130,10 +191,13 @@
 
   /* Cadastro de fundador (ou lista de espera, com as 50 vagas completas) */
   function formulario(fimTeste, erro, d) {
-    d = d || { nome: "", tel: "", cidade: "", aceite: false };
+    var cdx = cadastro();
+    d = d || { nome: cdx ? cdx.nome : "", tel: cdx ? cdx.tel : "", cidade: "", aceite: false };
     var espera = !!(vagas && vagas.restam < 1);
     tela((fimTeste
-        ? "<h2>⏳ Seu teste de 14 dias acabou</h2><p>Para continuar, faça o cadastro. Suas rotas, favoritos e configurações continuam guardados.</p>"
+        ? "<h2>⏳ Seu teste de " + (cdx && obrigatorio() ? (typeof cfg().diasTeste === "number" ? cfg().diasTeste : DIAS_TESTE) : DIAS_TESTE) + " dias acabou</h2><p>" +
+          (cdx && obrigatorio() ? "Para continuar, garanta sua vaga de fundador (ou entre na lista de espera)." : "Para continuar, faça o cadastro.") +
+          " Suas rotas, favoritos e configurações continuam guardados.</p>"
         : "<h2>" + (espera ? "⏳ Lista de espera" : "🏅 Vaga de fundador") + "</h2>") +
       (espera ? "<p>As 50 vagas de fundador acabaram. Deixe seus dados na lista de espera e o Ricardo fala com você se abrir uma vaga.</p>"
         : "<p>Os 50 primeiros têm acesso vitalício e gratuito." + (vagas ? " " + frase(vagas.restam) : "") + "</p>") +
@@ -200,6 +264,154 @@
     $("fuPin").onclick = entrarChave;
   }
 
+  /* ---------- Cadastro obrigatório: telas e servidor ---------- */
+  function chamarCad(corpo, ms) {
+    var corte = window.AbortController ? new AbortController() : null;
+    var t = corte && setTimeout(function () { corte.abort(); }, ms || 15000);
+    return fetch(API_CAD, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(corpo), cache: "no-store", signal: corte ? corte.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(t); if (j && j.config) gravar(K_CFG, j.config); return j; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function origem() { return ler(K_ORIG) || { o: "direto", cod: "" }; }
+  var google = null;   // { nome, email, idToken } depois do "Entrar com Google"
+  var servidorFora = false;   // o app abriu sem falar com o servidor: quem ainda não tem cadastro pode continuar por agora
+  function linkNavegador() {
+    var url = location.href.split("#")[0];
+    if (/Android/i.test(navigator.userAgent)) return "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
+    return url;
+  }
+  var GOOGLE_SVG = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-5px;margin-right:8px"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  /* Tela única: Entrar com Google (nome e Gmail) + WhatsApp com DDD */
+  function telaCadastro(erro, d) {
+    var c = cfg(), dentroApp = noInstagramOuFacebook();
+    d = d || { nome: google ? google.nome : "", email: google ? google.email : "", tel: "", digitar: dentroApp };
+    var digitar = d.digitar && !google;
+    tela('<div class="fu-selo">🚚</div><h2 style="text-align:center">Rota Liberada</h2>' +
+      '<p style="text-align:center;font-weight:700;color:#14202e">' + esc(c.texto || "Cadastre-se rápido e use grátis até o lançamento") + "</p>" +
+      (dentroApp && !google ? '<p class="fu-aviso" style="background:#fff4e0;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a3b00">O login do Google não funciona dentro do Instagram ou do Facebook. ' +
+        'Toque em <b>Abrir no navegador</b> ou preencha seu nome e Gmail abaixo.</p><a class="fu-bt fu-sec" id="fuNavegador" href="' + esc(linkNavegador()) + '"' + (/Android/i.test(navigator.userAgent) ? "" : ' target="_blank" rel="noopener"') + ' style="text-decoration:none">🌐 Abrir no navegador</a>' +
+        '<p class="fu-mini" style="margin:6px 0 0;text-align:center">No iPhone: toque em ⋯ (canto da tela) e depois em <b>Abrir no navegador</b>.</p>' : "") +
+      (google ? '<p style="background:#eef7ee;border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px">✔️ <b>' + esc(google.nome || "Conta Google") + "</b><br>" + esc(google.email) + "</p>"
+        : (!dentroApp ? '<button type="button" class="fu-bt" id="fuGoogleCad" style="background:#fff;color:#14202e;border:1px solid #8fa0b3">' + GOOGLE_SVG + "Entrar com Google</button>" : "")) +
+      '<form novalidate>' +
+      (digitar ? '<label for="fuNome">Seu nome</label><input id="fuNome" autocomplete="name" maxlength="60" value="' + esc(d.nome) + '">' +
+        '<label for="fuEmail">Seu Gmail</label><input id="fuEmail" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="nome@gmail.com" value="' + esc(d.email) + '">' : "") +
+      '<label for="fuTel">WhatsApp com DDD</label><input id="fuTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="11 98765-4321" value="' + esc(d.tel) + '">' +
+      '<p class="fu-erro" id="fuErro" role="alert">' + esc(erro || "") + "</p>" +
+      '<button type="submit" class="fu-bt" id="fuCadastrar">Começar a usar</button></form>' +
+      (!google && !digitar ? '<button type="button" class="fu-bt fu-sec" id="fuDigitar">Não consigo entrar com Google: digitar nome e Gmail</button>' : "") +
+      '<button type="button" class="fu-bt fu-sec" id="fuSemNetCad" hidden>Continuar por agora (sem internet)</button>' +
+      '<details style="margin-top:10px"><summary class="fu-mini" style="cursor:pointer">Já tenho acesso de outro jeito</summary>' +
+      '<button type="button" class="fu-bt fu-sec" id="fuPinCad">Entrar com telefone e PIN</button></details>' +
+      '<p class="fu-mini" style="margin:12px 0 0">Sem senha e sem SMS. Usamos seu nome, Gmail e WhatsApp só para liberar o acesso e falar com você. ' +
+      '<a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>. Dá para excluir a conta no menu ☰.</p>', true);
+    var pegar = function () {
+      return { nome: $("fuNome") ? $("fuNome").value : (google ? google.nome : ""), email: $("fuEmail") ? $("fuEmail").value : (google ? google.email : ""),
+        tel: $("fuTel").value, digitar: !!$("fuNome") };
+    };
+    if ($("fuDigitar")) $("fuDigitar").onclick = function () { var v = pegar(); v.digitar = true; telaCadastro("", v); setTimeout(function () { if ($("fuNome")) $("fuNome").focus(); }, 0); };
+    if ($("fuPinCad")) $("fuPinCad").onclick = entrarChave;
+    var semNet = function () { var b = $("fuSemNetCad"); if (!b) return; b.hidden = false; b.onclick = function () { semInternetHoje = true; fechar(); }; };
+    if (servidorFora) semNet();
+    if ($("fuGoogleCad")) $("fuGoogleCad").onclick = function () {
+      var b = this, er = $("fuErro"); b.disabled = true; er.textContent = "";
+      if (!window.RotaConta || !window.RotaConta.googleBasico) { b.disabled = false; er.textContent = "Carregando o login. Tente de novo em instantes."; return; }
+      var v = pegar();
+      window.RotaConta.googleBasico().then(function (g) {
+        google = g; telaCadastro("", { nome: g.nome, email: g.email, tel: v.tel, digitar: false });
+        setTimeout(function () { if ($("fuTel")) $("fuTel").focus(); }, 0);
+      }, function (e) {
+        var cod = (e && e.code) || "";
+        v.digitar = !/popup-closed|cancelled/.test(cod);
+        telaCadastro(/popup-closed|cancelled/.test(cod) ? "Login cancelado. Toque de novo em Entrar com Google."
+          : /network/.test(cod) ? "Sem internet. Conecte e tente de novo." : "O Google não abriu aqui. Digite seu nome e Gmail abaixo.", v);
+        if (/network/.test(cod)) semNet();
+      });
+    };
+    telaEl.querySelector("form").onsubmit = function (ev) {
+      ev.preventDefault();
+      var v = pegar(), er = $("fuErro"), tel = v.tel.replace(/\D/g, "");
+      if (tel.length > 11 && tel.indexOf("55") === 0) tel = tel.slice(2);
+      if (!google && !v.digitar) { er.textContent = "Toque em Entrar com Google (ou em digitar nome e Gmail)."; return; }
+      if (v.nome.trim().length < 2) { er.textContent = "Escreva o seu nome."; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v.email.trim())) { er.textContent = "Confira o seu Gmail (ex.: nome@gmail.com)."; return; }
+      if (!/^[1-9][1-9](9\d{8}|[2-5]\d{7})$/.test(tel)) { er.textContent = "Confira o WhatsApp: DDD + número, ex.: 11 98765-4321."; return; }
+      er.textContent = "";
+      var b = $("fuCadastrar"); b.disabled = true; b.textContent = "Salvando…";
+      var o = origem();
+      chamarCad({ acao: "cadastrar", nome: v.nome.trim(), email: v.email.trim(), tel: tel, idToken: google ? google.idToken : "", aparelho: aparelho(), o: o.o, cod: o.cod || "" }).then(function (j) {
+        if (j && j.ok && j.cadastro) {
+          gravar(K_CAD, j.cadastro); gravar(K_PING, Date.now()); google = null;
+          if (j.cadastro.situacao === "segurado") { telaSegurado(); return; }
+          bemVindo(j.ja); return;
+        }
+        b.disabled = false; b.textContent = "Começar a usar"; er.textContent = (j && j.erro) || "Não deu para salvar agora. Tente de novo.";
+      }).catch(function () {
+        b.disabled = false; b.textContent = "Começar a usar"; er.textContent = "Sem internet ou servidor fora do ar. Tente de novo em instantes."; semNet();
+      });
+    };
+  }
+  function bemVindo(ja) {
+    tela('<div class="fu-selo">✅</div><h2>' + (ja ? "Que bom te ver de novo!" : "Cadastro feito!") + "</h2>" +
+      (antesDoLancamento() ? "<p>Use o Rota Liberada grátis, com tudo liberado, até o lançamento.</p>" : "<p>" + plural(diasRestantes()) + " de teste grátis.</p>") +
+      '<button type="button" class="fu-bt op-fechar" id="fuOk">Usar o app</button>');
+    $("fuOk").onclick = fechar; atualizarSelo();
+  }
+  function telaSegurado() {
+    tela('<div class="fu-selo">⏳</div><h2>Cadastro recebido</h2><p>Muita gente entrando ao mesmo tempo. Seu acesso será liberado em breve; ' +
+      'é só abrir o app de novo mais tarde.</p><p class="fu-erro" id="fuErro" role="alert"></p>' +
+      '<button type="button" class="fu-bt" id="fuDeNovo">Conferir agora</button>' +
+      '<button type="button" class="fu-bt fu-sec" id="fuZapSeg">Falar com o Ricardo no WhatsApp</button>', true);
+    $("fuZapSeg").onclick = function () { window.open("https://wa.me/5511961950268?text=" + encodeURIComponent("Oi Ricardo, fiz o cadastro no Rota Liberada e estou aguardando a liberação."), "_blank", "noopener"); };
+    $("fuDeNovo").onclick = function () {
+      var b = this; b.disabled = true;
+      ping(false, true).then(function () { b.disabled = false; if (estado() === "segurado") $("fuErro").textContent = "Ainda não foi liberado. Tente mais tarde."; else bemVindo(true); });
+    };
+  }
+  /* Avisa o servidor: abriu o app (último acesso) ou começou viagem. Sem internet, tenta na próxima. */
+  function ping(viagem, forcar) {
+    var c = cadastro();
+    if (viagem) gravar(K_VIAGEM, 1);
+    var pend = !!ler(K_VIAGEM);
+    if (!c) {
+      if (!pend) return Promise.resolve();
+      return chamarCad({ acao: "ping", viagem: true }).then(function () { gravar(K_VIAGEM, null); }, function () {});
+    }
+    if (!forcar && !pend && Date.now() - (Number(ler(K_PING)) || 0) < 6 * 3600000) return Promise.resolve();
+    return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend }).then(function (j) {
+      gravar(K_PING, Date.now()); if (pend) gravar(K_VIAGEM, null);
+      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; gravar(K_CAD, n); } }
+      else if (j && j.existe === false) gravar(K_CAD, null);   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
+      verificar();
+    }, function () {});
+  }
+  function foraDoAr() { servidorFora = true; var b = $("fuSemNetCad"); if (b) { b.hidden = false; b.onclick = function () { semInternetHoje = true; fechar(); }; } }
+  function abriu() {
+    if (ler(K_ABRIU)) return;
+    var o = origem();
+    chamarCad({ acao: "abriu", aparelho: aparelho(), o: o.o, cod: o.cod || "" }, 8000).then(function (j) { if (j && j.ok) { gravar(K_ABRIU, 1); servidorFora = false; verificar(); } }, foraDoAr);
+  }
+  /* Menu ☰ › Excluir minha conta */
+  function telaExcluir() {
+    var c = cadastro(); if (!c) return;
+    tela('<h2>🗑️ Excluir minha conta</h2><p>Seu nome, Gmail e WhatsApp são apagados do servidor e o app pede o cadastro de novo. ' +
+      'Favoritos e configurações deste celular continuam aqui.</p><p class="fu-mini">Cadastro: ' + esc(c.nome) + " · " + esc(c.email) + "</p>" +
+      '<p class="fu-erro" id="fuErro" role="alert"></p><button type="button" class="fu-bt" id="fuExcluir" style="background:#d32f2f;color:#fff">Excluir minha conta</button>' +
+      '<button type="button" class="fu-bt fu-sec op-fechar" id="fuDepois">Voltar</button>');
+    $("fuDepois").onclick = fechar;
+    $("fuExcluir").onclick = function () {
+      var b = this; b.disabled = true; b.textContent = "Excluindo…";
+      chamarCad({ acao: "excluir", id: c.id, token: c.token }).then(function (j) {
+        if (j && (j.ok || /não encontrado/i.test(j.erro || ""))) {
+          gravar(K_CAD, null); gravar(K_PING, null);
+          tela('<div class="fu-selo">✅</div><h2>Conta excluída</h2><p>Seus dados foram apagados do servidor.</p><button type="button" class="fu-bt" id="fuOk">OK</button>', true);
+          $("fuOk").onclick = function () { fechar(); verificar(); }; return;
+        }
+        b.disabled = false; b.textContent = "Excluir minha conta"; $("fuErro").textContent = (j && j.erro) || "Não deu agora. Tente de novo.";
+      }).catch(function () { b.disabled = false; b.textContent = "Excluir minha conta"; $("fuErro").textContent = "Sem internet. Conecte e tente de novo."; });
+    };
+  }
+
   /* ---------- Quem já tinha acesso ---------- */
   function entrarGoogle() {
     if (!window.RotaConta || !window.RotaConta.entrar) { var e = $("fuErro"); if (e) e.textContent = "Carregando o login. Tente de novo em instantes."; return; }
@@ -242,7 +454,7 @@
     }
     var e = estado();
     b.hidden = e !== "teste";
-    b.textContent = plural(diasRestantes()) + " de teste";
+    b.textContent = obrigatorio() && cadastro() && antesDoLancamento() ? "✅ Grátis até o lançamento" : plural(diasRestantes()) + " de teste";
     var menu = $("secFundador");
     if (menu) {
       var f = ler(K_FUND);
@@ -250,6 +462,7 @@
         : ler(K_ESPERA) ? "Lista de espera<small>Você já está na lista</small>"
         : "Quero ser fundador<small>Acesso vitalício e gratuito</small>";
     }
+    var xc = $("secExcluirConta"); if (xc) xc.hidden = !cadastro();
     if (document.body.classList.contains("modo-inicio")) document.documentElement.style.setProperty("--alt-base", base.offsetHeight + "px");
   }
   function porMenu() {
@@ -261,6 +474,10 @@
       var f = ler(K_FUND); if (f) confirmado(f.numero); else if (ler(K_ESPERA) && vagas && vagas.restam < 1) naEspera(); else formulario(false);
     };
     corpo.appendChild(i);
+    var x = document.createElement("button"); x.type = "button"; x.className = "menu-item"; x.id = "secExcluirConta";
+    x.innerHTML = '<span class="mi-icone" aria-hidden="true">🗑️</span><span class="mi-texto">Excluir minha conta<small>Apaga nome, Gmail e WhatsApp do servidor</small></span>';
+    x.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaExcluir(); };
+    corpo.appendChild(x);
   }
 
   function navegando() { return document.body.classList.contains("navegando"); }
@@ -269,6 +486,8 @@
     if (navegando()) return true;
     var e = estado();
     if (e === "bloqueado") { var c = ler(K_CONTA); if (!(c && c.bloqueado)) bloqueado(); return false; }   // conta Google bloqueada: a tela é do conta.js
+    if (e === "cadastro") { if (!$("fuCadastrar")) telaCadastro(); return false; }
+    if (e === "segurado") { if (!$("fuDeNovo")) telaSegurado(); return false; }
     if (e === "fim" && !semInternetHoje) { if (!$("fuEnviar")) formulario(true); return false; }
     if (telaEl && telaEl.classList.contains("fu-cheia")) fechar(); else atualizarSelo();
     return true;
@@ -276,6 +495,9 @@
 
   function iniciar() {
     porMenu(); atualizarSelo(); conferirChave();
+    // Configuração do ADM (liga/desliga, texto, lançamento): a guardada vale até chegar a nova
+    abriu();
+    if (cadastro()) ping(false); else if (ler(K_ABRIU)) chamarCad({ acao: "config" }, 8000).then(function () { servidorFora = false; verificar(); }, foraDoAr);
     if (verificar() && estado() === "teste") {
       // O aviso aparece na entrada, no máximo uma vez por dia
       var hoje = new Date().toDateString();
@@ -284,11 +506,13 @@
   }
   window.Fundadores = {
     liberado: liberado, estado: estado, diasRestantes: diasRestantes, verificar: verificar, atualizar: atualizarSelo,
+    cadastro: cadastro, viagem: function () { ping(true); }, quem: function () { var c = cadastro(); return c ? c.id : aparelho(); },
     /* Para quem usa o app sem conta: mesma situação que o conta.js informa (planos e trânsito) */
     situacao: function () {
       var e = estado();
       if (e === "fundador" || e === "chave") return { estado: "parceiro", bloqueado: false, fim: 0, semConta: true };
       if (e === "teste") return { estado: "teste", bloqueado: false, fim: fimDoTeste(), semConta: true };
+      if (e === "cadastro" || e === "segurado") return { estado: "teste", bloqueado: true, fim: 0, semConta: true };
       return null;
     }
   };

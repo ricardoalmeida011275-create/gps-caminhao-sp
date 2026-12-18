@@ -115,7 +115,7 @@
     ".busca-topo .btn-voltar{margin-top:2px}" +   // alinha com o campo de 56px ao lado
     "body.rl-com-seta .aj-topo{padding-left:76px}" +
     "body.rl-com-seta .rl-tela{padding-top:78px}" +
-    "#rlSairNav{position:fixed;z-index:100002;left:12px;right:12px;max-width:440px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);" +
+    "#rlSairNav{position:fixed;z-index:100002;left:12px;right:12px;max-width:440px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);" +
     "background:var(--papel,#fff);color:var(--asfalto,#1b2430);border:2px solid var(--linha,#c9d1dc);border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);" +
     "font-family:var(--f-texto,system-ui,sans-serif)}" +
     "#rlSairNav[hidden]{display:none}" +
@@ -140,7 +140,8 @@
   $("rlSairContinuar").addEventListener("click", fecharPergunta);
   $("rlSairSim").addEventListener("click", function () {
     fecharPergunta();
-    if (navegando() && $("btnEncerrar")) $("btnEncerrar").click();
+    // já confirmou aqui: encerra direto (sem abrir a outra confirmação do botão Encerrar)
+    if (navegando()) { if (window.RL && RL.encerrarNav) RL.encerrarNav(); else if ($("btnEncerrar")) $("btnEncerrar").click(); }
   });
 
   /* ---------- Setinha ← nas telas que não são a inicial ---------- */

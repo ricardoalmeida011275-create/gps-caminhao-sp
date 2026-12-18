@@ -158,6 +158,14 @@ body.navegando .leaflet-bottom { bottom: calc(92px + env(safe-area-inset-bottom,
 .nav-cima .nav-proibido small { display: inline; font-size: 13px; margin: 0 0 0 6px; }
 @keyframes piscaProibido { 0% { background: #c8102e; color: #fff; } 50% { background: #ffd400; color: #1d2226; } }
 @media (prefers-reduced-motion: reduce) { .nav-proibido.pisca { animation: none; } }
+/* Saindo de dentro da zona restrita (17/12/2026): destino e "Saída da zona em X km" na tela da rota; aviso piscando na navegação */
+.saida-destino { margin: 0 0 6px; font-family: var(--f-titulo); font-size: 20px; line-height: 1.2; }
+.saida-zona { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: #c8102e; color: #fff; font: 700 20px/1.2 var(--f-titulo); text-align: center; }
+.nav-cima .nav-proibido.saida-pisca { animation: piscaSaida 1.6s ease-in-out infinite; display: block; -webkit-line-clamp: unset; overflow: visible; }
+.nav-cima .nav-proibido.saida-pisca small { display: block; margin: 3px 0 0; font-size: 15px; font-weight: 800; }
+.nav-cima .nav-proibido.saida-pisca[hidden] { display: none; }
+@keyframes piscaSaida { 0%, 55% { background: #c8102e; border-color: #fff; } 75% { background: #6d0a19; border-color: #ffd400; } 100% { background: #c8102e; border-color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .nav-cima .nav-proibido.saida-pisca { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .nav-faixa { animation: none; } }
 /* Áreas de risco (roubo de carga): aviso discreto, abaixo dos avisos de restrição */
 .nav-faixa.nav-risco { border-left-color: #e65100; }
@@ -1125,6 +1133,89 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 .chave-op input:checked::after { left: 27px; }
 .chave-op input:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 #telaEntrega, #telaResumoDia, #telaAviso, #telaPostosEspera, #telaEspera { z-index: 3300; }
+/* ===== 17/12/2026: tela de navegação arrumada (pedido do Ricardo) =====
+   - Instrução no topo com a largura toda (não corta o nome da rua).
+   - Lado direito, em fila, todos do mesmo tamanho, de cima para baixo: Bússola, SOS, Posto, Rota, Problema (este com leve destaque).
+     Com roteiro de entregas, o botão Entregas fica no alto da fila.
+   - Lado esquerdo: só o velocímetro, com a placa do limite logo acima dele.
+   - Rodapé: tempo, distância e chegada sempre à vista; Encerrar no centro, embaixo; a confirmação abre embaixo.
+   - --nb = altura do rodapé (medida pelo app), para nada ficar por cima dele. */
+:root { --nb: 118px; --fb: 58px; --fg: 10px; }
+@media (max-height: 720px) { :root { --fb: 52px; --fg: 8px; } }
+@media (max-height: 620px) { :root { --fb: 46px; --fg: 6px; } }
+body.navegando .nav-cima { right: max(10px, env(safe-area-inset-right, 0px)); }
+body.navegando .nav-texto { -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+body.navegando .nav-info { flex: 1; }
+/* rodapé */
+body.navegando .nav-base {
+  left: 0; right: 0; bottom: 0; transform: none; width: auto;
+  display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; row-gap: 8px; column-gap: 10px; align-items: center;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 700px) { body.navegando .nav-base { left: 50%; right: auto; width: 560px; transform: translateX(-50%); } }
+body.navegando .nav-base .nav-numeros { grid-column: 1 / 4; grid-row: 1; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; align-items: end; }
+body.navegando .nav-base .nav-numero, body.navegando .nav-base .nav-numero.principal, body.navegando .nav-base .nav-numero:not(.principal) { text-align: center; display: block; grid-row: 1; grid-column: auto; }
+body.navegando .nav-base .nav-numero strong { font-size: 22px; color: var(--asfalto); }
+body.navegando .nav-base .nav-numero.principal strong { font-size: 30px; color: var(--liberado); }
+body.navegando .nav-base .nav-numero span, body.navegando .nav-base .nav-numero.principal span { display: block; font-size: 12px; margin-top: 2px; }
+body.navegando .nav-base .btn-voz { grid-column: 1; grid-row: 2; justify-self: start; width: 52px; height: 52px; font-size: 22px; margin: 0; }
+body.navegando .nav-base .btn-encerrar { grid-column: 2; grid-row: 2; height: 52px; min-width: 150px; padding: 0 22px; font-size: 18px; border-radius: 16px; }
+body.navegando .leaflet-bottom { bottom: calc(var(--nb) + 2px); }
+/* Relógio (hora atual) ao lado do Encerrar: menor e em outra cor que a hora de chegada */
+.nav-relogio { display: none; }
+body.navegando .nav-base .nav-relogio { display: flex; flex-direction: column; align-items: flex-start; justify-self: start; grid-column: 3; grid-row: 2; line-height: 1;
+  padding: 5px 9px; border-radius: 10px; background: rgba(21, 101, 192, .08); color: #1565c0; font-variant-numeric: tabular-nums; }
+body.navegando .nav-base .nav-relogio strong { font-size: 16px; font-weight: 700; }
+body.navegando .nav-base .nav-relogio span { font-size: 10px; font-weight: 600; margin-top: 2px; opacity: .85; }
+:root[data-theme="dark"] body.navegando .nav-base .nav-relogio { color: #90caf9; background: rgba(144, 202, 249, .14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.navegando .nav-base .nav-relogio { color: #90caf9; background: rgba(144, 202, 249, .14); } }
+/* fila da direita */
+body.navegando .btn-bussola, body.navegando .btn-sos, body.navegando .btn-posto-nav, body.navegando #btnVisao,
+body.navegando .btn-marcar, body.navegando.com-roteiro .btn-entregas-mapa {
+  position: absolute; left: auto; top: auto; right: max(12px, env(safe-area-inset-right, 0px));
+  width: var(--fb); height: var(--fb); min-width: 0; min-height: 0; padding: 0; margin: 0; border-radius: 50%; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden;
+  background: var(--papel); color: var(--asfalto); border: 2px solid var(--linha); box-shadow: var(--sombra); font-family: var(--f-titulo); line-height: 1;
+}
+body.navegando .btn-bussola[hidden], body.navegando .btn-marcar[hidden] { display: none; }
+body.navegando .btn-marcar     { bottom: calc(var(--nb) + 12px); }
+body.navegando #btnVisao       { bottom: calc(var(--nb) + 12px + (var(--fb) + var(--fg)) * 1); }
+body.navegando .btn-posto-nav, body.navegando.com-roteiro .btn-posto-nav { bottom: calc(var(--nb) + 12px + (var(--fb) + var(--fg)) * 2); }
+body.navegando .btn-sos        { bottom: calc(var(--nb) + 12px + (var(--fb) + var(--fg)) * 3); }
+body.navegando .btn-bussola    { bottom: calc(var(--nb) + 12px + (var(--fb) + var(--fg)) * 4); }
+body.navegando.com-roteiro .btn-entregas-mapa { bottom: calc(var(--nb) + 12px + (var(--fb) + var(--fg)) * 5); }
+body.navegando .btn-visao > span, body.navegando .btn-marcar > span { font-size: calc(var(--fb) * .36); line-height: 1; }
+body.navegando .btn-sos > span:last-child { position: relative; display: flex; flex-direction: column; align-items: center; font-size: calc(var(--fb) * .34); line-height: 1; }
+body.navegando .btn-bussola .agulha { width: calc(var(--fb) * .44); height: calc(var(--fb) * .44); }
+body.navegando .btn-bussola .agulha b { top: calc(var(--fb) * .2); font-size: 9px; }
+body.navegando .btn-bussola small, body.navegando .btn-sos small, body.navegando .btn-visao small, body.navegando .btn-marcar small { display: block; font-family: var(--f-titulo); font-size: 9.5px; font-weight: 700; white-space: nowrap; margin-top: 1px; }
+/* SOS: vermelho, continua "segure 2s"; Problema: só um leve destaque (borda laranja) */
+body.navegando .btn-sos { background: #c62828; color: #fff; border-color: #fff; }
+body.navegando .btn-marcar { border: 3px solid #e65100; background: #fff3e0; color: #8a3200; }
+:root[data-theme="dark"] body.navegando .btn-marcar { background: #4a2a12; color: #ffd8b0; }
+/* esquerda: só o velocímetro, com a placa logo acima */
+body.navegando .velocimetro { left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(var(--nb) + 12px); width: 70px; height: 70px; }
+body.navegando .placa-vel { left: calc(max(12px, env(safe-area-inset-left, 0px)) + 7px); bottom: calc(var(--nb) + 12px + 70px + 8px); }
+/* no centro, acima do rodapé: Cheguei e, acima dele, Centralizar (nunca um sobre o outro) */
+body.navegando .btn-cheguei { bottom: calc(var(--nb) + 12px); }
+body.navegando .btn-centro { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(var(--nb) + 12px); max-width: calc(100vw - 2 * (var(--fb) + 30px)); padding: 10px 14px; overflow: hidden; }
+body.navegando.perto-chegar .btn-centro { bottom: calc(var(--nb) + 12px + 66px + 10px); }
+body.navegando #chegouPergunta, body.navegando #desvioAviso { padding-bottom: calc(var(--nb) + 10px); }
+body.navegando .cartao-posto { bottom: calc(var(--nb) + 10px); }
+/* Confirmação do Encerrar: abre embaixo, por cima do rodapé (nunca no meio da tela) */
+.confirma-fim { position: fixed; z-index: 3200; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none; }
+.confirma-fim[hidden] { display: none; }
+.confirma-fim-caixa {
+  pointer-events: auto; width: 100%; max-width: 560px; box-sizing: border-box; background: var(--papel); color: var(--asfalto);
+  border-radius: 20px 20px 0 0; box-shadow: 0 -8px 26px rgba(0,0,0,.4); padding: 14px 14px max(14px, env(safe-area-inset-bottom, 0px));
+}
+.confirma-fim-caixa p { margin: 0 0 12px; text-align: center; font: 700 21px/1.2 var(--f-titulo); }
+.confirma-fim-caixa div { display: flex; gap: 10px; }
+.confirma-fim-caixa button { flex: 1; min-height: 58px; border: 0; border-radius: 14px; font: 700 18px var(--f-titulo); cursor: pointer; }
+.cf-continuar { background: #1565c0; color: #fff; }
+.cf-encerrar { background: #c8102e; color: #fff; }
+html body.navegando .btn-sos { display: flex; }
+body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(var(--fb) + 8px); }
 </style>
 </head>
 <body>
@@ -1186,11 +1277,21 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     </div>
   </div>
   <div class="nav-base" id="navBase" hidden>
-    <div class="nav-numero principal"><strong id="navTempo">–</strong><span>restante</span></div>
-    <div class="nav-numero"><strong id="navRestante">–</strong><span>distância</span></div>
-    <div class="nav-numero"><strong id="navChegada">–</strong><span>chegada</span></div>
+    <div class="nav-numeros">
+      <div class="nav-numero principal"><strong id="navTempo">–</strong><span>restante</span></div>
+      <div class="nav-numero"><strong id="navRestante">–</strong><span>distância</span></div>
+      <div class="nav-numero"><strong id="navChegada">–</strong><span>chegada</span></div>
+    </div>
     <button class="btn-voz" type="button" id="btnVoz" aria-haspopup="dialog" aria-controls="navOpcoes" aria-label="Opções de navegação: voz, vibração, zoom e enviar chegada">⚙️</button>
     <button class="btn-encerrar" type="button" id="btnEncerrar">Encerrar</button>
+    <div class="nav-relogio" id="navRelogio" aria-label="Hora atual"><strong id="navHora">--:--</strong><span>agora</span></div>
+  </div>
+  <!-- Confirmação do Encerrar (abre embaixo) -->
+  <div class="confirma-fim" id="confirmaFim" role="alertdialog" aria-labelledby="confirmaFimTit" hidden>
+    <div class="confirma-fim-caixa">
+      <p id="confirmaFimTit">Encerrar a viagem?</p>
+      <div><button type="button" class="cf-continuar" id="cfContinuar">Continuar viagem</button><button type="button" class="cf-encerrar" id="cfEncerrar">Encerrar</button></div>
+    </div>
   </div>
 
   <!-- Opções de navegação (abre pelo botão ⚙️ durante a navegação) -->
@@ -1928,7 +2029,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (!c || c.length < 2) return Promise.resolve(null);
     var pts = pontosParaTomTom(c), a = pts[0], b = pts[pts.length - 1];
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + a.latitude + "," + a.longitude + ":" + b.latitude + "," + b.longitude +
-      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true" + (estado.veiculo === "carro" ? "&travelMode=car" : "&travelMode=truck&vehicleCommercial=true") + "&routeRepresentation=polyline&sectionType=traffic&computeTravelTimeFor=all";
+      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true" + (estado.veiculo === "carro" ? "&travelMode=car" : "&travelMode=truck&vehicleCommercial=true") + "&routeRepresentation=polyline&sectionType=traffic&sectionType=speedLimit&computeTravelTimeFor=all";
     var controle = window.AbortController ? new AbortController() : null;
     var relogio = controle ? setTimeout(function () { controle.abort(); }, 7000) : null;
     return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ supportingPoints: pts }), signal: controle ? controle.signal : undefined })
@@ -1937,6 +2038,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 10 * 60000; return null; }
         return r.json().then(function (j) {
           var rt = j && j.routes && j.routes[0], s = rt && rt.summary;
+          guardarLimitesTomTom(rt);
           if (!s || !s.travelTimeInSeconds) return null;
           // Trechos PARADOS da própria rota (atraso grande ou via fechada) para pintar de vermelho
           var trechos = [];
@@ -1989,7 +2091,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (opRota.pedagio) evitar.push("&avoid=tollRoads");
     if (opRota.balsa) evitar.push("&avoid=ferries");
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat + "," + A.lon + ":" + B.lat + "," + B.lon +
-      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true&travelMode=car&routeType=fastest&departAt=now" + evitar.join("");
+      "/json?key=" + TOMTOM_TRANSITO + "&traffic=true&travelMode=car&routeType=fastest&departAt=now&sectionType=speedLimit" + evitar.join("");
     var controle = window.AbortController ? new AbortController() : null;
     var relogio = controle ? setTimeout(function () { controle.abort(); }, 7000) : null;
     return fetch(url, { signal: controle ? controle.signal : undefined }).then(function (r) {
@@ -1997,6 +2099,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 10 * 60000; return null; }
       return r.json().then(function (j) {
         var rt = j && j.routes && j.routes[0], pts = [];
+        guardarLimitesTomTom(rt);
         ((rt && rt.legs) || []).forEach(function (l) { (l.points || []).forEach(function (p) { pts.push([p.longitude, p.latitude]); }); });
         return pts.length > 1 ? pts : null;
       });
@@ -2018,6 +2121,24 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     var ks = Object.keys(guardaTomTom);
     if (ks.length > 40) delete guardaTomTom[ks[0]];
     return p;
+  }
+  /* Limite de velocidade de cada trecho que a TomTom manda junto com a rota (sectionType=speedLimit, sem pedido extra).
+     Fica guardado pelo desenho da via: vale para a rota escolhida, para a alternativa e depois de recalcular. */
+  var limitesTT = { segs: [], versao: 0 };
+  function guardarLimitesTomTom(rt) {
+    try {
+      if (!rt || !rt.sections) return;
+      var todos = [];
+      (rt.legs || []).forEach(function (l) { (l.points || []).forEach(function (p) { todos.push([p.longitude, p.latitude]); }); });
+      var novos = 0;
+      rt.sections.forEach(function (sc) {
+        var lim = Math.round(sc.maxSpeedLimitInKmh || 0);
+        if (sc.sectionType !== "SPEED_LIMIT" || !(lim >= 5 && lim <= 140) || !(sc.endPointIndex > sc.startPointIndex)) return;
+        for (var i = sc.startPointIndex; i < sc.endPointIndex && i + 1 < todos.length; i++) { limitesTT.segs.push({ a: todos[i], b: todos[i + 1], lim: lim }); novos++; }
+      });
+      if (limitesTT.segs.length > 30000) limitesTT.segs = limitesTT.segs.slice(-20000);
+      if (novos) limitesTT.versao++;
+    } catch (e) {}
   }
   // Pedido à TomTom com prazo; cota acabou ou chave recusada: fica 30 min sem pedir (o app usa o jeito de antes)
   function pedirTomTom(url, init, ms) {
@@ -2046,6 +2167,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   function tomtomCaminhao(A, B, retangulos) {
     var q = new URLSearchParams(Object.assign({ key: TOMTOM_TRANSITO, travelMode: "truck", vehicleCommercial: "true", routeType: "fastest",
       traffic: estado.modo === "agora" ? "true" : "false", sectionType: "traffic" }, medidasTomTom(estado.caminhao)));
+    q.append("sectionType", "speedLimit");   // limite de cada trecho (placa ao lado do velocímetro), no mesmo pedido
     if (estado.caminhao && estado.caminhao.perigosa) q.append("vehicleLoadType", "otherHazmatGeneral");
     if (estado.modo === "agora") q.set("departAt", "now");
     if (opRota.pedagio) q.append("avoid", "tollRoads");
@@ -2060,6 +2182,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       return pedirTomTom(url, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo } : {}, 8000).then(function (j) {
         var rt = j && j.routes && j.routes[0], pts = [], todos = [];
         if (!rt) return null;
+        guardarLimitesTomTom(rt);
         (rt.legs || []).forEach(function (l) { (l.points || []).forEach(function (p) { pts.push([p.longitude, p.latitude]); todos.push([p.latitude, p.longitude]); }); });
         if (pts.length < 2) return null;
         var trechos = [];
@@ -3902,7 +4025,9 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       return l;
     }
     if (saida) {
-      avisos.unshift("Você está dentro de uma área restrita para caminhão (" + saida.nome + "). Esta rota vai te levar para fora da zona. Depois que sair, o app recalcula sozinho a rota até o destino, respeitando todas as restrições.");
+      avisos.unshift(alvoSaida && !opcoes.soSaida
+        ? "Você está dentro de uma área restrita para caminhão (" + saida.nome + "). Primeiro a rota te leva para fora da zona pelo caminho mais rápido; depois segue até o destino por vias liberadas, sem você precisar tocar em nada."
+        : "Você está dentro de uma área restrita para caminhão (" + saida.nome + "). Esta rota vai te levar para fora da zona. Depois que sair, o app recalcula sozinho a rota até o destino, respeitando todas as restrições.");
       querAlternativas = false; querQuantas = 1; maxTentativas = 1;
       desvios = desviosSaida(); desviosTrecho = desviosTrecho.filter(function (d) { return d.fixo; });
     }
@@ -4048,7 +4173,96 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
         // Regra principal: o menor trecho dentro de restrição vem primeiro (sort estável: o resto mantém a ordem)
         return Math.round(x.restrito.metros / 50) - Math.round(y.restrito.metros / 50);
       });
+    }).then(function (lista) {
+      // Dentro da zona (área): junta a saída com o resto da viagem até o destino escolhido (pedido de 17/12/2026).
+      // Se o resto não sair, fica só a saída, como antes (a navegação recalcula até o destino quando ele sair).
+      if (!saida || !alvoSaida || opcoes.soSaida || !lista.length) return lista;
+      return juntarComDestino(lista[0], dest, m, opcoes, Math.max(20, Math.round((prazo - Date.now()) / 1000))).then(function (j) { return j ? [j] : lista; }, function () { return lista; });
     }).then(function (lista) { return opcoes.semTransito ? lista : comTransito(lista, m, preferencia); });
+  }
+
+  /* Saída da zona + resto da viagem numa rota só: o motorista vê o destino, o tempo e a distância da viagem toda.
+     O 2º trecho começa onde a saída termina (fora da zona), seguindo em frente, e passa pela conferência normal das restrições. */
+  // Metros, pela rota de saída, até o último ponto dentro da zona (a borda que ele cruza de verdade)
+  function metrosAteSairDaZona(coords, o, total) {
+    if (!o || !o.area) return total;
+    var ultimo = -1, acum = 0, ate = 0;
+    for (var i = 0; i < coords.length; i++) if (dentroDe(o.area, coords[i][0], coords[i][1])) ultimo = i;
+    if (ultimo < 0) return total;
+    for (var k = 1; k < coords.length && k <= ultimo + 1; k++) {
+      var p = xy(coords[k - 1][0], coords[k - 1][1]), q = xy(coords[k][0], coords[k][1]);
+      acum += Math.hypot(q[0] - p[0], q[1] - p[1]);
+    }
+    return Math.min(total, acum);
+  }
+  function juntarComDestino(a, dest, m, opcoes, prazoSeg) {
+    var ca = a.coords, n = ca.length;
+    if (n < 2) return Promise.resolve(null);
+    // Corta a saída uns 60 m depois da borda da zona (não precisa ir até o ponto de referência lá fora):
+    // dali em diante vale a rota normal até o destino, que pode seguir por outro caminho mais direto
+    var corte = n - 1, metrosA = a.distancia;
+    if (a.saida && a.saida.area) {
+      var ultimo = -1, acum = [0];
+      for (var i = 0; i < n; i++) {
+        if (i) { var p0 = xy(ca[i - 1][0], ca[i - 1][1]), p1 = xy(ca[i][0], ca[i][1]); acum.push(acum[i - 1] + Math.hypot(p1[0] - p0[0], p1[1] - p0[1])); }
+        if (dentroDe(a.saida.area, ca[i][0], ca[i][1])) ultimo = i;
+      }
+      if (ultimo >= 0 && ultimo < n - 1) {
+        var k = ultimo + 1;
+        while (k < n - 1 && acum[k] - acum[ultimo] < 60) k++;
+        if (acum[n - 1] - acum[k] > 150) { corte = k; metrosA = acum[k]; }   // só corta se sobrar um pedaço que vale a pena
+      }
+    }
+    if (corte < n - 1) {
+      var frac = metrosA / Math.max(1, acum[n - 1]);
+      a = Object.assign({}, a, {
+        coords: ca.slice(0, corte + 1),
+        passos: a.passos.filter(function (st) { return !st.way_points || st.way_points[0] < corte; }).map(function (st) {
+          return st.way_points ? Object.assign({}, st, { way_points: st.way_points.map(function (w) { return Math.min(w, corte); }) }) : st;
+        }),
+        distancia: metrosA, duracao: a.duracao * frac, duracaoServico: (a.duracaoServico || 0) * frac
+      });
+      ca = a.coords; n = ca.length;
+    }
+    var fim = ca[n - 1], o2 = { lon: fim[0], lat: fim[1], nome: "Fora da zona restrita" };
+    var rumoFim = grausEntre(xy(ca[n - 2][0], ca[n - 2][1]), xy(fim[0], fim[1]));
+    return calcularRota(o2, dest, m, null, {
+      semSaida: true, alternativas: false, semTransito: true, prazoSeg: prazoSeg, rumoInicial: rumoFim,
+      preferencia: opcoes.preferencia === "shortest" ? "shortest" : "fastest",
+      desviosAnteriores: opcoes.desviosAnteriores, desviosRisco: opcoes.desviosRisco, desviosAlertas: opcoes.desviosAlertas
+    }).then(function (l2) {
+      var b = l2 && l2[0];
+      if (!b || !b.coords || b.coords.length < 2) return null;
+      var desloc = n - 1;
+      var coords = ca.concat(b.coords.slice(1));
+      // instruções: tira o "chegou" da saída e o "siga" do começo do 2º trecho (é a mesma rua, sem parar)
+      var pa = a.passos.filter(function (st, i) { return !(st.type === 10 && i === a.passos.length - 1); });
+      var pb = b.passos.filter(function (st, i) { return !(st.type === 11 && i === 0); }).map(function (st) {
+        var c = Object.assign({}, st);
+        if (st.way_points) c.way_points = st.way_points.map(function (w) { return w + desloc; });
+        return c;
+      });
+      var res = Object.assign({}, b);
+      res.coords = coords;
+      res.passos = pa.concat(pb);
+      res.distancia = a.distancia + b.distancia;
+      res.duracaoServico = (a.duracaoServico || 0) + (b.duracaoServico || 0);
+      res.duracao = a.duracao + b.duracao;
+      res.f = { type: "Feature", geometry: { type: "LineString", coordinates: coords },
+                properties: { summary: { distance: res.distancia, duration: res.duracaoServico },
+                              segments: ((a.f.properties && a.f.properties.segments) || []).concat((b.f.properties && b.f.properties.segments) || []) } };
+      res.momento = m; res.chegada = somarMinutos(m, res.duracao / 60);
+      // o aviso "a saída fica dentro da zona… a rota entra nela" é da regra antiga (sem saída): aqui já está explicado no 1º aviso
+      res.avisos = a.avisos.filter(function (t) { return !/^A saída fica dentro d/.test(t); })
+        .concat(b.avisos.filter(function (t) { return a.avisos.indexOf(t) < 0; }));
+      res.saida = a.saida;
+      res.saidaMetros = metrosAteSairDaZona(ca, a.saida, a.distancia);   // "Saída da zona em X km" (até a borda de verdade)
+      res.saidaIdx = desloc;                  // ponto da rota onde termina a saída
+      res.completa = true;                    // já vai até o destino: ao sair da zona, não precisa recalcular
+      res.restrito = medirRestrito(coords, m, res.distancia, res.duracao);
+      res.horarioLivre = null; res.numero = 0; res.onibus = null;
+      return res;
+    });
   }
   // Metros em "rua de bairro" (tipo de via Street, informado pela HeiGIT)
   function metrosDeBairro(f) {
@@ -4143,7 +4357,19 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (estado.B && estado.B.aproximado) numeros = '<p class="nota-aprox">⚠️ Número aproximado – confira na chegada.</p>' + numeros;
 
     var rsr = res.restrito || { metros: 0 };
-    if (res.problemas.length || rsr.metros > 0) {
+    if (res.saida) {
+      // Saindo de dentro da zona: destino, tempo e distância da viagem toda e, em destaque, onde termina a saída
+      var nomeDest = estado.B ? nomeCurto(estado.B.nome) : "destino";
+      // logo abaixo do tempo/distância/chegada (antes das notas de ônibus e diesel)
+      var corte = numeros.indexOf('</div></div>', numeros.indexOf('res-numeros')) + 12;
+      var linhaSaida = res.completa
+          ? '<p class="saida-zona">⛔ Saída da zona em ' + km(res.saidaMetros) + '</p>'
+          : '<p class="saida-zona">⛔ Primeiro: sair da zona restrita (' + km(res.distancia) + ')</p><p class="nota" style="margin:0">Não consegui traçar agora o resto até o destino. Assim que você sair da zona, o app calcula sozinho o caminho até ' + escapar(nomeDest) + '.</p>';
+      var blocoSaida = '<p class="saida-destino">🏁 <b>' + escapar(nomeDest) + '</b></p>' +
+        (corte > 12 ? numeros.slice(0, corte) + linhaSaida + numeros.slice(corte) : numeros + linhaSaida);
+      mostrarResultado("alerta", "Você está dentro da zona restrita",
+        blocoSaida + '<ul class="res-lista">' + listaProb + listaAvisos + '</ul>' + botaoNav + htmlPassos + rodape);
+    } else if (res.problemas.length || rsr.metros > 0) {
       var linhaRestr = rsr.metros > 0 ? '<li><b>' + km(rsr.metros) + ' e cerca de ' + Math.max(1, Math.round(rsr.minutos)) + ' min dentro de área restrita</b> (o menor trecho possível)</li>' : "";
       var linhaLivre = res.horarioLivre ? '<li>🕘 ' + escapar(textoHorarioLivre(res.horarioLivre, res.momento)) + '</li>' : "";
       mostrarResultado("alerta", "Atenção: não existe rota que evite a área restrita",
@@ -4444,6 +4670,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
       var vozes = speechSynthesis.getVoices().filter(function (v) { return /^pt(-|_)BR/i.test(v.lang); });
       if (vozes.length) u.voice = vozes[0];
       if (window.RLVoz) { try { window.RLVoz.aplicar(u); } catch (e) {} }   // voz escolhida (vozes.js)
+      nav.ultimaFalaMs = Date.now();
       speechSynthesis.cancel();
       if (opc.bip === "sim") { bip(); setTimeout(function () { speechSynthesis.speak(u); }, 250); }
       else speechSynthesis.speak(u);
@@ -4783,6 +5010,21 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
 
     // Fora da rota: mais de ~45 m da linha por 4 segundos (com GPS ruim, tolera um pouco mais)
     var limite = Math.max(45, Math.min(prec * 1.5, 80));
+    // Parado fora da rua (pátio, posto, doca): não diz "saiu da rota" nem recalcula. Andando, recalcula normal, sem precisar parar.
+    // "Andando" = acima de ~6 km/h E já saiu uns 20 m de onde estava parado (o GPS parado "treme" e não conta como andar).
+    var andando = giro.velocidade >= 1.7;
+    if (!andando) { if (!nav.paradoEm) nav.paradoEm = { lon: lon, lat: lat }; }
+    else if (nav.paradoEm) {
+      var qp = xy(nav.paradoEm.lon, nav.paradoEm.lat), qa = xy(lon, lat);
+      if (Math.hypot(qa[0] - qp[0], qa[1] - qp[1]) > 20) nav.paradoEm = null; else andando = false;
+    }
+    if (pos.d > limite && !andando && !nav.precisaRecalc) {
+      nav.foraDesde = null;
+      if (document.getElementById("navAlerta").textContent === "Fora da rota…") mostrarAlertaNav("");
+      if (estado.rota.saida) vigiarSaida(lon, lat, pos.s, null);
+      seguirCaminhao(lat, lon);
+      return;
+    }
     if (pos.d > limite || nav.precisaRecalc) {
       if (!nav.foraDesde) nav.foraDesde = Date.now();
       // Não seguiu a instrução: grava sozinho o ponto, a instrução dada, o caminho e a hora (uma vez por saída)
@@ -4806,7 +5048,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     }
     var manobra = atualizarInstrucao(pos.s);
     nav.sAtual = pos.s;
-    if (estado.rota.saida) vigiarSaida(lon, lat); else { definirAviso("saida", null); atualizarAvisoProibido(pos.s); }
+    if (estado.rota.saida) vigiarSaida(lon, lat, pos.s, manobra.dist); else { definirAviso("saida", null); atualizarAvisoProibido(pos.s); }
     nav.instrAtual = (manobra.k >= 0 && estado.rota.passos[manobra.k]) ? estado.rota.passos[manobra.k].instruction : "";
     atualizarBase(pos.s);
     // Faixa de ônibus funcionando ou corredor onde o caminhão está agora: aviso na tela (e falado uma vez)
@@ -4971,9 +5213,14 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     falar("Certo. Seguindo pelo caminho mais rápido.", "manobra");
   });
 
-  function recalcular(motivo, lon, lat) {
+  function recalcular(motivo, lon, lat, forcar) {
     // Espera pelo menos 10 s entre um recálculo e outro (economiza o limite diário de rotas)
     if (nav.recalculando || Date.now() - nav.ultimaRecalc < 10000) return;
+    // Recálculos seguidos: 3 em 2 minutos e o próximo só sai depois de 40 s (não fica recalculando sem parar)
+    var agoraR = Date.now();
+    nav.recalcs = (nav.recalcs || []).filter(function (t) { return agoraR - t < 120000; });
+    if (!forcar && nav.recalcs.length >= 3 && agoraR - nav.recalcs[nav.recalcs.length - 1] < 40000) return;
+    nav.recalcs.push(agoraR);
     // Sem internet (offline.js): não dá para pedir rota nova; segue a rota salva e orienta a voltar para ela
     if (window.RL && RL.ganchos.semRede && RL.ganchos.semRede()) {
       nav.ultimaRecalc = Date.now();
@@ -5026,21 +5273,51 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   }
 
   /* Rota de saída da zona restrita: aviso fixo enquanto está dentro; saiu (3 s fora), recalcula até o destino sozinho */
-  function vigiarSaida(lon, lat) {
-    var o = estado.rota.saida;
+  // Enquanto está dentro: aviso piscando (embaixo da instrução, não cobre os botões) e voz no início e a cada 2 min,
+  // sem cortar a fala de uma curva (espera a voz terminar e não fala com conversão a menos de 400 m)
+  var SAIDA_REPETIR_MS = 120000;
+  function nomeDestinoNav() { return estado.B ? nomeCurto(estado.B.nome) : "o destino"; }
+  function vigiarSaida(lon, lat, s, distManobra) {
+    var r = estado.rota, o = r.saida;
     var dentro = o.area ? dentroDe(o.area, lon, lat) : pertoDaVia(o.via, lon, lat, 25);
+    var destino = nomeDestinoNav();
     if (dentro) {
       nav.foraZonaDesde = null;
+      var el = document.getElementById("navSaida");
+      var falta = r.saidaMetros ? Math.max(0, r.saidaMetros - (s || 0)) : null;
+      el.className = "nav-proibido vermelho saida-pisca";
+      el.innerHTML = "⛔ Você está dentro da zona restrita. Primeiro vamos sair pelo caminho mais rápido, depois seguimos para " + escapar(destino) + "." +
+        (falta !== null ? "<small>Saída da zona em " + km(falta) + "</small>" : "");
       definirAviso("saida", { nivel: 4, chave: "saida", fixo: true });
-      if (!nav.saidaFalada) { nav.saidaFalada = true; falar(TEXTO_SAIDA, "manobra"); vibrar([400, 200, 400]); }
+      var frase = "Você está dentro da zona restrita. Primeiro vamos sair pelo caminho mais rápido, depois seguimos para " + destino + ".";
+      var agora = Date.now(), curvaPerto = distManobra !== null && distManobra !== undefined && distManobra < 400;
+      var falando = window.speechSynthesis && speechSynthesis.speaking;
+      var podeFalar = !curvaPerto && !falando && agora - (nav.ultimaFalaMs || 0) > 5000;
+      if (!nav.saidaFalada || (agora - (nav.saidaFaladaEm || 0) > SAIDA_REPETIR_MS && podeFalar)) {
+        // a 1ª vez também espera a curva e a fala de agora passarem (no máximo 25 s; depois fala de qualquer jeito)
+        if (!nav.saidaFalada && !podeFalar && agora - (nav.saidaEsperaDesde || (nav.saidaEsperaDesde = agora)) < 25000) return;
+        if (!nav.saidaFalada) vibrar([400, 200, 400]);
+        nav.saidaFalada = true; nav.saidaFaladaEm = agora;
+        falar(frase, "manobra");
+      }
       return;
     }
     definirAviso("saida", null);
     if (!nav.foraZonaDesde) nav.foraZonaDesde = Date.now();
-    // tenta de novo a cada 15 s se o serviço de rotas falhar (sem pedir sem parar)
-    if (Date.now() - nav.foraZonaDesde > 3000 && !nav.recalculando && Date.now() - (nav.saidaPediu || 0) > 15000) {
+    if (Date.now() - nav.foraZonaDesde <= 3000) return;
+    var aviso = "Você saiu da zona restrita. Seguindo para " + destino + ".";
+    if (r.completa) {
+      // A rota já vai até o destino: só troca o aviso e continua, sem o motorista tocar em nada
+      r.saida = null; r.saidaConcluida = o; nav.proib = {};
+      mostrarAlertaNav("✅ " + aviso, "info");
+      falar(aviso, "manobra"); vibrar([200]);
+      return;
+    }
+    // Só tinha a saída (o resto não saiu antes): calcula agora até o destino; tenta de novo a cada 15 s se falhar
+    if (!nav.recalculando && Date.now() - (nav.saidaPediu || 0) > 15000) {
+      if (!nav.saidaSaiuFalado) { nav.saidaSaiuFalado = true; falar(aviso, "manobra"); }
       nav.saidaPediu = Date.now(); nav.ultimaRecalc = 0;
-      recalcular("Você saiu da área restrita. Calculando a rota até o destino, respeitando as restrições…", lon, lat);
+      recalcular("✅ " + aviso + " Calculando a rota até lá…", lon, lat, true);
     }
   }
 
@@ -5113,7 +5390,11 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (window.PLANOS && !window.PLANOS.liberado("avisosRestricao")) { el.hidden = true; definirAviso("proib", null); return; }   // função PLUS (planos.js)
     var minuto = Math.floor(agora / 60000);
     // recalcula quando a rota muda ou a cada minuto (as restrições dependem do horário)
-    if (p.rota !== r || p.minuto !== minuto) { p.lista = trechosProibidos(r, momentoAtual()); p.rota = r; p.minuto = minuto; }
+    if (p.rota !== r || p.minuto !== minuto) {
+      p.lista = trechosProibidos(r, momentoAtual()); p.rota = r; p.minuto = minuto;
+      // já saiu da zona por esta rota: o trecho de saída (que ficou para trás) não avisa mais
+      if (r.saidaConcluida && r.saidaMetros) p.lista = p.lista.filter(function (t) { return t.ini > r.saidaMetros + 30; });
+    }
     var dentro = null, prox = null;
     p.lista.forEach(function (t) {
       if (s >= t.ini - 10 && s <= t.fim + 10) dentro = t;
@@ -5184,7 +5465,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     if (!r) return;
     var rs = r.restrito || { metros: 0, itens: [] };
     // Rota para sair da zona: é o caminho legal para fora, navega direto (o aviso fixo fica na tela)
-    if (r.saida || (!rs.metros && !(r.problemas || []).length)) { iniciarNavegacao(); return; }
+    // (se o resto da viagem, depois da saída, passa por via proibida, pede a confirmação de sempre)
+    if ((r.saida && !(r.problemas || []).length) || (!rs.metros && !(r.problemas || []).length)) { iniciarNavegacao(); return; }
     // Itens: medidos na rota (inclusive saída/destino dentro da área); se a medida não pegou, usa os problemas da conferência
     var itens = rs.itens.length ? rs.itens : r.problemas.map(function (p) { return { tipo: p.tipo, nome: p.area ? CAMADAS[p.tipo].curto : p.nome, metros: p.metros }; });
     var ign = r.ignorar || {};
@@ -5231,6 +5513,7 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   function vigiarPerguntaChegou(d) {
     var p = nav.ultimaPos, perg = document.getElementById("chegouPergunta");
     document.getElementById("btnCheguei").hidden = !(nav.ativo && d < CHEGOU.botao && perg.hidden);
+    document.body.classList.toggle("perto-chegar", !document.getElementById("btnCheguei").hidden);
     // Lugar sem entrada conferida (só achou a rua mais próxima): avisa uma vez ao chegar perto
     var ch = estado.B && estado.B.chegada;
     if (ch && ch.conferir && d < CHEGOU.raio && !nav.avisouEntrada) {
@@ -5349,15 +5632,17 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     nav.foraRegistrado = false; nav.ultimoNaRota = null; nav.instrAtual = ""; nav.sAtual = 0; nav.revisarAoParar = false; trilha = [];
     nav.pertoParadoDesde = null; nav.chegadaBloqueada = false; pararContagem();
     nav.paradaReal = null; nav.chegouNao = null; nav.paradoPertoDesde = null; nav.avisouEntrada = false; nav.chegadaComo = ""; nav.distB = Infinity;
-    nav.proib = {}; nav.restritoLog = []; nav.problemaFalado = ""; nav.saidaFalada = false; nav.foraZonaDesde = null; zerarAvisos();
+    nav.proib = {}; nav.restritoLog = []; nav.problemaFalado = ""; nav.saidaFalada = false; nav.foraZonaDesde = null; nav.saidaFaladaEm = 0; nav.saidaEsperaDesde = 0; nav.saidaSaiuFalado = false; nav.saidaPediu = 0; nav.paradoEm = null; nav.recalcs = []; zerarAvisos();
     centralApp({ acao: "sinal", evento: "viagem", versao: VERSAO_APP }).catch(function () {});   // conta a viagem (sem localização)
     try { if (window.RotaConta) window.RotaConta.viagem(); } catch (e) {}   // 1ª viagem: libera o bônus de quem indicou
+    try { if (window.Fundadores && window.Fundadores.viagem) window.Fundadores.viagem(); } catch (e) {}   // cadastro: "já fez viagem" no ADM
     ["telaCadastro", "telaNovidade"].forEach(function (id) { document.getElementById(id).hidden = true; });
     document.getElementById("viagemConcluida").hidden = true;
     document.getElementById("btnMarcar").hidden = false; document.getElementById("btnRevisarPendentes").hidden = true;
     nav.sUltimoOnibus = 0; nav.onibusAtual = null; desvio.oferta = null; desvio.descansaAte = 0;
     document.body.classList.add("navegando");
     ["navTopo", "navBase"].forEach(function (id) { document.getElementById(id).hidden = false; });
+    setTimeout(function () { var b = document.getElementById("navBase"); if (b.offsetHeight) document.documentElement.style.setProperty("--nb", b.offsetHeight + "px"); }, 0);
     document.getElementById("btnCentro").hidden = true;
     document.getElementById("navTexto").textContent = "Buscando o sinal do GPS…";
     document.getElementById("navDist").textContent = "";
@@ -5400,7 +5685,8 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     limparDestaque();
     mapa.setBearing(0);
     document.body.classList.remove("navegando");
-    ["navTopo", "navBase", "navAlerta", "navFaixa", "navProibido", "navSaida", "btnBussola", "btnCentro", "velocimetro", "navOpcoes", "btnMarcar", "btnCheguei", "chegouPergunta", "desvioAviso"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    ["navTopo", "navBase", "navAlerta", "navFaixa", "navProibido", "navSaida", "btnBussola", "btnCentro", "velocimetro", "navOpcoes", "btnMarcar", "btnCheguei", "chegouPergunta", "desvioAviso", "confirmaFim"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.body.classList.remove("perto-chegar");
     function depoisDaViagem() {
       if (automatico) {
         // Encerrou sozinho na chegada: perguntas só se nesta viagem ele marcou problema ou saiu da rota
@@ -5423,7 +5709,41 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
     }, 50);
   }
 
-  document.getElementById("btnEncerrar").addEventListener("click", encerrarNavegacao);
+  // Encerrar pede confirmação embaixo (some sozinha em 10 s: a viagem continua)
+  var confirmaFimTempo = null;
+  function fecharConfirmaFim() { document.getElementById("confirmaFim").hidden = true; clearTimeout(confirmaFimTempo); }
+  document.getElementById("btnEncerrar").addEventListener("click", function () {
+    if (!nav.ativo) return;
+    document.getElementById("confirmaFim").hidden = false;
+    clearTimeout(confirmaFimTempo); confirmaFimTempo = setTimeout(fecharConfirmaFim, 10000);
+  });
+  document.getElementById("cfContinuar").addEventListener("click", fecharConfirmaFim);
+  document.getElementById("cfEncerrar").addEventListener("click", function () { fecharConfirmaFim(); encerrarNavegacao(); });
+  // Altura do rodapé da navegação: os botões ficam sempre acima dele (nenhum cobre outro)
+  (function () {
+    var base = document.getElementById("navBase");
+    function medir() { if (base.offsetHeight) document.documentElement.style.setProperty("--nb", base.offsetHeight + "px"); }
+    if (window.ResizeObserver) new ResizeObserver(medir).observe(base);
+    window.addEventListener("resize", medir);
+    // Fila da direita: cabe entre os avisos de cima e o rodapé. Em celular pequeno, os botões diminuem (até 44 px);
+    // se ainda não couber, os avisos de cima deixam livre o lado direito (a instrução continua com a largura toda).
+    var cima = document.querySelector(".nav-cima");
+    function caber() {
+      var raiz = document.documentElement;
+      if (!document.body.classList.contains("navegando")) { raiz.style.removeProperty("--fb"); raiz.style.removeProperty("--fg"); document.body.classList.remove("cima-estreita"); return; }
+      var n = document.body.classList.contains("com-roteiro") ? 6 : 5;
+      var fg = window.innerHeight < 620 ? 6 : window.innerHeight < 720 ? 8 : 10;
+      var max = window.innerHeight < 620 ? 46 : window.innerHeight < 720 ? 52 : 58;
+      function tamanho(topo) { return Math.floor((window.innerHeight - (base.offsetHeight || 118) - 12 - topo - 10 - fg * (n - 1)) / n); }
+      var comAvisos = 0;
+      [].forEach.call(cima.children, function (e) { if (!e.hidden && e.offsetParent !== null) comAvisos = Math.max(comAvisos, e.getBoundingClientRect().bottom); });
+      var fb = tamanho(comAvisos), estreita = false;
+      if (fb < 44) { estreita = true; fb = tamanho(document.getElementById("navTopo").getBoundingClientRect().bottom); }
+      raiz.style.setProperty("--fb", Math.max(40, Math.min(max, fb)) + "px"); raiz.style.setProperty("--fg", fg + "px");
+      document.body.classList.toggle("cima-estreita", estreita);
+    }
+    setInterval(caber, 500); window.addEventListener("resize", caber);
+  })();
   document.getElementById("btnCentro").addEventListener("click", retomarSeguir);
   document.getElementById("btnBussola").addEventListener("click", function () {
     giro.modo = giro.modo === "direcao" ? "norte" : "direcao";
@@ -7869,8 +8189,16 @@ body.navegando.com-roteiro .btn-posto-nav { bottom: calc(346px + env(safe-area-i
   });
 
   /* ===== Ponte para as funções novas (extras.js): o que elas podem usar do app ===== */
+  // Relógio da barra de baixo (hora atual do celular)
+  (function () {
+    var h = el("navHora");
+    function bater() { if (h) { var d = new Date(); h.textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); } }
+    bater(); setInterval(bater, 10000);
+  })();
   window.RL = {
     mapa: mapa, estado: estado, nav: nav, giro: giro, opRota: opRota, el: el, ler: ler, gravar: gravar, lerJsonLocal: lerJsonLocal,
+    encerrarNav: function () { if (nav.ativo) encerrarNavegacao(); },
+    limitesTomTom: function () { return limitesTT; },
     falar: falar, vibrar: vibrar, avisoRapido: avisoRapido, mostrarAlertaNav: mostrarAlertaNav, definirAviso: definirAviso,
     km: km, tempo: tempo, hhmm: hhmm, escapar: escapar, xy: xy, amostrar: amostrar, fecharMenu: fecharMenu, momentoAtual: momentoAtual,
     definirPonto: definirPonto, tracarAteDestino: tracarAteDestino, irParaPosto: irParaPosto, postosNasCelulas: postosNasCelulas,

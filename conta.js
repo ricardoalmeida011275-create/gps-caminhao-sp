@@ -596,7 +596,18 @@ async function alertasManuais() {
   return l;
 }
 
+/* Cadastro obrigatório (fundadores.js): só o login do Google para pegar nome e Gmail. Não cria conta no Firestore. */
+async function googleBasico() {
+  await carregarFirebase();
+  let u = fb.auth.currentUser || await usuarioAtual();
+  if (!u) {
+    try { u = (await fb.au.signInWithPopup(fb.auth, new fb.au.GoogleAuthProvider())).user; }
+    catch (e) { throw e; }
+  }
+  return { nome: u.displayName || "", email: u.email || "", idToken: await u.getIdToken() };
+}
 window.RotaConta = {
+  googleBasico,
   marcarRisco,
   aoVivoIniciar, aoVivoAtualizar, aoVivoParar,
   salvarDica, dicasPerto, avaliarParada, avaliacoesParada, sugerirParada, paradasAprovadas, alertasManuais,
