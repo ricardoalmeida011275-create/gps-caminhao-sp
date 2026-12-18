@@ -83,7 +83,11 @@
   function obrigatorio() { return cfg().ligado !== false; }
   function lancamento() { var l = cfg().lancamento; return /^\d{4}-\d{2}-\d{2}$/.test(l || "") ? new Date(l + "T00:00:00-03:00").getTime() : 0; }
   function antesDoLancamento() { var l = lancamento(); return !l || Date.now() < l; }
+  // Plus sem data de fim, dado pelo Ricardo no ADM: vitalício (20 vagas), liberado, ou parceiro enquanto durar a parceria
+  var PLANOS_SEM_FIM = { vitalicio: "⭐ Plus vitalício", parceiro: "🤝 Plus de parceiro", liberado: "✅ Plus liberado" };
+  function planoSemFim() { var c = obrigatorio() && cadastro(); return c && PLANOS_SEM_FIM[c.plano] ? c.plano : ""; }
   function fimCadastro(c) {
+    if (c && PLANOS_SEM_FIM[c.plano]) return SEMPRE;
     var l = lancamento(); if (!l) return SEMPRE;
     var dias = cfg().diasTeste; dias = typeof dias === "number" ? dias : DIAS_TESTE;
     return Math.max(Date.parse(c.em) || Date.now(), l) + dias * DIA;
@@ -165,7 +169,7 @@
   function fechar() { if (telaEl) { telaEl.remove(); telaEl = null; } atualizarSelo(); }
 
   function frase(n) { return n === 1 ? "Resta <b>1 vaga</b>." : "Restam <b>" + n + " vagas</b>."; }
-  function textoTeste() { return obrigatorio() && cadastro() && antesDoLancamento() ? "Grátis, com tudo liberado, até o lançamento." : plural(diasRestantes()) + " de teste."; }
+  function textoTeste() { if (planoSemFim()) return PLANOS_SEM_FIM[planoSemFim()] + ": tudo liberado, sem data de fim."; return obrigatorio() && cadastro() && antesDoLancamento() ? "Grátis, com tudo liberado, até o lançamento." : plural(diasRestantes()) + " de teste."; }
   function plural(d) { return d === 1 ? "Falta 1 dia" : "Faltam " + d + " dias"; }
 
   /* Aviso na entrada */
@@ -380,7 +384,7 @@
     if (!forcar && !pend && Date.now() - (Number(ler(K_PING)) || 0) < 6 * 3600000) return Promise.resolve();
     return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend }).then(function (j) {
       gravar(K_PING, Date.now()); if (pend) gravar(K_VIAGEM, null);
-      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; gravar(K_CAD, n); } }
+      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; gravar(K_CAD, n); } }
       else if (j && j.existe === false) gravar(K_CAD, null);   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
       verificar();
     }, function () {});
@@ -454,7 +458,7 @@
     }
     var e = estado();
     b.hidden = e !== "teste";
-    b.textContent = obrigatorio() && cadastro() && antesDoLancamento() ? "✅ Grátis até o lançamento" : plural(diasRestantes()) + " de teste";
+    b.textContent = planoSemFim() ? PLANOS_SEM_FIM[planoSemFim()] : obrigatorio() && cadastro() && antesDoLancamento() ? "✅ Grátis até o lançamento" : plural(diasRestantes()) + " de teste";
     var menu = $("secFundador");
     if (menu) {
       var f = ler(K_FUND);
