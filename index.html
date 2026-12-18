@@ -1163,7 +1163,7 @@ body.navegando .nav-base .btn-encerrar { grid-column: 2; grid-row: 2; height: 52
 body.navegando .leaflet-bottom { bottom: calc(var(--nb) + 2px); }
 /* Relógio (hora atual) ao lado do Encerrar: menor e em outra cor que a hora de chegada */
 .nav-relogio { display: none; }
-body.navegando .nav-base .nav-relogio { display: flex; flex-direction: column; align-items: flex-start; justify-self: start; grid-column: 3; grid-row: 2; line-height: 1;
+body.navegando .nav-base .nav-relogio { display: flex; flex-direction: column; align-items: center; justify-self: start; grid-column: 3; grid-row: 2; line-height: 1;
   padding: 5px 9px; border-radius: 10px; background: rgba(21, 101, 192, .08); color: #1565c0; font-variant-numeric: tabular-nums; }
 body.navegando .nav-base .nav-relogio strong { font-size: 16px; font-weight: 700; }
 body.navegando .nav-base .nav-relogio span { font-size: 10px; font-weight: 600; margin-top: 2px; opacity: .85; }
@@ -8194,6 +8194,19 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var h = el("navHora");
     function bater() { if (h) { var d = new Date(); h.textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); } }
     bater(); setInterval(bater, 10000);
+    // centraliza o relógio embaixo da hora de chegada (as duas linhas da barra têm colunas diferentes)
+    var rel = el("navRelogio"), cheg = el("navChegada");
+    function alinhar() {
+      if (!rel || !cheg || !document.body.classList.contains("navegando")) return;
+      rel.style.transform = "";
+      var a = cheg.parentNode.getBoundingClientRect(), b = rel.getBoundingClientRect();
+      if (!a.width || !b.width) return;
+      rel.style.transform = "translateX(" + Math.round((a.left + a.width / 2) - (b.left + b.width / 2)) + "px)";
+    }
+    window.addEventListener("resize", alinhar);
+    new MutationObserver(function () { setTimeout(alinhar, 60); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    if (cheg) new MutationObserver(alinhar).observe(cheg, { childList: true, characterData: true, subtree: true });
+    setInterval(alinhar, 5000);
   })();
   window.RL = {
     mapa: mapa, estado: estado, nav: nav, giro: giro, opRota: opRota, el: el, ler: ler, gravar: gravar, lerJsonLocal: lerJsonLocal,
