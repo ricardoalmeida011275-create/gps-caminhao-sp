@@ -172,25 +172,23 @@
   function textoTeste() { if (planoSemFim()) return PLANOS_SEM_FIM[planoSemFim()] + ": tudo liberado, sem data de fim."; return obrigatorio() && cadastro() && antesDoLancamento() ? "Grátis, com tudo liberado, até o lançamento." : plural(diasRestantes()) + " de teste."; }
   function plural(d) { return d === 1 ? "Falta 1 dia" : "Faltam " + d + " dias"; }
 
-  /* Aviso na entrada */
+  /* Boas-vindas: aparece uma vez (na 1ª entrada liberada) e quando a pessoa toca no selo de dias.
+     Sem falar de fundadores: as vagas de fundador foram encerradas (18/12/2026); vitalício agora só pelo ADM. */
+  var K_BOAS = "rotaLiberada.boasVindas";
   function aviso() {
-    tela('<h2>🚚 Bem-vindo!</h2><p id="fuTexto"></p><p class="fu-num" id="fuVagas" aria-live="polite">Conferindo as vagas…</p>' +
-      '<button type="button" class="fu-bt" id="fuQuero">Quero garantir minha vaga de fundador</button>' +
-      '<button type="button" class="fu-bt fu-sec op-fechar" id="fuDepois">Agora não, quero testar</button>' +
-      '<p class="fu-mini" style="margin:12px 0 0;text-align:center">' + textoTeste() + "</p>");
+    var n = cadastro() && cadastro().nome ? String(cadastro().nome).trim().split(/\s+/)[0] : "";
+    tela('<div style="text-align:center"><img src="icones/logo-192.png" alt="" width="112" height="112" style="border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.25)">' +
+      '<h2 style="margin:14px 0 4px;font-size:24px">Seja bem-vindo' + (n ? ", " + esc(n) : "") + '!</h2>' +
+      '<p style="margin:0 0 14px">O GPS feito para o caminhoneiro rodar tranquilo.</p></div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">' +
+        '<div style="display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700;color:#14202e"><span style="font-size:26px">🚚</span>Rotas pensadas para caminhão</div>' +
+        '<div style="display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700;color:#14202e"><span style="font-size:26px">⛔</span>Desvia das zonas de restrição</div>' +
+        '<div style="display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700;color:#14202e"><span style="font-size:26px">🔊</span>Fala cada curva, com a placa de velocidade</div>' +
+      '</div>' +
+      '<p style="background:#fff7cc;border-radius:12px;padding:10px 12px;margin:0;font-weight:700;text-align:center;color:#14202e">' + textoTeste() + '</p>' +
+      '<button type="button" class="fu-bt op-fechar" id="fuDepois">Começar a usar</button>' +
+      '<p class="fu-mini" style="margin:10px 0 0;text-align:center">Gostou ou achou algo para melhorar? Conte para o Ricardo: a sua opinião deixa o app melhor.</p>');
     $("fuDepois").onclick = fechar;
-    $("fuQuero").onclick = function () { formulario(false); };
-    var mostrar = function () {
-      if (!$("fuVagas")) return;
-      var acabou = vagas && vagas.restam < 1;
-      $("fuTexto").textContent = acabou ? "Você está testando o Rota Liberada. As 50 vagas de fundador já foram preenchidas."
-        : "Você está testando o Rota Liberada. Os 50 primeiros caminhoneiros participantes terão acesso vitalício e gratuito.";
-      $("fuVagas").hidden = acabou;
-      if (vagas) $("fuVagas").innerHTML = frase(vagas.restam);
-      $("fuQuero").textContent = acabou ? "Entrar na lista de espera" : "Quero garantir minha vaga de fundador";
-    };
-    mostrar();
-    buscarVagas().then(mostrar).catch(function () { if ($("fuVagas")) $("fuVagas").textContent = "Sem internet para conferir as vagas agora."; });
   }
 
   /* Cadastro de fundador (ou lista de espera, com as 50 vagas completas) */
@@ -462,6 +460,7 @@
     var menu = $("secFundador");
     if (menu) {
       var f = ler(K_FUND);
+      menu.hidden = true;   // fundadores encerrados (18/12/2026): o Ricardo decide os vitalícios pelo ADM
       menu.querySelector(".mi-texto").innerHTML = f ? "Fundador nº " + esc(f.numero) + "<small>Acesso vitalício e gratuito</small>"
         : ler(K_ESPERA) ? "Lista de espera<small>Você já está na lista</small>"
         : "Quero ser fundador<small>Acesso vitalício e gratuito</small>";
@@ -505,7 +504,8 @@
     if (verificar() && estado() === "teste") {
       // O aviso aparece na entrada, no máximo uma vez por dia
       var hoje = new Date().toDateString();
-      if (ler(K_VISTO) !== hoje) { gravar(K_VISTO, hoje); aviso(); }
+      // boas-vindas: só uma vez (o aviso diário dos fundadores foi desligado em 18/12/2026)
+      if (!ler(K_BOAS)) { gravar(K_BOAS, Date.now()); aviso(); }
     }
   }
   window.Fundadores = {
