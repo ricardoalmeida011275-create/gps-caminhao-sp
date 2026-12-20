@@ -90,7 +90,8 @@
     if (c && PLANOS_SEM_FIM[c.plano]) return SEMPRE;
     var l = lancamento(); if (!l) return SEMPRE;
     var dias = cfg().diasTeste; dias = typeof dias === "number" ? dias : DIAS_TESTE;
-    return Math.max(Date.parse(c.em) || Date.now(), l) + dias * DIA;
+    // + os dias a mais dados pelo Ricardo no ADM (Dar + 7 / + 30 dias)
+    return Math.max(Date.parse(c.em) || Date.now(), l) + (dias + (Number(c.extraDias) || 0)) * DIA;
   }
   function cadastro() { var c = ler(K_CAD); return c && c.id && c.token ? c : null; }
 
@@ -111,6 +112,7 @@
       var cad = cadastro();
       if (!cad) return semInternetHoje ? "teste" : "cadastro";
       if (cad.situacao === "segurado") return "segurado";
+      if (cad.situacao === "bloqueado") return "bloqueado";   // bloqueado pelo Ricardo no ADM
     }
     if (diasRestantes() > 0) return "teste";
     if (ler(K_ESPERA)) return "espera";
@@ -379,10 +381,11 @@
       if (!pend) return Promise.resolve();
       return chamarCad({ acao: "ping", viagem: true }).then(function () { gravar(K_VIAGEM, null); }, function () {});
     }
-    if (!forcar && !pend && Date.now() - (Number(ler(K_PING)) || 0) < 6 * 3600000) return Promise.resolve();
+    // de hora em hora (antes 6 h): bloqueio, dias a mais e acesso livre dados no ADM chegam mais rápido
+    if (!forcar && !pend && Date.now() - (Number(ler(K_PING)) || 0) < 3600000) return Promise.resolve();
     return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend }).then(function (j) {
       gravar(K_PING, Date.now()); if (pend) gravar(K_VIAGEM, null);
-      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; gravar(K_CAD, n); } }
+      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
       else if (j && j.existe === false) gravar(K_CAD, null);   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
       verificar();
     }, function () {});
