@@ -2076,7 +2076,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (!estado.rota) { if (camadaLentidao) { mapa.removeLayer(camadaLentidao); camadaLentidao = null; lentidaoDe = null; } return; }
       // Navegando: a cada 5 minutos confere o trânsito do trecho que FALTA e, se estiver parado, procura um desvio
       if (typeof nav !== "undefined" && nav.ativo && estado.modo === "agora" && transitoLiberado() && Date.now() >= transitoDescansaAte &&
-          Date.now() - Math.max(lentidaoBuscadaEm, (estado.rota.transito && estado.rota.transito.em) || 0) > 5 * 60000) {
+          Date.now() - Math.max(lentidaoBuscadaEm, (estado.rota.transito && estado.rota.transito.em) || 0) > (estado.rota.longa ? 20 : 5) * 60000) {   // viagem longa: a cada 20 min (economiza a TomTom)
         lentidaoBuscadaEm = Date.now();
         conferirTransitoNavegando();
       }
@@ -2237,6 +2237,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   function rotaPelaTomTom(orig, dest, m, extra) {
     if (estado.veiculo === "carro") return Promise.resolve(null);
+    // Viagem pelo Brasil (fora da região de SP): já é a rota de caminhão da TomTom, com as restrições no trecho de SP
+    if (viagemBrasil(orig, dest)) return calcularRota(orig, dest, m, null, Object.assign({ alternativas: false, semTransito: true }, extra || {})).then(function (l) { return l[0] || null; }, function () { return null; });
     // 1º pedido sem desvio; se o caminho dela pegar área/avenida proibida agora, até 2 pedidos a mais desviando delas
     var desviar = [];
     function pedir(volta) {
@@ -2718,25 +2720,34 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     });
   }
 
-  /* ---------- Busca de endereço ---------- */
+  /* ---------- Busca de endereço ----------
+     Brasil inteiro (21/12/2026): antes a busca ficava presa num retângulo em volta de SP.
+     Agora procura no Brasil todo, com preferência para perto do motorista (focoBusca). */
+  function focoBusca() {
+    if (typeof nav !== "undefined" && nav.ativo && nav.ultimaPos) return { lat: nav.ultimaPos.lat, lon: nav.ultimaPos.lon };
+    if (typeof posInicio !== "undefined" && posInicio) { var l = posInicio.getLatLng(); return { lat: l.lat, lon: l.lng }; }
+    if (estado.A) return { lat: estado.A.lat, lon: estado.A.lon };
+    var c = mapa.getCenter(); return { lat: c.lat, lon: c.lng };
+  }
+  // Motorista na região de SP (ou sem posição conhecida): a busca continua como sempre foi
+  function focoEmSP() { var f = focoBusca(), dx = (f.lon + 46.63) * 102, dy = (f.lat + 23.55) * 111; return Math.sqrt(dx * dx + dy * dy) <= 120; }
   function buscar(texto) {
+    var f = focoBusca();
     var q = new URLSearchParams({
       text: texto, size: "6", "boundary.country": "BR",
-      "focus.point.lat": "-23.55", "focus.point.lon": "-46.63",
-      "boundary.rect.min_lat": "-24.05", "boundary.rect.max_lat": "-23.30",
-      "boundary.rect.min_lon": "-47.10", "boundary.rect.max_lon": "-46.30"
+      "focus.point.lat": f.lat.toFixed(2), "focus.point.lon": f.lon.toFixed(2)
     });
     return chamar(BUSCA + "/autocomplete?" + q.toString());
   }
 
   /* Busca completa: acha o número exato da casa (a busca rápida ignora o número) */
   function buscarComNumero(texto) {
-    var t = /s[aã]o paulo|\bsp\b/i.test(texto) ? texto : texto + ", São Paulo";
+    var f = focoBusca();
+    // ", São Paulo" só quando o motorista está na região de SP (como antes); em outro estado, o texto vai como foi digitado
+    var t = !focoEmSP() || /s[aã]o paulo|\bsp\b/i.test(texto) ? texto : texto + ", São Paulo";
     var q = new URLSearchParams({
       text: t, size: "4", "boundary.country": "BR",
-      "focus.point.lat": "-23.55", "focus.point.lon": "-46.63",
-      "boundary.rect.min_lat": "-24.05", "boundary.rect.max_lat": "-23.30",
-      "boundary.rect.min_lon": "-47.10", "boundary.rect.max_lon": "-46.30"
+      "focus.point.lat": f.lat.toFixed(2), "focus.point.lon": f.lon.toFixed(2)
     });
     return chamar(BUSCA + "/search?" + q.toString());
   }
@@ -2805,15 +2816,28 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       (a.streetName ? a.streetName + (comNumero ? ", " + a.streetNumber : "") : (a.freeformAddress || "Lugar"));
     return {
       nome: nome, rua: a.streetName || "", numero: comNumero ? a.streetNumber : "",
-      cidade: a.municipality || "", cep: cepDe(a.extendedPostalCode) || cepDe(a.postalCode),
+      cidade: a.municipality || "", uf: siglaUF(a.countrySubdivisionCode || a.countrySubdivision), cep: cepDe(a.extendedPostalCode) || cepDe(a.postalCode),
       regiao: a.municipalitySubdivision || "",   // região grande (ex.: Bonsucesso), mais confiável que o "bairro" do mapa
       detalhe: a.municipality || "",   // o bairro só entra depois de conferido pelo CEP (confirmarBairros)
       lat: r.position.lat, lon: r.position.lon, tipo: tipo, fonte: "TomTom"
     };
   }
+  /* Estado (UF) do resultado: sempre mostrado junto com a cidade ("Feira de Santana - BA") */
+  var UFS = { "acre": "AC", "alagoas": "AL", "amapa": "AP", "amazonas": "AM", "bahia": "BA", "ceara": "CE", "distrito federal": "DF", "espirito santo": "ES",
+    "goias": "GO", "maranhao": "MA", "mato grosso": "MT", "mato grosso do sul": "MS", "minas gerais": "MG", "para": "PA", "paraiba": "PB", "parana": "PR",
+    "pernambuco": "PE", "piaui": "PI", "rio de janeiro": "RJ", "rio grande do norte": "RN", "rio grande do sul": "RS", "rondonia": "RO", "roraima": "RR",
+    "santa catarina": "SC", "sao paulo": "SP", "sergipe": "SE", "tocantins": "TO" };
+  function siglaUF(s) {
+    var t = String(s || "").replace(/^BR-/i, "").trim();
+    if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();
+    return UFS[semAcento(t)] || "";
+  }
+  function cidadeUF(cidade, uf) { return cidade ? cidade + (uf ? " - " + uf : "") : (uf || ""); }
   function tomtomBuscar(texto, comNumero) {
     if (Date.now() < tomtomDescansaAte) return Promise.reject(new Error("TomTom descansando"));
-    var q = new URLSearchParams({ key: TOMTOM_CHAVE, countrySet: "BR", language: "pt-BR", limit: "6", lat: "-23.55", lon: "-46.63", radius: "100000" });
+    // Brasil inteiro: a posição do motorista só dá preferência aos lugares perto dele (sem raio, que cortava o resto do país)
+    var f = focoBusca();
+    var q = new URLSearchParams({ key: TOMTOM_CHAVE, countrySet: "BR", language: "pt-BR", limit: "6", lat: f.lat.toFixed(2), lon: f.lon.toFixed(2) });
     if (!comNumero) { q.set("typeahead", "true"); q.set("idxSet", "PAD,Addr,Str,Geo,POI"); }
     var url = TOMTOM + "/" + (comNumero ? "geocode" : "search") + "/" + encodeURIComponent(texto) + ".json?" + q.toString();
     return pedirGuardado(url, 10).then(function (j) {
@@ -2831,7 +2855,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return {
       nome: ehEnd ? (p.street || p.name) + ", " + (p.housenumber || "") : (p.name || p.label),
       rua: p.street || (p.layer === "street" ? p.name : ""), numero: ehEnd ? (p.housenumber || "") : "",
-      cidade: cidade, cep: cepDe(p.postalcode), regiao: p.borough || "",
+      cidade: cidade, uf: siglaUF(p.region_a || p.region), cep: cepDe(p.postalcode), regiao: p.borough || "",
       detalhe: cidade,
       lat: c[1], lon: c[0], tipo: ehEnd ? "exato" : (p.layer === "street" ? "rua" : "lugar"), fonte: "OpenRouteService"
     };
@@ -2846,16 +2870,18 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
 
   function nominatimBuscar(texto) {
+    // Brasil inteiro: a caixa em volta do motorista só dá preferência (bounded=0), não corta o resto do país
+    var f = focoBusca();
     var q = new URLSearchParams({ q: texto, format: "jsonv2", addressdetails: "1", limit: "6", countrycodes: "br",
-      "accept-language": "pt-BR", viewbox: "-47.10,-23.30,-46.30,-24.05", bounded: "1" });
+      "accept-language": "pt-BR", viewbox: [f.lon - 0.6, f.lat + 0.6, f.lon + 0.6, f.lat - 0.6].map(function (v) { return v.toFixed(2); }).join(","), bounded: "0" });
     return pedirGuardado("https://nominatim.openstreetmap.org/search?" + q.toString(), 12).then(function (lista) {
       return (lista || []).map(function (x) {
         var a = x.address || {}, rua = a.road || a.pedestrian || "", temNum = !!(a.house_number && rua);
         return {
           nome: rua ? rua + (temNum ? ", " + a.house_number : "") : (x.name || String(x.display_name || "").split(",")[0]),
           rua: rua, numero: temNum ? a.house_number : "",
-          cidade: a.city || a.town || "", cep: cepDe(a.postcode), regiao: a.suburb || a.city_district || "",
-          detalhe: a.city || a.town || "",
+          cidade: a.city || a.town || a.village || a.municipality || "", uf: siglaUF(a["ISO3166-2-lvl4"] || a.state), cep: cepDe(a.postcode), regiao: a.suburb || a.city_district || "",
+          detalhe: a.city || a.town || a.village || a.municipality || "",
           lat: +x.lat, lon: +x.lon, tipo: temNum ? "exato" : (rua ? "rua" : "lugar"), fonte: "OpenStreetMap"
         };
       });
@@ -2900,7 +2926,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     it.bairro = c ? (c.bairro || "") : "";
     var reg = it.regiao && semAcento(it.bairro).indexOf(semAcento(it.regiao)) < 0 ? it.regiao : "";
     var onde = it.bairro ? it.bairro + (reg ? " (" + reg + ")" : "") : (reg ? "Região de " + reg : "");
-    it.detalhe = [onde, c ? c.localidade : it.cidade, c ? c.cep : ""].filter(Boolean).join(", ");
+    // Cidade sempre com o estado ("Feira de Santana - BA"): o Brasil todo aparece na busca
+    if (c && c.uf) it.uf = c.uf;
+    it.detalhe = [onde, cidadeUF(c ? c.localidade : it.cidade, it.uf), c ? c.cep : ""].filter(Boolean).join(", ");
   }
   function confirmarBairros(itens, cepDigitado) {
     return Promise.all((itens || []).map(function (it, i) {
@@ -2909,7 +2937,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (cepDigitado && cepDigitado.logradouro && mesmaRua(rua, cepDigitado.logradouro)) { aplicarBairro(it, cepDigitado); return null; }
       // Sem CEP (busca reserva): procura a rua nos Correios pela cidade; só usa se a rua tiver um bairro só
       if (!it.cep && it.rua && it.cidade && i < 4) {
-        return pedirGuardado("https://viacep.com.br/ws/SP/" + encodeURIComponent(it.cidade) + "/" + encodeURIComponent(ruaBase(it.rua) || it.rua) + "/json/", 8).then(function (l) {
+        return pedirGuardado("https://viacep.com.br/ws/" + (it.uf || "SP") + "/" + encodeURIComponent(it.cidade) + "/" + encodeURIComponent(ruaBase(it.rua) || it.rua) + "/json/", 8).then(function (l) {
           var achados = (Array.isArray(l) ? l : []).filter(function (c) { return mesmaRua(rua, c.logradouro, true); });
           var bairros = achados.map(function (c) { return c.bairro; }).filter(function (b, k, a) { return b && a.indexOf(b) === k; });
           aplicarBairro(it, bairros.length === 1 ? achados[0] : null);
@@ -2947,8 +2975,13 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var resto = partes.slice(1).filter(function (p) { return !/^\d{1,5}[A-Za-z]?$/.test(p); });
     return resto.length ? { rua: partes[0], resto: resto } : null;
   }
-  // Preferência para a região onde o app funciona: até 40 km do centro de SP primeiro, depois até 120 km, depois o resto
-  function faixaDeSP(it) { var dx = (it.lon + 46.63) * 102, dy = (it.lat + 23.55) * 111, d = Math.sqrt(dx * dx + dy * dy); return d <= 40 ? 0 : d <= 120 ? 1 : 2; }
+  // Preferência para perto do motorista: até 40 km dele primeiro, depois até 120 km, depois o resto do Brasil
+  // (motorista em SP ou sem posição: igual a antes, contando do centro de SP)
+  function faixaDeSP(it, f) {
+    f = f || { lat: -23.55, lon: -46.63 };
+    var dx = (it.lon - f.lon) * 111 * Math.cos(f.lat * Math.PI / 180), dy = (it.lat - f.lat) * 111, d = Math.sqrt(dx * dx + dy * dy);
+    return d <= 40 ? 0 : d <= 120 ? 1 : 2;
+  }
   function procurarNosServicos(texto, numero, explicito) {
     var r = ruaDoTexto(texto);
     return procurarNosServicos1(texto, numero, explicito).then(function (res) {
@@ -2961,10 +2994,25 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         return res2.itens.length ? res2 : res;
       });
     }).then(function (res) {
-      res.itens = [0, 1, 2].reduce(function (l, f) { return l.concat(res.itens.filter(function (i) { return faixaDeSP(i) === f; })); }, []);
+      // Brasil inteiro: a cidade digitada (ex.: "Rua Bonfim, Feira de Santana") não veio nos resultados, que ficam
+      // puxados para perto do motorista. Pergunta uma vez pelo endereço completo (geocode da TomTom, guardado).
+      var resto = r ? semAcento(r.resto.join(" ")) : "";
+      if (!r || resto.replace(/[^a-z]/g, "").length < 4 || res.itens.some(function (i) { return naCidade(i, resto); })) return res;
+      return tomtomBuscar(texto, true).then(function (l) {
+        var bons = l.filter(function (i) { return naCidade(i, resto); });
+        if (bons.length) { res.itens = bons.concat(res.itens); if (res.fontes.indexOf("TomTom") < 0) res.fontes.push("TomTom"); }
+        return res;
+      }, function () { return res; });
+    }).then(function (res) {
+      // Ordem: primeiro a cidade que o motorista digitou; depois perto dele (até 40 km, até 120 km) e o resto do Brasil
+      var foco = focoEmSP() ? null : focoBusca(), resto = r ? semAcento(r.resto.join(" ")) : "";
+      var grupos = [function (i) { return naCidade(i, resto); }].concat([0, 1, 2].map(function (f) { return function (i) { return faixaDeSP(i, foco) === f; }; }));
+      var usados = [];
+      res.itens = grupos.reduce(function (l, g) { return l.concat(res.itens.filter(function (i) { if (usados.indexOf(i) >= 0 || !g(i)) return false; usados.push(i); return true; })); }, []);
       return res;
     });
   }
+  function naCidade(i, resto) { return !!(resto && i.cidade && resto.indexOf(semAcento(i.cidade)) >= 0); }
   function procurarNosServicos1(texto, numero, explicito) {
     var itens = [], fontes = [], principalFora = false;
     return tomtomBuscar(texto, !!numero).then(function (l) { itens = l; fontes.push("TomTom"); }, function () {
@@ -3039,7 +3087,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       }
       if (!numeroDigitado(texto) && !acharCep(texto)) {
         buscarLocal(texto).forEach(function (l) {
-          linha("📌", l.nome, ["Lugar conhecido", l.bairro, l.cidade || "São Paulo"].filter(Boolean).join(", "), function () { irPara(l.lat, l.lon, l.nome, { tipo: "lugar" }); });
+          linha("📌", l.nome, ["Lugar conhecido", l.bairro, cidadeUF(l.cidade || "São Paulo", "SP")].filter(Boolean).join(", "), function () { irPara(l.lat, l.lon, l.nome, { tipo: "lugar" }); });
         });
       }
       lista.hidden = !lista.children.length;
@@ -3276,14 +3324,14 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         .then(function (j) {
           var a = j.addresses && j.addresses[0] && j.addresses[0].address;
           if (!a || !a.streetName) throw new Error("sem rua");
-          return { rua: a.streetName, numero: a.streetNumber || "", cidade: a.municipality || "", cep: cepDe(a.extendedPostalCode) || cepDe(a.postalCode) };
+          return { rua: a.streetName, numero: a.streetNumber || "", cidade: a.municipality || "", uf: siglaUF(a.countrySubdivisionCode || a.countrySubdivision), cep: cepDe(a.extendedPostalCode) || cepDe(a.postalCode) };
         }) : Promise.reject(new Error("TomTom descansando"));
     return tt.catch(function () {
       return pedirJson("https://nominatim.openstreetmap.org/reverse?" + new URLSearchParams({ format: "jsonv2", lat: lat, lon: lon, zoom: "18", "accept-language": "pt-BR" }).toString(), 8)
-        .then(function (j) { var a = j.address || {}; if (!a.road) throw new Error("sem rua"); return { rua: a.road, numero: a.house_number || "", cidade: a.city || a.town || "", cep: cepDe(a.postcode) }; });
+        .then(function (j) { var a = j.address || {}; if (!a.road) throw new Error("sem rua"); return { rua: a.road, numero: a.house_number || "", cidade: a.city || a.town || a.village || "", uf: siglaUF(a["ISO3166-2-lvl4"] || a.state), cep: cepDe(a.postcode) }; });
     }).then(function (e) {
       // Bairro só o oficial (CEP conferido no ViaCEP e da mesma rua); senão, rua, número e cidade
-      var it = { rua: e.rua, nome: e.rua, cidade: e.cidade, cep: e.cep };
+      var it = { rua: e.rua, nome: e.rua, cidade: e.cidade, uf: e.uf, cep: e.cep };
       return confirmarBairros([it], null).then(function () {
         return e.rua + (e.numero ? ", " + e.numero : "") + (it.detalhe ? " – " + it.detalhe.replace(/, \d{5}-?\d{3}$/, "") : "");
       });
@@ -3411,9 +3459,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     try { menor = turf.buffer(f, -30, { units: "meters" }); } catch (e) {}
     areas[t].push(menor || f);
   });
+  // Caixa de cada área: ponto fora dela nem passa pela conta do polígono (viagens longas, longe de SP, ficam rápidas)
+  var caixasAreas = {};
+  Object.keys(areas).forEach(function (t) { caixasAreas[t] = areas[t].map(function (pol) { return turf.bbox(pol); }); });
   function dentroDe(t, lon, lat) {
-    var p = turf.point([lon, lat]);
-    return areas[t].some(function (pol) { return turf.booleanPointInPolygon(p, pol); });
+    var p = null, cx = caixasAreas[t];
+    return areas[t].some(function (pol, i) {
+      var b = cx[i];
+      if (b && (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3])) return false;
+      return turf.booleanPointInPolygon(p || (p = turf.point([lon, lat])), pol);
+    });
   }
 
   /* Zonas residenciais (ZER): caixas em metros para achar rápido em qual bairro um ponto cai */
@@ -4227,7 +4282,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var fim = ca[n - 1], o2 = { lon: fim[0], lat: fim[1], nome: "Fora da zona restrita" };
     var rumoFim = grausEntre(xy(ca[n - 2][0], ca[n - 2][1]), xy(fim[0], fim[1]));
     return calcularRota(o2, dest, m, null, {
-      semSaida: true, alternativas: false, semTransito: true, prazoSeg: prazoSeg, rumoInicial: rumoFim,
+      soSP: opcoes.soSP, semSaida: true, alternativas: false, semTransito: true, prazoSeg: prazoSeg, rumoInicial: rumoFim,
       preferencia: opcoes.preferencia === "shortest" ? "shortest" : "fastest",
       desviosAnteriores: opcoes.desviosAnteriores, desviosRisco: opcoes.desviosRisco, desviosAlertas: opcoes.desviosAlertas
     }).then(function (l2) {
@@ -4329,7 +4384,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var htmlPassos = passos.length ? '<details class="passos"><summary>Passo a passo (' + passos.length + ')</summary><ol>' + passos.join("") + '</ol></details>' : "";
     var botaoNav = (nav.ativo ? "" : '<button class="btn-pequeno btn-resumo-rota" type="button" id="btnResumoRota">🗺️ Resumo da rota: ruas e mapa</button>') +
       '<button class="btn-rota btn-navegar" type="button" id="btnNavegar">Iniciar navegação</button>';
-    var rodape = res.preferencia === "tomtom"
+    var rodape = res.longa
+      ? '<p class="nota" style="margin:0">' + (estado.veiculo === "carro" ? "Rota da TomTom" : "Rota de caminhão da TomTom (com as medidas do seu caminhão)") +
+        (res.foraCobertura ? ". As restrições da CET valem só no trecho da cidade de São Paulo; no resto do caminho, siga a sinalização da via." : ", conferida com as restrições da CET no horário de saída. Siga sempre as placas.") + '</p>'
+      : res.preferencia === "tomtom"
       ? '<p class="nota" style="margin:0">Rota de caminhão da TomTom (com as medidas do seu caminhão), conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>'
       : '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
     // Lista de opções (quando há mais de uma rota que respeita as restrições)
@@ -4470,15 +4528,18 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       btn.textContent = n === 1 ? "Calculando…" : "Procurando desvio (tentativa " + n + " de " + max + ")…";
       if (n > 1) mostrarMsg("Algum caminho passava por avenida proibida neste horário. Procurando outros; isso leva alguns segundos.");
     }, { alternativas: true, preferencia: "fastest" }).then(function (l) { return l[0]; }, function (e) { return { erro: e }; });
-    var pCurta = sair ? Promise.resolve(null) : calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "shortest" })
+    // Viagem pelo Brasil (fora da região de SP): uma rota só, a de caminhão da TomTom com as restrições no trecho de SP.
+    // As outras opções gastariam consultas a mais e o serviço antigo não traça viagens longas.
+    var brasil = viagemBrasil(estado.A, estado.B);
+    var pCurta = (sair || brasil) ? Promise.resolve(null) : calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "shortest" })
       .then(function (l) { return l[0]; }, function () { return null; });
     // Carro, saindo agora: 3ª opção "Igual aos apps" (caminho do trânsito de agora, parecido com Waze/Google)
-    var pApps = (estado.veiculo === "carro" && !sair && estado.modo === "agora" && transitoLiberado())
+    var pApps = (estado.veiculo === "carro" && !sair && !brasil && estado.modo === "agora" && transitoLiberado())
       ? rotaIgualAosApps(estado.A, estado.B, m)
       : Promise.resolve(null);
     // Caminhão: rota de caminhão da TomTom (1º lugar, se passar nas restrições tão bem quanto as outras)
     var rotaCompleta = !(window.PLANOS && !window.PLANOS.liberado("rotaCaminhao"));
-    var pTomTom = (estado.veiculo !== "carro" && !sair && rotaCompleta) ? rotaPelaTomTom(estado.A, estado.B, m) : Promise.resolve(null);
+    var pTomTom = (estado.veiculo !== "carro" && !sair && !brasil && rotaCompleta) ? rotaPelaTomTom(estado.A, estado.B, m) : Promise.resolve(null);
     Promise.all([pRapida, pCurta, pApps, pTomTom]).then(function (r) {
       clearTimeout(aviso10);
       var rapida = r[0] && !r[0].erro ? r[0] : null, curta = r[1], apps = r[2], tomtom = r[3];
@@ -8208,6 +8269,268 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (cheg) new MutationObserver(alinhar).observe(cheg, { childList: true, characterData: true, subtree: true });
     setInterval(alinhar, 5000);
   })();
+  /* ================= Brasil inteiro (21/12/2026) =================
+     - Saída e destino na região de SP (até 60 km do centro): tudo como antes.
+     - Fora dela: rota de caminhão da TomTom (medidas do veículo, trânsito, instruções em português) num pedido só.
+       Se a viagem começa, termina ou passa pela cidade de SP, o trecho de SP é refeito com as NOSSAS restrições
+       (o mesmo cálculo de sempre: CET, ZMRC, rodízio, ZER, bloqueios, alertas) e emendado no caminho da TomTom.
+     - Onde não temos as restrições (fora da cidade de SP), a rota avisa antes de sair e uma vez durante a viagem.
+     Limite da cidade: IBGE (malha municipal de São Paulo, 3550308). */
+  var LIMITE_SP = turf.polygon([[[-46.6119,-23.9678],[-46.6066,-23.9573],[-46.6071,-23.9448],[-46.6116,-23.9107],[-46.618,-23.8852],[-46.6156,-23.8763],[-46.6169,-23.862],[-46.6326,-23.8511],[-46.6351,-23.8385],[-46.6338,-23.8295],[-46.6244,-23.8188],[-46.6228,-23.7862],[-46.6251,-23.7816],[-46.6455,-23.7572],[-46.6513,-23.731],[-46.6365,-23.7253],[-46.6276,-23.7163],[-46.6164,-23.7105],[-46.6317,-23.6964],[-46.6339,-23.688],[-46.6311,-23.6729],[-46.6264,-23.6596],[-46.6163,-23.658],[-46.6144,-23.6603],[-46.59,-23.6489],[-46.5834,-23.641],[-46.5849,-23.6353],[-46.5793,-23.6045],[-46.5748,-23.6011],[-46.558,-23.6118],[-46.548,-23.6061],[-46.5345,-23.6144],[-46.5214,-23.614],[-46.5062,-23.6258],[-46.4855,-23.623],[-46.4772,-23.6262],[-46.4723,-23.6388],[-46.4431,-23.6439],[-46.4315,-23.6411],[-46.4211,-23.6437],[-46.4068,-23.6318],[-46.408,-23.6269],[-46.3982,-23.619],[-46.3948,-23.6125],[-46.3954,-23.6022],[-46.3831,-23.5995],[-46.3776,-23.5878],[-46.3835,-23.5778],[-46.3824,-23.563],[-46.3909,-23.5597],[-46.3932,-23.5522],[-46.3882,-23.5472],[-46.3937,-23.5372],[-46.3923,-23.5305],[-46.3732,-23.5114],[-46.3664,-23.5122],[-46.3651,-23.5038],[-46.3769,-23.4848],[-46.3819,-23.4721],[-46.3867,-23.4747],[-46.3863,-23.4797],[-46.3966,-23.4842],[-46.4056,-23.4794],[-46.4121,-23.4705],[-46.4265,-23.472],[-46.4298,-23.4758],[-46.4605,-23.483],[-46.48,-23.4769],[-46.4938,-23.476],[-46.5111,-23.4788],[-46.5339,-23.4934],[-46.547,-23.5064],[-46.5591,-23.5071],[-46.5621,-23.5],[-46.5599,-23.4897],[-46.5617,-23.4728],[-46.5705,-23.4588],[-46.5653,-23.4415],[-46.5685,-23.4324],[-46.5657,-23.4274],[-46.5666,-23.4154],[-46.5564,-23.4096],[-46.5561,-23.3974],[-46.5456,-23.387],[-46.5452,-23.3768],[-46.5371,-23.3691],[-46.5354,-23.3633],[-46.5434,-23.3575],[-46.5518,-23.3577],[-46.5552,-23.3638],[-46.5685,-23.3757],[-46.581,-23.3769],[-46.6002,-23.3882],[-46.5995,-23.3951],[-46.6058,-23.398],[-46.6143,-23.4117],[-46.6343,-23.4293],[-46.6386,-23.4273],[-46.6571,-23.4305],[-46.6698,-23.4186],[-46.6778,-23.4156],[-46.6847,-23.4193],[-46.6854,-23.4255],[-46.7004,-23.4225],[-46.7085,-23.4165],[-46.7106,-23.4065],[-46.7199,-23.4037],[-46.7217,-23.3963],[-46.7305,-23.3939],[-46.7355,-23.3881],[-46.7535,-23.3893],[-46.7605,-23.386],[-46.7702,-23.3887],[-46.7708,-23.3972],[-46.7841,-23.3997],[-46.786,-23.405],[-46.8014,-23.3956],[-46.8075,-23.3993],[-46.823,-23.401],[-46.8262,-23.4089],[-46.8197,-23.4179],[-46.8233,-23.4224],[-46.8115,-23.4369],[-46.8054,-23.4625],[-46.8007,-23.4704],[-46.7995,-23.4714],[-46.796,-23.4629],[-46.787,-23.4657],[-46.7748,-23.4644],[-46.7751,-23.4718],[-46.7698,-23.4768],[-46.7663,-23.4913],[-46.756,-23.495],[-46.764,-23.5064],[-46.7485,-23.5237],[-46.76,-23.5292],[-46.7602,-23.555],[-46.7731,-23.5701],[-46.786,-23.5745],[-46.7952,-23.5825],[-46.8064,-23.584],[-46.8089,-23.5984],[-46.8078,-23.6091],[-46.789,-23.6064],[-46.7632,-23.598],[-46.7508,-23.6028],[-46.7525,-23.6105],[-46.7603,-23.6149],[-46.7691,-23.6271],[-46.7765,-23.631],[-46.7927,-23.6472],[-46.7955,-23.6703],[-46.8015,-23.6854],[-46.7982,-23.6987],[-46.7927,-23.7005],[-46.7924,-23.7213],[-46.7985,-23.7291],[-46.796,-23.7391],[-46.7832,-23.7488],[-46.7699,-23.7529],[-46.7712,-23.7636],[-46.7774,-23.7672],[-46.7881,-23.7738],[-46.791,-23.78],[-46.7887,-23.7876],[-46.8011,-23.8098],[-46.7824,-23.8132],[-46.7689,-23.8214],[-46.7626,-23.8279],[-46.7643,-23.8426],[-46.7735,-23.8438],[-46.7795,-23.8514],[-46.776,-23.8554],[-46.7766,-23.8926],[-46.7877,-23.8948],[-46.8009,-23.8928],[-46.8116,-23.9078],[-46.8107,-23.9205],[-46.8069,-23.9382],[-46.7945,-23.9426],[-46.7856,-23.9423],[-46.7751,-23.9564],[-46.7549,-23.9754],[-46.7664,-23.9917],[-46.772,-24.0077],[-46.7627,-24.006],[-46.755,-23.9968],[-46.7427,-23.9919],[-46.7303,-23.9955],[-46.721,-23.993],[-46.7148,-23.9962],[-46.7081,-23.991],[-46.6993,-23.9903],[-46.6921,-23.9844],[-46.6833,-23.9824],[-46.6754,-23.9894],[-46.6618,-23.9882],[-46.6499,-24.0016],[-46.6404,-23.9978],[-46.6331,-23.988],[-46.6357,-23.9773],[-46.618,-23.9678],[-46.6119,-23.9678]]]);
+  var CAIXA_LIMITE = turf.bbox(LIMITE_SP);
+  // Zona do nosso cálculo (cidade de SP com uns 5 km de folga): o trecho da viagem dentro dela é traçado com as restrições
+  var ZONA_SP = [CAIXA_LIMITE[0] - 0.05, CAIXA_LIMITE[1] - 0.045, CAIXA_LIMITE[2] + 0.05, CAIXA_LIMITE[3] + 0.045];
+  function naZonaSP(lon, lat) { return lon >= ZONA_SP[0] && lon <= ZONA_SP[2] && lat >= ZONA_SP[1] && lat <= ZONA_SP[3]; }
+  function naCidadeSP(lon, lat) {
+    if (lon < CAIXA_LIMITE[0] || lon > CAIXA_LIMITE[2] || lat < CAIXA_LIMITE[1] || lat > CAIXA_LIMITE[3]) return false;
+    return turf.booleanPointInPolygon(turf.point([lon, lat]), LIMITE_SP);
+  }
+  var TEXTO_SEM_RESTRICOES = "Nesta região ainda não temos as restrições para caminhão. Siga a sinalização da via.";
+  function kmDoCentroSP(p) { var dx = (p.lon + 46.63) * 101.8, dy = (p.lat + 23.55) * 111; return Math.sqrt(dx * dx + dy * dy); }
+  function viagemBrasil(orig, dest) { return !!(orig && dest) && (kmDoCentroSP(orig) > 60 || kmDoCentroSP(dest) > 60); }
+
+  // Rota inteira da TomTom com as instruções (1 consulta; a mesma viagem nos últimos 10 min usa a resposta guardada)
+  function tomtomViagem(A, B, rumo) {
+    var carro = estado.veiculo === "carro";
+    var q = new URLSearchParams(Object.assign({ key: TOMTOM_TRANSITO, travelMode: carro ? "car" : "truck", routeType: "fastest",
+      traffic: estado.modo === "agora" ? "true" : "false", instructionsType: "text", language: "pt-BR", sectionType: "traffic" },
+      carro ? {} : Object.assign({ vehicleCommercial: "true" }, medidasTomTom(estado.caminhao))));
+    q.append("sectionType", "speedLimit");   // limite de cada trecho (placa ao lado do velocímetro), no mesmo pedido
+    if (!carro && estado.caminhao && estado.caminhao.perigosa) q.append("vehicleLoadType", "otherHazmatGeneral");
+    if (estado.modo === "agora") q.set("departAt", "now");
+    if (opRota.pedagio) q.append("avoid", "tollRoads");
+    if (opRota.balsa) q.append("avoid", "ferries");
+    // Recálculo: direção em que o caminhão vem andando (a rota nova segue em frente, sem mandar voltar)
+    if (rumo !== null && rumo !== undefined && isFinite(rumo)) q.set("vehicleHeading", String(Math.round((rumo + 360) % 360)));
+    var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
+    return lembrar(url, 10 * 60000, function () {
+      return pedirTomTom(url, {}, 20000).then(function (j) {
+        var rt = j && j.routes && j.routes[0], pts = [], todos = [];
+        if (!rt) return null;
+        guardarLimitesTomTom(rt);
+        (rt.legs || []).forEach(function (l) { (l.points || []).forEach(function (p) { pts.push([p.longitude, p.latitude]); todos.push([p.latitude, p.longitude]); }); });
+        if (pts.length < 2) return null;
+        var trechos = [];
+        (rt.sections || []).forEach(function (sc) {
+          if (sc.sectionType === "TRAFFIC" && sc.magnitudeOfDelay >= 3 && sc.endPointIndex > sc.startPointIndex) {
+            var t = todos.slice(sc.startPointIndex, sc.endPointIndex + 1);
+            if (t.length > 1) trechos.push(t);
+          }
+        });
+        var s = rt.summary || {};
+        return { pts: pts, metros: s.lengthInMeters || 0, seg: s.travelTimeInSeconds || 0, atraso: s.trafficDelayInSeconds || 0, trechos: trechos,
+                 instr: (rt.guidance && rt.guidance.instructions) || [] };
+      });
+    });
+  }
+  // Metros e segundos em cada ponto do caminho da TomTom (o tempo sai das instruções, que trazem o tempo acumulado)
+  function medirTomTom(tt) {
+    var n = tt.pts.length, acum = [0];
+    for (var i = 1; i < n; i++) { var a = xy(tt.pts[i - 1][0], tt.pts[i - 1][1]), b = xy(tt.pts[i][0], tt.pts[i][1]); acum.push(acum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    var esc = tt.metros && acum[n - 1] ? tt.metros / acum[n - 1] : 1, metros = acum.map(function (v) { return v * esc; });
+    var marcas = [{ i: 0, t: 0 }];
+    tt.instr.forEach(function (x) { if (x.pointIndex > marcas[marcas.length - 1].i && x.pointIndex < n) marcas.push({ i: x.pointIndex, t: x.travelTimeInSeconds || 0 }); });
+    if (marcas[marcas.length - 1].i < n - 1) marcas.push({ i: n - 1, t: tt.seg });
+    var tempo = new Array(n), k = 0;
+    for (var j = 0; j < n; j++) {
+      while (k < marcas.length - 2 && marcas[k + 1].i < j) k++;
+      var m0 = marcas[k], m1 = marcas[Math.min(k + 1, marcas.length - 1)], d = metros[m1.i] - metros[m0.i];
+      tempo[j] = d > 0 ? m0.t + (m1.t - m0.t) * (metros[j] - metros[m0.i]) / d : m0.t;
+    }
+    tt.metrosEm = metros; tt.tempoEm = tempo;
+    return tt;
+  }
+  // Instruções da TomTom no formato das nossas (mesmas frases na tela e na voz)
+  var MANOBRA_TT = { TURN_LEFT: 0, TURN_RIGHT: 1, SHARP_LEFT: 2, SHARP_RIGHT: 3, BEAR_LEFT: 4, BEAR_RIGHT: 5, STRAIGHT: 6, FOLLOW: 6,
+    ROUNDABOUT_LEFT: 7, ROUNDABOUT_RIGHT: 7, ROUNDABOUT_CROSS: 7, ROUNDABOUT_BACK: 7, MAKE_UTURN: 9, TRY_MAKE_UTURN: 9,
+    ARRIVE: 10, ARRIVE_LEFT: 10, ARRIVE_RIGHT: 10, DEPART: 11, KEEP_LEFT: 12, KEEP_RIGHT: 13, MOTORWAY_EXIT_LEFT: 12, MOTORWAY_EXIT_RIGHT: 13 };
+  function nomeViaTT(x) {
+    var nums = (x.roadNumbers || []).join(" / ");
+    return x.street ? x.street + (nums && x.street.indexOf(nums) < 0 ? " (" + nums + ")" : "") : nums;
+  }
+  function tipoManobraTT(x) {
+    if (MANOBRA_TT.hasOwnProperty(x.maneuver)) return MANOBRA_TT[x.maneuver];
+    // saídas e entradas de rodovia: o lado vem do ângulo da manobra
+    if (/EXIT|ENTER|RAMP|SWITCH/.test(x.maneuver || "")) return (x.turnAngleInDecimalDegrees || 0) < 0 ? 12 : 13;
+    return 6;
+  }
+  // Passos de um pedaço [i0, i1] do caminho da TomTom (índices relativos ao começo do pedaço)
+  function passosTomTom(tt, i0, i1, primeiro, ultimo) {
+    var l = tt.instr.filter(function (x) {
+      if (x.pointIndex < i0 || x.pointIndex > i1) return false;
+      if (/^WAYPOINT/.test(x.maneuver || "")) return false;
+      if (x.maneuver === "DEPART") return primeiro;
+      if (/^ARRIVE/.test(x.maneuver || "")) return ultimo;
+      return x.pointIndex < i1;
+    });
+    // Pedaço que continua depois do trecho de SP: começa com "siga pela" estrada em que ele está
+    if (!primeiro && (!l.length || l[0].pointIndex > i0)) {
+      var antes = tt.instr.filter(function (x) { return x.pointIndex <= i0 && !/^ARRIVE/.test(x.maneuver || ""); }).pop();
+      l.unshift({ pointIndex: i0, maneuver: "FOLLOW", street: antes ? antes.street : "", roadNumbers: antes ? antes.roadNumbers : null, message: "" });
+    }
+    var passos = l.map(function (x, k) {
+      var prox = k + 1 < l.length ? l[k + 1].pointIndex : i1, tipo = tipoManobraTT(x);
+      var st = { type: tipo, name: nomeViaTT(x) || "-", way_points: [x.pointIndex - i0, Math.max(x.pointIndex, prox) - i0],
+        distance: Math.max(0, tt.metrosEm[prox] - tt.metrosEm[x.pointIndex]), duration: Math.max(0, tt.tempoEm[prox] - tt.tempoEm[x.pointIndex]),
+        instruction: x.message || "" };
+      if (tipo === 7 && x.roundaboutExitNumber) st.exit_number = x.roundaboutExitNumber;
+      if (x.maneuver === "ARRIVE_LEFT") st.instruction = "Chegada, à esquerda";
+      if (x.maneuver === "ARRIVE_RIGHT") st.instruction = "Chegada, à direita";
+      return st;
+    });
+    aplicarFrases(passos);
+    return passos;
+  }
+  function pedacoTomTom(tt, i0, i1, primeiro, ultimo) {
+    return { coords: tt.pts.slice(i0, i1 + 1), passos: passosTomTom(tt, i0, i1, primeiro, ultimo),
+             metros: tt.metrosEm[i1] - tt.metrosEm[i0], seg: tt.tempoEm[i1] - tt.tempoEm[i0], tt: true };
+  }
+  // Trechos do caminho da TomTom dentro da zona de SP: [início, fim] (pedaços a menos de 15 km um do outro viram um só)
+  function trechosNaZona(tt) {
+    var n = tt.pts.length, l = [], ini = -1;
+    for (var i = 0; i < n; i++) {
+      var z = naZonaSP(tt.pts[i][0], tt.pts[i][1]);
+      if (z && ini < 0) ini = i;
+      if (ini >= 0 && (!z || i === n - 1)) { l.push([ini, z ? i : i - 1]); ini = -1; }
+    }
+    var out = [];
+    l.forEach(function (t) {
+      var u = out[out.length - 1];
+      if (u && tt.metrosEm[t[0]] - tt.metrosEm[u[1]] < 15000) u[1] = t[1]; else out.push(t.slice());
+    });
+    return out.filter(function (t) { return t[1] > t[0]; });
+  }
+  function rumoTT(tt, i) {
+    var j = i, a = xy(tt.pts[i][0], tt.pts[i][1]);
+    while (j < tt.pts.length - 1 && tt.metrosEm[j] - tt.metrosEm[i] < 60) j++;
+    return j > i ? grausEntre(a, xy(tt.pts[j][0], tt.pts[j][1])) : null;
+  }
+
+  // Marca onde a rota sai da área com restrições (cidade de SP): aviso antes de sair e uma vez na viagem
+  function marcarCobertura(res) {
+    if (!res || !res.coords || res.coords.length < 2) return res;
+    var c = res.coords, fora = 0, ant = xy(c[0][0], c[0][1]), antFora = !naCidadeSP(c[0][0], c[0][1]);
+    for (var i = 1; i < c.length; i++) {
+      var p = xy(c[i][0], c[i][1]), f = !naCidadeSP(c[i][0], c[i][1]), d = Math.hypot(p[0] - ant[0], p[1] - ant[1]);
+      if (f && antFora) fora += d; else if (f || antFora) fora += d / 2;
+      ant = p; antFora = f;
+    }
+    res.foraCobertura = fora >= 500 ? { metros: fora } : null;
+    res.avisos = (res.avisos || []).filter(function (t) { return t !== TEXTO_SEM_RESTRICOES; });
+    if (res.foraCobertura) res.avisos.unshift(TEXTO_SEM_RESTRICOES);
+    return res;
+  }
+
+  function rotaBrasil(orig, dest, m, aoTentar, opcoes) {
+    opcoes = opcoes || {};
+    if (aoTentar) aoTentar(1, 1);
+    return tomtomViagem(orig, dest, opcoes.rumoInicial).then(function (tt) {
+      if (!tt) {
+        var e = new Error("Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do dia)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
+        e.status = 0; throw e;
+      }
+      medirTomTom(tt);
+      var n = tt.pts.length, zonas = trechosNaZona(tt);
+      var partes = [], cursor = 0, avisos = [], problemas = [], ruins = [], desviosTrecho = [], ignorar = {}, extrasSP = {};
+      // Trecho de SP: o nosso cálculo de sempre, da entrada à saída da zona
+      function trechoSP(z) {
+        var ini = z[0] === 0 ? orig : { lon: tt.pts[z[0]][0], lat: tt.pts[z[0]][1], nome: "Entrada da região de SP" };
+        var fim = z[1] === n - 1 ? dest : { lon: tt.pts[z[1]][0], lat: tt.pts[z[1]][1], nome: "Saída da região de SP" };
+        return calcularRota(ini, fim, m, null, {
+          soSP: true, alternativas: false, semTransito: true, prazoSeg: 20,
+          preferencia: opcoes.preferencia === "shortest" ? "shortest" : "fastest",
+          rumoInicial: z[0] === 0 ? opcoes.rumoInicial : rumoTT(tt, z[0]),
+          desviosAnteriores: opcoes.desviosAnteriores
+        }).then(function (l) { return l[0] || null; }, function () { return null; });
+      }
+      var cadeia = Promise.resolve();
+      zonas.forEach(function (z) {
+        cadeia = cadeia.then(function () {
+          if (z[0] > cursor) partes.push(pedacoTomTom(tt, cursor, z[0], cursor === 0, false));
+          return trechoSP(z).then(function (r) {
+            var primeiro = z[0] === 0, ultimo = z[1] === n - 1;
+            if (!r) {
+              // Não deu para traçar o trecho de SP agora: fica o caminho da TomTom, conferido contra as restrições
+              var p = pedacoTomTom(tt, z[0], z[1], primeiro, ultimo);
+              var ign = { rodizio: dentroDe("rodizio", orig.lon, orig.lat) || dentroDe("rodizio", dest.lon, dest.lat), zmrc: dentroDe("zmrc", orig.lon, orig.lat) || dentroDe("zmrc", dest.lon, dest.lat) };
+              problemas = problemas.concat(conferir(p.coords, m, ign));
+              avisos.push("Não consegui conferir agora o trecho de São Paulo com as restrições. Siga as placas.");
+              partes.push(p);
+            } else {
+              if (primeiro && r.saida && !r.completa) { partes = null; extrasSP.soSaida = r; return; }   // só deu a saída da zona: a navegação recalcula depois
+              var ps = (r.passos || []).filter(function (st, i, a) { return !((st.type === 11 && i === 0 && !primeiro) || (st.type === 10 && i === a.length - 1 && !ultimo)); });
+              partes.push({ coords: r.coords, passos: ps, metros: r.distancia, seg: r.duracao, segServico: r.duracaoServico, sp: r });
+              problemas = problemas.concat(r.problemas || []); ruins = ruins.concat(r.ruins || []);
+              desviosTrecho = desviosTrecho.concat(r.desviosTrecho || []);
+              Object.keys(r.ignorar || {}).forEach(function (k) { ignorar[k] = r.ignorar[k]; });
+              (r.avisos || []).forEach(function (t) { if (avisos.indexOf(t) < 0) avisos.push(t); });
+              if (r.alertasCet && !extrasSP.alertasCet) extrasSP.alertasCet = r.alertasCet;
+              if (r.riscoEvitado && !extrasSP.riscoEvitado) extrasSP.riscoEvitado = r.riscoEvitado;
+              if (primeiro && r.saida) extrasSP.saida = r;
+              if (!extrasSP.veiculoTexto) extrasSP.veiculoTexto = r.veiculoTexto;
+            }
+            cursor = z[1];
+          });
+        });
+      });
+      return cadeia.then(function () {
+        if (!partes) return [marcarCobertura(extrasSP.soSaida)];
+        if (cursor < n - 1) partes.push(pedacoTomTom(tt, cursor, n - 1, cursor === 0, true));
+        // Junta os pedaços numa rota só
+        var coords = [], passos = [], metros = 0, seg = 0, segServico = 0;
+        partes.forEach(function (p) {
+          var base = coords.length;
+          p.passos.forEach(function (st) { var c = Object.assign({}, st); if (st.way_points) c.way_points = st.way_points.map(function (w) { return w + base; }); passos.push(c); });
+          coords = coords.concat(p.coords);
+          metros += p.metros || 0; seg += p.seg || 0; segServico += p.segServico || p.seg || 0;
+        });
+        var res = {
+          f: { type: "Feature", geometry: { type: "LineString", coordinates: coords },
+               properties: { summary: { distance: metros, duration: segServico }, segments: [{ distance: metros, duration: segServico, steps: passos }] } },
+          coords: coords, passos: passos, distancia: metros, duracaoServico: segServico, fatorTempo: segServico ? seg / segServico : 1, duracao: seg,
+          avisos: avisos, problemas: problemas, ruins: ruins, ignorar: ignorar, tentativa: 1, momento: m, desviosTrecho: desviosTrecho,
+          numero: 0, preferencia: "tomtom", longa: true, saida: null,
+          veiculoTexto: extrasSP.veiculoTexto || ((estado.veiculo === "carro" ? "Carro" : estado.caminhao ? resumoCaminhao(estado.caminhao) : "Caminhão sem medidas cadastradas") + " · rota da TomTom")
+        };
+        res.chegada = somarMinutos(m, res.duracao / 60);
+        if (extrasSP.alertasCet) res.alertasCet = extrasSP.alertasCet;
+        if (extrasSP.riscoEvitado) res.riscoEvitado = extrasSP.riscoEvitado;
+        if (extrasSP.saida) {   // começou dentro da zona restrita: a saída vem primeiro, depois o resto da viagem
+          var rs = extrasSP.saida;
+          res.saida = rs.saida; res.saidaMetros = rs.saidaMetros; res.saidaIdx = rs.saidaIdx; res.completa = true;
+        }
+        res.restrito = medirRestrito(coords, m, res.distancia, res.duracao);
+        res.horarioLivre = res.restrito.metros > 0 ? proximoHorarioLivre(res.restrito.itens.map(function (o) { return o.tipo; }), m, res.duracao / 60) : null;
+        // Trânsito: já veio na rota da TomTom (não gasta outro pedido)
+        if (estado.modo === "agora" && tt.seg) res.transito = { seg: res.duracao, atraso: tt.atraso, em: Date.now(), trechos: tt.trechos };
+        return [marcarCobertura(res)];
+      });
+    });
+  }
+
+  // Ponto de entrada de todo cálculo de rota: região de SP como sempre; Brasil pela TomTom com o trecho de SP conferido
+  var calcularRotaSP = calcularRota;
+  calcularRota = function (orig, dest, m, aoTentar, opcoes) {
+    opcoes = opcoes || {};
+    if (opcoes.soSP) return calcularRotaSP(orig, dest, m, aoTentar, opcoes);
+    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes);
+    return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
+  };
+
+  // Na viagem: ao sair da área com restrições, avisa UMA vez (tela e voz), sem repetir
+  var coberturaNav = { viagem: null, avisou: false, fora: 0 };
+  setInterval(function () {
+    if (!nav.ativo || !estado.rota || !nav.ultimaPos) return;
+    if (coberturaNav.viagem !== nav.viagem) coberturaNav = { viagem: nav.viagem, avisou: false, fora: 0 };
+    if (coberturaNav.avisou || !estado.rota.foraCobertura) return;
+    if (naCidadeSP(nav.ultimaPos.lon, nav.ultimaPos.lat)) { coberturaNav.fora = 0; return; }
+    if (++coberturaNav.fora < 3) return;   // 3 leituras seguidas fora (o GPS tremendo na divisa não conta)
+    if (window.speechSynthesis && speechSynthesis.speaking) return;
+    coberturaNav.avisou = true;
+    mostrarAlertaNav("ℹ️ " + TEXTO_SEM_RESTRICOES, "info");
+    falar(TEXTO_SEM_RESTRICOES, "aviso");
+  }, 3000);
+
   window.RL = {
     mapa: mapa, estado: estado, nav: nav, giro: giro, opRota: opRota, el: el, ler: ler, gravar: gravar, lerJsonLocal: lerJsonLocal,
     encerrarNav: function () { if (nav.ativo) encerrarNavegacao(); },
