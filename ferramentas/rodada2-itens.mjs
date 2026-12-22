@@ -510,4 +510,24 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         livreAte: { comprimento: 6.3, largura: 2.2, eixos: 2 },
         feicoesProntas: viasPmw.tocantins.map(l => ({ nome: "Av. Tocantins (Taquaralto)", geometry: { type: "LineString", coordinates: l } })) }] });
 
+
+// ===== Rodada 3 – Capitais do Nordeste =====
+// Nordeste 1 – São Luís (MA): Portaria nº 4.533/2024/SMTT/SL (DOM São Luís nº 737, 18/07/2024).
+const viasSlz = JSON.parse(fs.readFileSync(new URL("desenhos/sao-luis-vias.json", import.meta.url)));
+const nomesSlzArc2 = { estrela: "Rua da Estrela", giz: "Rua 28 de Setembro (Rua do Giz)", humberto: "Rua Humberto de Campos",
+  alfandega: "Rua da Alfândega (Feira da Praia Grande)", comercio: "Ladeira do Comércio", portugal: "Rua Portugal",
+  djalma: "Rua Djalma Dutra", trapiche: "Rua do Trapiche" };
+cidade({ item: 24, rodada: 3, id: "sao-luis", nome: "São Luís", uf: "MA", ibge: "2111300", status: "confirmada", grupo: "Capitais",
+  fonte: { orgao: "Prefeitura de São Luís – SMTT", doc: "Portaria nº 4.533/2024/SMTT/SL (carga e descarga e Áreas de Restrição de Circulação)", data: "18/07/2024", link: "https://diariooficial.saoluis.ma.gov.br/documento/view/22521" },
+  veiculos: "Caminhões e tratores não podem circular em nenhum dia e horário nas Áreas de Restrição de Circulação (ARC): a Rua Grande (da Praça João Lisboa à Rua do Outeiro) e 8 ruas do Centro Histórico. Na Rua Grande só passa VUC (até 2,20 m de largura, 7 m de comprimento e 5 t). No Centro Histórico o limite é menor: até 2,20 m de largura, 4,5 m de altura, 6 m de comprimento e 3,5 t de peso total, mesmo com autorização especial. A portaria cita a \"Rua Vinte e Oito de Setembro\" entre a Rua João Vital e a Rua de Nazaré; nos mapas esse trecho é a Rua do Giz, e por segurança ele foi marcado. A altura de 4,5 m não é conferida pelo app. Fora das ARC, a portaria proíbe carga e descarga de caminhões maiores que VUC de seg a sex 6h–20h e sáb até 15h em 7 avenidas (Carlos Cunha, João Pessoa/São Marçal, Castelo Branco, Colares Moreira, Guajajaras, Jerônimo de Albuquerque e São Luís Rei de França) e regula a carga e descarga no Centro; isso não proíbe passar, por isso não entra no cálculo da rota.",
+  regras: [
+    { id: "arc-rua-grande", nome: "Rua Grande (ARC-01)", curto: "Rua Grande", tipo: "via",
+      hora: "Proibido o dia todo, todos os dias (só VUC)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+      livreAte: { peso: 5, largura: 2.2, comprimento: 7 },
+      feicoesProntas: viasSlz.grande.map(l => ({ nome: "Rua Grande", geometry: { type: "LineString", coordinates: l } })) },
+    { id: "arc-centro-historico", nome: "Centro Histórico (ARC-02)", curto: "Centro Histórico", tipo: "via",
+      hora: "Proibido o dia todo, todos os dias (acima de 3,5 t, 2,20 m de largura ou 6 m de comprimento)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+      livreAte: { peso: 3.5, largura: 2.2, comprimento: 6 },
+      feicoesProntas: Object.keys(nomesSlzArc2).flatMap(k => viasSlz[k].map(l => ({ nome: nomesSlzArc2[k], geometry: { type: "LineString", coordinates: l } }))) }] });
+
 }

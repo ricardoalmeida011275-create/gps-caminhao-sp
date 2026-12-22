@@ -3364,6 +3364,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "sao-luis",
+   "nome": "São Luís",
+   "uf": "MA",
+   "ibge": "2111300",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São Luís – SMTT",
+    "doc": "Portaria nº 4.533/2024/SMTT/SL (carga e descarga e Áreas de Restrição de Circulação)",
+    "data": "18/07/2024",
+    "link": "https://diariooficial.saoluis.ma.gov.br/documento/view/22521"
+   },
+   "nRegras": 2,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
