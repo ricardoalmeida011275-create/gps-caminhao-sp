@@ -3398,6 +3398,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "fortaleza",
+   "nome": "Fortaleza",
+   "uf": "CE",
+   "ibge": "2304400",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Fortaleza – AMC",
+    "doc": "Portaria AMC nº 83/2015 (corredores e áreas de restrição, Anexo I) e Portaria AMC nº 29/2026 (VUC e AET)",
+    "data": "24/02/2026",
+    "link": "https://www.legisweb.com.br/legislacao/?id=287365"
+   },
+   "nRegras": 4,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

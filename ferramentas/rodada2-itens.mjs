@@ -541,4 +541,28 @@ cidade({ item: 25, rodada: 3, id: "teresina", nome: "Teresina", uf: "PI", ibge: 
       horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 6, ate: 19 }],
       livreAte: { peso: 5, comprimento: 7 }, desenho: { poligonoArq: "teresina-zrc.json" } }] });
 
+
+// Nordeste 3 – Fortaleza (CE): Portaria AMC nº 83/2015 (corredores e áreas, Anexo I) + Portaria AMC nº 29/2026 (VUC e AET).
+const viasFor = JSON.parse(fs.readFileSync(new URL("desenhos/fortaleza-vias.json", import.meta.url)));
+const corredoresFor = ["treze","pontes","virgilio","desmoreira","barao","rui","moreirarocha","benevolo","costabarros","santosdumont","pintomadeira","eduardogarcia","valdevino","heraclito","beni","antoniosales","domluis","julioabreu","fredborges","freimansueto","gomesmatos"];
+const linhasFor = ks => ks.flatMap(k => viasFor[k].map(l => ({ nome: viasFor._nomes[k], geometry: { type: "LineString", coordinates: l } })));
+const vucFor = { largura: 2.5, comprimento: 7.2 };
+const dia6a20 = [{ dias: TODOS, de: 6, ate: 20 }, { feriado: true, de: 6, ate: 20 }];
+cidade({ item: 26, rodada: 3, id: "fortaleza", nome: "Fortaleza", uf: "CE", ibge: "2304400", status: "confirmada", grupo: "Capitais",
+  fonte: { orgao: "Prefeitura de Fortaleza – AMC", doc: "Portaria AMC nº 83/2015 (corredores e áreas de restrição, Anexo I) e Portaria AMC nº 29/2026 (VUC e AET)", data: "24/02/2026", link: "https://www.legisweb.com.br/legislacao/?id=287365" },
+  veiculos: "Caminhão não pode circular nos corredores e áreas da AMC (placa R-9 \"Proibido trânsito de caminhões\"): o Centro (entre a Rua Castro e Silva, a Rua Conde D'Eu/Av. Visconde do Rio Branco, a Av. Domingos Olímpio e a Av. do Imperador), a Grande Aldeota (entre as avenidas Barão de Studart, Antônio Justa, Abolição, Senador Virgílio Távora e a Rua João Carvalho/Av. Padre Antônio Tomás) e 21 corredores, entre eles as avenidas 13 de Maio, Pontes Vieira, Santos Dumont, Antônio Sales, Rui Barbosa, Heráclito Graça, Barão de Studart, Desembargador Moreira, Virgílio Távora, Dom Luís e Gomes de Matos. Só passa o VUC (até 2,50 m de largura, 7,20 m de comprimento e 4,40 m de altura), e mesmo ele precisa do cadastro (AET) na AMC. As portarias não trazem os horários, que ficam nas placas; a AMC informa que em geral vale das 6h às 20h, e o app usa 6h às 20h todos os dias, inclusive feriados. A Av. Monsenhor Tabosa é proibida 24 horas. Na Av. Beira-Mar a AMC fala em restrição à noite e de madrugada, sem horário oficial; por segurança o app proíbe o dia todo. A portaria cita trechos que não existem no mapa (\"Rua José Justa\" na Rua Frederico Borges e \"Rua Professor Aderbal N. Freire\" na Av. Antônio Sales); foram usados a Av. Antônio Justa e o fim da Av. Antônio Sales na Av. Engenheiro Santana Júnior. A Av. Júlio Abreu hoje se chama Av. Farias Brito (trecho da Varjota). Caminhão de material de construção (até 3 eixos) e de produto perigoso de consumo local podem entrar de seg a sex das 10h às 16h só com AET.",
+  regras: [
+    { id: "corredores", nome: "Fortaleza – corredores com restrição a caminhões (Portaria AMC 83/2015)", curto: "Corredores (Fortaleza)", tipo: "via",
+      hora: "Caminhão acima de VUC: todo dia 6h–20h, inclusive feriados (horário das placas, informado pela AMC)", horarios: dia6a20,
+      livreAte: vucFor, feicoesProntas: linhasFor(corredoresFor) },
+    { id: "centro", nome: "Fortaleza – área do Centro (Portaria AMC 83/2015)", curto: "Centro (Fortaleza)", tipo: "area",
+      hora: "Caminhão acima de VUC: todo dia 6h–20h, inclusive feriados", horarios: dia6a20,
+      livreAte: vucFor, desenho: { poligonoArq: "fortaleza-centro.json" } },
+    { id: "aldeota", nome: "Fortaleza – área da Grande Aldeota (Portaria AMC 83/2015)", curto: "Grande Aldeota (Fortaleza)", tipo: "area",
+      hora: "Caminhão acima de VUC: todo dia 6h–20h, inclusive feriados", horarios: dia6a20,
+      livreAte: vucFor, desenho: { poligonoArq: "fortaleza-aldeota.json" } },
+    { id: "especiais", nome: "Fortaleza – Av. Monsenhor Tabosa e Av. Beira-Mar (restrição especial da AMC)", curto: "Monsenhor Tabosa e Beira-Mar (Fortaleza)", tipo: "via",
+      hora: "Caminhão acima de VUC: proibido o dia todo (Beira-Mar: por segurança, sem horário oficial)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+      livreAte: vucFor, feicoesProntas: linhasFor(["tabosa", "beiramar"]) }] });
+
 }
