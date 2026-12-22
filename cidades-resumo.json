@@ -3330,6 +3330,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "boa-vista",
+   "nome": "Boa Vista",
+   "uf": "RR",
+   "ibge": "1400100",
+   "rodada": 3,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Boa Vista",
+    "doc": "nenhuma lei ou decreto de restrição de caminhão em vigor (a Lei 2.053/2019, de carga e descarga no comércio, foi revogada pela Lei 2.071/2019)",
+    "data": "18/12/2019",
+    "link": "https://publicacoes.boavista.rr.gov.br/storage/5015/6a9773eb126b07063a35cfec89a69885.pdf"
+   },
+   "nRegras": 0,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

@@ -474,4 +474,12 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
   cidade({ item: 21, rodada: 3, id: "macapa", nome: "Macapá", uf: "AP", ibge: "1600303", status: "sem_restricao", grupo: "Capitais",
     fonte: { orgao: "Prefeitura de Macapá (CTMac)", doc: "nenhuma lei ou decreto de restrição de caminhão encontrado (a CTMac exige licença anual de tráfego para veículo de carga da cidade)", data: "", link: "https://macapa.ap.gov.br/motoristas-de-transporte-de-carga-e-fretamento-devem-renovar-licenca-na-ctmac-veja-como/" } });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: BOA VISTA (RR) (22/12/2026) ----------
+  // Cidade NOVA, SEM RESTRIÇÃO. Portal oficial publicacoes.boavista.rr.gov.br (API /api/v1/legislacoes?ano=A&page=P, sem login): lidas todas as leis
+  // de 2019 a 2026. Única lei de caminhão: Lei 2.053/2019 (carga e descarga nos eixos comerciais, só veículo de até 6 m nas avenidas de comércio),
+  // REVOGADA pela Lei 2.071 de 18/12/2019 (DOM 5034, 23/12/2019) com efeito retroativo a 25/11/2019. Nenhuma outra lei ou decreto achado.
+  cidade({ item: 22, rodada: 3, id: "boa-vista", nome: "Boa Vista", uf: "RR", ibge: "1400100", status: "sem_restricao", grupo: "Capitais",
+    fonte: { orgao: "Prefeitura de Boa Vista", doc: "nenhuma lei ou decreto de restrição de caminhão em vigor (a Lei 2.053/2019, de carga e descarga no comércio, foi revogada pela Lei 2.071/2019)", data: "18/12/2019",
+      link: "https://publicacoes.boavista.rr.gov.br/storage/5015/6a9773eb126b07063a35cfec89a69885.pdf" } });
+
 }
