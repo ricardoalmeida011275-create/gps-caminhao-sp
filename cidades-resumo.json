@@ -2046,6 +2046,363 @@
    ]
   },
   {
+   "id": "niteroi",
+   "nome": "Niterói",
+   "uf": "RJ",
+   "ibge": "3303302",
+   "rodada": 2,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "NITTRANS (Niterói Trânsito S.A.)",
+    "doc": "Portaria NITTRANS nº 531/2026",
+    "data": "26/08/2026",
+    "link": "https://diariooficial.niteroi.rj.gov.br/do/2026/08_Ago/26.pdf"
+   },
+   "nRegras": 1,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "sao-goncalo",
+   "nome": "São Gonçalo",
+   "uf": "RJ",
+   "ibge": "3304904",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São Gonçalo",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "duque-de-caxias",
+   "nome": "Duque de Caxias",
+   "uf": "RJ",
+   "ibge": "3301702",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Duque de Caxias",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "nova-iguacu",
+   "nome": "Nova Iguaçu",
+   "uf": "RJ",
+   "ibge": "3303500",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Nova Iguaçu",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "belford-roxo",
+   "nome": "Belford Roxo",
+   "uf": "RJ",
+   "ibge": "3300456",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Belford Roxo",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "sao-joao-meriti",
+   "nome": "São João de Meriti",
+   "uf": "RJ",
+   "ibge": "3305109",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São João de Meriti",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "petropolis",
+   "nome": "Petrópolis",
+   "uf": "RJ",
+   "ibge": "3303906",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Petrópolis",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "mage",
+   "nome": "Magé",
+   "uf": "RJ",
+   "ibge": "3302502",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Magé",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "itaborai",
+   "nome": "Itaboraí",
+   "uf": "RJ",
+   "ibge": "3301900",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itaboraí",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "marica",
+   "nome": "Maricá",
+   "uf": "RJ",
+   "ibge": "3302700",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Maricá",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "mesquita",
+   "nome": "Mesquita",
+   "uf": "RJ",
+   "ibge": "3302858",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Mesquita",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "nilopolis",
+   "nome": "Nilópolis",
+   "uf": "RJ",
+   "ibge": "3303203",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Nilópolis",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "queimados",
+   "nome": "Queimados",
+   "uf": "RJ",
+   "ibge": "3304144",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Queimados",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "itaguai",
+   "nome": "Itaguaí",
+   "uf": "RJ",
+   "ibge": "3302007",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itaguaí",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "japeri",
+   "nome": "Japeri",
+   "uf": "RJ",
+   "ibge": "3302270",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Japeri",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "seropedica",
+   "nome": "Seropédica",
+   "uf": "RJ",
+   "ibge": "3305554",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Seropédica",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "cachoeiras-macacu",
+   "nome": "Cachoeiras de Macacu",
+   "uf": "RJ",
+   "ibge": "3300803",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Cachoeiras de Macacu",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "rio-bonito",
+   "nome": "Rio Bonito",
+   "uf": "RJ",
+   "ibge": "3304300",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Rio Bonito",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "guapimirim",
+   "nome": "Guapimirim",
+   "uf": "RJ",
+   "ibge": "3301850",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Guapimirim",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "paracambi",
+   "nome": "Paracambi",
+   "uf": "RJ",
+   "ibge": "3303609",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Paracambi",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
+   "id": "tangua",
+   "nome": "Tanguá",
+   "uf": "RJ",
+   "ibge": "3305752",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Tanguá",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "RJ Fase 1"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
