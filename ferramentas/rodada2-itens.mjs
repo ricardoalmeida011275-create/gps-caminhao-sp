@@ -1,0 +1,177 @@
+// RODADA 2 – itens 3 a 5 (RJ, MG e ES). Lido por ferramentas/montar-rodada2.mjs.
+// Cada cidade leva "item" (3, 4 ou 5). Levantamento completo em PROGRESSO.md (RODADA 2).
+export default function ({ cidade, TODOS, SEG_SEX, SAB }) {
+  const d = (a, b) => Math.hypot((a[0] - b[0]) * 104000, (a[1] - b[1]) * 111000);
+
+  // ---------- ITEM 2 – SP: cidades da triagem (pedido novo de 22/12/2026) ----------
+  cidade({ item: 2, id: "porto-ferreira", nome: "Porto Ferreira", uf: "SP", ibge: "3540705", status: "confirmada", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Porto Ferreira (Segurança e Mobilidade Urbana)", doc: "Decreto nº 1.995/2022 (perímetro e horários publicados no site oficial)", data: "29/04/2022",
+      link: "https://www.portoferreira.sp.gov.br/noticias/mobilidade-urbana/restricao-de-circulacao-de-veiculos-pesados-na-regiao-central-tem-inicio-na-proxima-segunda-feira" },
+    veiculos: "Caminhão acima de 3,5 t de peso bruto total. As ruas em volta (Av. Eng. Nicolau de Vergueiro Forjaz, R. Bento José de Carvalho, Av. Dr. José Ferreira de Azambuja, R. Vicente José de Araújo e R. Mathias G. Cardoso) são livres.",
+    regras: [{ id: "centro", nome: "Porto Ferreira – perímetro central", curto: "Centro (Porto Ferreira)", tipo: "area",
+      hora: "Acima de 3,5 t: seg a sex 7h–9h e 16h30–18h30 · sáb 8h–13h (domingo e feriado livres)",
+      horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 16.5, ate: 18.5 }, { dias: SAB, de: 8, ate: 13 }], feriadoLivre: true,
+      livreAte: { peso: 3.5 },
+      desenho: { poligono: [[-47.4850, -21.8517], [-47.4771, -21.8517], [-47.4771, -21.8596], [-47.4850, -21.8596]] } }] });
+
+  cidade({ item: 2, id: "leme", nome: "Leme", uf: "SP", ibge: "3526704", status: "confirmada", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Leme (Segurança, Trânsito, Cidadania e Defesa Civil)", doc: "Decreto de 26/03/2014 (Área Azul, art. 6º), Imprensa Oficial nº 2193; e Lei Complementar nº 464/2006, art. 8º", data: "05/04/2014",
+      link: "https://www.leme.sp.gov.br/assets/files/imprensas/6775d073032105ec1cf8c91b3bd2d3ee.pdf" },
+    veiculos: "Caminhão acima de 3,5 t de peso bruto total. Livres: serviço público e limpeza, emergência, Correios, perecíveis e combustíveis. Material de construção, concreto e mudança: com licença da Secretaria.",
+    regras: [{ id: "centro", nome: "Leme – Área Azul do centro (entre R. Padre Julião, R. Cel. Augusto César, R. Carlos Kock e Pç. Manoel Leme)", curto: "Centro (Leme)", tipo: "area",
+      hora: "Acima de 3,5 t: seg a sex 10h–18h · sáb 10h–13h", horarios: [{ dias: SEG_SEX, de: 10, ate: 18 }, { dias: SAB, de: 10, ate: 13 }], feriadoLivre: true,
+      livreAte: { peso: 3.5 },
+      desenho: { poligono: [[-47.38997, -22.18849], [-47.39172, -22.18560], [-47.38404, -22.18145], [-47.38217, -22.18443]] } }] });
+  cidade({ item: 2, id: "olimpia", nome: "Olímpia", uf: "SP", ibge: "3533908", status: "a_confirmar", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Olímpia", doc: "Decreto nº 9.709/2025 (articulados e caminhões de grande porte só 0h–5h no perímetro urbano); texto do decreto no Diário Oficial com verificação anti-robô", data: "22/09/2025",
+      link: "https://www.olimpia.sp.gov.br/portal/noticias/0/3/7574/prefeitura-regulamenta-a-circulacao-de-caminhoes-no-perimetro-urbano-de-olimpia/" } });
+  cidade({ item: 2, id: "bebedouro", nome: "Bebedouro", uf: "SP", ibge: "3506102", status: "a_confirmar", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Bebedouro (Departamento de Tráfego)", doc: "notícia oficial sem número nem data do ato: caminhão proibido no centro seg–sex 9h–18h e sáb 9h–14h", data: "",
+      link: "https://bebedouro.sp.gov.br/portal/index.php/ver-todas-as-noticias/item/12432-prefeitura-organiza-transito-de-caminhoes-na-regiao-central" } });
+
+  cidade({ item: 2, id: "itapeva", nome: "Itapeva", uf: "SP", ibge: "3522406", status: "confirmada", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Itapeva", doc: "Lei nº 3.052/2010 (área central e horário de carga e descarga), Imprensa Oficial nº 426", data: "27/04/2010",
+      link: "https://imprensa.itapeva.sp.gov.br/2010/426/426.pdf" },
+    veiculos: "Veículo com capacidade de carga acima de 4 t. Fora do horário proibido, só entra para carga e descarga. (A Lei nº 3.051/2010 também limita caminhões, carretas e ônibus nas vias urbanas, com exceções: confira a sinalização.)",
+    regras: [{ id: "centro", nome: "Itapeva – área central (Av. Cel. Acácio Piedade, R. Eurico Pimentel Dias, Av. José Ermírio de Moraes, R. São Paulo, R. Sinhô de Camargo, R. Cel. Queiroz e R. Ricardo Whately)", curto: "Centro (Itapeva)", tipo: "area",
+      hora: "Acima de 4 t: seg a sex 10h–19h · sáb 10h–15h (domingo livre)", horarios: [{ dias: SEG_SEX, de: 10, ate: 19 }, { dias: SAB, de: 10, ate: 15 }],
+      livreAte: { peso: 4 },
+      desenho: { poligono: [[-48.8790, -23.9855], [-48.8786, -23.9794], [-48.8742, -23.9794], [-48.8740, -23.9855]] } }] });
+  cidade({ item: 2, id: "matao", nome: "Matão", uf: "SP", ibge: "3529302", status: "a_confirmar", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Matão", doc: "Decreto nº 5.386/2022 (art. 6º: acima de 4 t proibido na Área Azul seg–sex 9h–18h e sáb 9h–13h); o desenho da área está na Lei nº 1.089/1980, não achada", data: "03/02/2022",
+      link: "https://www.matao.sp.gov.br/wp-content/uploads/2022/02/Atos-Oficiais-04.02.pdf" } });
+
+  cidade({ item: 2, id: "nova-odessa", nome: "Nova Odessa", uf: "SP", ibge: "3533403", status: "confirmada", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Nova Odessa (Diretoria de Segurança de Trânsito)", doc: "Lei nº 2.989/2015 e Decreto nº 3.512/2016 (ZMRC e VMRC, com mapa)", data: "17/02/2016",
+      link: "https://www.novaodessa.sp.gov.br/servicos/transito" },
+    veiculos: "Caminhão com mais de 6,30 m (toco, truck, carretas, bitrem). Livres: VUC (até 2,20 m de largura e 6,30 m de comprimento, cadastrado), urgência, guincho, Correios, lixo, serviço público e caminhões cadastrados de quem trabalha ou mora na cidade; carga e descarga com comprovante só 7h–19h.",
+    regras: [
+      { id: "zmrc", nome: "Nova Odessa – ZMRC (centro, entre R. Anchieta, R. Washington Luiz, R. Heitor Penteado e Av. Carlos Botelho)", curto: "ZMRC (Nova Odessa)", tipo: "area",
+        hora: "Caminhão acima de 6,30 m proibido todos os dias, o dia todo (R. Anchieta e R. Washington Luiz são livres)",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { comprimento: 6.3, largura: 2.2 },
+        desenho: { poligono: [[-47.29703, -22.77666], [-47.29603, -22.78100], [-47.29134, -22.78009], [-47.29296, -22.77592]] } },
+      { id: "vmrc", nome: "Nova Odessa – Vias de Máxima Restrição (bairros perto do Ribeirão Quilombo)", curto: "VMRC (Nova Odessa)", tipo: "via",
+        hora: "Caminhão acima de 6,30 m proibido todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { comprimento: 6.3, largura: 2.2 }, vucLivre: true,
+        perto: { ponto: [-47.2845, -22.7860], raio: 1100 }, chave: "Porto Alegre|Belo Horizonte|Rio de Janeiro|Curitiba|Ilda Bagne",
+        ruas: ["^Rua Porto Alegre$", "^Rua Belo Horizonte$", "^Rua Rio de Janeiro$", "^Rua Curitiba$", "Ilda Bagne da Silva$"] }] });
+
+  cidade({ item: 2, id: "taubate", nome: "Taubaté", uf: "SP", ibge: "3554102", status: "confirmada", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Taubaté (Secretaria de Mobilidade Urbana)", doc: "Decreto nº 13.885/2016 (Zona de Restrição de Carga e Descarga)", data: "26/08/2016",
+      link: "https://www.taubate.sp.gov.br/wp-content/uploads/2016/09/13885-1.pdf" },
+    veiculos: "Veículo de carga acima de 3,5 t de peso bruto total. Livres: VUC (até 3,00 m x 7,00 m), utilitários, perecíveis, gás, combustíveis, valores, transporte público e serviços essenciais. As avenidas do contorno são livres.",
+    regras: [{ id: "centro", nome: "Taubaté – Zona de Restrição de Carga e Descarga (centro expandido)", curto: "Centro expandido (Taubaté)", tipo: "area",
+      hora: "Acima de 3,5 t: seg a sex 7h–22h · sáb 7h–14h (circular e carregar/descarregar)", horarios: [{ dias: SEG_SEX, de: 7, ate: 22 }, { dias: SAB, de: 7, ate: 14 }],
+      livreAte: { peso: 3.5 },
+      desenho: { poligonoArq: "taubate-centro.json" } }] });
+
+  cidade({ item: 2, id: "sao-roque", nome: "São Roque", uf: "SP", ibge: "3550605", status: "a_confirmar", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de São Roque", doc: "notícia oficial (sem número do decreto): caminhão proibido em 21 ruas do centro 10h–19h", data: "",
+      link: "https://www.saoroque.sp.gov.br/portal/noticias/0/3/222/para-melhorar-o-trafego-prefeitura-proibe-caminhoes-na-area-central" } });
+  cidade({ item: 2, id: "pindamonhangaba", nome: "Pindamonhangaba", uf: "SP", ibge: "3538006", status: "a_confirmar", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Pindamonhangaba", doc: "Decreto nº 5.635/2019 (caminhões e cargas precisam de autorização de circulação pelo sistema da Prefeitura, com exceções)", data: "2019",
+      link: "https://www.pindamonhangaba.sp.gov.br/site/wp-content/uploads/2018/10/plano_de_mobilidade_urbana_lei_complementar_51_2015_e_caderno_tecnico.pdf" } });
+  cidade({ item: 2, id: "lorena", nome: "Lorena", uf: "SP", ibge: "3527207", status: "a_confirmar", grupo: "SP triagem",
+    fonte: { orgao: "Prefeitura de Lorena (Secretaria de Trânsito e Transportes)", doc: "notícia oficial de 15/06/2018: caminhão acima de 10 m proibido na Estrada Municipal do Campinho (ato não citado)", data: "15/06/2018",
+      link: "http://www.lorena.sp.gov.br/wordpress/index.php/2018/06/15/secretaria-de-transito-e-transportes-restringe-circulacao-de-caminhoes-com-comprimento-superior-a-10-metros-na-estrada-municipal-do-campinho/" } });
+  [["itapira", "Itapira", "3522604", "LC nº 5.392/2015 só prevê zonas de restrição, sem zona definida"], ["jaguariuna", "Jaguariúna", "3524709", "decreto de mobilidade só prevê zonas de restrição, sem zona definida"],
+   ["penapolis", "Penápolis", "3537305", "Lei nº 3.164/2025 (plano de mobilidade) só traz diretriz; Zona Azul só limita a vaga de carga e descarga"],
+   ["registro", "Registro", "3542602", "só regra da vaga de carga e descarga da Zona Azul (até 9 t)"], ["ubatuba", "Ubatuba", "3555406", "Decreto nº 8.456/2024 é só da Zona Azul"],
+   ["louveira", "Louveira", "3527306", "lei de mobilidade só autoriza criar horários; nenhum ato achado"], ["vinhedo", "Vinhedo", "3556701", "nenhum ato achado (só ruas marcadas no mapa)"],
+   ["bertioga", "Bertioga", "3506359", "nenhum ato achado (só ruas marcadas no mapa)"], ["campos-do-jordao", "Campos do Jordão", "3509700", "só interdições de evento"],
+   ["sao-luiz-paraitinga", "São Luiz do Paraitinga", "3550001", "nenhum ato achado (só ruas marcadas no mapa)"], ["laranjal-paulista", "Laranjal Paulista", "3526407", "nenhum ato achado (só ruas marcadas no mapa)"],
+   ["lindoia", "Lindóia", "3527009", "nenhum ato achado (só ruas marcadas no mapa)"], ["holambra", "Holambra", "3519055", "só interdição de obra"]]
+    .forEach(a => cidade({ item: 2, id: a[0], nome: a[1], uf: "SP", ibge: a[2], status: "sem_restricao", grupo: "SP triagem", fonte: { orgao: "Prefeitura de " + a[1], doc: "nenhum decreto encontrado: " + a[3], data: "", link: "" } }));
+
+  // ---------- ITEM 3 – RODOVIAS ESTADUAIS DE SP (só nas datas de cada operação) ----------
+  // Domingos do verão (18/12/2026 a 15/02/2027): das 12h de domingo às 6h de segunda
+  const domingos = [];
+  for (let t = Date.UTC(2026, 11, 20); t <= Date.UTC(2027, 1, 14); t += 7 * 86400000) {
+    const a = new Date(t), b = new Date(t + 86400000), f = x => x.toISOString().slice(0, 10);
+    domingos.push([f(a) + " 12:00", f(b) + " 06:00"]);
+  }
+  const janelasSP055 = domingos.concat([["2026-12-24 12:00", "2026-12-28 06:00"], ["2026-12-31 12:00", "2027-01-04 18:00"], ["2027-02-09 06:00", "2027-02-10 23:00"]])
+    .sort((x, y) => x[0] < y[0] ? -1 : 1);
+  const fonte303 = { orgao: "DER-SP", doc: "Portaria PR/DER-303/2026 (DOE de 02/12/2026)", data: "02/12/2026", link: "https://dersp.der.sp.gov.br/Upload/Arquivos/BoletimAdm/Boletim%20Administrativo%20225_20261203145308943.pdf" };
+  cidade({ item: 3, tipo: "rodovia", id: "rod-sp055", nome: "SP-055 Padre Manoel da Nóbrega (Cubatão–Itanhaém)", uf: "SP", status: "confirmada", grupo: "Rodovias estaduais SP", fimVigencia: "2027-02-15",
+    fonte: fonte303,
+    veiculos: "Veículos pesados proibidos nos 2 sentidos, só nas datas da portaria. Livres: ônibus e micro-ônibus; utilidade pública, perecíveis e combustíveis com autorização do DER; guincho plataforma.",
+    operacoes: [
+      { nome: "Domingos do verão", datas: "18/12/2026 a 15/02/2027: domingo 12h até segunda 6h", trecho: "km 270,4 (Cubatão) ao km 327 (Itanhaém), os 2 sentidos", quem: "veículos pesados (ônibus livres)" },
+      { nome: "Natal", datas: "24/12/2026 12h até 28/12/2026 6h", trecho: "km 270,4 ao km 327", quem: "veículos pesados (ônibus livres)" },
+      { nome: "Ano-Novo", datas: "31/12/2026 12h até 04/01/2027 18h", trecho: "km 270,4 ao km 327", quem: "veículos pesados (ônibus livres)" },
+      { nome: "Carnaval", datas: "09/02/2027 6h até 10/02/2027 23h", trecho: "km 270,4 ao km 327", quem: "veículos pesados (ônibus livres)" }],
+    regras: [{ id: "sp055", nome: "SP-055 Padre Manoel da Nóbrega – km 270,4 a 327 (feriados e domingos do verão)", curto: "SP-055 (feriado/verão)", tipo: "via",
+      hora: "Pesados proibidos: domingos do verão 12h → seg 6h (até 15/02/2027); 24/12 12h → 28/12 6h; 31/12 12h → 04/01 18h; 09/02 6h → 10/02 23h",
+      horarios: [], janelas: janelasSP055, vucLivre: false,
+      rodovia: { ref: "SP-055", nome: "N[oó]brega", caixa: [-24.30, -46.95, -23.85, -46.30], inicio: [-46.4348, -23.8945], rumo: [-46.79, -24.18], kmInicio: 270.4, kmDe: 270.4, kmAte: 327 } }] });
+  cidade({ item: 3, tipo: "rodovia", id: "rod-sp099", nome: "SP-099 Tamoios (serra)", uf: "SP", status: "a_confirmar", grupo: "Rodovias estaduais SP",
+    detalhe: "carga acima de 14 m ou 23 t: sáb, dom, feriado e sexta após 16h no verão, sentido S. J. dos Campos",
+    fonte: { orgao: "DER-SP", doc: "Portaria SUP/DER 064/2013 citada em reportagem; texto oficial não encontrado", data: "", link: "" },
+    operacoes: [{ nome: "Restrição de verão (a confirmar)", datas: "sábados, domingos, feriados e sexta após 16h (verão)", trecho: "km 83,4 (Caraguatatuba) ao km 67,4, sentido São José dos Campos", quem: "carga acima de 14 m ou 23 t" }],
+    rodoviaAviso: { ref: "SP-099", caixa: [-23.68, -45.62, -23.50, -45.38], inicio: [-45.43, -23.63], rumo: [-45.55, -23.53], kmInicio: 83.4, sentido: -1, kmDe: 83.4, kmAte: 67.4 } });
+  cidade({ item: 3, tipo: "rodovia", id: "rod-sp160", nome: "SP-160 Imigrantes (serra)", uf: "SP", status: "a_confirmar", grupo: "Rodovias estaduais SP",
+    detalhe: "pesados podem ser proibidos na subida (sentido SP) conforme o trânsito; use a Anchieta",
+    fonte: { orgao: "ARTESP / concessionária", doc: "restrição operacional ligada conforme o trânsito; sem portaria com datas fixas", data: "", link: "" },
+    operacoes: [{ nome: "Restrição a pesados na serra (operacional)", datas: "sem data fixa: ligada pela concessionária/polícia conforme o trânsito", trecho: "km 62 ao km 40, sentido São Paulo", quem: "caminhões e carretas" }],
+    rodoviaAviso: { ref: "SP-160", caixa: [-24.00, -46.60, -23.80, -46.35], inicio: [-46.54, -23.86], rumo: [-46.42, -23.95], kmInicio: 40, kmDe: 40, kmAte: 62 } });
+
+  // ---------- ITEM 4 – RJ FASE 1 ----------
+  cidade({ item: 4, id: "niteroi", nome: "Niterói", uf: "RJ", ibge: "3303302", status: "confirmada", grupo: "RJ Fase 1",
+    fonte: { orgao: "NITTRANS (Niterói Trânsito S.A.)", doc: "Portaria NITTRANS nº 531/2026", data: "26/08/2026", link: "https://diariooficial.niteroi.rj.gov.br/do/2026/08_Ago/26.pdf" },
+    veiculos: "Proibida a circulação de caminhões (qualquer tamanho). Livre: coleta de lixo.",
+    regras: [{ id: "miguelote", nome: "Niterói – R. Comendador Miguelote Viana (Icaraí)", curto: "R. Miguelote Viana (Niterói)", tipo: "via",
+      hora: "Caminhão proibido sempre (trecho entre a R. General Silveira Rocha e a R. Lemos Cunha)",
+      horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false,
+      perto: { ponto: [-43.1012, -22.9086], raio: 600 }, chave: "Miguelote", ruas: ["Miguelote Viana$"] }] });
+
+  [["sao-goncalo", "São Gonçalo", "3304904"], ["duque-de-caxias", "Duque de Caxias", "3301702"], ["nova-iguacu", "Nova Iguaçu", "3303500"],
+   ["belford-roxo", "Belford Roxo", "3300456"], ["sao-joao-meriti", "São João de Meriti", "3305109"], ["petropolis", "Petrópolis", "3303906"],
+   ["mage", "Magé", "3302502"], ["itaborai", "Itaboraí", "3301900"], ["marica", "Maricá", "3302700"], ["mesquita", "Mesquita", "3302858"],
+   ["nilopolis", "Nilópolis", "3303203"], ["queimados", "Queimados", "3304144"], ["itaguai", "Itaguaí", "3302007"], ["japeri", "Japeri", "3302270"],
+   ["seropedica", "Seropédica", "3305554"], ["cachoeiras-macacu", "Cachoeiras de Macacu", "3300803"], ["rio-bonito", "Rio Bonito", "3304300"],
+   ["guapimirim", "Guapimirim", "3301850"], ["paracambi", "Paracambi", "3303609"], ["tangua", "Tanguá", "3305752"]]
+    .forEach(a => cidade({ item: 4, id: a[0], nome: a[1], uf: "RJ", ibge: a[2], status: "sem_restricao", grupo: "RJ Fase 1", fonte: { orgao: "Prefeitura de " + a[1], doc: "nenhum decreto encontrado", data: "", link: "" } }));
+
+  // ---------- ITEM 5 – MG FASE 1 (RMBH) ----------
+  [["contagem", "Contagem", "3118601"], ["betim", "Betim", "3106705"], ["ribeirao-das-neves", "Ribeirão das Neves", "3154606"], ["santa-luzia", "Santa Luzia", "3157807"],
+   ["ibirite", "Ibirité", "3129806"], ["sabara", "Sabará", "3156700"], ["vespasiano", "Vespasiano", "3171204"], ["nova-lima", "Nova Lima", "3144805"],
+   ["esmeraldas", "Esmeraldas", "3124104"], ["lagoa-santa", "Lagoa Santa", "3137601"], ["pedro-leopoldo", "Pedro Leopoldo", "3149309"], ["igarape", "Igarapé", "3130101"],
+   ["brumadinho", "Brumadinho", "3109006"], ["caete", "Caeté", "3110004"], ["mateus-leme", "Mateus Leme", "3140704"], ["matozinhos", "Matozinhos", "3141108"],
+   ["sarzedo", "Sarzedo", "3165537"], ["sao-joaquim-bicas", "São Joaquim de Bicas", "3162922"], ["juatuba", "Juatuba", "3136652"], ["sao-jose-lapa", "São José da Lapa", "3162955"],
+   ["jaboticatubas", "Jaboticatubas", "3134608"], ["raposos", "Raposos", "3153905"], ["mario-campos", "Mário Campos", "3140159"], ["itaguara", "Itaguara", "3132206"],
+   ["itatiaiucu", "Itatiaiuçu", "3133709"], ["capim-branco", "Capim Branco", "3112505"], ["rio-acima", "Rio Acima", "3154804"], ["florestal", "Florestal", "3126000"],
+   ["baldim", "Baldim", "3105004"], ["confins", "Confins", "3117876"], ["nova-uniao", "Nova União", "3136603"], ["rio-manso", "Rio Manso", "3155306"], ["taquaracu", "Taquaraçu de Minas", "3168309"]]
+    .forEach(a => cidade({ item: 5, id: a[0], nome: a[1], uf: "MG", ibge: a[2], status: "sem_restricao", grupo: "MG Fase 1", fonte: { orgao: "Prefeitura de " + a[1], doc: "nenhum decreto encontrado", data: "", link: "" } }));
+
+  // ---------- ITEM 6 – ES FASE 1 (Grande Vitória) ----------
+  const J = [-40.2561, -20.1982];   // Av. Central x Av. Norte-Sul (Laranjeiras)
+  const CARIOCA = [-40.2708, -20.2308];
+  const fonteSerra = { orgao: "Prefeitura da Serra", doc: "Decreto nº 3.312", data: "10/12/2018", link: "https://legislacao.serra.es.gov.br/Arquivo/Documents/legislacao/migracao/image/D33122018.pdf" };
+  cidade({ item: 6, id: "serra", nome: "Serra", uf: "ES", ibge: "3205002", status: "confirmada", grupo: "ES Fase 1", fonte: fonteSerra,
+    veiculos: "Caminhão com PBT acima de 23 t (na Av. Central, acima de 16 t), mesmo vazio; vale também para carga e descarga. Livres: serviços públicos, ônibus, socorro, polícia, guincho e quem tiver autorização especial da Secretaria de Defesa Social.",
+    regras: [
+      { id: "nortesul", nome: "Serra – Av. Norte-Sul, R. Carioca e R. M (pico)", curto: "Av. Norte-Sul (Serra)", tipo: "via",
+        hora: "Acima de 23 t: seg a sex 7h–9h e 17h–19h", horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 19 }],
+        livreAte: { peso: 23 }, feriadoLivre: true, perto: { ponto: [-40.262, -20.205], raio: 6000 }, chave: "Norte.?Sul|Carioca|^Rua M$",
+        ruas: ["Norte[- ]Sul$", "^Rua Carioca$", "^Rua M$"],
+        manter: (p, nome) => /norte/i.test(nome) ? p[1] <= -20.1715 : d(p, CARIOCA) < 2000 },
+      { id: "central1", nome: "Serra – Av. Central (Valparaíso até a Norte-Sul)", curto: "Av. Central (Serra)", tipo: "via",
+        hora: "Acima de 16 t: seg a sex 7h–9h e 17h–19h", horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 19 }],
+        livreAte: { peso: 16 }, feriadoLivre: true, perto: { ponto: J, raio: 3200 }, chave: "^Avenida Central$", ruas: ["^Avenida Central$"],
+        manter: p => p[0] < J[0] + 0.0002 },
+      { id: "central2", nome: "Serra – Av. Central (Norte-Sul até o Hosp. Dório Silva)", curto: "Av. Central – Laranjeiras (Serra)", tipo: "via",
+        hora: "Acima de 16 t: seg a sex 8h–19h · sáb 8h–14h", horarios: [{ dias: SEG_SEX, de: 8, ate: 19 }, { dias: SAB, de: 8, ate: 14 }],
+        livreAte: { peso: 16 }, feriadoLivre: true, perto: { ponto: J, raio: 1600 }, chave: "^Avenida Central$", ruas: ["^Avenida Central$"],
+        manter: p => p[0] >= J[0] - 0.0002 },
+      { id: "sede", nome: "Serra Sede – ruas do Centro (Art. 2º)", curto: "Centro de Serra Sede", tipo: "via",
+        hora: "Acima de 23 t: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 23 }, perto: { ponto: [-40.3064, -20.1253], raio: 1500 },
+        chave: "^Rua Um$|Elesb.o Alexandre|Floriano Peixoto|Presciliano|Santos Pinto|Ac.cias$|Pissarra|Dom Pedro II|Cassiano Castel|Jones dos Santos Neves|Maestro Ant",
+        ruas: ["^Rua Um$", "Elesb[aã]o Alexandre Miranda$", "Floriano Peixoto$", "Presciliano Bilu[ií]?a$", "Santos Pintos?$", "^(Rua|Alameda) (das )?Ac[aá]cias$", "Major Pissarra$", "^Rua Dom Pedro II$", "Cassiano Castell?o$", "^Avenida Jones dos Santos Neves$", "Maestro Ant[oô]nio C[ií]cero$"] }] });
+
+  cidade({ item: 6, id: "vila-velha", nome: "Vila Velha", uf: "ES", ibge: "3205200", status: "a_confirmar", grupo: "ES Fase 1",
+    fonte: { orgao: "Câmara/Prefeitura de Vila Velha", doc: "Projeto de Lei 001/2013 (contêiner e blocos de mármore/granito, com horários); lei aprovada não encontrada", data: "", link: "" } });
+  [["cariacica", "Cariacica", "3201308"], ["guarapari", "Guarapari", "3202405"], ["viana", "Viana", "3205101"], ["fundao", "Fundão", "3202207"]]
+    .forEach(a => cidade({ item: 6, id: a[0], nome: a[1], uf: "ES", ibge: a[2], status: "sem_restricao", grupo: "ES Fase 1", fonte: { orgao: "Prefeitura de " + a[1], doc: "nenhum decreto encontrado", data: "", link: "" } }));
+}
