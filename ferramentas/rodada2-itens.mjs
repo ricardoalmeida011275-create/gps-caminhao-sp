@@ -613,4 +613,12 @@ cidade({ item: 30, rodada: 3, id: "maceio", nome: "Maceió", uf: "AL", ibge: "27
       hora: "Acima de 3,5 t: seg a sex 6h–16h; sáb, dom e feriado 6h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 16 }, { dias: [0, 6], de: 6, ate: 14 }, { feriado: true, de: 6, ate: 14 }],
       livreAte: { peso: 3.5 }, feicoesProntas: linhasMcz(["calheiros", "menezes", "cirilo", "prudente", "barao", "celeste"]) }] });
 
+
+// Nordeste 8 – Aracaju (SE): sem lei/decreto de circulação de caminhão. Só a Lei 4.587/2014 (horários de carga e descarga nas ZRCD)
+// e os corredores de ônibus (faixas exclusivas seg-sex 6h-9h e 16h-19h). Lista de atos da SMTT sem nada de caminhão.
+cidade({ item: 31, rodada: 3, id: "aracaju", nome: "Aracaju", uf: "SE", ibge: "2800308", status: "a_confirmar", grupo: "Capitais",
+  detalhe: "não achamos lei ou decreto que proíba caminhão de circular; a Lei 4.587/2014 só regula carga e descarga nas Zonas de Restrição de Operação de Carga e Descarga (centros de comércio): de segunda a sexta, até 4,5 t das 7h às 10h e das 13h às 16h, e acima de 4,5 t só das 19h às 6h; sábado a partir das 15h; e as faixas exclusivas dos corredores de ônibus (Beira Mar, Centro/Jardins e Augusto Franco) são proibidas a caminhão de segunda a sexta das 6h às 9h e das 16h às 19h; siga as placas e confirme com a SMTT",
+  fonte: { orgao: "Prefeitura de Aracaju – SMTT", doc: "Lei Municipal nº 4.587/2014 (carga e descarga), conforme notícia oficial da SMTT de 25/11/2014; nenhum ato de restrição de circulação encontrado", data: "17/10/2014",
+    link: "https://smtt.aracaju.se.gov.br/conselho-administrativo-da-smtt-regulamenta-nova-lei-de-carga-e-descarga/" } });
+
 }
