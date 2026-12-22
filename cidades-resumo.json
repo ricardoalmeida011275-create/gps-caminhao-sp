@@ -3134,6 +3134,49 @@
    "grupo": "Capitais"
   },
   {
+   "id": "florianopolis",
+   "nome": "Florianópolis",
+   "uf": "SC",
+   "ibge": "4205407",
+   "rodada": 3,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Florianópolis",
+    "doc": "Decreto nº 23.465/2022 (revogou o Decreto 12.374/2013); texto oficial não encontrado on-line",
+    "data": "06/01/2022",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "Capitais"
+  },
+  {
+   "id": "rod-sc401",
+   "nome": "SC-401 – subida das madeireiras (Florianópolis, verão)",
+   "uf": "SC",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Governo de SC – Secretaria de Estado da Infraestrutura e Mobilidade (SIE)",
+    "doc": "Restrição de verão na SC-401 (notícia oficial de 18/12/2026)",
+    "data": "18/12/2026",
+    "link": "https://noticias.sc.gov.br/sc-401-tera-restricao-para-veiculos-pesados-durante-a-temporada-de-verao/"
+   },
+   "nRegras": 1,
+   "grupo": "Capitais",
+   "tipo": "rodovia",
+   "operacoes": [
+    {
+     "nome": "Temporada de verão",
+     "datas": "22/12/2026 a 14/02/2027, todos os dias, 9h–13h e 16h–20h",
+     "trecho": "km 19,1 ao km 16,8, só sentido centro-bairro",
+     "quem": "caminhão acima de 23 t (ônibus livres)"
+    }
+   ],
+   "fimVigencia": "2027-02-15"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

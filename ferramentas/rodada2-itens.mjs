@@ -1,3 +1,4 @@
+import fs from "fs";
 // RODADA 2 – itens 3 a 5 (RJ, MG e ES). Lido por ferramentas/montar-rodada2.mjs.
 // Cada cidade leva "item" (3, 4 ou 5). Levantamento completo em PROGRESSO.md (RODADA 2).
 export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
@@ -269,5 +270,31 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
       { id: "centro15", nome: "Porto Alegre – Centro Histórico (acima de 15 t)", curto: "Centro Histórico (Porto Alegre) – 15 t", tipo: "area",
         hora: "Acima de 15 t: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
         livreAte: { peso: 15 }, desenho: { poligonoArq: "poa-centro-historico.json" } }] });
+
+  // ---------- RODADA 3 – CAPITAIS DO SUL: FLORIANÓPOLIS (22/12/2026) ----------
+  // Cidade NOVA. Regra municipal: o Decreto 12.374/2013 (caminhões e carga e descarga) foi REVOGADO pelo Decreto 23.465 de 06/01/2022,
+  // cujo texto oficial não está aberto on-line (site da Câmara pede verificação de robô; Diário Oficial do município não achado) → A CONFIRMAR.
+  cidade({ item: 12, rodada: 3, id: "florianopolis", nome: "Florianópolis", uf: "SC", ibge: "4205407", status: "a_confirmar", grupo: "Capitais",
+    detalhe: "regras municipais de caminhões e carga e descarga do Decreto 23.465/2022 (texto oficial não encontrado on-line); confira na Prefeitura antes de entrar no Centro",
+    fonte: { orgao: "Prefeitura de Florianópolis", doc: "Decreto nº 23.465/2022 (revogou o Decreto 12.374/2013); texto oficial não encontrado on-line", data: "06/01/2022", link: "" } });
+  // SC-401 (Rodovia José Carlos Daux), subida das madeireiras: restrição de VERÃO da Secretaria de Estado da Infraestrutura e Mobilidade (SIE),
+  // notícia oficial de 18/12/2026. Só sentido centro-bairro (a pista que sobe para o norte), km 19,1 ao 16,8 (viaduto do João Paulo ao viaduto do Floripa Shopping).
+  // Desenho: ferramentas/desenhos/floripa-sc401-subida.json = pista norte do OpenStreetMap, afastada da pista sul onde as duas ficam coladas
+  // (o app não separa sentido; assim a pista que desce não é barrada).
+  const janelasSC401 = [];
+  for (let t = Date.UTC(2026, 11, 22); t <= Date.UTC(2027, 1, 14); t += 86400000) {
+    const dia = new Date(t).toISOString().slice(0, 10);
+    janelasSC401.push([dia + " 09:00", dia + " 13:00"], [dia + " 16:00", dia + " 20:00"]);
+  }
+  const linhasSC401 = JSON.parse(fs.readFileSync(new URL("desenhos/floripa-sc401-subida.json", import.meta.url)));
+  cidade({ item: 12, rodada: 3, tipo: "rodovia", id: "rod-sc401", nome: "SC-401 – subida das madeireiras (Florianópolis, verão)", uf: "SC", status: "confirmada", grupo: "Capitais", fimVigencia: "2027-02-15",
+    fonte: { orgao: "Governo de SC – Secretaria de Estado da Infraestrutura e Mobilidade (SIE)", doc: "Restrição de verão na SC-401 (notícia oficial de 18/12/2026)", data: "18/12/2026",
+      link: "https://noticias.sc.gov.br/sc-401-tera-restricao-para-veiculos-pesados-durante-a-temporada-de-verao/" },
+    veiculos: "Caminhão com PBT acima de 23 t. Só no sentido centro-bairro, do km 19,1 ao 16,8 (viaduto do João Paulo ao viaduto do Floripa Shopping). Ônibus e micro-ônibus livres. Rota alternativa: Rodovia João Paulo (sai no viaduto do João Paulo e volta no viaduto do Floripa Shopping).",
+    operacoes: [{ nome: "Temporada de verão", datas: "22/12/2026 a 14/02/2027, todos os dias, 9h–13h e 16h–20h", trecho: "km 19,1 ao km 16,8, só sentido centro-bairro", quem: "caminhão acima de 23 t (ônibus livres)" }],
+    regras: [{ id: "sc401", nome: "SC-401 – subida das madeireiras, sentido centro-bairro (verão)", curto: "SC-401 (verão)", tipo: "via",
+      hora: "Acima de 23 t: 22/12/2026 a 14/02/2027, todos os dias 9h–13h e 16h–20h (só sentido centro-bairro)",
+      horarios: [], janelas: janelasSC401, vucLivre: false, livreAte: { peso: 23 },
+      feicoesProntas: linhasSC401.map(l => ({ nome: "SC-401 (sentido centro-bairro)", geometry: { type: "LineString", coordinates: l } })) }] });
 
 }
