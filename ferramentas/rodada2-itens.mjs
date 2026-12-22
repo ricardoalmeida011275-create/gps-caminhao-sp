@@ -412,4 +412,29 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         hora: "Acima de 3,5 t: proibido sempre (Lei 7.605/1993)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
         livreAte: { peso: 3.5 }, feicoesProntas: linhasBel(["9jan"]) }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: MANAUS (AM) (22/12/2026) ----------
+  // Cidade NOVA. Regra atual: notícia oficial da Prefeitura/IMMU de 11/03/2026 (Zona Máxima de Restrição: acima de 8 t proibido 6h–9h e 17h–20h;
+  // acima de 16 t também 9h–17h; seg a sex) e notícia oficial de 2025 (vias: Mário Ypiranga, Djalma Batista, Constantino Nery, Paraíba, Umberto Calderaro
+  // "e mais dez vias na área central"). Trechos: Portarias MANAUSTRANS 31/2014 (Constantino Nery), 64/2014 (Djalma Batista, da Álvaro Maia ao
+  // Viaduto Ayrton Senna) e 66/2015 (Mário Ypiranga e Maceió da Ephigênio Salles à Álvaro Maia; Paraíba/Umberto Calderaro da Rua Belém à Ephigênio Salles),
+  // textos lidos em cópia (normasbrasil); o DOM oficial (dom.manaus.am.gov.br) recusa acesso automático. Sábado, domingo e feriado livres (Art. 4º, parágrafo único).
+  // A Portaria 66/2015 dava horários um pouco diferentes por avenida; vale o que a Prefeitura publica hoje (2026), que é igual para todas.
+  // Fora do mapa: a ZMRC do Centro (Decreto 2.100/2013 + Portaria 16/2013, ZMRC 01 acima de 8 t e ZMRC 02 acima de 16 t, seg a sex 6h–20h e sáb 6h–17h):
+  // as ruas de cada zona estão no decreto, que não achei em texto oficial aberto → só no texto, para confirmar com o IMMU.
+  // Desenho: ferramentas/desenhos/manaus-vias.json = as 5 avenidas no OpenStreetMap, cortadas nos cruzamentos das portarias.
+  const viasMao = JSON.parse(fs.readFileSync(new URL("desenhos/manaus-vias.json", import.meta.url)));
+  const nomesMao = { constantino: "Av. Constantino Nery", djalma: "Av. Djalma Batista", mario: "Av. Mário Ypiranga", paraiba: "Av. Paraíba / Umberto Calderaro", maceio: "Rua Maceió" };
+  const linhasMao = Object.keys(nomesMao).flatMap(k => viasMao[k].map(l => ({ nome: nomesMao[k], geometry: { type: "LineString", coordinates: l } })));
+  const fonteMao = { orgao: "Prefeitura de Manaus (IMMU, antigo Manaustrans)", doc: "Zona Máxima de Restrição: Portarias Manaustrans nº 31/2014, 64/2014 e 66/2015 (horários atuais na notícia oficial do IMMU de 11/03/2026)", data: "11/03/2026",
+    link: "https://www.manaus.am.gov.br/noticia/mobilidade/prefeitura-immu-zonaderestricao-fiscalizacao/" };
+  cidade({ item: 18, rodada: 3, id: "manaus", nome: "Manaus", uf: "AM", ibge: "1302603", status: "confirmada", grupo: "Capitais", fonte: fonteMao,
+    veiculos: "Zona Máxima de Restrição, seg a sex: caminhão acima de 8 t de PBT proibido 6h–9h e 17h–20h; acima de 16 t proibido também 9h–17h (ou seja, 6h–20h). Vias: Av. Constantino Nery (inteira), Av. Djalma Batista (da Av. Álvaro Maia ao Viaduto Ayrton Senna), Av. Mário Ypiranga e Rua Maceió (da Av. Ephigênio Salles à Av. Álvaro Maia), Av. Paraíba e Av. Umberto Calderaro (da Rua Belém à Av. Ephigênio Salles). Sábado, domingo e feriado livres. O peso é o do documento do veículo (tolerância de 12,5%). Livres: urgência, socorro mecânico, obras de emergência, Forças Armadas, Correios e utilidade pública. Fora do horário, só com Autorização Especial de Tráfego (AET) do IMMU (Av. Urucará, 1.180, Cachoeirinha, 8h–14h). No Centro há também a ZMRC (Decreto 2.100/2013): acima de 8 t ou 16 t, conforme a zona, seg a sex 6h–20h e sáb 6h–17h (as ruas não estão no mapa: confira as placas). Acesso ao Porto pela Av. Lourenço da Silva Braga (Manaus Moderna) livre.",
+    regras: [
+      { id: "zmr8", nome: "Manaus – Zona Máxima de Restrição (acima de 8 t no pico)", curto: "Zona Máxima (Manaus, pico)", tipo: "via",
+        hora: "Acima de 8 t: seg a sex 6h–9h e 17h–20h (sábado, domingo e feriado livres)", horarios: [{ dias: SEG_SEX, de: 6, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 20 }], feriadoLivre: true,
+        livreAte: { peso: 8 }, feicoesProntas: linhasMao },
+      { id: "zmr16", nome: "Manaus – Zona Máxima de Restrição (acima de 16 t de dia)", curto: "Zona Máxima (Manaus, acima de 16 t)", tipo: "via",
+        hora: "Acima de 16 t: seg a sex 9h–17h (e 6h–9h e 17h–20h pela regra de 8 t)", horarios: [{ dias: SEG_SEX, de: 9, ate: 17 }], feriadoLivre: true,
+        livreAte: { peso: 16 }, feicoesProntas: linhasMao }] });
+
 }

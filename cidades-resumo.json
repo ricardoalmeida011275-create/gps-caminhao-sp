@@ -3262,6 +3262,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "manaus",
+   "nome": "Manaus",
+   "uf": "AM",
+   "ibge": "1302603",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Manaus (IMMU, antigo Manaustrans)",
+    "doc": "Zona Máxima de Restrição: Portarias Manaustrans nº 31/2014, 64/2014 e 66/2015 (horários atuais na notícia oficial do IMMU de 11/03/2026)",
+    "data": "11/03/2026",
+    "link": "https://www.manaus.am.gov.br/noticia/mobilidade/prefeitura-immu-zonaderestricao-fiscalizacao/"
+   },
+   "nRegras": 2,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
