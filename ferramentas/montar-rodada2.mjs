@@ -184,7 +184,9 @@ AC.forEach(a => cidade({ id: a[0], nome: a[1], uf: a[2], ibge: a[3], status: "a_
 
 // (itens 2 a 5 entram aqui, um de cada vez)
 const extra = RAIZ + "ferramentas/rodada2-itens.mjs";
-if (fs.existsSync(extra)) (await import("file://" + extra)).default({ cidade, TODOS, SEG_SEX, SAB });
+// acrescentarR1: só ACRESCENTA a uma cidade da rodada 1 (texto "detalhe", fonte com link e contornos extras do aviso), sem tirar nada dela
+const ACR = {}; function acrescentarR1(id, o) { ACR[id] = o; }
+if (fs.existsSync(extra)) (await import("file://" + extra)).default({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB });
 // ATE_ITEM=2 monta só SP (item 2 do pedido novo); sem a variável, entram todos os itens prontos
 const ATE = +(process.env.ATE_ITEM || 99);
 for (let i = C.length - 1; i >= 0; i--) { if ((C[i].item || 2) > ATE) C.splice(i, 1); else delete C[i].item; }
@@ -194,10 +196,13 @@ const feicoes = [], limites = [];
 function addLinha(tipo, nome, coords) { feicoes.push({ type: "Feature", properties: { tipo, nome }, geometry: { type: "LineString", coordinates: coords.map(p => [+p[0].toFixed(6), +p[1].toFixed(6)]) } }); }
 const arred = a => Array.isArray(a[0]) ? a.map(arred) : [+a[0].toFixed(4), +a[1].toFixed(4)];
 for (const c of C) {
-  if (c.status !== "sem_restricao" && c.ibge) {
+  if (c.status !== "sem_restricao" && c.ibge && !c.limiteArq) {
     const g = await limiteIBGE(c.ibge);
     limites.push({ type: "Feature", properties: { cidade: c.id }, geometry: { type: g.type, coordinates: arred(g.coordinates) } });
   }
+  // limiteArq: o aviso "a confirmar" vale só dentro destes contornos (e não na cidade toda)
+  if (c.limiteArq) c.limiteArq.forEach(a => limites.push({ type: "Feature", properties: { cidade: c.id }, geometry: { type: "Polygon", coordinates: [arred(JSON.parse(fs.readFileSync(new URL("desenhos/" + a, import.meta.url))))] } }));
+  delete c.limiteArq;
   if (c.rodoviaAviso) c.limite = faixa(await trechoRodovia(c.rodoviaAviso, c.id));
   delete c.rodoviaAviso;
   if (c.limite) limites.push({ type: "Feature", properties: { cidade: c.id }, geometry: c.limite });
@@ -269,11 +274,19 @@ const r1 = atual.cidades.filter(c => (c.rodada || 1) === 1);
 r1.forEach(c => { if (idsR2.has(c.id)) throw new Error("id repetido com a rodada 1: " + c.id); });
 const tiposR1 = new Set(r1.flatMap(c => c.regras.map(r => r.tipoMapa)).filter(Boolean));
 const idsR1 = new Set(r1.map(c => c.id));
+const limitesExtra = [];
+for (const c of r1) {
+  const o = ACR[c.id]; if (!o || (o.item || 2) > ATE) continue;
+  if (o.detalhe) c.detalhe = o.detalhe;
+  if (o.fonte) c.fonte = o.fonte;
+  (o.limiteArq || []).forEach(a => limitesExtra.push({ type: "Feature", properties: { cidade: c.id, extra: true }, geometry: { type: "Polygon", coordinates: [arred(JSON.parse(fs.readFileSync(new URL("desenhos/" + a, import.meta.url))))] } }));
+  console.log("acréscimo na rodada 1:", c.id, (o.limiteArq || []).length, "contornos");
+}
 const saida = {
   versao: "2026-12-22-r2", rodada: 2,
   cidades: r1.concat(C),
   feicoes: { type: "FeatureCollection", features: atual.feicoes.features.filter(f => tiposR1.has(f.properties.tipo)).concat(feicoes) },
-  limites: { type: "FeatureCollection", features: atual.limites.features.filter(f => idsR1.has(f.properties.cidade)).concat(limites) }
+  limites: { type: "FeatureCollection", features: atual.limites.features.filter(f => idsR1.has(f.properties.cidade) && !f.properties.extra).concat(limitesExtra, limites) }
 };
 if (atual.rodovias) saida.rodovias = atual.rodovias;
 fs.writeFileSync(ARQ, "/* Restrições de caminhão em outras cidades (Rodadas 1 e 2 – Sudeste). Gerado por ferramentas a partir do levantamento em fontes oficiais.\n   Ruas: traçado do OpenStreetMap (© colaboradores do OpenStreetMap, ODbL). Limites: IBGE. As cidades só aparecem no app quando liberadas no painel. */\nwindow.RESTRICOES_CIDADES = " + JSON.stringify(saida) + ";\n");

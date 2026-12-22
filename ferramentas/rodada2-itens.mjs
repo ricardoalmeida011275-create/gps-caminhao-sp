@@ -1,6 +1,6 @@
 // RODADA 2 – itens 3 a 5 (RJ, MG e ES). Lido por ferramentas/montar-rodada2.mjs.
 // Cada cidade leva "item" (3, 4 ou 5). Levantamento completo em PROGRESSO.md (RODADA 2).
-export default function ({ cidade, TODOS, SEG_SEX, SAB }) {
+export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
   const d = (a, b) => Math.hypot((a[0] - b[0]) * 104000, (a[1] - b[1]) * 111000);
 
   // ---------- ITEM 2 – SP: cidades da triagem (pedido novo de 22/12/2026) ----------
@@ -174,4 +174,13 @@ export default function ({ cidade, TODOS, SEG_SEX, SAB }) {
     fonte: { orgao: "Câmara/Prefeitura de Vila Velha", doc: "Projeto de Lei 001/2013 (contêiner e blocos de mármore/granito, com horários); lei aprovada não encontrada", data: "", link: "" } });
   [["cariacica", "Cariacica", "3201308"], ["guarapari", "Guarapari", "3202405"], ["viana", "Viana", "3205101"], ["fundao", "Fundão", "3202207"]]
     .forEach(a => cidade({ item: 6, id: a[0], nome: a[1], uf: "ES", ibge: a[2], status: "sem_restricao", grupo: "ES Fase 1", fonte: { orgao: "Prefeitura de " + a[1], doc: "nenhum decreto encontrado", data: "", link: "" } }));
+  // ---------- RODADA 3 – CAPITAIS: RIO DE JANEIRO (22/12/2026) ----------
+  // Decreto 45.433/2018 + Resolução SMTR 3055/2018 (ARP e ARM/ARV). A 3055 está SUSPENSA por tempo indeterminado (Res. SMTR 3254, 19/03/2020; ainda citada como suspensa no D.O. de 11/01/2024 e no 1746 de 08/06/2026).
+  // O Rio já estava na rodada 1 como A CONFIRMAR (cidade toda, liberado no painel). Aqui só ACRESCENTA: o texto da regra, o link oficial e o desenho das duas áreas.
+  acrescentarR1("rio", { item: 7,
+    detalhe: "regra de 2018 SUSPENSA desde 2020: em dias úteis, caminhão proibido no Centro das 6h às 21h e na área maior (até Benfica, Cascadura, Jacarepaguá e Barra/Joá) das 6h às 10h e 17h às 21h; VUC com autorização livre",
+    fonte: { orgao: "Prefeitura do Rio (SMTR)", doc: "Decreto 45.433/2018 e Resolução SMTR 3055/2018 (suspensa pela Res. SMTR 3254/2020)", data: "11/12/2018",
+      link: "https://www.1746.rio/hc/pt-br/articles/10872428930203-Informa%C3%A7%C3%B5es-sobre-tr%C3%A1fego-hor%C3%A1rios-de-circula%C3%A7%C3%A3o-de-carga" },
+    limiteArq: ["rio-arm-arv.json", "rio-arp.json"] });
+
 }

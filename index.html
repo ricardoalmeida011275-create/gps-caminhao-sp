@@ -1873,7 +1873,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   function textoAConfirmar(c) {
     if (c.tipo === "rodovia") return "⚠️ " + c.nome + ": Este trecho da rodovia pode ter restrição a caminhões" + (c.detalhe ? " (" + c.detalhe + ")" : "") + ". Confira a sinalização.";
-    return "⚠️ " + c.nome + " (" + c.uf + "): Esta cidade pode ter restrição a caminhões. Confira a sinalização.";
+    return "⚠️ " + c.nome + " (" + c.uf + "): Esta cidade pode ter restrição a caminhões" + (c.detalhe ? " (" + c.detalhe + ")" : "") + ". Confira a sinalização.";
   }
   // Atualiza a lista de liberadas pelo painel (vale na próxima vez que o app abrir)
   try {
@@ -2521,7 +2521,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (l.c.status !== "a_confirmar") return;
     var texto = '<p class="pop-titulo">' + escapar(l.c.nome) + " (" + l.c.uf + ')</p><span class="pop-status" style="color:' + cor("--atencao") + '">A confirmar</span><br>' +
       (l.c.tipo === "rodovia" ? "Este trecho da rodovia pode ter restrição a caminhões" + (l.c.detalhe ? " (" + escapar(l.c.detalhe) + ")" : "") + ". Confira a sinalização." :
-      "Esta cidade pode ter restrição a caminhões. Confira a sinalização.");
+      "Esta cidade pode ter restrição a caminhões" + (l.c.detalhe ? " (" + escapar(l.c.detalhe) + ")" : "") + ". Confira a sinalização.");
     L.geoJSON(l.f, { interactive: false, style: { stroke: false, fillColor: "#ffd200", fillOpacity: 0.07 } }).addTo(mapa).bringToBack();
     L.geoJSON(turf.polygonToLine(l.f), { style: { color: "#d99a00", weight: 3, opacity: 0.9, dashArray: "8 6" } }).bindPopup(texto).addTo(mapa);
   });
