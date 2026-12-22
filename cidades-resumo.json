@@ -3279,6 +3279,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "porto-velho",
+   "nome": "Porto Velho",
+   "uf": "RO",
+   "ibge": "1100205",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Porto Velho (Semtran)",
+    "doc": "Lei Municipal nº 2.255/2015 (proíbe caminhões nas ruas de tráfego intenso)",
+    "data": "06/10/2015",
+    "link": "https://www.portovelho.ro.gov.br/uploads/docman/lei_n_2.255_de_06.10.2015.pdf"
+   },
+   "nRegras": 1,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

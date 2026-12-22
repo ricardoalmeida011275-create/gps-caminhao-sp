@@ -437,4 +437,24 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         hora: "Acima de 16 t: seg a sex 9h–17h (e 6h–9h e 17h–20h pela regra de 8 t)", horarios: [{ dias: SEG_SEX, de: 9, ate: 17 }], feriadoLivre: true,
         livreAte: { peso: 16 }, feicoesProntas: linhasMao }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: PORTO VELHO (RO) (22/12/2026) ----------
+  // Cidade NOVA. Lei Municipal nº 2.255 de 06/10/2015 (DOM 07/10/2015), PDF oficial no site da Prefeitura (uploads/docman). Nada achado que a altere
+  // ou revogue (busca no site da Prefeitura/Semtran e na LC 747/2018 do sistema viário). Art. 1º: acima de 5 t proibido trânsito, parada e estacionamento
+  // seg a sex 7h–20h nas avenidas Sete de Setembro, Carlos Gomes, D. Pedro II, Pinheiro Machado, Almirante Barroso, Calama, Abunã e Afonso Pena (inteiras:
+  // a lei não dá trechos). Art. 2º e 5º: VUC livre (até 8 t, 2,20 m de largura e 7 m). No app: livre quem cabe no VUC (8 t, 2,20 m, 7 m); um caminhão de até
+  // 5 t mais largo ou comprido que o VUC fica barrado no app (lado seguro, avisado no texto). Feriado: a lei não fala; fica proibido (lado seguro).
+  // A interdição diária da Av. Jorge Teixeira (Lei 2.779/2020, Espaço Alternativo) vale para todos os veículos e não entra.
+  // Desenho: ferramentas/desenhos/porto-velho-vias.json = as 8 avenidas inteiras no OpenStreetMap.
+  const viasPvh = JSON.parse(fs.readFileSync(new URL("desenhos/porto-velho-vias.json", import.meta.url)));
+  const nomesPvh = { setembro: "Av. Sete de Setembro", carlosgomes: "Av. Carlos Gomes", pedro2: "Av. D. Pedro II", pinheiro: "Av. Pinheiro Machado", barroso: "Av. Almirante Barroso",
+    calama: "Av. Calama", abuna: "Av. Abunã", afonso: "Av. Afonso Pena" };
+  cidade({ item: 19, rodada: 3, id: "porto-velho", nome: "Porto Velho", uf: "RO", ibge: "1100205", status: "confirmada", grupo: "Capitais",
+    fonte: { orgao: "Prefeitura de Porto Velho (Semtran)", doc: "Lei Municipal nº 2.255/2015 (proíbe caminhões nas ruas de tráfego intenso)", data: "06/10/2015",
+      link: "https://www.portovelho.ro.gov.br/uploads/docman/lei_n_2.255_de_06.10.2015.pdf" },
+    veiculos: "Caminhão acima de 5 t: proibido trafegar, parar e estacionar seg a sex 7h–20h nas avenidas Sete de Setembro, Carlos Gomes, D. Pedro II, Pinheiro Machado, Almirante Barroso, Calama, Abunã e Afonso Pena (a lei não diz trechos: no app, as avenidas inteiras). Livre: VUC (até 8 t, 2,20 m de largura e 7 m de comprimento). No app, caminhão de até 5 t que for mais largo ou mais comprido que o VUC também aparece barrado (confira as placas). Livres com autorização da Semtran: perecíveis, serviços públicos essenciais, imprensa, gases hospitalares, GLP, guincho, concreto e mudança (dentro do limite do VUC); urgência livre. Sábado e domingo livres; a lei não fala de feriado.",
+    regras: [{ id: "avenidas", nome: "Porto Velho – 8 avenidas do Centro (Lei 2.255/2015)", curto: "Avenidas do Centro (Porto Velho)", tipo: "via",
+      hora: "Acima de 5 t (VUC livre): seg a sex 7h–20h", horarios: [{ dias: SEG_SEX, de: 7, ate: 20 }, { feriado: true, de: 7, ate: 20 }],
+      livreAte: { peso: 8, largura: 2.2, comprimento: 7 },
+      feicoesProntas: Object.keys(nomesPvh).flatMap(k => viasPvh[k].map(l => ({ nome: nomesPvh[k], geometry: { type: "LineString", coordinates: l } }))) }] });
+
 }
