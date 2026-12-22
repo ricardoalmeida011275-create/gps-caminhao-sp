@@ -457,4 +457,14 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
       livreAte: { peso: 8, largura: 2.2, comprimento: 7 },
       feicoesProntas: Object.keys(nomesPvh).flatMap(k => viasPvh[k].map(l => ({ nome: nomesPvh[k], geometry: { type: "LineString", coordinates: l } }))) }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: RIO BRANCO (AC) (22/12/2026) ----------
+  // Cidade NOVA, A CONFIRMAR (sem desenho). Nenhuma lei/decreto municipal de restrição de caminhão achado (site da Prefeitura, portal LAI/CGM, buscas).
+  // Única regra achada: comunicado da RBTrans de 18/12/2024 (reproduzido no jornal A Gazeta do Acre, não achado em site oficial): caminhões e carretas
+  // acima de 9 t proibidos na Estrada Irineu Serra (APA Raimundo Irineu Serra, Decreto 500/2005), por sinalização (CTB art. 95, Res. Contran 180/2005).
+  // Notícia oficial da Prefeitura (Emurb, 2026) sobre a recuperação da estrada fala de "intenso tráfego de caminhões e carretas": vigência incerta.
+  cidade({ item: 20, rodada: 3, id: "rio-branco", nome: "Rio Branco", uf: "AC", ibge: "1200401", status: "a_confirmar", grupo: "Capitais",
+    detalhe: "não achamos lei ou decreto de restrição de caminhão; a RBTrans anunciou em 12/2024 placa proibindo caminhão e carreta acima de 9 t na Estrada Irineu Serra (área de proteção ambiental); siga as placas e confirme com a RBTrans",
+    fonte: { orgao: "RBTrans (Prefeitura de Rio Branco)", doc: "Comunicado da RBTrans de 18/12/2024 sobre a Estrada Irineu Serra (só achado na imprensa; nenhum ato oficial publicado encontrado)", data: "18/12/2024",
+      link: "https://www.riobranco.ac.gov.br/autarquias/rbtrans/" } });
+
 }

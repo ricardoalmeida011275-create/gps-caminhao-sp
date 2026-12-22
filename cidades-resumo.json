@@ -3296,6 +3296,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "rio-branco",
+   "nome": "Rio Branco",
+   "uf": "AC",
+   "ibge": "1200401",
+   "rodada": 3,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "RBTrans (Prefeitura de Rio Branco)",
+    "doc": "Comunicado da RBTrans de 18/12/2024 sobre a Estrada Irineu Serra (só achado na imprensa; nenhum ato oficial publicado encontrado)",
+    "data": "18/12/2024",
+    "link": "https://www.riobranco.ac.gov.br/autarquias/rbtrans/"
+   },
+   "nRegras": 0,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
