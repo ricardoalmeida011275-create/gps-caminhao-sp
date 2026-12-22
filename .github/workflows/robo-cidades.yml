@@ -1,0 +1,34 @@
+# Robô das cidades: confere 1x por mês as fontes oficiais das restrições fora da capital (cidades-resumo.json).
+# Roda sozinho no dia 1 de cada mês às 6h (horário de Brasília). Para rodar na hora: aba Actions → Robô das cidades → Run workflow.
+name: Robô das cidades
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Conferir as fontes das cidades
+        run: node ferramentas/robo-cidades.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+      - name: Guardar a conferência
+        run: |
+          git config user.name "robo-rota-liberada"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cidades-conferencia.json
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git commit -m "Robô das cidades: conferência mensal das fontes"
+          git pull --rebase
+          git push
+          curl -s --retry 4 --retry-all-errors --retry-delay 70 --fail --max-time 240 https://rota.topvtrine.com/atualizar.php || true

@@ -1806,6 +1806,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
 <script src="dados-restricoes.js"></script>
+<script src="restricoes-cidades.js"></script>
 <script src="locais-sp.js"></script>
 <script src="zer-sp.js"></script>
 <script src="onibus-sp.js"></script>
@@ -1831,6 +1832,79 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   };
   var ORDEM = ["zmrc", "zerc", "ver1", "ver2", "ver3", "ver4", "rodizio"];
   var LINHAS = ["ver1", "ver2", "ver3", "ver4"];
+
+  /* ===== Outras cidades (arquivo restricoes-cidades.js) =====
+     Só entram no app as cidades LIBERADAS no painel (lista guardada no aparelho; vale a partir da próxima abertura).
+     Teste no computador: ?cidades=todas (ou ?cidades=diadema,itapevi). CONFIRMADA: desvia e avisa. A CONFIRMAR: só aviso amarelo. */
+  var RC = window.RESTRICOES_CIDADES || { cidades: [], feicoes: { features: [] }, limites: { features: [] } };
+  var CID_LIBERADAS = [];
+  try { CID_LIBERADAS = JSON.parse(localStorage.getItem("rlCidadesLiberadas") || "[]") || []; } catch (e) {}
+  try {
+    var qCid = new URLSearchParams(location.search).get("cidades");
+    if (qCid) CID_LIBERADAS = qCid === "todas" ? RC.cidades.map(function (c) { return c.id; }) : qCid.split(",");
+  } catch (e) {}
+  var CIDADES_ON = RC.cidades.filter(function (c) { return CID_LIBERADAS.indexOf(c.id) >= 0 && c.status !== "sem_restricao"; });
+  var REGRA_CID = {}, AREAS_CID = [];
+  CIDADES_ON.forEach(function (c) {
+    if (c.status !== "confirmada") return;
+    c.regras.forEach(function (r) {
+      var t = r.tipoMapa;
+      REGRA_CID[t] = { c: c, r: r };
+      CAMADAS[t] = { nome: r.nome, curto: r.curto, hora: r.hora, area: r.tipo === "area", link: c.fonte.link,
+        fonte: c.fonte.orgao + ", " + c.fonte.doc + (c.fonte.data ? (c.fonte.data.length > 4 ? " de " : "/") + c.fonte.data : "") };
+      ORDEM.push(t);
+      if (r.tipo === "area") AREAS_CID.push(t); else LINHAS.push(t);
+    });
+  });
+  var AREAS_TODAS = ["rodizio", "zmrc"].concat(AREAS_CID);
+  // Limites (IBGE) das cidades liberadas: confirmadas = cobertura do app; a confirmar = aviso amarelo
+  var LIMITES_CID = (RC.limites.features || []).map(function (f) {
+    var c = CIDADES_ON.filter(function (x) { return x.id === f.properties.cidade; })[0];
+    return c ? { c: c, f: f, caixa: turf.bbox(f) } : null;
+  }).filter(Boolean);
+  function cidadeEm(lon, lat, status) {
+    for (var i = 0; i < LIMITES_CID.length; i++) {
+      var l = LIMITES_CID[i], b = l.caixa;
+      if (status && l.c.status !== status) continue;
+      if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+      if (turf.booleanPointInPolygon(turf.point([lon, lat]), l.f)) return l.c;
+    }
+    return null;
+  }
+  function textoAConfirmar(c) { return "⚠️ " + c.nome + " (" + c.uf + "): Esta cidade pode ter restrição a caminhões. Confira a sinalização."; }
+  // Atualiza a lista de liberadas pelo painel (vale na próxima vez que o app abrir)
+  try {
+    fetch("https://gps.topvtrine.com/cidades-api.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && Array.isArray(j.liberadas)) localStorage.setItem("rlCidadesLiberadas", JSON.stringify(j.liberadas));
+    }).catch(function () {});
+  } catch (e) {}
+
+  /* Regra de uma cidade: "proibido", "liberado" ou "atencao" */
+  function situacaoCidade(x, m) {
+    var r = x.r, cam = estado.caminhao, lim = r.livreAte;
+    if (m.veiculo === "carro") return "liberado";
+    if (lim) {
+      if (cam && cam.tipo !== "carro" && (!lim.largura || cam.largura <= lim.largura) && (!lim.comprimento || cam.comprimento <= lim.comprimento) &&
+          (!lim.peso || cam.peso <= lim.peso) && (!lim.eixos || cam.eixos <= lim.eixos)) return "liberado";
+      if (!cam && m.veiculo === "vuc") return "liberado";
+    } else if (m.veiculo === "vuc" && r.vucLivre !== false) return "liberado";
+    if (m.feriado && r.feriadoLivre) return "liberado";
+    var eixos = cam && cam.eixos ? cam.eixos : 2, min = m.minutos;
+    var lista = r.horarios.filter(function (h) { return h.feriado; });
+    if (!(m.feriado && lista.length)) lista = r.horarios.filter(function (h) { return !h.feriado && h.dias.indexOf(m.dia) >= 0; });
+    var noHorario = lista.some(function (h) { return (!h.eixosMin || eixos >= h.eixosMin) && min >= h.de * 60 && min < h.ate * 60; });
+    if (!noHorario) return "liberado";
+    if (r.parImpar) {
+      if (!m.placa) return "atencao";
+      var diaMes = parseInt(m.texto, 10);
+      if (!diaMes) {   // horário simulado: conta a partir de hoje até o dia da semana escolhido
+        var hoje = new Date(), dif = (m.dia - hoje.getDay() + 7) % 7;
+        diaMes = new Date(hoje.getTime() + dif * 86400000).getDate();
+      }
+      return (parseInt(m.placa, 10) % 2) === (diaMes % 2) ? "proibido" : "liberado";
+    }
+    return "proibido";
+  }
   var FINAIS_RODIZIO = { 1: ["1", "2"], 2: ["3", "4"], 3: ["5", "6"], 4: ["7", "8"], 5: ["9", "0"] };
   var DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -1848,6 +1922,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* Devolve "proibido", "liberado" ou "atencao" (depende da placa) */
   function situacao(tipo, m) {
+    if (REGRA_CID[tipo]) return situacaoCidade(REGRA_CID[tipo], m);
     var util = m.dia >= 1 && m.dia <= 5, sab = m.dia === 6, min = m.minutos;
     var horarioCheio = (util && entre(min, 5, 21)) || (sab && entre(min, 10, 14));
     if (tipo === "zerc") {
@@ -2394,12 +2469,13 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   function cor(nome) { return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); }
   function escapar(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
-  function linkFonte(t) { return t === "rodizio" ? LINK_RODIZIO : PORTARIA; }
+  function linkFonte(t) { return CAMADAS[t] && CAMADAS[t].link ? CAMADAS[t].link : t === "rodizio" ? LINK_RODIZIO : PORTARIA; }
 
   var grupos = {};
   ORDEM.forEach(function (t) { grupos[t] = L.layerGroup(); });
 
   var dados = (window.RESTRICOES && window.RESTRICOES.features) || [];
+  dados = dados.concat((RC.feicoes.features || []).filter(function (f) { return REGRA_CID[f.properties.tipo]; }));
   dados.forEach(function (f) {
     var t = f.properties.tipo;
     if (!grupos[t]) return;
@@ -2416,12 +2492,21 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     camada.bindPopup(function (l) { return textoPopup(l._tipo, l._nome); });
     grupos.zerc.addLayer(camada);
   });
-  ["rodizio", "zmrc", "zerc", "ver4", "ver3", "ver2", "ver1"].forEach(function (t) { grupos[t].addTo(mapa); });
+  ["rodizio", "zmrc", "zerc", "ver4", "ver3", "ver2", "ver1"].concat(Object.keys(REGRA_CID)).forEach(function (t) { grupos[t].addTo(mapa); });
+  // Cidades "a confirmar" liberadas no painel: contorno amarelo (não desvia; só avisa). O miolo não pega o toque no mapa.
+  LIMITES_CID.forEach(function (l) {
+    if (l.c.status !== "a_confirmar") return;
+    var texto = '<p class="pop-titulo">' + escapar(l.c.nome) + " (" + l.c.uf + ')</p><span class="pop-status" style="color:' + cor("--atencao") + '">A confirmar</span><br>' +
+      "Esta cidade pode ter restrição a caminhões. Confira a sinalização.";
+    L.geoJSON(l.f, { interactive: false, style: { stroke: false, fillColor: "#ffd200", fillOpacity: 0.07 } }).addTo(mapa).bringToBack();
+    L.geoJSON(turf.polygonToLine(l.f), { style: { color: "#d99a00", weight: 3, opacity: 0.9, dashArray: "8 6" } }).bindPopup(texto).addTo(mapa);
+  });
   try { mapa.fitBounds(L.featureGroup(grupos.rodizio.getLayers()).getBounds(), { padding: [8, 8] }); } catch (e) {}
 
   function textoPopup(tipo, nome) {
     var c = CAMADAS[tipo], s = situacao(tipo, momentoAtual());
     var extra = tipo === "rodizio" ? "<br><span class=\"nota\">As vias que formam o contorno (minianel) são liberadas do rodízio para caminhão.</span>" : "";
+    if (REGRA_CID[tipo]) extra = "<br><b>" + escapar(REGRA_CID[tipo].c.nome) + " (" + REGRA_CID[tipo].c.uf + ")</b> · " + escapar(REGRA_CID[tipo].c.veiculos || "");
     return '<p class="pop-titulo">' + escapar(nome) + '</p>' +
       '<span class="pop-status" style="color:' + cor(s === "proibido" ? "--proibido" : s === "liberado" ? "--liberado" : "--atencao") + '">' + TEXTO[s] + '</span><br>' +
       c.hora + '<br>Fonte: <a href="' + linkFonte(tipo) + '" target="_blank" rel="noopener">' + c.fonte + '</a>' + extra;
@@ -3451,6 +3536,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* Áreas (sem os pedacinhos soltos), encolhidas 30 m para não bloquear as vias do contorno */
   var areas = { zmrc: [], rodizio: [] };
+  AREAS_CID.forEach(function (t) { areas[t] = []; });
   dados.forEach(function (f) {
     var t = f.properties.tipo;
     if (!areas[t] || f.geometry.type !== "Polygon") return;
@@ -3650,7 +3736,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     fecharTrecho();
 
     // 2) Entrar em área proibida
-    ["rodizio", "zmrc"].forEach(function (t) {
+    AREAS_TODAS.forEach(function (t) {
       if (situacao(t, m) !== "proibido" || (ignorarAreas && ignorarAreas[t])) return;
       var metros = 0;
       for (var i = 0; i < pts.length; i += 3) if (dentroDe(t, pts[i].lon, pts[i].lat)) metros += pts[i].passo * 3;
@@ -3679,7 +3765,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // Vias: os trechos da conferência da navegação. Áreas: ponto a ponto, sem descartar pedacinhos
     // (destino logo depois da borda da ZMRC também conta). Cada ponto conta uma vez só.
     var vias = trechosProibidos({ coords: coords }, m).filter(function (t) { return t.via; });
-    var areasP = ["zmrc", "rodizio"].filter(function (t) { return situacao(t, m) === "proibido"; });
+    var areasP = AREAS_TODAS.filter(function (t) { return situacao(t, m) === "proibido"; });
     var zerP = situacao("zerc", m) === "proibido";
     var pts = amostrar(coords), s = 0, metros = 0, porNome = {};
     pts.forEach(function (q) {
@@ -3966,7 +4052,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         if (distSeg(p, v.pts[k], v.pts[k + 1]) < 15 && (rr === null || paralelo(rr, rumo(v.pts[k], v.pts[k + 1])))) return { via: v, tipo: v.tipo, nome: v.nome };
       }
     }
-    var t = ["rodizio", "zmrc"].filter(function (t) { return situacao(t, m) === "proibido" && dentroDe(t, lon, lat); })[0];
+    var t = AREAS_TODAS.filter(function (t) { return situacao(t, m) === "proibido" && dentroDe(t, lon, lat); })[0];
     return t ? { area: t, tipo: t, nome: CAMADAS[t].curto } : null;
   }
   function pertoDaVia(v, lon, lat, metros) {
@@ -4023,7 +4109,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // Áreas proibidas no horário de saída
     var rodizioProibido = situacao("rodizio", m) === "proibido";
     var zmrcProibida = situacao("zmrc", m) === "proibido";
-    [["rodizio", rodizioProibido], ["zmrc", zmrcProibida]].forEach(function (par) {
+    [["rodizio", rodizioProibido], ["zmrc", zmrcProibida]].concat(AREAS_CID.map(function (t) { return [t, situacao(t, m) === "proibido"]; })).forEach(function (par) {
       var t = par[0];
       if (!par[1]) return;
       var aDentro = dentroDe(t, orig.lon, orig.lat), bDentro = dentroDe(t, dest.lon, dest.lat);
@@ -4042,6 +4128,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (rodizioProibido) l = l.concat(ignorar.rodizio ? entrada("rodizio") : areas.rodizio);
       if (zmrcProibida && (!rodizioProibido || ignorar.rodizio))                                // a ZMRC fica dentro do rodízio
         l = l.concat(ignorar.zmrc ? entrada("zmrc") : areas.zmrc);
+      AREAS_CID.forEach(function (t) { if (situacao(t, m) === "proibido") l = l.concat(ignorar[t] ? entrada(t) : areas[t]); });
       return l;
     }
     desvios = simples ? [] : montarAreas();
@@ -5419,7 +5506,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // Aqui NÃO pula as áreas "inevitáveis" (saída ou destino dentro da área): o motorista precisa ser avisado mesmo assim
     var pts = amostrar(r.coords), out = [], atual = null, s = 0;
     var viasProib = vias.filter(function (v) { return situacao(v.tipo, m) === "proibido"; });
-    var areasProib = ["rodizio", "zmrc"].filter(function (t) { return situacao(t, m) === "proibido"; });
+    var areasProib = AREAS_TODAS.filter(function (t) { return situacao(t, m) === "proibido"; });
     var zerProib = situacao("zerc", m) === "proibido";
     pts.forEach(function (q, idx) {
       var achou = null;
@@ -7252,7 +7339,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function postoProibido(o) {
     var m = momentoAtual();
     if (estado.veiculo === "caminhao" && zerEm(o.lon, o.lat)) return true;
-    return ["zmrc", "rodizio"].some(function (t) { return situacao(t, m) === "proibido" && dentroDe(t, o.lon, o.lat); });
+    return AREAS_TODAS.some(function (t) { return situacao(t, m) === "proibido" && dentroDe(t, o.lon, o.lat); });
   }
   var SVG_BOMBA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3.5A1.5 1.5 0 0 1 5.5 2h7A1.5 1.5 0 0 1 14 3.5V11h.5a2 2 0 0 1 2 2v4a.75.75 0 0 0 1.5 0V9.6l-2.3-2.3 1.06-1.06 2.6 2.6c.24.24.36.55.36.88V17a2.25 2.25 0 0 1-4.5 0v-4a.5.5 0 0 0-.5-.5H14V20h1v2H3v-2h1V3.5zM6 4.5V10h6V4.5H6z"/></svg>';
   function htmlPino(t) { if (t === "s") return '<div class="pino-posto parada">🛏️<small>🚚</small></div>'; return t === "p" ? '<div class="pino-posto parada">P<small>🚚</small></div>' : '<div class="pino-posto' + (t === "f" ? "" : " diesel") + '">' + SVG_BOMBA + '</div>'; }
@@ -8280,8 +8367,14 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   var CAIXA_LIMITE = turf.bbox(LIMITE_SP);
   // Zona do nosso cálculo (cidade de SP com uns 5 km de folga): o trecho da viagem dentro dela é traçado com as restrições
   var ZONA_SP = [CAIXA_LIMITE[0] - 0.05, CAIXA_LIMITE[1] - 0.045, CAIXA_LIMITE[2] + 0.05, CAIXA_LIMITE[3] + 0.045];
-  function naZonaSP(lon, lat) { return lon >= ZONA_SP[0] && lon <= ZONA_SP[2] && lat >= ZONA_SP[1] && lat <= ZONA_SP[3]; }
+  // Cidades confirmadas e liberadas no painel também entram no nosso cálculo (com uns 3 km de folga)
+  var ZONAS_CID = LIMITES_CID.filter(function (l) { return l.c.status === "confirmada"; }).map(function (l) { return [l.caixa[0] - 0.03, l.caixa[1] - 0.03, l.caixa[2] + 0.03, l.caixa[3] + 0.03]; });
+  function naZonaSP(lon, lat) {
+    if (lon >= ZONA_SP[0] && lon <= ZONA_SP[2] && lat >= ZONA_SP[1] && lat <= ZONA_SP[3]) return true;
+    return ZONAS_CID.some(function (z) { return lon >= z[0] && lon <= z[2] && lat >= z[1] && lat <= z[3]; });
+  }
   function naCidadeSP(lon, lat) {
+    if (ZONAS_CID.length && cidadeEm(lon, lat, "confirmada")) return true;
     if (lon < CAIXA_LIMITE[0] || lon > CAIXA_LIMITE[2] || lat < CAIXA_LIMITE[1] || lat > CAIXA_LIMITE[3]) return false;
     return turf.booleanPointInPolygon(turf.point([lon, lat]), LIMITE_SP);
   }
@@ -8416,8 +8509,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       ant = p; antFora = f;
     }
     res.foraCobertura = fora >= 500 ? { metros: fora } : null;
-    res.avisos = (res.avisos || []).filter(function (t) { return t !== TEXTO_SEM_RESTRICOES; });
+    res.avisos = (res.avisos || []).filter(function (t) { return t !== TEXTO_SEM_RESTRICOES && t.indexOf("Esta cidade pode ter restrição") < 0; });
     if (res.foraCobertura) res.avisos.unshift(TEXTO_SEM_RESTRICOES);
+    // Cidades "a confirmar" liberadas no painel: só o aviso amarelo, sem desviar
+    if (LIMITES_CID.some(function (l) { return l.c.status === "a_confirmar"; })) {
+      var vistasAC = {};
+      for (var k = 0; k < c.length; k += 8) {
+        var ac = cidadeEm(c[k][0], c[k][1], "a_confirmar");
+        if (ac && !vistasAC[ac.id]) { vistasAC[ac.id] = true; res.avisos.push(textoAConfirmar(ac)); }
+      }
+    }
     return res;
   }
 
@@ -8518,10 +8619,13 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   };
 
   // Na viagem: ao sair da área com restrições, avisa UMA vez (tela e voz), sem repetir
-  var coberturaNav = { viagem: null, avisou: false, fora: 0 };
+  var coberturaNav = { viagem: null, avisou: false, fora: 0, ac: {} };
   setInterval(function () {
     if (!nav.ativo || !estado.rota || !nav.ultimaPos) return;
-    if (coberturaNav.viagem !== nav.viagem) coberturaNav = { viagem: nav.viagem, avisou: false, fora: 0 };
+    if (coberturaNav.viagem !== nav.viagem) coberturaNav = { viagem: nav.viagem, avisou: false, fora: 0, ac: {} };
+    // Entrou numa cidade "a confirmar" (liberada no painel): aviso amarelo uma vez por cidade
+    var acNav = nav.ultimaPos && cidadeEm(nav.ultimaPos.lon, nav.ultimaPos.lat, "a_confirmar");
+    if (acNav && !coberturaNav.ac[acNav.id]) { coberturaNav.ac[acNav.id] = true; mostrarAlertaNav(textoAConfirmar(acNav), "atencao"); falar(acNav.nome + ". Esta cidade pode ter restrição a caminhões. Confira a sinalização.", "aviso"); }
     if (coberturaNav.avisou || !estado.rota.foraCobertura) return;
     if (naCidadeSP(nav.ultimaPos.lon, nav.ultimaPos.lat)) { coberturaNav.fora = 0; return; }
     if (++coberturaNav.fora < 3) return;   // 3 leituras seguidas fora (o GPS tremendo na divisa não conta)

@@ -1,0 +1,45 @@
+{
+ "em": "2026-12-22",
+ "cidades": {
+  "guarulhos": {
+   "em": "2026-12-22",
+   "link": "https://www.guarulhos.sp.gov.br/06_prefeitura/leis/decretos_2021/37887decr.pdf",
+   "hash": "986e575bee2abf9b"
+  },
+  "diadema": {
+   "em": "2026-12-22",
+   "link": "https://eprocesso.diadema.sp.gov.br/atendimento/servico-info/55",
+   "hash": "2c7e5714c9a2f654"
+  },
+  "itapevi": {
+   "em": "2026-12-22",
+   "link": "http://itapevi.sp.gov.br/wp-content/uploads/2019/03/n4.956-de-19-de-julho-de-2013.pdf",
+   "hash": "51439c3b79a5630b"
+  },
+  "itapecerica": {
+   "em": "2026-12-22",
+   "link": "http://www.ecrie.com.br/sistema/conteudos/arquivo/arquivo_5_18102018164433.pdf",
+   "hash": "26eade6eda56cfbe"
+  },
+  "cajamar": {
+   "em": "2026-12-22",
+   "link": "https://cajamar.sp.gov.br/seguranca/transito/caminhao/",
+   "hash": "b537aba426bcbfa9"
+  },
+  "ribeirao-pires": {
+   "em": "2026-12-22",
+   "link": "https://www.ribeiraopires.sp.gov.br/portal/noticias/0/3/7946/prefeitura-ribeirao-pires-implanta-novas-regras-para-circulacao-de-caminhoes-na-regiao-central",
+   "hash": "2fad9fbfbe33fe44"
+  },
+  "mairipora": {
+   "em": "2026-12-22",
+   "link": "https://www.mairipora.sp.gov.br/wp-content/uploads/2023/02/Lei-Ordinaria-3261-2013-de-Mairipora-SP.pdf",
+   "hash": "3b21a97ca6e36807"
+  },
+  "belo-horizonte": {
+   "em": "2026-12-22",
+   "link": "https://prefeitura.pbh.gov.br/bhtrans/carga-urbana/areas-de-carga-descarga-e-com-restricoes",
+   "hash": "e7c0ed16529df280"
+  }
+ }
+}

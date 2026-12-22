@@ -1,0 +1,663 @@
+{
+ "versao": "2026-12-22",
+ "cidades": [
+  {
+   "id": "guarulhos",
+   "nome": "Guarulhos",
+   "uf": "SP",
+   "ibge": "3518800",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Guarulhos",
+    "doc": "Decreto nº 37.887",
+    "data": "01/04/2021",
+    "link": "https://www.guarulhos.sp.gov.br/06_prefeitura/leis/decretos_2021/37887decr.pdf",
+    "obs": "redação do Decreto 38.400/2021"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "diadema",
+   "nome": "Diadema",
+   "uf": "SP",
+   "ibge": "3513801",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Diadema",
+    "doc": "Decreto nº 6.872",
+    "data": "05/07/2013",
+    "link": "https://eprocesso.diadema.sp.gov.br/atendimento/servico-info/55"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "itapevi",
+   "nome": "Itapevi",
+   "uf": "SP",
+   "ibge": "3522505",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itapevi",
+    "doc": "Decreto nº 4.956",
+    "data": "19/07/2013",
+    "link": "http://itapevi.sp.gov.br/wp-content/uploads/2019/03/n4.956-de-19-de-julho-de-2013.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "itapecerica",
+   "nome": "Itapecerica da Serra",
+   "uf": "SP",
+   "ibge": "3522208",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itapecerica da Serra",
+    "doc": "Decreto nº 2.184",
+    "data": "27/12/2010",
+    "link": "http://www.ecrie.com.br/sistema/conteudos/arquivo/arquivo_5_18102018164433.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "cajamar",
+   "nome": "Cajamar",
+   "uf": "SP",
+   "ibge": "3509205",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Cajamar (DEMUTRAN)",
+    "doc": "Decreto nº 7.397",
+    "data": "2025",
+    "link": "https://cajamar.sp.gov.br/seguranca/transito/caminhao/",
+    "obs": "Jordanésia: Decreto 6.364/2020"
+   },
+   "nRegras": 3
+  },
+  {
+   "id": "ribeirao-pires",
+   "nome": "Ribeirão Pires",
+   "uf": "SP",
+   "ibge": "3543303",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Ribeirão Pires",
+    "doc": "Decreto nº 7.608",
+    "data": "08/12/2025",
+    "link": "https://www.ribeiraopires.sp.gov.br/portal/noticias/0/3/7946/prefeitura-ribeirao-pires-implanta-novas-regras-para-circulacao-de-caminhoes-na-regiao-central"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "mairipora",
+   "nome": "Mairiporã",
+   "uf": "SP",
+   "ibge": "3528502",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Mairiporã",
+    "doc": "Lei nº 3.261",
+    "data": "09/08/2013",
+    "link": "https://www.mairipora.sp.gov.br/wp-content/uploads/2023/02/Lei-Ordinaria-3261-2013-de-Mairipora-SP.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "belo-horizonte",
+   "nome": "Belo Horizonte",
+   "uf": "MG",
+   "ibge": "3106200",
+   "rodada": 1,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Belo Horizonte (BHTrans)",
+    "doc": "Portarias BHTRANS DPR nº 138/2009, 077/2014 e 004/2019",
+    "data": "2019",
+    "link": "https://prefeitura.pbh.gov.br/bhtrans/carga-urbana/areas-de-carga-descarga-e-com-restricoes"
+   },
+   "nRegras": 4
+  },
+  {
+   "id": "sao-bernardo",
+   "nome": "São Bernardo do Campo",
+   "uf": "SP",
+   "ibge": "3548708",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São Bernardo do Campo",
+    "doc": "sem decreto com vias e horários localizado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "santo-andre",
+   "nome": "Santo André",
+   "uf": "SP",
+   "ibge": "3547809",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Santo André",
+    "doc": "só notícia não oficial (alça do Viaduto Adib Chammas)",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "osasco",
+   "nome": "Osasco",
+   "uf": "SP",
+   "ibge": "3534401",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Osasco",
+    "doc": "Decreto nº 10.676/2012 citado; texto oficial não está on-line",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "mogi",
+   "nome": "Mogi das Cruzes",
+   "uf": "SP",
+   "ibge": "3530607",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Mogi das Cruzes",
+    "doc": "site oficial em manutenção na consulta",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "maua",
+   "nome": "Mauá",
+   "uf": "SP",
+   "ibge": "3529401",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Mauá",
+    "doc": "câmeras de restrição de caminhão listadas; decreto com horários não achado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "itaquaquecetuba",
+   "nome": "Itaquaquecetuba",
+   "uf": "SP",
+   "ibge": "3523107",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itaquaquecetuba",
+    "doc": "só notícias; decreto não achado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "barueri",
+   "nome": "Barueri",
+   "uf": "SP",
+   "ibge": "3505708",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Barueri",
+    "doc": "Decreto nº 9.025/2019 citado (Alphaville/Tamboré seg–sex 17h–20h); texto oficial fora do ar",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "taboao",
+   "nome": "Taboão da Serra",
+   "uf": "SP",
+   "ibge": "3552809",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Taboão da Serra",
+    "doc": "só notícias (5h–21h dias úteis); decreto não achado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "suzano",
+   "nome": "Suzano",
+   "uf": "SP",
+   "ibge": "3552502",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Suzano",
+    "doc": "página oficial do mapa do centro (seg–sáb 7h–21h), mapa não carrega",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "cotia",
+   "nome": "Cotia",
+   "uf": "SP",
+   "ibge": "3513009",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Cotia",
+    "doc": "R. Adib Auada (Granja Viana) anunciada; sem decreto",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "sao-caetano",
+   "nome": "São Caetano do Sul",
+   "uf": "SP",
+   "ibge": "3548807",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São Caetano do Sul",
+    "doc": "só fontes não oficiais",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "embu",
+   "nome": "Embu das Artes",
+   "uf": "SP",
+   "ibge": "3515004",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Embu das Artes",
+    "doc": "Decreto nº 2.990/2024 citado; site com verificação anti-robô (pulado)",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "santana-parnaiba",
+   "nome": "Santana de Parnaíba",
+   "uf": "SP",
+   "ibge": "3547304",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Santana de Parnaíba",
+    "doc": "Decreto nº 4.288/2019 citado (PBT > 15 t em Alphaville); texto não on-line",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "aruja",
+   "nome": "Arujá",
+   "uf": "SP",
+   "ibge": "3503901",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Câmara Municipal de Arujá",
+    "doc": "Lei 2.295 / Decreto 5.557/2010 citados; sem texto on-line",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "santa-isabel",
+   "nome": "Santa Isabel",
+   "uf": "SP",
+   "ibge": "3546801",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Santa Isabel",
+    "doc": "só reportagem (Av. da República 11h–20h)",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "rio-grande-serra",
+   "nome": "Rio Grande da Serra",
+   "uf": "SP",
+   "ibge": "3544103",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Rio Grande da Serra",
+    "doc": "restrição citada sem ato normativo publicado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "juquitiba",
+   "nome": "Juquitiba",
+   "uf": "SP",
+   "ibge": "3526209",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Juquitiba",
+    "doc": "Lei 1.410/2006 citada; sem texto on-line",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "rio",
+   "nome": "Rio de Janeiro",
+   "uf": "RJ",
+   "ibge": "3304557",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura do Rio (SMTR / CET-Rio)",
+    "doc": "Res. SMTR 3.055/2018 suspensa pela Res. 3.254/2020; Av. Brasil adiada em 2024",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "vitoria",
+   "nome": "Vitória",
+   "uf": "ES",
+   "ibge": "3205309",
+   "rodada": 1,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Vitória",
+    "doc": "Decretos 16.243, 16.301 e 16.575/2015 citados; texto oficial não on-line",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "carapicuiba",
+   "nome": "Carapicuíba",
+   "uf": "SP",
+   "ibge": "3510609",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Carapicuíba",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "ferraz",
+   "nome": "Ferraz de Vasconcelos",
+   "uf": "SP",
+   "ibge": "3515707",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Ferraz de Vasconcelos",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "francisco-morato",
+   "nome": "Francisco Morato",
+   "uf": "SP",
+   "ibge": "3516309",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Francisco Morato",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "franco-da-rocha",
+   "nome": "Franco da Rocha",
+   "uf": "SP",
+   "ibge": "3516408",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Franco da Rocha",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "poa",
+   "nome": "Poá",
+   "uf": "SP",
+   "ibge": "3539103",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Poá",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "jandira",
+   "nome": "Jandira",
+   "uf": "SP",
+   "ibge": "3525003",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Jandira",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "caieiras",
+   "nome": "Caieiras",
+   "uf": "SP",
+   "ibge": "3509007",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Caieiras",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "vargem-grande",
+   "nome": "Vargem Grande Paulista",
+   "uf": "SP",
+   "ibge": "3556453",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Vargem Grande Paulista",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "embu-guacu",
+   "nome": "Embu-Guaçu",
+   "uf": "SP",
+   "ibge": "3515103",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Embu-Guaçu",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "guararema",
+   "nome": "Guararema",
+   "uf": "SP",
+   "ibge": "3518305",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Guararema",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "biritiba",
+   "nome": "Biritiba-Mirim",
+   "uf": "SP",
+   "ibge": "3506607",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Biritiba-Mirim",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "pirapora",
+   "nome": "Pirapora do Bom Jesus",
+   "uf": "SP",
+   "ibge": "3539509",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Pirapora do Bom Jesus",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "sao-lourenco",
+   "nome": "São Lourenço da Serra",
+   "uf": "SP",
+   "ibge": "3549953",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São Lourenço da Serra",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  },
+  {
+   "id": "salesopolis",
+   "nome": "Salesópolis",
+   "uf": "SP",
+   "ibge": "3545001",
+   "rodada": 1,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Salesópolis",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0
+  }
+ ]
+}
