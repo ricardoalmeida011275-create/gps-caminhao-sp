@@ -4481,11 +4481,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var ops = estado.opcoes || [];
     if (ops.length <= 1 && !nav.ativo) numeros += '<p class="nota" style="margin:0">⛽ Gasto estimado na viagem: ~' + litrosTxt(litrosEstimados(res)) + ' de ' + nomeCombustivel() + '</p>';
     if (ops.length > 1 && !nav.ativo) {
-      var mesmo = Math.abs(ops[0].distancia - ops[1].distancia) < Math.max(80, ops[0].distancia * 0.01);
+      var mesmo = Math.abs(ops[0].distancia - ops[1].distancia) < Math.max(80, ops[0].distancia * 0.01) && !ops.some(function (o) { return o.preferencia === "passa"; });
       var litros = ops.map(litrosEstimados), lMin = Math.min.apply(null, litros), lMax = Math.max.apply(null, litros);
       var iEco = lMax - lMin >= Math.max(0.3, lMax * 0.04) ? litros.indexOf(lMin) : -1;   // só marca se a economia for de verdade
       numeros = '<div class="tipos-rota" role="group" aria-label="Tipo de rota">' + ops.map(function (o, i) {
-        var nome = o.preferencia === "shortest" ? "📏 Mais curta" : o.preferencia === "apps" ? "🗺️ Igual aos apps" : o.preferencia === "tomtom" ? "🚚 Caminhão (TomTom)" : "⚡ Mais rápida";
+        var nome = o.preferencia === "shortest" ? "📏 Mais curta" : o.preferencia === "apps" ? "🗺️ Igual aos apps" : o.preferencia === "tomtom" ? "🚚 Caminhão (TomTom)" : o.preferencia === "desvia" ? "✅ Desvia da área restrita" : o.preferencia === "passa" ? "⚠️ Passa por área restrita" : "⚡ Mais rápida";
         return '<button type="button" class="opcao-rota tipo-rota" data-i="' + i + '" aria-pressed="' + (o === res ? "true" : "false") + '">' +
           '<span class="tipo-nome"><span class="cor-rota" style="background:' + CORES_OPCOES[i] + '"></span>' + nome + '</span>' +
           '<span class="op-tempo">' + tempo(o.duracao) + '</span><span class="op-km">' + km(o.distancia) + ' · ⛽ gasta ~' + litrosTxt(litros[i]) + ' de ' + nomeCombustivel() + '</span>' +
@@ -4496,7 +4496,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         (mesmo ? "As duas opções dão praticamente o mesmo caminho. " : "A mais curta costuma entrar mais pelos bairros. ") +
         (ops.some(function (o) { return o.preferencia === "apps"; }) ? "\"Igual aos apps\" segue o caminho que o trânsito de agora indica, como Waze e Google Maps. " : "") +
         (ops.some(function (o) { return o.preferencia === "tomtom"; }) ? "\"Caminhão (TomTom)\" usa as medidas do seu caminhão nos dados da TomTom. " : "") +
-        (ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : (ops.length > 2 ? "Todas respeitam" : "As duas respeitam") + " as restrições conhecidas.") +
+        (ops.some(function (o) { return o.preferencia === "passa"; }) ? "A 1ª opção desvia das áreas restritas (mesmo quando fica mais longa). A 2ª passa por área restrita no horário proibido: só escolha se tiver autorização." :
+         ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : (ops.length > 2 ? "Todas respeitam" : "As duas respeitam") + " as restrições conhecidas.") +
         ' Toque para escolher.</p>' + numeros;
     }
     if (estado.B && estado.B.aproximado) numeros = '<p class="nota-aprox">⚠️ Número aproximado – confira na chegada.</p>' + numeros;
@@ -4611,13 +4612,13 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var aviso10 = setTimeout(function () {
       mostrarMsg("A rota está demorando: o serviço de rotas está lento agora ou está procurando caminho sem restrição. Aguarde mais alguns segundos.");
     }, 10000);
+    var brasil = viagemBrasil(estado.A, estado.B), listaBrasil = null;
     var pRapida = calcularRota(estado.A, estado.B, m, function (n, max) {
       btn.textContent = n === 1 ? "Calculando…" : "Procurando desvio (tentativa " + n + " de " + max + ")…";
       if (n > 1) mostrarMsg("Algum caminho passava por avenida proibida neste horário. Procurando outros; isso leva alguns segundos.");
-    }, { alternativas: true, preferencia: "fastest" }).then(function (l) { return l[0]; }, function (e) { return { erro: e }; });
+    }, { alternativas: true, preferencia: "fastest" }).then(function (l) { if (brasil && l.length > 1) listaBrasil = l; return l[0]; }, function (e) { return { erro: e }; });
     // Viagem pelo Brasil (fora da região de SP): uma rota só, a de caminhão da TomTom com as restrições no trecho de SP.
     // As outras opções gastariam consultas a mais e o serviço antigo não traça viagens longas.
-    var brasil = viagemBrasil(estado.A, estado.B);
     var pCurta = (sair || brasil) ? Promise.resolve(null) : calcularRota(estado.A, estado.B, m, null, { alternativas: false, preferencia: "shortest" })
       .then(function (l) { return l[0]; }, function () { return null; });
     // Carro, saindo agora: 3ª opção "Igual aos apps" (caminho do trânsito de agora, parecido com Waze/Google)
@@ -4635,13 +4636,13 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (apps && rapida && Math.abs(apps.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) apps = null;
       if (tomtom && rapida && Math.abs(tomtom.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) rapida = null;
       if (tomtom && curta && Math.abs(tomtom.distancia - curta.distancia) < Math.max(150, curta.distancia * 0.02)) curta = null;
-      var lista = [tomtom, rapida, curta, apps].filter(Boolean);
+      var lista = listaBrasil || [tomtom, rapida, curta, apps].filter(Boolean);
       mostrarMsg("");
       // Regra principal: só fica a opção (ou as opções) com o MENOR trecho em área restrita.
       // Ex.: se a rápida desvia de tudo e a curta não conseguiu, a curta sai da tela.
       var menor = Math.min.apply(null, lista.map(function (o) { return Math.round(o.restrito.metros / 50); }));
-      var descartada = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) > menor; });
-      lista = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) === menor; });
+      var descartada = listaBrasil ? [] : lista.filter(function (o) { return Math.round(o.restrito.metros / 50) > menor; });
+      if (!listaBrasil) lista = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) === menor; });
       if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : descartada[0].preferencia === "tomtom" ? "Caminhão (TomTom)" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
       var ini = 0;
       estado.opcoes = lista; estado.escolhida = ini;
@@ -8383,7 +8384,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function viagemBrasil(orig, dest) { return !!(orig && dest) && (kmDoCentroSP(orig) > 60 || kmDoCentroSP(dest) > 60); }
 
   // Rota inteira da TomTom com as instruções (1 consulta; a mesma viagem nos últimos 10 min usa a resposta guardada)
-  function tomtomViagem(A, B, rumo) {
+  function tomtomViagem(A, B, rumo, evitar) {
     var carro = estado.veiculo === "carro";
     var q = new URLSearchParams(Object.assign({ key: TOMTOM_TRANSITO, travelMode: carro ? "car" : "truck", routeType: "fastest",
       traffic: estado.modo === "agora" ? "true" : "false", instructionsType: "text", language: "pt-BR", sectionType: "traffic" },
@@ -8396,8 +8397,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // Recálculo: direção em que o caminhão vem andando (a rota nova segue em frente, sem mandar voltar)
     if (rumo !== null && rumo !== undefined && isFinite(rumo)) q.set("vehicleHeading", String(Math.round((rumo + 360) % 360)));
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
-    return lembrar(url, 10 * 60000, function () {
-      return pedirTomTom(url, {}, 20000).then(function (j) {
+    // Desvio de área restrita: as caixas a evitar vão no corpo do pedido (POST)
+    var init = {};
+    if (evitar && evitar.length) init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avoidAreas: { rectangles: evitar.map(function (c) {
+      return { southWestCorner: { latitude: c[1], longitude: c[0] }, northEastCorner: { latitude: c[3], longitude: c[2] } }; }) } }) };
+    return lembrar(url + (init.body || ""), 10 * 60000, function () {
+      return pedirTomTom(url, init, 20000).then(function (j) {
         var rt = j && j.routes && j.routes[0], pts = [], todos = [];
         if (!rt) return null;
         guardarLimitesTomTom(rt);
@@ -8522,6 +8527,28 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return res;
   }
 
+  // Caixas (oeste, sul, leste, norte) em volta dos pedaços da rota que passam por área restrita no horário,
+  // para pedir à TomTom outro caminho que fique longe deles. Perto da saída ou do destino não conta (não dá para evitar).
+  function caixasRestritas(coords, m, orig, dest) {
+    var vias = trechosProibidos({ coords: coords }, m).filter(function (t) { return t.via; });
+    var areasP = AREAS_TODAS.filter(function (t) { return situacao(t, m) === "proibido"; });
+    var pts = amostrar(coords), s = 0, grupos = [], atual = null;
+    pts.forEach(function (q) {
+      var r = vias.some(function (v) { return s >= v.ini && s <= v.fim; }) || areasP.some(function (t) { return dentroDe(t, q.lon, q.lat); });
+      var perto = Math.min(distM(q.lon, q.lat, orig.lon, orig.lat), distM(q.lon, q.lat, dest.lon, dest.lat)) < 2500;
+      if (r && !perto) {
+        if (!atual || s - atual.fimM > 3000) { atual = { c: [q.lon, q.lat, q.lon, q.lat], fimM: s }; grupos.push(atual); }
+        atual.c[0] = Math.min(atual.c[0], q.lon); atual.c[1] = Math.min(atual.c[1], q.lat); atual.c[2] = Math.max(atual.c[2], q.lon); atual.c[3] = Math.max(atual.c[3], q.lat);
+        atual.fimM = s;
+      }
+      s += q.passo;
+    });
+    return grupos.slice(0, 10).map(function (g) { return [g.c[0] - 0.012, g.c[1] - 0.011, g.c[2] + 0.012, g.c[3] + 0.011]; });
+  }
+  function distM(lon1, lat1, lon2, lat2) { var a = xy(lon1, lat1), b = xy(lon2, lat2); return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+  // Viagem longa. Regra: a 1ª opção é sempre a que DESVIA das áreas restritas (mesmo mais longa).
+  // A que passa por área restrita só aparece como 2ª opção, para o motorista escolher; e só fica em 1º se não houver desvio.
   function rotaBrasil(orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (aoTentar) aoTentar(1, 1);
@@ -8530,6 +8557,34 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         var e = new Error("Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do dia)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
         e.status = 0; throw e;
       }
+      return montarBrasil(tt, orig, dest, m, opcoes).then(function (res) {
+        var temRestr = res && !res.saida && res.restrito && res.restrito.metros > 0;
+        // Carro não tem restrição de caminhão; "passa" = o motorista escolheu passar (recálculo na viagem)
+        if (!temRestr || estado.veiculo === "carro" || opcoes.preferencia === "passa") return [res];
+        var evitar = [];
+        function tentar(base, vez) {
+          caixasRestritas(base.coords, m, orig, dest).forEach(function (c) { if (evitar.length < 10) evitar.push(c); });
+          if (!evitar.length) return Promise.resolve(null);
+          if (aoTentar) aoTentar(vez + 1, 3);
+          return tomtomViagem(orig, dest, opcoes.rumoInicial, evitar.slice()).then(function (t2) {
+            if (!t2) return null;
+            return montarBrasil(t2, orig, dest, m, opcoes).then(function (r2) {
+              if (!r2 || r2.saida) return null;
+              if (r2.restrito.metros > 0 && vez < 2 && r2.restrito.metros < base.restrito.metros + 1) return tentar(r2, vez + 1).then(function (r3) { return r3 || r2; });
+              return r2;
+            });
+          }, function () { return null; });
+        }
+        return tentar(res, 1).then(function (r2) {
+          if (!r2 || r2.restrito.metros >= res.restrito.metros) return [res];   // não há caminho melhor: fica a única que existe
+          r2.preferencia = "desvia"; res.preferencia = "passa"; r2.numero = 0; res.numero = 1;
+          return [r2, res];
+        });
+      });
+    });
+  }
+  function montarBrasil(tt, orig, dest, m, opcoes) {
+    {
       medirTomTom(tt);
       var n = tt.pts.length, zonas = trechosNaZona(tt);
       var partes = [], cursor = 0, avisos = [], problemas = [], ruins = [], desviosTrecho = [], ignorar = {}, extrasSP = {};
@@ -8575,7 +8630,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         });
       });
       return cadeia.then(function () {
-        if (!partes) return [marcarCobertura(extrasSP.soSaida)];
+        if (!partes) return marcarCobertura(extrasSP.soSaida);
         if (cursor < n - 1) partes.push(pedacoTomTom(tt, cursor, n - 1, cursor === 0, true));
         // Junta os pedaços numa rota só
         var coords = [], passos = [], metros = 0, seg = 0, segServico = 0;
@@ -8604,9 +8659,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         res.horarioLivre = res.restrito.metros > 0 ? proximoHorarioLivre(res.restrito.itens.map(function (o) { return o.tipo; }), m, res.duracao / 60) : null;
         // Trânsito: já veio na rota da TomTom (não gasta outro pedido)
         if (estado.modo === "agora" && tt.seg) res.transito = { seg: res.duracao, atraso: tt.atraso, em: Date.now(), trechos: tt.trechos };
-        return [marcarCobertura(res)];
+        return marcarCobertura(res);
       });
-    });
+    }
   }
 
   // Ponto de entrada de todo cálculo de rota: região de SP como sempre; Brasil pela TomTom com o trecho de SP conferido
