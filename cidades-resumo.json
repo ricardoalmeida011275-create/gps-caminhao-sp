@@ -2403,6 +2403,567 @@
    "grupo": "RJ Fase 1"
   },
   {
+   "id": "contagem",
+   "nome": "Contagem",
+   "uf": "MG",
+   "ibge": "3118601",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Contagem",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "betim",
+   "nome": "Betim",
+   "uf": "MG",
+   "ibge": "3106705",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Betim",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "ribeirao-das-neves",
+   "nome": "Ribeirão das Neves",
+   "uf": "MG",
+   "ibge": "3154606",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Ribeirão das Neves",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "santa-luzia",
+   "nome": "Santa Luzia",
+   "uf": "MG",
+   "ibge": "3157807",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Santa Luzia",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "ibirite",
+   "nome": "Ibirité",
+   "uf": "MG",
+   "ibge": "3129806",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Ibirité",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "sabara",
+   "nome": "Sabará",
+   "uf": "MG",
+   "ibge": "3156700",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Sabará",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "vespasiano",
+   "nome": "Vespasiano",
+   "uf": "MG",
+   "ibge": "3171204",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Vespasiano",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "nova-lima",
+   "nome": "Nova Lima",
+   "uf": "MG",
+   "ibge": "3144805",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Nova Lima",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "esmeraldas",
+   "nome": "Esmeraldas",
+   "uf": "MG",
+   "ibge": "3124104",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Esmeraldas",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "lagoa-santa",
+   "nome": "Lagoa Santa",
+   "uf": "MG",
+   "ibge": "3137601",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Lagoa Santa",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "pedro-leopoldo",
+   "nome": "Pedro Leopoldo",
+   "uf": "MG",
+   "ibge": "3149309",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Pedro Leopoldo",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "igarape",
+   "nome": "Igarapé",
+   "uf": "MG",
+   "ibge": "3130101",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Igarapé",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "brumadinho",
+   "nome": "Brumadinho",
+   "uf": "MG",
+   "ibge": "3109006",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Brumadinho",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "caete",
+   "nome": "Caeté",
+   "uf": "MG",
+   "ibge": "3110004",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Caeté",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "mateus-leme",
+   "nome": "Mateus Leme",
+   "uf": "MG",
+   "ibge": "3140704",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Mateus Leme",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "matozinhos",
+   "nome": "Matozinhos",
+   "uf": "MG",
+   "ibge": "3141108",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Matozinhos",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "sarzedo",
+   "nome": "Sarzedo",
+   "uf": "MG",
+   "ibge": "3165537",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Sarzedo",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "sao-joaquim-bicas",
+   "nome": "São Joaquim de Bicas",
+   "uf": "MG",
+   "ibge": "3162922",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São Joaquim de Bicas",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "juatuba",
+   "nome": "Juatuba",
+   "uf": "MG",
+   "ibge": "3136652",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Juatuba",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "sao-jose-lapa",
+   "nome": "São José da Lapa",
+   "uf": "MG",
+   "ibge": "3162955",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de São José da Lapa",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "jaboticatubas",
+   "nome": "Jaboticatubas",
+   "uf": "MG",
+   "ibge": "3134608",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Jaboticatubas",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "raposos",
+   "nome": "Raposos",
+   "uf": "MG",
+   "ibge": "3153905",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Raposos",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "mario-campos",
+   "nome": "Mário Campos",
+   "uf": "MG",
+   "ibge": "3140159",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Mário Campos",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "itaguara",
+   "nome": "Itaguara",
+   "uf": "MG",
+   "ibge": "3132206",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itaguara",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "itatiaiucu",
+   "nome": "Itatiaiuçu",
+   "uf": "MG",
+   "ibge": "3133709",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Itatiaiuçu",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "capim-branco",
+   "nome": "Capim Branco",
+   "uf": "MG",
+   "ibge": "3112505",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Capim Branco",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "rio-acima",
+   "nome": "Rio Acima",
+   "uf": "MG",
+   "ibge": "3154804",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Rio Acima",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "florestal",
+   "nome": "Florestal",
+   "uf": "MG",
+   "ibge": "3126000",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Florestal",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "baldim",
+   "nome": "Baldim",
+   "uf": "MG",
+   "ibge": "3105004",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Baldim",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "confins",
+   "nome": "Confins",
+   "uf": "MG",
+   "ibge": "3117876",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Confins",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "nova-uniao",
+   "nome": "Nova União",
+   "uf": "MG",
+   "ibge": "3136603",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Nova União",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "rio-manso",
+   "nome": "Rio Manso",
+   "uf": "MG",
+   "ibge": "3155306",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Rio Manso",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
+   "id": "taquaracu",
+   "nome": "Taquaraçu de Minas",
+   "uf": "MG",
+   "ibge": "3168309",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Taquaraçu de Minas",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "MG Fase 1"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
