@@ -233,4 +233,23 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         ruas: ["Helena Greco$", "^Túnel Presidente Tancredo Neves$", "^Túnel Prefeito Souza Lima$", "^Avenida do Contorno$"],
         manter: (p, nome) => /Contorno/.test(nome) ? p[0] >= -43.9575 && p[0] <= -43.9302 && p[1] <= -19.9255 : true }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO SUL: CURITIBA (22/12/2026) ----------
+  // Cidade NOVA (não estava no app). Zona Central de Tráfego: Decreto 934/1997, Art. 2º (perímetro) e Art. 8º (circulação); ainda citado
+  // como vigente pelo Decreto 556/2009 (Art. 17) e por documento da Prefeitura de 2025; nenhuma portaria nova de horário achada.
+  // Linha Verde (BR-476, trecho urbano Pinheirinho–Atuba, km 120,9 a 142,8): Portaria nº 11 de 18/02/2022 (Setran), retomada em 14/03/2022.
+  // Desenho da ZCT: ferramentas/desenhos/curitiba-zct.json (cruzamentos das ruas do Art. 2º no OpenStreetMap, 12 m para dentro: as ruas do contorno ficam livres).
+  cidade({ item: 10, rodada: 3, id: "curitiba", nome: "Curitiba", uf: "PR", ibge: "4106902", status: "confirmada", grupo: "Capitais",
+    fonte: { orgao: "Prefeitura de Curitiba (Setran / IPPUC)", doc: "Decreto nº 934/1997 (Zona Central de Tráfego) e Portaria Setran nº 11/2022 (Linha Verde)", data: "11/09/1997",
+      link: "https://mid-transito.curitiba.pr.gov.br/2021/9/pdf/00005142.pdf" },
+    veiculos: "Zona Central: veículo acima de 7 t e/ou com mais de 7 m de comprimento (o decreto fala em capacidade de carga; o app usa o peso cadastrado). Carga e descarga na Zona Central só em vaga demarcada: de 1,8 a 7 t (até 7 m) dias úteis 19h30–8h30 e de sáb 13h30 a seg 8h30; de 7 a 14 t (até 14 m) dias úteis 19h30–7h30 e de sáb 13h30 a seg 7h30. Concreto, material de construção e mudança fora disso: autorização do IPPUC. Linha Verde: caminhão com PBT acima de 10 t; fora do horário proibido, só pela faixa da direita.",
+    regras: [
+      { id: "zct", nome: "Curitiba – Zona Central de Tráfego (Decreto 934/1997)", curto: "Zona Central (Curitiba)", tipo: "area",
+        hora: "Acima de 7 t ou mais de 7 m: seg a sex 9h–19h · sáb 9h–13h30 (domingo e feriado livres)",
+        horarios: [{ dias: SEG_SEX, de: 9, ate: 19 }, { dias: SAB, de: 9, ate: 13.5 }], feriadoLivre: true,
+        livreAte: { peso: 7, comprimento: 7 }, desenho: { poligonoArq: "curitiba-zct.json" } },
+      { id: "linhaverde", nome: "Curitiba – Linha Verde (BR-476, Pinheirinho ao Atuba)", curto: "Linha Verde (Curitiba)", tipo: "via",
+        hora: "Acima de 10 t: seg a sex 7h–9h e 17h–19h (fim de semana e feriado livres; nos outros horários só pela faixa da direita)",
+        horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 19 }], feriadoLivre: true,
+        livreAte: { peso: 10 }, perto: { ponto: [-49.255, -25.47], raio: 16000 }, chave: "^Linha Verde$", ruas: ["^Linha Verde$"] }] });
+
 }

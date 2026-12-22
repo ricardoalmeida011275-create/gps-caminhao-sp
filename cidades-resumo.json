@@ -3100,6 +3100,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "curitiba",
+   "nome": "Curitiba",
+   "uf": "PR",
+   "ibge": "4106902",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Curitiba (Setran / IPPUC)",
+    "doc": "Decreto nº 934/1997 (Zona Central de Tráfego) e Portaria Setran nº 11/2022 (Linha Verde)",
+    "data": "11/09/1997",
+    "link": "https://mid-transito.curitiba.pr.gov.br/2021/9/pdf/00005142.pdf"
+   },
+   "nRegras": 2,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
