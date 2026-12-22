@@ -2964,6 +2964,108 @@
    "grupo": "MG Fase 1"
   },
   {
+   "id": "serra",
+   "nome": "Serra",
+   "uf": "ES",
+   "ibge": "3205002",
+   "rodada": 2,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura da Serra",
+    "doc": "Decreto nº 3.312",
+    "data": "10/12/2018",
+    "link": "https://legislacao.serra.es.gov.br/Arquivo/Documents/legislacao/migracao/image/D33122018.pdf"
+   },
+   "nRegras": 4,
+   "grupo": "ES Fase 1"
+  },
+  {
+   "id": "vila-velha",
+   "nome": "Vila Velha",
+   "uf": "ES",
+   "ibge": "3205200",
+   "rodada": 2,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Câmara/Prefeitura de Vila Velha",
+    "doc": "Projeto de Lei 001/2013 (contêiner e blocos de mármore/granito, com horários); lei aprovada não encontrada",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "ES Fase 1"
+  },
+  {
+   "id": "cariacica",
+   "nome": "Cariacica",
+   "uf": "ES",
+   "ibge": "3201308",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Cariacica",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "ES Fase 1"
+  },
+  {
+   "id": "guarapari",
+   "nome": "Guarapari",
+   "uf": "ES",
+   "ibge": "3202405",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Guarapari",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "ES Fase 1"
+  },
+  {
+   "id": "viana",
+   "nome": "Viana",
+   "uf": "ES",
+   "ibge": "3205101",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Viana",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "ES Fase 1"
+  },
+  {
+   "id": "fundao",
+   "nome": "Fundão",
+   "uf": "ES",
+   "ibge": "3202207",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Fundão",
+    "doc": "nenhum decreto encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "ES Fase 1"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
