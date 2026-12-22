@@ -467,4 +467,11 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
     fonte: { orgao: "RBTrans (Prefeitura de Rio Branco)", doc: "Comunicado da RBTrans de 18/12/2024 sobre a Estrada Irineu Serra (só achado na imprensa; nenhum ato oficial publicado encontrado)", data: "18/12/2024",
       link: "https://www.riobranco.ac.gov.br/autarquias/rbtrans/" } });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: MACAPÁ (AP) (22/12/2026) ----------
+  // Cidade NOVA, SEM RESTRIÇÃO (nenhuma lei/decreto achado). Busca: site da Prefeitura (macapa.ap.gov.br, busca "caminhões", "carga e descarga",
+  // "veículos pesados"; notícias da CTMac), web. Achado só: licença de tráfego de carga/frete na CTMac (cadastro anual, não é proibição de via/horário);
+  // Decreto 2.601/2021 (rodízio da pandemia, vencido); restrição a caminhão pesado na rodovia AP-070 (Curiaú, estadual, só notícia, sem ato).
+  cidade({ item: 21, rodada: 3, id: "macapa", nome: "Macapá", uf: "AP", ibge: "1600303", status: "sem_restricao", grupo: "Capitais",
+    fonte: { orgao: "Prefeitura de Macapá (CTMac)", doc: "nenhuma lei ou decreto de restrição de caminhão encontrado (a CTMac exige licença anual de tráfego para veículo de carga da cidade)", data: "", link: "https://macapa.ap.gov.br/motoristas-de-transporte-de-carga-e-fretamento-devem-renovar-licenca-na-ctmac-veja-como/" } });
+
 }

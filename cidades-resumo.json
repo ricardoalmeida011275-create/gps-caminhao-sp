@@ -3313,6 +3313,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "macapa",
+   "nome": "Macapá",
+   "uf": "AP",
+   "ibge": "1600303",
+   "rodada": 3,
+   "status": "sem_restricao",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Macapá (CTMac)",
+    "doc": "nenhuma lei ou decreto de restrição de caminhão encontrado (a CTMac exige licença anual de tráfego para veículo de carga da cidade)",
+    "data": "",
+    "link": "https://macapa.ap.gov.br/motoristas-de-transporte-de-carga-e-fretamento-devem-renovar-licenca-na-ctmac-veja-como/"
+   },
+   "nRegras": 0,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
