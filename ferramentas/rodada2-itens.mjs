@@ -357,4 +357,22 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
     fonte: { orgao: "Prefeitura e Câmara de Cuiabá (Semob)", doc: "Lei nº 5.463/2011 e Lei Complementar nº 389/2015, arts. 188 a 190 (as duas em vigor, com horários e pesos diferentes)", data: "03/11/2015",
       link: "https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L54632011.html" } });
 
+  // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: BRASÍLIA (DF) (22/12/2026) ----------
+  // Cidade NOVA. Fonte: SINJ-DF (sistema oficial de normas do DF), textos lidos.
+  // Instrução Normativa DER-DF nº 22 de 17/12/2026: caminhão de QUALQUER porte proibido na DF-459 (Ceilândia–Samambaia), nos dois sentidos,
+  // a qualquer dia e hora (rampas acima de 11%). Vale depois das placas R-9 (+30 dias educativos); o app já desvia (lado seguro).
+  // Desenho: ferramentas/desenhos/brasilia-df459.json = vias "DF-459" do OpenStreetMap, sem as rotatórias da Av. Segunda Norte
+  // e sem os 60 m junto da DF-085 (EPTG/Av. Elmo Serejo), para não pegar quem só cruza.
+  // Fora daqui: a proibição na EPTG (Instrução Conjunta 1/2008) está REVOGADA (Instrução Conjunta 1/2011); a DF-463 foi liberada (Decreto 47.208/2025);
+  // a Instrução Detran 98/2008 trata só de CARGA E DESCARGA nas comerciais SCLS/SCLN (não de circulação) e não entra no mapa.
+  const linhasDF459 = JSON.parse(fs.readFileSync(new URL("desenhos/brasilia-df459.json", import.meta.url)));
+  cidade({ item: 16, rodada: 3, id: "brasilia", nome: "Brasília (DF)", uf: "DF", ibge: "5300108", status: "confirmada", grupo: "Capitais",
+    fonte: { orgao: "DER-DF", doc: "Instrução Normativa nº 22, de 17/12/2026 (DF-459)", data: "17/12/2026",
+      link: "https://www.sinj.df.gov.br/sinj/Norma/e6f81ac4e3b041718c57b292a3f2abf7/Instru_o_Normativa_22_17_12_2026.html" },
+    veiculos: "Caminhão de qualquer porte (inclusive 3/4 e VUC) na DF-459, entre Ceilândia e Samambaia, nos dois sentidos. Livres: emergência, veículos do DER-DF e coleta de lixo/serviço essencial local.",
+    regras: [{ id: "df459", nome: "DF-459 (Ceilândia–Samambaia) – proibido caminhão", curto: "DF-459", tipo: "via",
+      hora: "Qualquer caminhão: proibido sempre, nos dois sentidos",
+      horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false,
+      feicoesProntas: linhasDF459.map(l => ({ nome: "DF-459", geometry: { type: "LineString", coordinates: l } })) }] });
+
 }

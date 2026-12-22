@@ -3228,6 +3228,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "brasilia",
+   "nome": "Brasília (DF)",
+   "uf": "DF",
+   "ibge": "5300108",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "DER-DF",
+    "doc": "Instrução Normativa nº 22, de 17/12/2026 (DF-459)",
+    "data": "17/12/2026",
+    "link": "https://www.sinj.df.gov.br/sinj/Norma/e6f81ac4e3b041718c57b292a3f2abf7/Instru_o_Normativa_22_17_12_2026.html"
+   },
+   "nRegras": 1,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
