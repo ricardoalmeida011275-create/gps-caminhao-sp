@@ -1879,6 +1879,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   try {
     fetch("https://gps.topvtrine.com/cidades-api.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (j && Array.isArray(j.liberadas)) localStorage.setItem("rlCidadesLiberadas", JSON.stringify(j.liberadas));
+      // Placas enviadas por motoristas e aprovadas no painel: regra A CONFIRMAR (aviso amarelo, sem desviar)
+      if (j && Array.isArray(j.placas)) { localStorage.setItem("rlPlacasAprovadas", JSON.stringify(j.placas)); window.dispatchEvent(new CustomEvent("rota-placas", { detail: j.placas })); }
     }).catch(function () {});
   } catch (e) {}
 
@@ -8310,6 +8312,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   telaProb.setAttribute("role", "dialog"); telaProb.setAttribute("aria-modal", "true"); telaProb.setAttribute("aria-labelledby", "tpTitulo");
   telaProb.innerHTML = '<div class="nav-opcoes-caixa"><p class="nav-opcoes-titulo" id="tpTitulo">⚠️ O que aconteceu aqui?</p>' +
     '<div id="tpEscolha"><button type="button" class="risco-opcao" id="tpRota">🛣️ Problema na rota<small>Rua proibida, erro do app, placa diferente…</small></button>' +
+    '<button type="button" class="risco-opcao" id="tpPlaca">🚫 Placa de restrição a caminhão que o app não conhece<small>Tire uma foto da placa: vai para revisão antes de aparecer</small></button>' +
     '<button type="button" class="risco-opcao perigo" id="tpRisco">🚨 Tentativa de roubo / local perigoso<small>Vai para revisão antes de aparecer para os outros motoristas</small></button>' +
     '<button type="button" class="risco-opcao" id="tpDestino">📍 Destino ou entrada no lugar errado<small>O app levou para o ponto ou a rua errada</small></button>' +
     '<label class="rev-texto-rot">Conte o que aconteceu (opcional)<textarea class="rev-texto" id="tpTexto" maxlength="400" rows="2"></textarea></label></div>' +
@@ -8317,12 +8320,20 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     '<p class="cad-dica">Ele <b>não aparece no mapa na hora</b>: só depois de revisado. Se aprovado, vira um ponto de atenção por 90 dias.</p>' +
     '<p class="cad-dica">🚓 Em perigo agora? Ligue <b>190</b>.</p>' +
     '<button type="button" class="btn-rota" id="tpEnviar">Enviar para revisão</button></div>' +
+    '<div id="tpPlacaBox" hidden><p class="cp-bloco">📸 Tire uma foto <b>da placa</b> (dá para ler o que ela diz). Vamos mandar a foto e <b>este local</b> para o Rota Liberada conferir.</p>' +
+    '<p class="cad-dica">Ela <b>não aparece no mapa na hora</b>: só depois de revisada, como aviso amarelo "a confirmar". Não vai seu nome nem telefone.</p>' +
+    '<label class="btn-rota" style="display:block;text-align:center;cursor:pointer">📷 Tirar foto da placa<input type="file" id="tpFoto" accept="image/*" capture="environment" hidden></label>' +
+    '<img id="tpFotoVer" alt="Foto da placa" hidden style="display:block;max-width:100%;max-height:220px;margin:10px auto;border-radius:10px">' +
+    '<p class="cad-dica" id="tpPlacaMsg" hidden></p>' +
+    '<label class="rev-texto-rot">O que a placa diz? (opcional)<textarea class="rev-texto" id="tpPlacaTexto" maxlength="300" rows="2" placeholder="Ex.: proibido caminhão acima de 10 t, das 7h às 20h"></textarea></label>' +
+    '<button type="button" class="btn-rota" id="tpPlacaEnviar" hidden>Enviar para revisão</button></div>' +
     '<button type="button" class="btn-pequeno op-fechar" id="tpVoltar">Cancelar</button></div>';
   document.body.appendChild(telaProb);
   var tpLocal = null;
   function escolherTipoProblema(lon, lat, naViagem) {
     tpLocal = { lon: lon, lat: lat, naViagem: naViagem };
     el("tpEscolha").hidden = false; el("tpConfirma").hidden = true; el("tpTexto").value = "";
+    el("tpPlacaBox").hidden = true; el("tpFoto").value = ""; el("tpFotoVer").hidden = true; el("tpPlacaEnviar").hidden = true; el("tpPlacaMsg").hidden = true; el("tpPlacaTexto").value = ""; tpFotoDados = "";
     el("tpDestino").hidden = !(window.RL && RL.ganchos.relatarDestino);
     telaProb.hidden = false;
   }
@@ -8347,6 +8358,62 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (nav.ativo && giro.velocidade >= 1) { fecharTipoProblema(); mostrarAlertaNav("🚚 Pare o caminhão para marcar local perigoso.", "info"); return; }
     el("tpEscolha").hidden = true; el("tpConfirma").hidden = false;
   });
+  /* --- "Placa de restrição a caminhão que o app não conhece": foto + local, vai para o painel (placas-api.php) --- */
+  var tpFotoDados = "", CHAVE_PLACAS_FILA = "rotaCaminhaoSP.placasFila", CENTRAL_PLACAS = "https://gps.topvtrine.com/placas-api.php";
+  el("tpPlaca").addEventListener("click", function () {
+    if (nav.ativo && giro.velocidade >= 1) { fecharTipoProblema(); mostrarAlertaNav("🚚 Pare o caminhão em local seguro para fotografar a placa.", "info"); return; }
+    el("tpEscolha").hidden = true; el("tpPlacaBox").hidden = false;
+  });
+  // Diminui a foto (no máximo 1280 px, JPEG) para caber no envio
+  function reduzirFoto(arq, lado, qual) {
+    return new Promise(function (ok, erro) {
+      var url = URL.createObjectURL(arq), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, lado / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); ok(cv.toDataURL("image/jpeg", qual));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); erro(new Error("foto")); };
+      img.src = url;
+    });
+  }
+  el("tpFoto").addEventListener("change", function () {
+    var arq = el("tpFoto").files && el("tpFoto").files[0]; if (!arq) return;
+    var msg = el("tpPlacaMsg"); msg.hidden = false; msg.textContent = "Preparando a foto…";
+    reduzirFoto(arq, 1280, 0.7).then(function (d) { return d.length > 800000 ? reduzirFoto(arq, 960, 0.55) : d; }).then(function (d) {
+      tpFotoDados = d; el("tpFotoVer").src = d; el("tpFotoVer").hidden = false; el("tpPlacaEnviar").hidden = false;
+      msg.textContent = "Dá para ler a placa? Se não, tire outra.";
+    }).catch(function () { msg.textContent = "Não consegui abrir a foto. Tente de novo."; });
+  });
+  function enviarPlacas() {
+    var fila = lerJsonLocal(CHAVE_PLACAS_FILA, []) || [];
+    if (!fila.length) return Promise.resolve(true);
+    var p = fila[0];
+    return fetch(CENTRAL_PLACAS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 429)) {   // aceito, ou recusado de vez (não fica tentando)
+          fila.shift(); gravar(CHAVE_PLACAS_FILA, JSON.stringify(fila));
+          if (!r.ok) throw new Error(j.erro || "Recusado.");
+          return fila.length ? enviarPlacas() : true;
+        }
+        throw new Error(j.erro || "Sem resposta.");
+      }); });
+  }
+  el("tpPlacaEnviar").addEventListener("click", function () {
+    var t = tpLocal, txt = el("tpPlacaTexto").value.replace(/\s+/g, " ").trim().slice(0, 300) || textoProblema(); if (!t || !tpFotoDados) return;
+    var fila = lerJsonLocal(CHAVE_PLACAS_FILA, []) || [];
+    fila.push({ id: aparelhoId, lat: +(+t.lat).toFixed(6), lon: +(+t.lon).toFixed(6), texto: txt, foto: tpFotoDados, em: Date.now() });
+    gravar(CHAVE_PLACAS_FILA, JSON.stringify(fila.slice(-3)));   // sem internet: guarda até 3 e manda depois
+    fecharTipoProblema(); vibrar(120);
+    enviarPlacas().then(function () { return true; }, function (e) { return /internet|fetch|resposta|network/i.test(String(e && e.message)) ? false : e; }).then(function (r) {
+      var msg = r === true ? "✅ Placa enviada para revisão. Obrigado por avisar!" : r === false ? "✅ Placa guardada. Vai para revisão assim que tiver internet." : "⚠️ " + (r.message || "Não deu para enviar.");
+      if (nav.ativo) mostrarAlertaNav(msg, "info"); else avisoRapido(msg);
+    });
+  });
+  window.addEventListener("online", function () { enviarPlacas().catch(function () {}); });
+  setTimeout(function () { enviarPlacas().catch(function () {}); }, 8000);
+
   el("tpEnviar").addEventListener("click", function () {
     var t = tpLocal, txt = textoProblema(); fecharTipoProblema(); if (!t) return;
     if (!window.RotaConta || !window.RotaConta.marcarRisco) { avisoRapido("Não deu para enviar agora. Tente de novo em instantes."); return; }
@@ -8695,11 +8762,58 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
   };
 
+  /* --- Placas vistas por motoristas (aprovadas no painel): regra A CONFIRMAR, sempre visível no mapa, sem desviar a rota --- */
+  var placasOk = (function () { try { return JSON.parse(localStorage.getItem("rlPlacasAprovadas") || "[]") || []; } catch (e) { return []; } })();
+  var camadaPlacas = L.layerGroup().addTo(mapa);
+  function dataBR(iso) { return iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : ""; }
+  function textoPlaca(p) { return "⚠️ Placa vista por motorista: este ponto pode ter restrição a caminhões (a confirmar)" + (p.texto ? " – " + p.texto : "") + ". Confira a sinalização."; }
+  function desenharPlacas() {
+    camadaPlacas.clearLayers();
+    placasOk.forEach(function (p) {
+      if (typeof p.lat !== "number" || typeof p.lon !== "number") return;
+      var ic = L.divIcon({ className: "", html: '<div style="width:26px;height:26px;border-radius:50%;background:#f9a825;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:15px">🚫</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      L.marker([p.lat, p.lon], { icon: ic, title: "Placa vista por motorista (a confirmar)" }).bindPopup(
+        '<b>🟡 A CONFIRMAR</b><br><b>Placa de restrição a caminhão vista por motorista</b>' + (p.texto ? "<br>" + escapar(p.texto) : "") +
+        "<br>Horário e quem pode passar: não sabemos ainda. Confira a placa no local." +
+        "<br><small>Fonte: foto enviada por motorista em " + escapar(dataBR(p.enviadaEm)) + ", revisada pelo Rota Liberada em " + escapar(dataBR(p.aprovadaEm)) + ". A rota não desvia daqui.</small>" +
+        "<br><small>Respeite sempre a sinalização local.</small>").addTo(camadaPlacas);
+    });
+  }
+  desenharPlacas();
+  window.addEventListener("rota-placas", function (ev) { placasOk = ev.detail || []; desenharPlacas(); });
+  function placaPerto(lon, lat, metros) {
+    for (var i = 0; i < placasOk.length; i++) { var p = placasOk[i]; if (typeof p.lat === "number" && distM(lon, lat, p.lon, p.lat) <= metros) return p; }
+    return null;
+  }
+  // Na rota calculada: aviso amarelo para cada placa a até 60 m do caminho
+  function avisarPlacas(res) {
+    if (!res || !res.coords || !placasOk.length) return res;
+    var vistas = {}, c = res.coords;
+    for (var k = 0; k < c.length; k++) {
+      var p = placaPerto(c[k][0], c[k][1], 60);
+      if (p && !vistas[p.id]) { vistas[p.id] = true; res.avisos = res.avisos || []; res.avisos.push(textoPlaca(p)); }
+    }
+    return res;
+  }
+  var marcarCoberturaSemPlacas = marcarCobertura;
+  marcarCobertura = function (res) { return avisarPlacas(marcarCoberturaSemPlacas(res)); };
+
   // Na viagem: ao sair da área com restrições, avisa UMA vez (tela e voz), sem repetir
-  var coberturaNav = { viagem: null, avisou: false, fora: 0, ac: {} };
+  var coberturaNav = { viagem: null, avisou: false, fora: 0, ac: {}, pl: {}, semRegra: null, discretoEm: 0 };
   setInterval(function () {
     if (!nav.ativo || !estado.rota || !nav.ultimaPos) return;
-    if (coberturaNav.viagem !== nav.viagem) coberturaNav = { viagem: nav.viagem, avisou: false, fora: 0, ac: {} };
+    if (coberturaNav.viagem !== nav.viagem) coberturaNav = { viagem: nav.viagem, avisou: false, fora: 0, ac: {}, pl: {}, semRegra: null, discretoEm: 0 };
+    // Chegando perto de uma placa vista por motoristas (a confirmar): aviso amarelo uma vez por placa
+    var plNav = placaPerto(nav.ultimaPos.lon, nav.ultimaPos.lat, 300);
+    if (plNav && !coberturaNav.pl[plNav.id]) { coberturaNav.pl[plNav.id] = true; mostrarAlertaNav(textoPlaca(plNav), "atencao"); falar("Atenção: motoristas viram placa de restrição a caminhão perto daqui. Confira a sinalização.", "aviso"); }
+    // Entrou numa cidade onde o app não tem regra: aviso discreto (só na tela, sem voz), no máximo 1 vez a cada 10 min
+    var semRegra = !naCidadeSP(nav.ultimaPos.lon, nav.ultimaPos.lat) && !cidadeEm(nav.ultimaPos.lon, nav.ultimaPos.lat);
+    if (semRegra && coberturaNav.semRegra === false && coberturaNav.avisou && Date.now() - coberturaNav.discretoEm > 600000) {
+      coberturaNav.discretoEm = Date.now();
+      mostrarAlertaNav("ℹ️ Respeite sempre a sinalização local.", "info");
+      setTimeout(function () { if (el("navAlerta").textContent.indexOf("Respeite sempre a sinalização local") >= 0) mostrarAlertaNav(""); }, 6000);
+    }
+    if (coberturaNav.semRegra === null || coberturaNav.semRegra !== semRegra) coberturaNav.semRegra = semRegra;
     // Entrou numa cidade "a confirmar" (liberada no painel): aviso amarelo uma vez por cidade
     var acNav = nav.ultimaPos && cidadeEm(nav.ultimaPos.lon, nav.ultimaPos.lat, "a_confirmar");
     if (acNav && !coberturaNav.ac[acNav.id]) { coberturaNav.ac[acNav.id] = true; mostrarAlertaNav(textoAConfirmar(acNav), "atencao"); falar(acNav.tipo === "rodovia" ? textoAConfirmar(acNav).replace("⚠️ ", "") : acNav.nome + ". Esta cidade pode ter restrição a caminhões. Confira a sinalização.", "aviso"); }
