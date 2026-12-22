@@ -3500,6 +3500,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "salvador",
+   "nome": "Salvador",
+   "uf": "BA",
+   "ibge": "2927408",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Salvador – TRANSALVADOR",
+    "doc": "Decreto nº 34.685/2021 (circulação de caminhões e tratores) e Portaria TRANSALVADOR nº 240/2022 (DOM nº 8.350, 16/08/2022: Zona de Restrição e Áreas de Restrição a Circulação)",
+    "data": "11/08/2022",
+    "link": "https://transonline2.salvador.ba.gov.br/svc/web/index.php/site/download-portaria"
+   },
+   "nRegras": 3,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

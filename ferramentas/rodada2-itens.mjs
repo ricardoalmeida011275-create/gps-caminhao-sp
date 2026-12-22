@@ -621,4 +621,25 @@ cidade({ item: 31, rodada: 3, id: "aracaju", nome: "Aracaju", uf: "SE", ibge: "2
   fonte: { orgao: "Prefeitura de Aracaju – SMTT", doc: "Lei Municipal nº 4.587/2014 (carga e descarga), conforme notícia oficial da SMTT de 25/11/2014; nenhum ato de restrição de circulação encontrado", data: "17/10/2014",
     link: "https://smtt.aracaju.se.gov.br/conselho-administrativo-da-smtt-regulamenta-nova-lei-de-carga-e-descarga/" } });
 
+
+// Nordeste 9 – Salvador (BA): Decreto nº 34.685/2021 (Art. 5º: caminhão e trator proibidos nas ARC seg-sáb 6h-10h, seg-sex 17h-20h,
+// e na orla sáb/dom/feriado 9h-20h) + Portaria TRANSALVADOR nº 240/2022 (DOM 16/08/2022: ZRCD e lista das ARC).
+const viasSsa = JSON.parse(fs.readFileSync(new URL("desenhos/salvador-vias.json", import.meta.url)));
+const linhasSsa = ks => ks.flatMap(k => viasSsa[k].map(l => ({ nome: viasSsa._nomes[k], geometry: { type: "LineString", coordinates: l } })));
+const horSsa = [{ dias: [1, 2, 3, 4, 5, 6], de: 6, ate: 10 }, { dias: SEG_SEX, de: 17, ate: 20 }];
+const vucSsa = { largura: 2.2, comprimento: 6.5 };
+cidade({ item: 32, rodada: 3, id: "salvador", nome: "Salvador", uf: "BA", ibge: "2927408", status: "confirmada", grupo: "Capitais",
+  fonte: { orgao: "Prefeitura de Salvador – TRANSALVADOR", doc: "Decreto nº 34.685/2021 (circulação de caminhões e tratores) e Portaria TRANSALVADOR nº 240/2022 (DOM nº 8.350, 16/08/2022: Zona de Restrição e Áreas de Restrição a Circulação)", data: "11/08/2022",
+    link: "https://transonline2.salvador.ba.gov.br/svc/web/index.php/site/download-portaria" },
+  veiculos: "Caminhão e trator não podem circular nas Áreas de Restrição a Circulação de segunda a sábado das 6h às 10h e de segunda a sexta das 17h às 20h. As áreas são: toda a região do Centro, Comércio, Barra, Ondina, Rio Vermelho, Pituba e Caminho das Árvores, por dentro de Av. Jequitaia, Túnel Américo Simas, Av. Castelo Branco, Av. Vasco da Gama, Av. Juracy Magalhães Jr., Av. ACM, Av. Tancredo Neves e Av. Magalhães Neto até a orla (do Largo da Calçada ao Jardim dos Namorados), e em toda a extensão das avenidas ACM, Barros Reis, Fernandes da Cunha, Ogunjá, San Martin, Heitor Dias, Luís Eduardo Magalhães, Paralela, Bonocô, Otávio Mangabeira (Amaralina ao Jardim dos Namorados), BR-324 sentido Bonocô (desde o acesso à Luís Eduardo Magalhães) e das ruas Barão de Cotegipe, do Imperador, Fernandes Vieira, Luís Maria, Nilo Peçanha, Padre Antônio de Sá, Régis Pacheco e Arthur Catrambi. Na orla, também sábado, domingo e feriado das 9h às 20h. VUC (até 2,20 m de largura e 6,50 m de comprimento) é livre; o VUC elétrico (até 2,50 x 7,20 m) também, mas o app não sabe se o caminhão é elétrico e, por segurança, só libera o VUC comum. Caminhão de contêiner do Porto pode passar a qualquer hora pela Suburbana, Luiz Tarquínio, Jequitaia, BR-324, Barão de Cotegipe, Oscar Pontes, Estado de Israel, Fernandes da Cunha, Luís Maria e Padre Antônio de Sá, com credenciamento na Transalvador; o app não sabe disso e trata como caminhão comum. O decreto não fala de feriado no horário de dia de semana, então no feriado vale o horário do dia da semana. Por segurança, o app conta como orla as avenidas coladas no mar dentro da área (Contorno, Sete de Setembro na Barra, Oceânica, Rio Vermelho, Amaralina e Otávio Mangabeira até o Jardim dos Namorados). Serviços essenciais e casos especiais com autorização da Transalvador.",
+  regras: [
+    { id: "zona", nome: "Salvador – área central e orla até o Jardim dos Namorados (Portaria TRANSALVADOR 240/2022)", curto: "Área central (Salvador)", tipo: "area",
+      hora: "Caminhão: seg a sáb 6h–10h e seg a sex 17h–20h", horarios: horSsa, livreAte: vucSsa, desenho: { poligonoArq: "salvador-zona.json" } },
+    { id: "vias", nome: "Salvador – avenidas de acesso com restrição (Portaria TRANSALVADOR 240/2022)", curto: "Avenidas com restrição (Salvador)", tipo: "via",
+      hora: "Caminhão: seg a sáb 6h–10h e seg a sex 17h–20h", horarios: horSsa, livreAte: vucSsa,
+      feicoesProntas: linhasSsa(["acm", "barros", "fcunha", "ogunja", "sanmartin", "heitor", "lem", "paralela", "bonoco", "otavio", "br324", "cotegipe", "imperador", "fvieira", "luismaria", "nilo", "pasa", "regis", "catrambi"]) },
+    { id: "orla", nome: "Salvador – orla nos fins de semana e feriados (Decreto 34.685/2021, Art. 5º, III)", curto: "Orla no fim de semana (Salvador)", tipo: "via",
+      hora: "Caminhão: sáb, dom e feriado 9h–20h", horarios: [{ dias: [0, 6], de: 9, ate: 20 }, { feriado: true, de: 9, ate: 20 }], livreAte: vucSsa,
+      feicoesProntas: linhasSsa(["orla", "otavio"]) }] });
+
 }
