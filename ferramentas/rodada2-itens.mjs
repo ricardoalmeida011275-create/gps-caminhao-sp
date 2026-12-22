@@ -565,4 +565,19 @@ cidade({ item: 26, rodada: 3, id: "fortaleza", nome: "Fortaleza", uf: "CE", ibge
       hora: "Caminhão acima de VUC: proibido o dia todo (Beira-Mar: por segurança, sem horário oficial)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
       livreAte: vucFor, feicoesProntas: linhasFor(["tabosa", "beiramar"]) }] });
 
+
+// Nordeste 4 – Natal (RN): Decreto nº 10.670/2015, redação do Decreto nº 11.385/2017 (regulamenta a Lei 256/2008).
+const viasNat = JSON.parse(fs.readFileSync(new URL("desenhos/natal-vias.json", import.meta.url)));
+const linhasNat = ks => ks.flatMap(k => viasNat[k].map(l => ({ nome: viasNat._nomes[k], geometry: { type: "LineString", coordinates: l } })));
+cidade({ item: 27, rodada: 3, id: "natal", nome: "Natal", uf: "RN", ibge: "2408102", status: "confirmada", grupo: "Capitais",
+  fonte: { orgao: "Prefeitura do Natal – STTU", doc: "Decreto nº 10.670/2015, com a redação do Decreto nº 11.385/2017 (regulamenta a Lei Municipal nº 256/2008)", data: "24/04/2015 (alterado em 2017)", link: "https://www.natal.rn.gov.br/storage/app/media/sttu/Decreto_10670-2015.pdf" },
+  veiculos: "Caminhão com capacidade de carga acima de 8 t não pode transitar, parar nem estacionar de segunda a sexta das 6h às 9h e das 17h às 20h, em toda a extensão das avenidas Hermes da Fonseca, Senador Salgado Filho, Prudente de Morais, Bernardo Vieira (hoje chamada Av. Nevaldo Rocha) e Coronel Estevam. O VUC é livre. O app não sabe a capacidade de carga e usa o peso do caminhão: acima de 8 t, por segurança, conta como proibido. O decreto não fala de feriado, então no feriado vale o horário do dia da semana. No Viaduto do Baldo é proibido, 24 horas e todos os dias, caminhão acima de 45 t de peso total com mais de 5 eixos; por segurança, o app proíbe quem passa de 45 t ou de 5 eixos. Perecíveis, serviços essenciais, gás, concreto, guincho e mudança passam com autorização da STTU.",
+  regras: [
+    { id: "avenidas", nome: "Natal – avenidas com restrição nos picos (Decreto 10.670/2015)", curto: "Avenidas nos picos (Natal)", tipo: "via",
+      hora: "Acima de 8 t: seg a sex 6h–9h e 17h–20h", horarios: [{ dias: SEG_SEX, de: 6, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 20 }],
+      livreAte: { peso: 8 }, feicoesProntas: linhasNat(["hermes", "salgado", "prudente", "bernardo", "estevam"]) },
+    { id: "baldo", nome: "Natal – Viaduto do Baldo (Decreto 10.670/2015, Art. 1º, § 1º)", curto: "Viaduto do Baldo (Natal)", tipo: "via",
+      hora: "Acima de 45 t ou de 5 eixos: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+      livreAte: { peso: 45, eixos: 5 }, feicoesProntas: linhasNat(["baldo"]) }] });
+
 }
