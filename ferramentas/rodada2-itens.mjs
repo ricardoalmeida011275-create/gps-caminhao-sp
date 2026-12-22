@@ -317,4 +317,31 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         perto: { ponto: [-49.2445, -16.6760], raio: 1500 }, chave: "Universit|^Rua 261$", ruas: ["^Avenida Universitária$", "^Praça Universitária$", "^Rua 261$"],
         manter: (p, nome) => /Rua 261/.test(nome) ? p[1] >= -16.6757 : /Avenida Universit/.test(nome) ? p[0] >= -49.2508 && p[0] <= -49.2383 : true }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: CAMPO GRANDE (22/12/2026) ----------
+  // Cidade NOVA. Decreto nº 16.664 de 17/06/2026 (DIOGRANDE nº 8.374 de 01/07/2026, p. 1–2), que revogou o Decreto 11.178/2010.
+  // Conferidos os DIOGRANDE de 01/07 a 22/12/2026: nenhuma mudança. Art. 2º = Área de Restrição (AR); Art. 3º = Área de Restrição Máxima (ARM);
+  // Art. 5º = horários por tipo (toco 10,1–16 t; truck 16,1–24 t; articulado acima de 16 t); Art. 6º = Rua 14 de Julho acima de 3,5 t.
+  // O app não separa "toco" e "truck" pelo peso: usa os eixos (truck = 3 eixos ou mais; articulado = 5 eixos ou mais). Na ARM o toco é
+  // proibido 17h–20h e o truck 17h30–20h: como as faixas se somam, no app o truck também fica barrado 17h–17h30 (lado seguro).
+  // Desenhos: campo-grande-ar.json (35–45 m para dentro: Geisel e as outras avenidas do contorno têm pistas largas) e campo-grande-arm.json (35 m).
+  const fonteCg = { orgao: "Prefeitura de Campo Grande (Agetran)", doc: "Decreto nº 16.664/2026 (Área de Restrição e Área de Restrição Máxima), DIOGRANDE nº 8.374", data: "17/06/2026",
+    link: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDQzNCJ9.pdf" };
+  cidade({ item: 14, rodada: 3, id: "campo-grande", nome: "Campo Grande", uf: "MS", ibge: "5002704", status: "confirmada", grupo: "Capitais", fonte: fonteCg,
+    veiculos: "Livres a qualquer hora: veículo leve até 3,5 t e VUC/VLC até 10 t (VUC: até 2,20 m de largura e 7,20 m de comprimento). Área de Restrição (AR, centro ampliado entre Av. Ernesto Geisel, Av. Mascarenhas de Moraes, Av. Cel. Antonino, R. São Borja, R. Ceará, R. Joaquim Murtinho, Av. Eduardo Elias Zahran e Av. Salgado Filho): toco (10,1 a 16 t) proibido seg a sex 6h–8h e 17h30–20h e sáb 6h–9h; truck (16,1 a 24 t) também 11h–14h; articulado acima de 16 t seg a sex 6h–20h e sáb 6h–15h. Área de Restrição Máxima (ARM, entre Av. Mato Grosso, Av. Ernesto Geisel, Av. Fernando Corrêa da Costa e R. Bahia): toco seg a sex 6h–9h e 17h–20h e sáb 6h–15h; truck seg a sex 6h–9h, 11h–14h e 17h30–20h e sáb 6h–15h; articulado seg a sex 5h–20h e sáb 5h–15h; na ARM, carga e descarga só nas vagas sinalizadas. Rua 14 de Julho (da Av. Fernando Corrêa da Costa à Av. Mato Grosso): acima de 3,5 t proibido sempre. Extrapesados: só com autorização da Agetran. Domingo e feriado livres (menos a 14 de Julho). As avenidas do contorno ficam livres no app. Livres com cadastro na Agetran: ônibus, guincho, valores, serviços essenciais em emergência, oxigênio e insumos hospitalares, perecíveis e betoneiras. Outros casos: AET/AEE na Agetran. No app, o truck é contado pelos eixos (3 ou mais) e o articulado por 5 eixos ou mais; na ARM o truck fica barrado também 17h–17h30.",
+    regras: [
+      { id: "ar", nome: "Campo Grande – Área de Restrição (AR, Decreto 16.664/2026)", curto: "Área de Restrição (Campo Grande)", tipo: "area",
+        hora: "Acima de 10 t: toco seg a sex 6h–8h e 17h30–20h, sáb 6h–9h · truck também 11h–14h · articulado seg a sex 6h–20h, sáb 6h–15h (domingo e feriado livres)",
+        horarios: [{ dias: SEG_SEX, de: 6, ate: 8 }, { dias: SEG_SEX, de: 17.5, ate: 20 }, { dias: SAB, de: 6, ate: 9 },
+          { dias: SEG_SEX, de: 11, ate: 14, eixosMin: 3 }, { dias: SEG_SEX, de: 6, ate: 20, eixosMin: 5 }, { dias: SAB, de: 6, ate: 15, eixosMin: 5 }], feriadoLivre: true,
+        livreAte: { peso: 10 }, desenho: { poligonoArq: "campo-grande-ar.json" } },
+      { id: "arm", nome: "Campo Grande – Área de Restrição Máxima (ARM, Decreto 16.664/2026)", curto: "Área de Restrição Máxima (Campo Grande)", tipo: "area",
+        hora: "Acima de 10 t: toco seg a sex 6h–9h e 17h–20h, sáb 6h–15h · truck também 11h–14h · articulado seg a sex 5h–20h, sáb 5h–15h (domingo e feriado livres)",
+        horarios: [{ dias: SEG_SEX, de: 6, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 20 }, { dias: SAB, de: 6, ate: 15 },
+          { dias: SEG_SEX, de: 11, ate: 14, eixosMin: 3 }, { dias: SEG_SEX, de: 5, ate: 20, eixosMin: 5 }, { dias: SAB, de: 5, ate: 15, eixosMin: 5 }], feriadoLivre: true,
+        livreAte: { peso: 10 }, desenho: { poligonoArq: "campo-grande-arm.json" } },
+      { id: "14julho", nome: "Campo Grande – Rua 14 de Julho (Av. Fernando Corrêa da Costa à Av. Mato Grosso)", curto: "Rua 14 de Julho (Campo Grande)", tipo: "via",
+        hora: "Acima de 3,5 t: proibido sempre (só com autorização da Agetran)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 3.5 }, perto: { ponto: [-54.6170, -20.4620], raio: 1500 }, chave: "14 de Julho", ruas: ["^Rua 14 de Julho$"],
+        manter: p => p[1] >= -20.4685 && p[1] <= -20.4553 }] });
+
 }

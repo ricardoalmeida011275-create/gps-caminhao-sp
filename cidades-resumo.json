@@ -3194,6 +3194,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "campo-grande",
+   "nome": "Campo Grande",
+   "uf": "MS",
+   "ibge": "5002704",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Campo Grande (Agetran)",
+    "doc": "Decreto nº 16.664/2026 (Área de Restrição e Área de Restrição Máxima), DIOGRANDE nº 8.374",
+    "data": "17/06/2026",
+    "link": "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDQzNCJ9.pdf"
+   },
+   "nRegras": 3,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
