@@ -3432,6 +3432,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "joao-pessoa",
+   "nome": "João Pessoa",
+   "uf": "PB",
+   "ibge": "2507507",
+   "rodada": 3,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de João Pessoa (Semob-JP)",
+    "doc": "Código de Posturas (Lei Complementar nº 07/1995, Art. 65) e recomendação do MPPB de 12/2026 (só achada na imprensa; nenhum ato da Semob-JP encontrado)",
+    "data": "04/12/2026",
+    "link": "https://planodiretor.joaopessoa.pb.gov.br/wp-content/uploads/2025/03/Codigo-de-Posturas-1995.pdf"
+   },
+   "nRegras": 0,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

@@ -580,4 +580,12 @@ cidade({ item: 27, rodada: 3, id: "natal", nome: "Natal", uf: "RN", ibge: "24081
       hora: "Acima de 45 t ou de 5 eixos: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
       livreAte: { peso: 45, eixos: 5 }, feicoesProntas: linhasNat(["baldo"]) }] });
 
+
+// Nordeste 5 – João Pessoa (PB): sem lei/decreto de circulação de caminhão. Só o Código de Posturas (LC 07/1995, carga e descarga)
+// e a recomendação do MPPB de 12/2026 (projeto piloto nas avenidas Beira Rio e Cairu), ainda sem ato da Semob-JP.
+cidade({ item: 28, rodada: 3, id: "joao-pessoa", nome: "João Pessoa", uf: "PB", ibge: "2507507", status: "a_confirmar", grupo: "Capitais",
+  detalhe: "não achamos lei ou decreto que proíba caminhão de circular; o Código de Posturas proíbe carga e descarga de empresas de transporte antes das 19h nas vias principais e no Centro, e em 12/2026 o Ministério Público recomendou tirar veículos pesados e concretagem das avenidas Beira Rio e Cairu (Cabo Branco e Altiplano) das 6h às 8h30 e das 16h30 às 19h; a Semob-JP disse que vai cumprir, mas não achamos o ato publicado; siga as placas e confirme com a Semob-JP",
+  fonte: { orgao: "Prefeitura de João Pessoa (Semob-JP)", doc: "Código de Posturas (Lei Complementar nº 07/1995, Art. 65) e recomendação do MPPB de 12/2026 (só achada na imprensa; nenhum ato da Semob-JP encontrado)", data: "04/12/2026",
+    link: "https://planodiretor.joaopessoa.pb.gov.br/wp-content/uploads/2025/03/Codigo-de-Posturas-1995.pdf" } });
+
 }
