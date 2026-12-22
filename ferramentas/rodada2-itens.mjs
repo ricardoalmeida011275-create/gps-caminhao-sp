@@ -344,4 +344,17 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         livreAte: { peso: 3.5 }, perto: { ponto: [-54.6170, -20.4620], raio: 1500 }, chave: "14 de Julho", ruas: ["^Rua 14 de Julho$"],
         manter: p => p[1] >= -20.4685 && p[1] <= -20.4553 }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: CUIABÁ (22/12/2026) ----------
+  // Cidade NOVA, A CONFIRMAR. Duas leis oficiais "em vigor" (portal de legislação da Câmara) e que se contradizem:
+  // Lei 5.463/2011 (Gazeta Municipal 1.078): ZAC até 10 t livre, 16–24 t só 8h–12h, 14h–17h30, 20h–6h e sáb a partir das 8h, acima de 24 t só 20h–6h;
+  // ZRM (perímetro do Art. 4º) 16–24 t só 20h–6h, acima de 24 t proibido; resto da cidade acima de 24 t só 20h–6h e sáb a partir das 14h.
+  // LC 389/2015 (Uso e Ocupação do Solo), arts. 188–190: ZAC 4–16 t proibido 6h–20h dias úteis e 6h–14h sáb, acima de 16 t proibido sempre;
+  // demais zonas acima de 16 t proibido 6h–20h dias úteis e 6h–14h sáb. As duas liberam as mesmas vias (Miguel Sutil entre a Barão de Melgaço e a Ponte Nova,
+  // Rodovia dos Imigrantes, Emanuel Pinheiro, Helder Cândia, Palmiro Paes de Barros, BR-364, Sebastião de Oliveira, Ciríaco Cândia).
+  // A Semob (notícias de 2023–2024) cita a Lei 5.463 com outros horários (11h30–13h30 e 17h30–19h30). Sem saber qual vale, fica só o aviso amarelo.
+  cidade({ item: 15, rodada: 3, id: "cuiaba", nome: "Cuiabá", uf: "MT", ibge: "5103403", status: "a_confirmar", grupo: "Capitais",
+    detalhe: "duas leis em vigor com regras diferentes: no Centro, caminhão acima de 4 t a 16 t pode ser proibido das 6h às 20h; fora das rodovias e da Av. Miguel Sutil, caminhão pesado (acima de 16 t ou 24 t) só das 20h às 6h e sábado depois das 14h; confira com a Semob",
+    fonte: { orgao: "Prefeitura e Câmara de Cuiabá (Semob)", doc: "Lei nº 5.463/2011 e Lei Complementar nº 389/2015, arts. 188 a 190 (as duas em vigor, com horários e pesos diferentes)", data: "03/11/2015",
+      link: "https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L54632011.html" } });
+
 }
