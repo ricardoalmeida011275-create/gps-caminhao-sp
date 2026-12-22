@@ -3245,6 +3245,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "belem",
+   "nome": "Belém",
+   "uf": "PA",
+   "ibge": "1501402",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Belém (Semob, antiga CTBel)",
+    "doc": "Decreto nº 66.368/2011 (horários de entrada e circulação de veículos de carga), DOM nº 11.831 de 08/04/2011",
+    "data": "31/03/2011",
+    "link": "https://sistemas.belem.pa.gov.br/leisedecretos/#/visualizacao/2921"
+   },
+   "nRegras": 4,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

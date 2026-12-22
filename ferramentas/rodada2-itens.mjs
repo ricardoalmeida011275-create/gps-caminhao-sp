@@ -375,4 +375,41 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
       horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false,
       feicoesProntas: linhasDF459.map(l => ({ nome: "DF-459", geometry: { type: "LineString", coordinates: l } })) }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: BELÉM (PA) (22/12/2026) ----------
+  // Cidade NOVA. Decreto Municipal nº 66.368 de 31/03/2011 (DOM nº 11.831 de 08/04/2011), texto lido no portal oficial de Leis e Decretos
+  // da Prefeitura (sistemas.belem.pa.gov.br/leisedecretos, PGM). Revogou o Decreto 62.968/2010; nada posterior que o mude no portal
+  // (busca por "carga", "tráfego", "Entroncamento"); acordo judicial de 2012 manteve o decreto; Justiça mandou a Semob fiscalizar (2024).
+  // Art. 1º: carreta (reboque, semirreboque, múltiplo) acima de 14 m proibida no perímetro urbano seg a sex 6h–21h, fora dos corredores do porto
+  //   (CDP, Bernardo Sayão, Arthur Bernardes, Miramar) e do Distrito Industrial de Icoaraci/Porto do Outeiro. Parágrafo único: no Entroncamento,
+  //   carreta proibida seg a sex 6h–9h (Ananindeua→Belém) e 17h–20h (Belém→Ananindeua); o app não separa o sentido: barra os dois (lado seguro).
+  // Art. 2º: 13 vias do Centro, seg a sex 6h–21h. O texto do portal diz "de até 5.500 kg (3/4)"; outras cópias e a fiscalização da CTBel (notícias)
+  //   falam em ACIMA de 5,5 t: no app, acima de 5,5 t. A Almirante Barroso está no Art. 2º e também é corredor do Art. 1º: vale a proibição do Art. 2º.
+  // Art. 3º: sábado, domingo e feriado livres. Lei 7.605/1993: Trav. 9 de Janeiro (Gentil Bittencourt à Magalhães Barata) acima de 3,5 t sempre.
+  // Lei 7.792/1996 (acima de 4 t nos picos, na área urbana) ainda aparece no portal, mas é o decreto de 2011 que a Prefeitura aplica: só no texto.
+  // Desenhos: ferramentas/desenhos/belem-area-carretas.json = município (IBGE 1501402) menos 25 m de cada lado dos corredores do Art. 1º
+  //   (traçado do OpenStreetMap; em Icoaraci os pedaços foram ligados pelo caminho mais curto nas vias principais); belem-vias.json = vias do Art. 2º,
+  //   Trav. 9 de Janeiro e as pistas do Complexo do Entroncamento (900 m em volta).
+  const fonteBel = { orgao: "Prefeitura de Belém (Semob, antiga CTBel)", doc: "Decreto nº 66.368/2011 (horários de entrada e circulação de veículos de carga), DOM nº 11.831 de 08/04/2011", data: "31/03/2011",
+    link: "https://sistemas.belem.pa.gov.br/leisedecretos/#/visualizacao/2921" };
+  const viasBel = JSON.parse(fs.readFileSync(new URL("desenhos/belem-vias.json", import.meta.url)));
+  const nomesBel = { barroso: "Av. Almirante Barroso", malcher: "Av. Gov. José Malcher", pvargas: "Av. Presidente Vargas", nazare: "Av. Nazaré", mbarata: "Av. Magalhães Barata",
+    "15nov": "Rua 15 de Novembro", gaspar: "Rua Gaspar Viana", "13maio": "Rua 13 de Maio", smbarata: "Rua Senador Manoel Barata", mundurucus: "Rua dos Mundurucus",
+    deodoro: "Av. Generalíssimo Deodoro", cfurtado: "Av. Conselheiro Furtado", gentil: "Av. Gentil Bittencourt", "9jan": "Trav. 9 de Janeiro", entroncamento: "Complexo do Entroncamento" };
+  const linhasBel = ks => ks.flatMap(k => viasBel[k].map(l => ({ nome: nomesBel[k], geometry: { type: "LineString", coordinates: l } })));
+  cidade({ item: 17, rodada: 3, id: "belem", nome: "Belém", uf: "PA", ibge: "1501402", status: "confirmada", grupo: "Capitais", fonte: fonteBel,
+    veiculos: "Carreta (reboque, semirreboque ou combinação) com mais de 14 m: proibida seg a sex 6h–21h em toda a cidade, menos nos corredores do porto e do Distrito Industrial: Entroncamento, Av. Pedro Álvares Cabral, Av. Visconde de Souza Franco (Doca), Rod. Arthur Bernardes, Trav. Cel. Luiz Bentes, Av. Senador Lemos, Av. Tavares Bastos, Av. João Paulo II (Tavares Bastos à Dr. Freitas), Av. Dr. Freitas, Av. Perimetral, Rua Augusto Corrêa, Av. Bernardo Sayão, Av. Augusto Montenegro, Rod. do Tapanã, Av. Pará e Av. Júlio César (Miramar), e em Icoaraci/Outeiro: Estrada da Maracacuera, Estrada do Outeiro, Estrada do Itaiteua, Av. Franklin de Menezes, Av. N. Sra. da Conceição, Trav. da Tranquilidade, Rua Manoel Barata e BL-10. No Entroncamento, carreta proibida seg a sex 6h–9h no sentido Ananindeua–Belém e 17h–20h no sentido Belém–Ananindeua (o app barra os dois sentidos nesses horários). Caminhão acima de 5,5 t (o 3/4 fica livre): proibido seg a sex 6h–21h na Av. Almirante Barroso (inteira, mesmo sendo corredor das carretas), Av. Gov. José Malcher, Av. Presidente Vargas, Av. Nazaré, Av. Magalhães Barata, Rua 15 de Novembro, Rua Gaspar Viana, Rua 13 de Maio, Rua Senador Manoel Barata (no Comércio), Rua dos Mundurucus, Av. Generalíssimo Deodoro, Av. Conselheiro Furtado e Av. Gentil Bittencourt. Trav. 9 de Janeiro (da Gentil Bittencourt à Magalhães Barata): acima de 3,5 t proibido sempre (Lei 7.605/1993). Sábado, domingo e feriado livres (menos a 9 de Janeiro). Carga perigosa proibida na Av. João Paulo II entre a Passagem Mariano e a Av. Dr. Freitas (só no texto). Livres: utilidade pública, emergência e veículos militares. Uma lei antiga (Lei 7.792/1996: acima de 4 t nos picos) ainda aparece no portal, mas a regra aplicada é a do decreto de 2011.",
+    regras: [
+      { id: "carretas", nome: "Belém – carreta acima de 14 m fora dos corredores (Decreto 66.368/2011, Art. 1º)", curto: "Carreta fora dos corredores (Belém)", tipo: "area",
+        hora: "Carreta acima de 14 m: seg a sex 6h–21h (sábado, domingo e feriado livres)", horarios: [{ dias: SEG_SEX, de: 6, ate: 21 }], feriadoLivre: true,
+        livreAte: { comprimento: 14 }, desenho: { geoArq: "belem-area-carretas.json" } },
+      { id: "entroncamento", nome: "Belém – Complexo do Entroncamento (carreta nos picos)", curto: "Entroncamento (Belém)", tipo: "via",
+        hora: "Carreta acima de 14 m: seg a sex 6h–9h e 17h–20h (o decreto separa o sentido; o app barra os dois)", horarios: [{ dias: SEG_SEX, de: 6, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 20 }], feriadoLivre: true,
+        livreAte: { comprimento: 14 }, feicoesProntas: linhasBel(["entroncamento"]) },
+      { id: "centro", nome: "Belém – 13 vias do Centro (Decreto 66.368/2011, Art. 2º)", curto: "Vias do Centro (Belém)", tipo: "via",
+        hora: "Acima de 5,5 t: seg a sex 6h–21h (sábado, domingo e feriado livres)", horarios: [{ dias: SEG_SEX, de: 6, ate: 21 }], feriadoLivre: true,
+        livreAte: { peso: 5.5 }, feicoesProntas: linhasBel(["barroso", "malcher", "pvargas", "nazare", "mbarata", "15nov", "gaspar", "13maio", "smbarata", "mundurucus", "deodoro", "cfurtado", "gentil"]) },
+      { id: "9janeiro", nome: "Belém – Trav. 9 de Janeiro (Gentil Bittencourt à Magalhães Barata)", curto: "Trav. 9 de Janeiro (Belém)", tipo: "via",
+        hora: "Acima de 3,5 t: proibido sempre (Lei 7.605/1993)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 3.5 }, feicoesProntas: linhasBel(["9jan"]) }] });
+
 }
