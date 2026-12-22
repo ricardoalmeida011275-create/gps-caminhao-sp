@@ -252,4 +252,22 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 19 }], feriadoLivre: true,
         livreAte: { peso: 10 }, perto: { ponto: [-49.255, -25.47], raio: 16000 }, chave: "^Linha Verde$", ruas: ["^Linha Verde$"] }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO SUL: PORTO ALEGRE (22/12/2026) ----------
+  // Cidade NOVA. Regra do Centro Histórico na página oficial da EPTC ("Uso da Via Pública – Autorizações"); começou em 2011
+  // (comunicados no DOPA de 09/03/2011 e 04/04/2011). A página não traz o número do ato nem o contorno: o contorno é o anel das vias
+  // que a própria EPTC libera (Av. Mauá, R. da Conceição/Túnel e Elevada da Conceição, R. Sarmento Leite, Av. Loureiro da Silva e
+  // Av. Pres. João Goulart), 25 m para dentro, para essas vias ficarem livres: ferramentas/desenhos/poa-centro-historico.json.
+  const fontePoa = { orgao: "Prefeitura de Porto Alegre (EPTC)", doc: "Regras de circulação de caminhões no Centro Histórico (página oficial da EPTC; Licença de Circulação no Centro Histórico – LCH)", data: "2011",
+    link: "https://prefeitura.poa.br/eptc/uso-da-publica-autorizacoes" };
+  cidade({ item: 11, rodada: 3, id: "porto-alegre", nome: "Porto Alegre", uf: "RS", ibge: "4314902", status: "confirmada", grupo: "Capitais", fonte: fontePoa,
+    veiculos: "Centro Histórico: caminhão com PBT acima de 10 t e/ou mais de 7 m de comprimento; acima de 15 t proibido em qualquer horário. Livres nesses horários: Av. Loureiro da Silva, Av. Luiz Englert, Av. Sarmento Leite, Av. Paulo Gama, Av. Mauá, Av. Pres. João Goulart e Túnel da Conceição. Quem precisa entrar no horário proibido pede a Licença de Circulação no Centro Histórico (LCH) na EPTC. Livres também: bombeiros, guincho e socorro mecânico, transporte de valores e outros serviços de utilidade pública. A página não fala de feriado (no app, feriado segue a regra do dia).",
+    regras: [
+      { id: "centro10", nome: "Porto Alegre – Centro Histórico (acima de 10 t ou 7 m)", curto: "Centro Histórico (Porto Alegre)", tipo: "area",
+        hora: "Acima de 10 t ou mais de 7 m: seg a sex 7h–19h · sáb 7h–14h (domingo livre)",
+        horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 7, ate: 14 }],
+        livreAte: { peso: 10, comprimento: 7 }, desenho: { poligonoArq: "poa-centro-historico.json" } },
+      { id: "centro15", nome: "Porto Alegre – Centro Histórico (acima de 15 t)", curto: "Centro Histórico (Porto Alegre) – 15 t", tipo: "area",
+        hora: "Acima de 15 t: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 15 }, desenho: { poligonoArq: "poa-centro-historico.json" } }] });
+
 }

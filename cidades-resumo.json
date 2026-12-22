@@ -3117,6 +3117,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "porto-alegre",
+   "nome": "Porto Alegre",
+   "uf": "RS",
+   "ibge": "4314902",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Porto Alegre (EPTC)",
+    "doc": "Regras de circulação de caminhões no Centro Histórico (página oficial da EPTC; Licença de Circulação no Centro Histórico – LCH)",
+    "data": "2011",
+    "link": "https://prefeitura.poa.br/eptc/uso-da-publica-autorizacoes"
+   },
+   "nRegras": 2,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
