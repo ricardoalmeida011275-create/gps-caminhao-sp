@@ -530,4 +530,15 @@ cidade({ item: 24, rodada: 3, id: "sao-luis", nome: "São Luís", uf: "MA", ibge
       livreAte: { peso: 3.5, largura: 2.2, comprimento: 6 },
       feicoesProntas: Object.keys(nomesSlzArc2).flatMap(k => viasSlz[k].map(l => ({ nome: nomesSlzArc2[k], geometry: { type: "LineString", coordinates: l } }))) }] });
 
+
+// Nordeste 2 – Teresina (PI): Decreto nº 14.493/2014 (DOM Teresina nº 1.682, 12/11/2014), regulamenta a Lei 3.887/2009.
+cidade({ item: 25, rodada: 3, id: "teresina", nome: "Teresina", uf: "PI", ibge: "2211001", status: "confirmada", grupo: "Capitais",
+  fonte: { orgao: "Prefeitura de Teresina – STRANS", doc: "Decreto nº 14.493/2014 (ZRC-01, regulamenta a Lei Municipal nº 3.887/2009)", data: "29/10/2014", link: "https://dom.pmt.pi.gov.br/admin/upload/DOM1682-12112014.pdf" },
+  veiculos: "Zona de Restrição de Circulação ZRC-01: o Centro, dentro das avenidas Miguel Rosa, Maranhão e Joaquim Ribeiro. Proibido de segunda a sexta das 7h às 19h e no sábado das 6h às 19h para caminhão acima de 5 t de peso bruto total ou acima de 7 m de comprimento; carreta e cavalo mecânico só com autorização da STRANS. Domingo é livre. O texto do decreto diz \"segundas e sextas-feiras\", mas a STRANS anunciou de segunda a sexta, e por segurança o app usa segunda a sexta. O decreto não fala de feriado, então no feriado vale o horário do dia da semana. O decreto proíbe acima de 7 m quando a tara passa de 2 t; o app não sabe a tara e proíbe acima de 7 m. As três avenidas da borda também foram marcadas, porque a STRANS citou a restrição nelas. Desde 17/11/2025 a STRANS também proíbe veículos de carga em cima do elevado da Av. Miguel Rosa, por problema na estrutura; isso só saiu em notícia, sem ato oficial, e não entra no cálculo da rota.",
+  regras: [
+    { id: "zrc01", nome: "Teresina – Zona de Restrição de Circulação ZRC-01 (Decreto 14.493/2014)", curto: "Centro (ZRC-01, Teresina)", tipo: "area",
+      hora: "Acima de 5 t ou 7 m: seg a sex 7h–19h, sáb 6h–19h (domingo livre)",
+      horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 6, ate: 19 }],
+      livreAte: { peso: 5, comprimento: 7 }, desenho: { poligonoArq: "teresina-zrc.json" } }] });
+
 }
