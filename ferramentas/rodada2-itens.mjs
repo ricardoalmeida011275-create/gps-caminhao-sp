@@ -183,4 +183,39 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
       link: "https://www.1746.rio/hc/pt-br/articles/10872428930203-Informa%C3%A7%C3%B5es-sobre-tr%C3%A1fego-hor%C3%A1rios-de-circula%C3%A7%C3%A3o-de-carga" },
     limiteArq: ["rio-arm-arv.json", "rio-arp.json"] });
 
+  // ---------- RODADA 3 – CAPITAIS: VITÓRIA (22/12/2026) ----------
+  // Decreto 16.243/2015 (alterado pelos 16.301/2015, 16.575/2015 e 18.103/2020), textos no sistema oficial de atos normativos da Prefeitura.
+  // A Vitória da rodada 1 (A CONFIRMAR, liberada) fica como está e ganha só o texto; a versão CONFIRMADA entra nova e ESCONDIDA.
+  const fonteVix = { orgao: "Prefeitura de Vitória (Setran)", doc: "Decreto nº 16.243/2015, alterado pelos Decretos 16.301/2015, 16.575/2015 e 18.103/2020", data: "06/03/2015",
+    link: "https://sistemas.vitoria.es.gov.br/atosnormativos/arquivos/2015/D16243.PDF" };
+  acrescentarR1("vitoria", { item: 8, fonte: fonteVix,
+    detalhe: "Decreto 16.243/2015: acima de 23 t proibido seg a sex 6h–10h e 16h–20h e sáb 6h–14h; acima de 45 t sempre; no Centro acima de 16 t seg a sex 6h–20h e sáb 6h–14h" });
+  cidade({ item: 8, rodada: 3, id: "vitoria-16243", nome: "Vitória (Decreto 16.243)", uf: "ES", ibge: "3205309", status: "confirmada", grupo: "Capitais", fonte: fonteVix,
+    veiculos: "Pelo peso bruto total (PBT), carregado ou vazio. Domingo e feriado livres (menos as proibições de sempre). Livres: serviços públicos (energia, água, gás, telefone, lixo, sinalização), socorro mecânico, emergência e quem tiver Autorização Especial de Trânsito (AET) da Setran. Caminhão do Porto de Vitória segue rota própria (Art. 2º). Cegonha acima de 16 t: seg a sex 6h–20h e sáb 6h–14h.",
+    regras: [
+      { id: "cidade23", nome: "Vitória – cidade toda (acima de 23 t no pico)", curto: "Vitória: acima de 23 t no pico", tipo: "area",
+        hora: "Acima de 23 t: seg a sex 6h–10h e 16h–20h · sáb 6h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 10 }, { dias: SEG_SEX, de: 16, ate: 20 }, { dias: SAB, de: 6, ate: 14 }],
+        livreAte: { peso: 23 }, feriadoLivre: true, desenho: { geoArq: "vitoria-cidade.json" } },
+      { id: "cidade45", nome: "Vitória – cidade toda (acima de 45 t)", curto: "Vitória: acima de 45 t", tipo: "area",
+        hora: "Acima de 45 t: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 45 }, desenho: { geoArq: "vitoria-cidade.json" } },
+      { id: "centro", nome: "Vitória – Centro (Forte São João até a Ponte Seca, Vila Rubim)", curto: "Centro de Vitória", tipo: "area",
+        hora: "Acima de 16 t: seg a sex 6h–20h · sáb 6h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 20 }, { dias: SAB, de: 6, ate: 14 }],
+        livreAte: { peso: 16 }, feriadoLivre: true, desenho: { geoArq: "vitoria-centro.json" } },
+      { id: "alta10", nome: "Vitória – Cidade Alta (ao norte da Av. Jerônimo Monteiro e R. Henrique Novaes)", curto: "Cidade Alta (Vitória)", tipo: "area",
+        hora: "Acima de 10 t: seg a sex 7h–19h · sáb 8h–14h", horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 8, ate: 14 }],
+        livreAte: { peso: 10 }, feriadoLivre: true, desenho: { geoArq: "vitoria-cidade-alta.json" } },
+      { id: "alta16", nome: "Vitória – Cidade Alta (acima de 16 t)", curto: "Cidade Alta (Vitória) – 16 t", tipo: "area",
+        hora: "Acima de 16 t: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 16 }, desenho: { geoArq: "vitoria-cidade-alta.json" } },
+      { id: "beiramar", nome: "Vitória – Av. Mal. Mascarenhas de Moraes (R. Josué Prado até a Av. Paulino Müller)", curto: "Beira-Mar (Vitória)", tipo: "via",
+        hora: "Acima de 16 t: proibido sempre (os dois sentidos)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 16 }, perto: { ponto: [-40.326, -20.3195], raio: 1500 }, chave: "Mascarenhas de Moraes", ruas: ["Marechal Mascarenhas de Moraes$"],
+        manter: p => p[0] >= -40.3330 && p[0] <= -40.3192 },
+      { id: "maruipe", nome: "Vitória – Av. Maruípe, R. José Cassiano dos Santos e Av. Paulino Müller (sentido Centro)", curto: "Maruípe / Paulino Müller (Vitória)", tipo: "via",
+        hora: "Acima de 16 t: proibido sempre no sentido Centro (no app vale nos dois sentidos)", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { peso: 16 }, perto: { ponto: [-40.317, -20.301], raio: 2500 }, chave: "Maru|Cassiano dos Santos|Paulino M",
+        ruas: ["^Avenida Maru.pe$", "Jos. Cassiano dos Santos$", "^Avenida Paulino M.ller$"],
+        manter: (p, nome) => /Maru/.test(nome) ? p[0] <= -40.3094 && p[0] >= -40.3227 : /Paulino/.test(nome) ? p[1] <= -20.3054 && p[1] >= -20.3124 : true }] });
+
 }

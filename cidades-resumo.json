@@ -428,10 +428,10 @@
    "status": "a_confirmar",
    "conferido": "2026-12-22",
    "fonte": {
-    "orgao": "Prefeitura de Vitória",
-    "doc": "Decretos 16.243, 16.301 e 16.575/2015 citados; texto oficial não on-line",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Vitória (Setran)",
+    "doc": "Decreto nº 16.243/2015, alterado pelos Decretos 16.301/2015, 16.575/2015 e 18.103/2020",
+    "data": "06/03/2015",
+    "link": "https://sistemas.vitoria.es.gov.br/atosnormativos/arquivos/2015/D16243.PDF"
    },
    "nRegras": 0
   },
@@ -3064,6 +3064,23 @@
    },
    "nRegras": 0,
    "grupo": "ES Fase 1"
+  },
+  {
+   "id": "vitoria-16243",
+   "nome": "Vitória (Decreto 16.243)",
+   "uf": "ES",
+   "ibge": "3205309",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Vitória (Setran)",
+    "doc": "Decreto nº 16.243/2015, alterado pelos Decretos 16.301/2015, 16.575/2015 e 18.103/2020",
+    "data": "06/03/2015",
+    "link": "https://sistemas.vitoria.es.gov.br/atosnormativos/arquivos/2015/D16243.PDF"
+   },
+   "nRegras": 7,
+   "grupo": "Capitais"
   },
   {
    "id": "tri-adamantina",

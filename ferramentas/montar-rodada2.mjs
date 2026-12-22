@@ -230,6 +230,9 @@ for (const c of C) {
     const d = r.desenho || {};
     // poligono: cantos tirados do mapa (lon, lat), um pouco para dentro das ruas de contorno, que são livres
     if (d.poligonoArq) d.poligono = JSON.parse(fs.readFileSync(new URL("desenhos/" + d.poligonoArq, import.meta.url)));   // contorno salvo (cruzamentos das ruas do decreto)
+    // geoArq: contorno pronto (Polygon ou MultiPolygon), ex.: bairros do decreto ou a cidade inteira do IBGE
+    if (d.geoArq) { const g = JSON.parse(fs.readFileSync(new URL("desenhos/" + d.geoArq, import.meta.url)));   // o app lê um Polygon por feição: MultiPolygon vira várias
+      (g.type === "MultiPolygon" ? g.coordinates : [g.coordinates]).forEach(c => feicoes.push({ type: "Feature", properties: { tipo, nome: r.nome }, geometry: { type: "Polygon", coordinates: c } })); }
     if (d.poligono) feicoes.push({ type: "Feature", properties: { tipo, nome: r.nome }, geometry: { type: "Polygon", coordinates: [d.poligono.concat([d.poligono[0]])] } });
     if (d.anel) {
       const base = d.anel.chave ? await ruasPorChave(c.ibge, d.anel.chave, d.anel.centro, d.anel.max, c.id + "-" + r.id) : await ruasDaCidade(c.ibge);
