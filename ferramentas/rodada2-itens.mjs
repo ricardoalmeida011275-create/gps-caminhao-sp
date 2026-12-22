@@ -588,4 +588,12 @@ cidade({ item: 28, rodada: 3, id: "joao-pessoa", nome: "João Pessoa", uf: "PB",
   fonte: { orgao: "Prefeitura de João Pessoa (Semob-JP)", doc: "Código de Posturas (Lei Complementar nº 07/1995, Art. 65) e recomendação do MPPB de 12/2026 (só achada na imprensa; nenhum ato da Semob-JP encontrado)", data: "04/12/2026",
     link: "https://planodiretor.joaopessoa.pb.gov.br/wp-content/uploads/2025/03/Codigo-de-Posturas-1995.pdf" } });
 
+
+// Nordeste 6 – Recife (PE): restrição no Centro só achada em notícias oficiais da Prefeitura (2012), sem número de ato;
+// Diário Oficial do Recife tem busca com reCAPTCHA (pulado); legiscidade e www2.recife não respondem; Lei 18.133/2015 (carga e descarga) só no leismunicipais (403).
+cidade({ item: 29, rodada: 3, id: "recife", nome: "Recife", uf: "PE", ibge: "2611606", status: "a_confirmar", grupo: "Capitais",
+  detalhe: "a Prefeitura do Recife anunciou em 05/2012 (Plano de Carga e Descarga da CTTU) que caminhão com mais de 6 m não circula de segunda a sexta das 6h às 20h no Centro: proibido em todo o bairro de Santo Antônio; no bairro do Recife só pelo anel das pontes Giratória e do Limoeiro; em São José só pela Av. Sul e pela Rua Imperial; e proibido na pista leste do Cais do Apolo; não achamos o número do ato nem o texto oficial, e a Lei 18.133/2015 trata de carga e descarga; siga as placas e confirme com a CTTU",
+  fonte: { orgao: "Prefeitura do Recife – CTTU", doc: "Notícias oficiais da Prefeitura de 02/05/2012 e 07/05/2012 (Plano de Carga e Descarga); ato não encontrado", data: "07/05/2012",
+    link: "https://www2.recife.pe.gov.br/noticias/07/05/2012/comeca-valer-medida-de-restricao-de-circulacao-de-caminhoes-no-centro-do-recife" } });
+
 }
