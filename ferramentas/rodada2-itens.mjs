@@ -297,4 +297,24 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
       horarios: [], janelas: janelasSC401, vucLivre: false, livreAte: { peso: 23 },
       feicoesProntas: linhasSC401.map(l => ({ nome: "SC-401 (sentido centro-bairro)", geometry: { type: "LineString", coordinates: l } })) }] });
 
+  // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: GOIÂNIA (22/12/2026) ----------
+  // Cidade NOVA. Lei 9.028/2011 (tráfego de veículos pesados e caminhões, regulamentação pela AMT) + Portaria AMT nº 224/2011
+  // (DOM nº 5.214 de 21/10/2011, p. 9–11): Zona de Restrição de Tráfego (Anexo I = ruas que limitam; Anexo II = mapa).
+  // Acima de 7 t (PBT) ou 8 m: seg a sex 7h–19h (a portaria não fala de sábado; a lei exclui feriados). Nada que revogue achado;
+  // a Lei 11.740 de 13/11/2026 (zonas de carga e descarga) ainda depende de regulamento e não revoga a 9.028.
+  // Desenho: ferramentas/desenhos/goiania-zrt.json = Setor Central + parte do Setor Sul pelas ruas do Anexo I (Independência, Rua 74,
+  // Paranaíba, Alameda dos Buritis, Assis Chateaubriand, Rua 94/Olinto Manso Pereira, Rua 10, Alameda do Botafogo, Rua 68), 20 m para dentro
+  // (pistas duplas: as ruas do contorno ficam livres). O corredor da Av. Universitária (até a Rua 261) é a própria via.
+  const fonteGyn = { orgao: "Prefeitura de Goiânia (Agência Municipal de Trânsito – AMT, hoje SMM)", doc: "Lei nº 9.028/2011 e Portaria AMT nº 224/2011 (Zona de Restrição de Tráfego), Diário Oficial do Município nº 5.214", data: "21/10/2011",
+    link: "https://www.goiania.go.gov.br/Download/legislacao/diariooficial/2011/do_20111021_000005214.pdf" };
+  const horGyn = { hora: "Acima de 7 t ou mais de 8 m: seg a sex 7h–19h (sábado, domingo e feriado livres)", horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }], feriadoLivre: true, livreAte: { peso: 7, comprimento: 8 } };
+  cidade({ item: 13, rodada: 3, id: "goiania", nome: "Goiânia", uf: "GO", ibge: "5208707", status: "confirmada", grupo: "Capitais", fonte: fonteGyn,
+    veiculos: "Zona de Restrição de Tráfego (Setor Central, parte do Setor Sul e corredor da Av. Universitária): caminhão acima de 7 t de PBT ou com mais de 8 m, seg a sex 7h–19h. As ruas que fazem o contorno (Av. Independência, Rua 74, Av. Paranaíba, Alameda dos Buritis, Av. Assis Chateaubriand, Rua 94, Rua 10, Alameda Botafogo e Rua 68) ficam livres no app. Livres o dia todo: VUC até 7 t e 8 m, urgência, obras e infraestrutura urbana, socorro mecânico, guincho, imprensa, Correios, sinalização, lixo e transporte de valores. Só das 8h às 16h: concreto e bomba, guindaste, remoção de terra de obra, mudança e alimentos perecíveis. Cegonha (CTV): proibida em toda a área urbana seg a sex 7h–9h, 11h–14h e 17h–19h, menos nas rodovias estaduais e federais (só no texto). Caçambas: regulamento próprio. A Lei 11.740/2026 vai criar zonas novas de carga e descarga, mas ainda depende de regulamento.",
+    regras: [
+      { id: "zrt", nome: "Goiânia – Zona de Restrição de Tráfego (Setor Central e Setor Sul, Portaria AMT 224/2011)", curto: "Zona de Restrição (Goiânia)", tipo: "area", ...horGyn,
+        desenho: { poligonoArq: "goiania-zrt.json" } },
+      { id: "universitaria", nome: "Goiânia – corredor da Av. Universitária (Praça Universitária e Rua 261)", curto: "Av. Universitária (Goiânia)", tipo: "via", ...horGyn,
+        perto: { ponto: [-49.2445, -16.6760], raio: 1500 }, chave: "Universit|^Rua 261$", ruas: ["^Avenida Universitária$", "^Praça Universitária$", "^Rua 261$"],
+        manter: (p, nome) => /Rua 261/.test(nome) ? p[1] >= -16.6757 : /Avenida Universit/.test(nome) ? p[0] >= -49.2508 && p[0] <= -49.2383 : true }] });
+
 }

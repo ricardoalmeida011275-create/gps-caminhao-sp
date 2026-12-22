@@ -3177,6 +3177,23 @@
    "fimVigencia": "2027-02-15"
   },
   {
+   "id": "goiania",
+   "nome": "Goiânia",
+   "uf": "GO",
+   "ibge": "5208707",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Goiânia (Agência Municipal de Trânsito – AMT, hoje SMM)",
+    "doc": "Lei nº 9.028/2011 e Portaria AMT nº 224/2011 (Zona de Restrição de Tráfego), Diário Oficial do Município nº 5.214",
+    "data": "21/10/2011",
+    "link": "https://www.goiania.go.gov.br/Download/legislacao/diariooficial/2011/do_20111021_000005214.pdf"
+   },
+   "nRegras": 2,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",
