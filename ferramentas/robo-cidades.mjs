@@ -68,6 +68,14 @@ for (const c of resumo.cidades) {
   depois.cidades[c.id] = o;
 }
 fs.writeFileSync(ARQ_CONF, JSON.stringify(depois, null, 1) + "\n");
+// Rodovias: as datas da portaria estão perto de acabar (30 dias)? Avisa para procurar a portaria nova no DER (o app não muda sozinho)
+const daqui30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+const vencendo = resumo.cidades.filter(c => c.fimVigencia && c.fimVigencia <= daqui30);
+if (vencendo.length) {
+  await abrirIssue("Robô das cidades: datas de rodovia acabando – procurar portaria nova",
+    vencendo.map(c => "- **" + c.nome + "** – " + c.fonte.doc + ": as datas acabam em " + c.fimVigencia.split("-").reverse().join("/")).join("\n") +
+    "\n\nProcure no Boletim Administrativo do DER (dersp.der.sp.gov.br) a portaria nova para o próximo feriado ou temporada.");
+}
 if (mudaram.length) {
   await abrirIssue("Robô das cidades: " + mudaram.length + " fonte(s) mudaram – conferir o decreto",
     "O robô mensal viu mudança na página ou no documento oficial destas cidades. O app NÃO foi mudado.\n\n" +

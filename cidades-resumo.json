@@ -1952,6 +1952,100 @@
    "grupo": "SP triagem"
   },
   {
+   "id": "rod-sp055",
+   "nome": "SP-055 Padre Manoel da Nóbrega (Cubatão–Itanhaém)",
+   "uf": "SP",
+   "rodada": 2,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "DER-SP",
+    "doc": "Portaria PR/DER-303/2026 (DOE de 02/12/2026)",
+    "data": "02/12/2026",
+    "link": "https://dersp.der.sp.gov.br/Upload/Arquivos/BoletimAdm/Boletim%20Administrativo%20225_20261203145308943.pdf"
+   },
+   "nRegras": 1,
+   "grupo": "Rodovias estaduais SP",
+   "tipo": "rodovia",
+   "operacoes": [
+    {
+     "nome": "Domingos do verão",
+     "datas": "18/12/2026 a 15/02/2027: domingo 12h até segunda 6h",
+     "trecho": "km 270,4 (Cubatão) ao km 327 (Itanhaém), os 2 sentidos",
+     "quem": "veículos pesados (ônibus livres)"
+    },
+    {
+     "nome": "Natal",
+     "datas": "24/12/2026 12h até 28/12/2026 6h",
+     "trecho": "km 270,4 ao km 327",
+     "quem": "veículos pesados (ônibus livres)"
+    },
+    {
+     "nome": "Ano-Novo",
+     "datas": "31/12/2026 12h até 04/01/2027 18h",
+     "trecho": "km 270,4 ao km 327",
+     "quem": "veículos pesados (ônibus livres)"
+    },
+    {
+     "nome": "Carnaval",
+     "datas": "09/02/2027 6h até 10/02/2027 23h",
+     "trecho": "km 270,4 ao km 327",
+     "quem": "veículos pesados (ônibus livres)"
+    }
+   ],
+   "fimVigencia": "2027-02-15"
+  },
+  {
+   "id": "rod-sp099",
+   "nome": "SP-099 Tamoios (serra)",
+   "uf": "SP",
+   "rodada": 2,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "DER-SP",
+    "doc": "Portaria SUP/DER 064/2013 citada em reportagem; texto oficial não encontrado",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "Rodovias estaduais SP",
+   "tipo": "rodovia",
+   "operacoes": [
+    {
+     "nome": "Restrição de verão (a confirmar)",
+     "datas": "sábados, domingos, feriados e sexta após 16h (verão)",
+     "trecho": "km 83,4 (Caraguatatuba) ao km 67,4, sentido São José dos Campos",
+     "quem": "carga acima de 14 m ou 23 t"
+    }
+   ]
+  },
+  {
+   "id": "rod-sp160",
+   "nome": "SP-160 Imigrantes (serra)",
+   "uf": "SP",
+   "rodada": 2,
+   "status": "a_confirmar",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "ARTESP / concessionária",
+    "doc": "restrição operacional ligada conforme o trânsito; sem portaria com datas fixas",
+    "data": "",
+    "link": ""
+   },
+   "nRegras": 0,
+   "grupo": "Rodovias estaduais SP",
+   "tipo": "rodovia",
+   "operacoes": [
+    {
+     "nome": "Restrição a pesados na serra (operacional)",
+     "datas": "sem data fixa: ligada pela concessionária/polícia conforme o trânsito",
+     "trecho": "km 62 ao km 40, sentido São Paulo",
+     "quem": "caminhões e carretas"
+    }
+   ]
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

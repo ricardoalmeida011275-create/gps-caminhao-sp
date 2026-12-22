@@ -1871,7 +1871,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     }
     return null;
   }
-  function textoAConfirmar(c) { return "⚠️ " + c.nome + " (" + c.uf + "): Esta cidade pode ter restrição a caminhões. Confira a sinalização."; }
+  function textoAConfirmar(c) {
+    if (c.tipo === "rodovia") return "⚠️ " + c.nome + ": Este trecho da rodovia pode ter restrição a caminhões" + (c.detalhe ? " (" + c.detalhe + ")" : "") + ". Confira a sinalização.";
+    return "⚠️ " + c.nome + " (" + c.uf + "): Esta cidade pode ter restrição a caminhões. Confira a sinalização.";
+  }
   // Atualiza a lista de liberadas pelo painel (vale na próxima vez que o app abrir)
   try {
     fetch("https://gps.topvtrine.com/cidades-api.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -1890,6 +1893,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     } else if (m.veiculo === "vuc" && r.vucLivre !== false) return "liberado";
     if (m.feriado && r.feriadoLivre) return "liberado";
     var eixos = cam && cam.eixos ? cam.eixos : 2, min = m.minutos;
+    // Regras com datas (rodovias estaduais em feriados e operações): proibido só dentro de uma das janelas ["AAAA-MM-DD HH:MM", "AAAA-MM-DD HH:MM"]
+    if (r.janelas) {
+      var agoraTxt = dataDoMomento(m) + " " + hhmm(min);
+      return r.janelas.some(function (j) { return agoraTxt >= j[0] && agoraTxt < j[1]; }) ? "proibido" : "liberado";
+    }
     var lista = r.horarios.filter(function (h) { return h.feriado; });
     if (!(m.feriado && lista.length)) lista = r.horarios.filter(function (h) { return !h.feriado && h.dias.indexOf(m.dia) >= 0; });
     var noHorario = lista.some(function (h) { return (!h.eixosMin || eixos >= h.eixosMin) && min >= h.de * 60 && min < h.ate * 60; });
@@ -1984,7 +1992,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var nomeFeriado = FERIADOS[ymd] || FERIADOS[md] || "";
     return {
       dia: dias[partes.weekday], minutos: parseInt(partes.hour, 10) * 60 + parseInt(partes.minute, 10),
-      texto: partes.day + "/" + partes.month, feriado: !!nomeFeriado, nomeFeriado: nomeFeriado
+      texto: partes.day + "/" + partes.month, feriado: !!nomeFeriado, nomeFeriado: nomeFeriado, ymd: ymd
     };
   }
 
@@ -2005,11 +2013,24 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* Soma minutos a um momento (para saber como estarão as regras na chegada) */
   function somarMinutos(m, mais) {
-    var total = m.minutos + Math.round(mais), dia = m.dia;
-    while (total >= 1440) { total -= 1440; dia = (dia + 1) % 7; }
-    return { dia: dia, minutos: total, feriado: m.feriado && dia === m.dia, veiculo: m.veiculo, placa: m.placa };
+    var total = m.minutos + Math.round(mais), dia = m.dia, dias = 0;
+    while (total >= 1440) { total -= 1440; dia = (dia + 1) % 7; dias++; }
+    var r = { dia: dia, minutos: total, feriado: m.feriado && dia === m.dia, veiculo: m.veiculo, placa: m.placa };
+    if (m.ymd) r.ymd = somarDias(m.ymd, dias);   // data (para as regras com datas, como as das rodovias)
+    return r;
   }
   function hhmm(min) { return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); }
+  function somarDias(ymd, n) {
+    if (!n) return ymd;
+    var p = ymd.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  }
+  // Data de um momento: a do próprio momento; no horário simulado (sem data), o próximo dia da semana escolhido a partir de hoje
+  function dataDoMomento(m) {
+    if (m.ymd) return m.ymd;
+    var hoje = agoraSP();
+    return somarDias(hoje.ymd, (m.dia - hoje.dia + 7) % 7);
+  }
 
   /* ================= Modo noturno ================= */
   // Nascer e pôr do sol em São Paulo (cálculo astronômico simples, precisão de poucos minutos)
@@ -2497,7 +2518,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   LIMITES_CID.forEach(function (l) {
     if (l.c.status !== "a_confirmar") return;
     var texto = '<p class="pop-titulo">' + escapar(l.c.nome) + " (" + l.c.uf + ')</p><span class="pop-status" style="color:' + cor("--atencao") + '">A confirmar</span><br>' +
-      "Esta cidade pode ter restrição a caminhões. Confira a sinalização.";
+      (l.c.tipo === "rodovia" ? "Este trecho da rodovia pode ter restrição a caminhões" + (l.c.detalhe ? " (" + escapar(l.c.detalhe) + ")" : "") + ". Confira a sinalização." :
+      "Esta cidade pode ter restrição a caminhões. Confira a sinalização.");
     L.geoJSON(l.f, { interactive: false, style: { stroke: false, fillColor: "#ffd200", fillOpacity: 0.07 } }).addTo(mapa).bringToBack();
     L.geoJSON(turf.polygonToLine(l.f), { style: { color: "#d99a00", weight: 3, opacity: 0.9, dashArray: "8 6" } }).bindPopup(texto).addTo(mapa);
   });
@@ -7138,7 +7160,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var md = String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
     var nf = FERIADOS[d.getUTCFullYear() + "-" + md] || FERIADOS[md] || "";
     return { dia: d.getUTCDay(), minutos: d.getUTCHours() * 60 + d.getUTCMinutes(), feriado: !!nf, nomeFeriado: nf,
-             texto: md.split("-").reverse().join("/"), veiculo: estado.veiculo, placa: estado.placa };
+             texto: md.split("-").reverse().join("/"), veiculo: estado.veiculo, placa: estado.placa, ymd: d.getUTCFullYear() + "-" + md };
   }
   function horaH(ms) { return hhmm(momentoEm(ms).minutos).replace(":", "h"); }
   function diaPalavra(ms) {
@@ -8514,7 +8536,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       ant = p; antFora = f;
     }
     res.foraCobertura = fora >= 500 ? { metros: fora } : null;
-    res.avisos = (res.avisos || []).filter(function (t) { return t !== TEXTO_SEM_RESTRICOES && t.indexOf("Esta cidade pode ter restrição") < 0; });
+    res.avisos = (res.avisos || []).filter(function (t) { return t !== TEXTO_SEM_RESTRICOES && t.indexOf("pode ter restrição a caminhões") < 0; });
     if (res.foraCobertura) res.avisos.unshift(TEXTO_SEM_RESTRICOES);
     // Cidades "a confirmar" liberadas no painel: só o aviso amarelo, sem desviar
     if (LIMITES_CID.some(function (l) { return l.c.status === "a_confirmar"; })) {
@@ -8680,7 +8702,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (coberturaNav.viagem !== nav.viagem) coberturaNav = { viagem: nav.viagem, avisou: false, fora: 0, ac: {} };
     // Entrou numa cidade "a confirmar" (liberada no painel): aviso amarelo uma vez por cidade
     var acNav = nav.ultimaPos && cidadeEm(nav.ultimaPos.lon, nav.ultimaPos.lat, "a_confirmar");
-    if (acNav && !coberturaNav.ac[acNav.id]) { coberturaNav.ac[acNav.id] = true; mostrarAlertaNav(textoAConfirmar(acNav), "atencao"); falar(acNav.nome + ". Esta cidade pode ter restrição a caminhões. Confira a sinalização.", "aviso"); }
+    if (acNav && !coberturaNav.ac[acNav.id]) { coberturaNav.ac[acNav.id] = true; mostrarAlertaNav(textoAConfirmar(acNav), "atencao"); falar(acNav.tipo === "rodovia" ? textoAConfirmar(acNav).replace("⚠️ ", "") : acNav.nome + ". Esta cidade pode ter restrição a caminhões. Confira a sinalização.", "aviso"); }
     if (coberturaNav.avisou || !estado.rota.foraCobertura) return;
     if (naCidadeSP(nav.ultimaPos.lon, nav.ultimaPos.lat)) { coberturaNav.fora = 0; return; }
     if (++coberturaNav.fora < 3) return;   // 3 leituras seguidas fora (o GPS tremendo na divisa não conta)
