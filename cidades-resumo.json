@@ -3466,6 +3466,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "maceio",
+   "nome": "Maceió",
+   "uf": "AL",
+   "ibge": "2704302",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Maceió – DMTT",
+    "doc": "Portaria DMTT nº 082/2014 (publicada em 19/02/2014) e portaria do DMTT no Diário Oficial Eletrônico de Maceió de 22/01/2026 (Mercado da Produção), conforme notícias oficiais do DMTT de 2023, 2025 e 2026",
+    "data": "22/01/2026",
+    "link": "https://maceio.al.gov.br/noticias/dmtt/dmtt-reordena-circulacao-veiculos-pesados-no-entorno-do-mercado-da-producao"
+   },
+   "nRegras": 2,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

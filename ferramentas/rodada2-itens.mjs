@@ -596,4 +596,21 @@ cidade({ item: 29, rodada: 3, id: "recife", nome: "Recife", uf: "PE", ibge: "261
   fonte: { orgao: "Prefeitura do Recife – CTTU", doc: "Notícias oficiais da Prefeitura de 02/05/2012 e 07/05/2012 (Plano de Carga e Descarga); ato não encontrado", data: "07/05/2012",
     link: "https://www2.recife.pe.gov.br/noticias/07/05/2012/comeca-valer-medida-de-restricao-de-circulacao-de-caminhoes-no-centro-do-recife" } });
 
+
+// Nordeste 7 – Maceió (AL): Portaria DMTT nº 082/2014 (Fernandes Lima e Durval de Góes Monteiro, acima de 5 t nos picos) e
+// portaria do DMTT publicada no DOEM de 22/01/2026 (entorno do Mercado da Produção, PBT acima de 3,5 t). Texto pelas notícias oficiais do DMTT.
+const viasMcz = JSON.parse(fs.readFileSync(new URL("desenhos/maceio-vias.json", import.meta.url)));
+const linhasMcz = ks => ks.flatMap(k => viasMcz[k].map(l => ({ nome: viasMcz._nomes[k], geometry: { type: "LineString", coordinates: l } })));
+cidade({ item: 30, rodada: 3, id: "maceio", nome: "Maceió", uf: "AL", ibge: "2704302", status: "confirmada", grupo: "Capitais",
+  fonte: { orgao: "Prefeitura de Maceió – DMTT", doc: "Portaria DMTT nº 082/2014 (publicada em 19/02/2014) e portaria do DMTT no Diário Oficial Eletrônico de Maceió de 22/01/2026 (Mercado da Produção), conforme notícias oficiais do DMTT de 2023, 2025 e 2026", data: "22/01/2026",
+    link: "https://maceio.al.gov.br/noticias/dmtt/dmtt-reordena-circulacao-veiculos-pesados-no-entorno-do-mercado-da-producao" },
+  veiculos: "Nas avenidas Fernandes Lima e Durval de Góes Monteiro (parte alta), veículo acima de 5 t (caminhão, carreta, trator) não pode circular de segunda a sexta das 6h às 9h e das 17h às 20h (Portaria DMTT 082/2014); por segurança o app marca as avenidas inteiras, com as pistas laterais, e no feriado de dia de semana também vale a proibição. No entorno do Mercado da Produção, veículo com peso total acima de 3,5 t não pode circular de segunda a sexta das 6h às 16h e sábado, domingo e feriado das 6h às 14h, nas ruas Comendador Luís Calheiros, Cirilo de Castro, Prudente de Moraes (desde a Rua da Vitória), Barão de Alagoas (desde a Av. Francisco de Menezes), Av. Francisco de Menezes (desde a Rua Fernandes de Barros) e Av. Celeste Bezerra (entre Cirilo de Castro e Comendador Luís Calheiros); outros veículos só com Autorização Especial do DMTT, pedida com 72h. O app não sabe o peso exato quando o caminhão não está cadastrado: o VUC é livre. Em 2026 a imprensa também noticiou que caminhão acima de 5 t não pode usar o contrafluxo da Av. Gustavo Paiva nem a Av. Penedo (Cruz das Almas), devendo ir pela Av. Litorânea; não achamos o ato, então isso não entra no mapa: siga as placas.",
+  regras: [
+    { id: "avenidas", nome: "Maceió – Fernandes Lima e Durval de Góes Monteiro (Portaria DMTT 082/2014)", curto: "Fernandes Lima e Durval (Maceió)", tipo: "via",
+      hora: "Acima de 5 t: seg a sex 6h–9h e 17h–20h", horarios: [{ dias: SEG_SEX, de: 6, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 20 }],
+      livreAte: { peso: 5 }, feicoesProntas: linhasMcz(["fernandes", "durval"]) },
+    { id: "mercado", nome: "Maceió – entorno do Mercado da Produção (DMTT, DOEM 22/01/2026)", curto: "Mercado da Produção (Maceió)", tipo: "via",
+      hora: "Acima de 3,5 t: seg a sex 6h–16h; sáb, dom e feriado 6h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 16 }, { dias: [0, 6], de: 6, ate: 14 }, { feriado: true, de: 6, ate: 14 }],
+      livreAte: { peso: 3.5 }, feicoesProntas: linhasMcz(["calheiros", "menezes", "cirilo", "prudente", "barao", "celeste"]) }] });
+
 }
