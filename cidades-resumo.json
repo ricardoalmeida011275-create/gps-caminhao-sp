@@ -3083,6 +3083,23 @@
    "grupo": "Capitais"
   },
   {
+   "id": "belo-horizonte-corredores",
+   "nome": "Belo Horizonte (corredores que faltavam)",
+   "uf": "MG",
+   "ibge": "3106200",
+   "rodada": 3,
+   "status": "confirmada",
+   "conferido": "2026-12-22",
+   "fonte": {
+    "orgao": "Prefeitura de Belo Horizonte (BHTrans)",
+    "doc": "Portarias BHTRANS DPR nº 138/2009, 077/2014 e 004/2019 (lista de corredores e mapa oficial)",
+    "data": "2019",
+    "link": "https://prefeitura.pbh.gov.br/bhtrans/carga-urbana/areas-de-carga-descarga-e-com-restricoes"
+   },
+   "nRegras": 1,
+   "grupo": "Capitais"
+  },
+  {
    "id": "tri-adamantina",
    "nome": "Adamantina",
    "uf": "SP",

@@ -218,4 +218,19 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         ruas: ["^Avenida Maru.pe$", "Jos. Cassiano dos Santos$", "^Avenida Paulino M.ller$"],
         manter: (p, nome) => /Maru/.test(nome) ? p[0] <= -40.3094 && p[0] >= -40.3227 : /Paulino/.test(nome) ? p[1] <= -20.3054 && p[1] >= -20.3124 : true }] });
 
+  // ---------- RODADA 3 – CAPITAIS: BELO HORIZONTE (22/12/2026) ----------
+  // A BH da rodada 1 (confirmada, liberada) fica como está. Pelo mapa oficial da BHTrans faltavam 3 corredores de tráfego:
+  // o Elevado Castelo Branco (no mapa de ruas chama Via Elevada Dona Helena Greco), os Túneis da Lagoinha e a Av. do Contorno
+  // entre a R. Ceará e a Av. Amazonas e entre a Av. Amazonas e a R. Andaluzita (os dois sentidos juntos dão o trecho todo, nas duas mãos).
+  cidade({ item: 9, rodada: 3, id: "belo-horizonte-corredores", nome: "Belo Horizonte (corredores que faltavam)", uf: "MG", ibge: "3106200", status: "confirmada", grupo: "Capitais",
+    fonte: { orgao: "Prefeitura de Belo Horizonte (BHTrans)", doc: "Portarias BHTRANS DPR nº 138/2009, 077/2014 e 004/2019 (lista de corredores e mapa oficial)", data: "2019",
+      link: "https://prefeitura.pbh.gov.br/bhtrans/carga-urbana/areas-de-carga-descarga-e-com-restricoes" },
+    veiculos: "Caminhão com carga acima de 5,5 t ou mais de 6,50 m de comprimento, inclusive cavalo mecânico e carreta. Livres: veículos até 5,5 t e até 6,50 m. Autorização especial: BHTrans.",
+    regras: [
+      { id: "corredores2", nome: "Belo Horizonte – Elevado Castelo Branco, Túneis da Lagoinha e Av. do Contorno (R. Ceará – Av. Amazonas – R. Andaluzita)", curto: "corredor de tráfego (BH)", tipo: "via",
+        hora: "Seg a sex 7h–9h e 17h–20h · Sáb 7h–9h · Dom livre", horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 20 }, { dias: SAB, de: 7, ate: 9 }],
+        livreAte: { comprimento: 6.5, peso: 9 }, perto: { ponto: [-43.945, -19.925], raio: 4000 }, chave: "Helena Greco|Tancredo Neves|Souza Lima|Contorno",
+        ruas: ["Helena Greco$", "^Túnel Presidente Tancredo Neves$", "^Túnel Prefeito Souza Lima$", "^Avenida do Contorno$"],
+        manter: (p, nome) => /Contorno/.test(nome) ? p[0] >= -43.9575 && p[0] <= -43.9302 && p[1] <= -19.9255 : true }] });
+
 }
