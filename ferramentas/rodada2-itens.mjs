@@ -482,4 +482,32 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
     fonte: { orgao: "Prefeitura de Boa Vista", doc: "nenhuma lei ou decreto de restrição de caminhão em vigor (a Lei 2.053/2019, de carga e descarga no comércio, foi revogada pela Lei 2.071/2019)", data: "18/12/2019",
       link: "https://publicacoes.boavista.rr.gov.br/storage/5015/6a9773eb126b07063a35cfec89a69885.pdf" } });
 
+  // ---------- RODADA 3 – CAPITAIS DO NORTE: PALMAS (TO) (22/12/2026) ----------
+  // Cidade NOVA. Decreto Municipal nº 1.435 de 09/08/2017 (DOM 09/08/2017), PDF oficial no Banco de Leis da Prefeitura (legislativo.palmas.to.gov.br),
+  // sem alteração ou revogação listada lá; o Plano de Mobilidade (Decreto 2.618/2024) cita a restrição a veículos de grande porte como vigente.
+  // Art. 2º: até 6,3 m, 2,2 m de largura e 2 eixos = livre sempre. Art. 3º: até 14 m e 3 eixos circulam seg–sex 8h30–11h30, 12h30–18h e 19h–7h30
+  // (proibido 7h30–8h30, 11h30–12h30 e 18h–19h); sáb, dom e feriado livres; Av. Tocantins (Taquaralto) proibida 8h–19h. Art. 5º/6º: acima de 14 m e
+  // de 3 eixos só nos corredores (TO-010/LO-12/NS-03/JK/TO-080; TO-020; TO-050 e BR-010; TO-030/Av. Taquaruçu/Amaralina/Guarujá/Copacabana/Ipanema),
+  // nos mesmos horários; em qualquer outra via proibido sempre (exceções: acesso aos distritos industriais; combustível 22h–6h).
+  // No app: A) "picos" = município inteiro, livre quem cabe no art. 2º; B) "carretas" = município menos 25 m dos corredores, sempre, livre até 14 m e
+  // 3 eixos (a largura de 2,2 m do decreto não entra aqui: quase todo caminhão tem 2,5–2,6 m e ficaria proibido em toda a cidade); C) Av. Tocantins.
+  // Desenhos: palmas-municipio.json (IBGE), palmas-area-carretas.json, palmas-vias.json (OpenStreetMap).
+  const viasPmw = JSON.parse(fs.readFileSync(new URL("desenhos/palmas-vias.json", import.meta.url)));
+  cidade({ item: 23, rodada: 3, id: "palmas", nome: "Palmas", uf: "TO", ibge: "1721000", status: "confirmada", grupo: "Capitais",
+    fonte: { orgao: "Prefeitura de Palmas", doc: "Decreto Municipal nº 1.435/2017 (circulação de veículos de carga)", data: "09/08/2017",
+      link: "https://legislativo.palmas.to.gov.br/media/leis/decreto-1435-2017-08-09-14-8-2017-9-27-5.pdf" },
+    veiculos: "Livre sempre: veículo de carga de até 6,3 m, 2,2 m de largura e 2 eixos. Até 14 m e 3 eixos: seg a sex proibido das 7h30 às 8h30, das 11h30 às 12h30 e das 18h às 19h em toda a cidade; sábado, domingo e feriado livres; na Av. Tocantins (Taquaralto) proibido todo dia das 8h às 19h. Acima de 14 m ou de 3 eixos (carreta): só nos corredores TO-010, Av. LO-12, Av. NS-03, Av. JK, TO-080, TO-020, TO-050, BR-010, TO-030 e avenidas Taquaruçu, Amaralina, Guarujá, Copacabana e Ipanema, nos mesmos horários; nas outras vias proibido sempre, exceto para chegar aos distritos industriais e para abastecer posto de combustível das 22h às 6h. Livres: serviços públicos e essenciais, obras, material de construção, entulho e concreto.",
+    regras: [
+      { id: "picos", nome: "Palmas – horários de pico (Decreto 1.435/2017)", curto: "Pico de carga (Palmas)", tipo: "area",
+        hora: "Acima de 6,3 m (ou 2,2 m de largura ou 2 eixos): seg a sex 7h30–8h30, 11h30–12h30 e 18h–19h", feriadoLivre: true,
+        horarios: [{ dias: SEG_SEX, de: 7.5, ate: 8.5 }, { dias: SEG_SEX, de: 11.5, ate: 12.5 }, { dias: SEG_SEX, de: 18, ate: 19 }],
+        livreAte: { comprimento: 6.3, largura: 2.2, eixos: 2 }, desenho: { geoArq: "palmas-municipio.json" } },
+      { id: "carretas", nome: "Palmas – carreta fora dos corredores (Decreto 1.435/2017, Art. 5º)", curto: "Carreta fora dos corredores (Palmas)", tipo: "area",
+        hora: "Acima de 14 m ou de 3 eixos: proibido sempre fora dos corredores", horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }],
+        livreAte: { comprimento: 14, eixos: 3 }, desenho: { geoArq: "palmas-area-carretas.json" } },
+      { id: "tocantins", nome: "Palmas – Av. Tocantins em Taquaralto (Decreto 1.435/2017, Art. 3º)", curto: "Av. Tocantins (Taquaralto)", tipo: "via",
+        hora: "Acima de 6,3 m (ou 2,2 m de largura ou 2 eixos): todo dia 8h–19h", horarios: [{ dias: TODOS, de: 8, ate: 19 }, { feriado: true, de: 8, ate: 19 }],
+        livreAte: { comprimento: 6.3, largura: 2.2, eixos: 2 },
+        feicoesProntas: viasPmw.tocantins.map(l => ({ nome: "Av. Tocantins (Taquaralto)", geometry: { type: "LineString", coordinates: l } })) }] });
+
 }
