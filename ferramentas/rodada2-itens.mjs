@@ -272,11 +272,13 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         livreAte: { peso: 15 }, desenho: { poligonoArq: "poa-centro-historico.json" } }] });
 
   // ---------- RODADA 3 – CAPITAIS DO SUL: FLORIANÓPOLIS (22/12/2026) ----------
-  // Cidade NOVA. Regra municipal: o Decreto 12.374/2013 (caminhões e carga e descarga) foi REVOGADO pelo Decreto 23.465 de 06/01/2022,
-  // cujo texto oficial não está aberto on-line (site da Câmara pede verificação de robô; Diário Oficial do município não achado) → A CONFIRMAR.
+  // Cidade NOVA. Regra municipal: o Decreto 12.374/2013 (caminhões e carga e descarga) foi REVOGADO pelo Decreto 23.465 de 06/01/2022.
+  // Revisão de 22/12/2026: texto oficial achado no Diário Oficial Eletrônico do Município, Edição 3106 de 06/01/2022, pág. 1: só revoga, sem regra nova.
+  // Diário Oficial dos Municípios de SC (2022–2026) e site da Câmara: nenhum ato novo de circulação de caminhão. Decisão do Ricardo: fica A CONFIRMAR
+  // (contorno amarelo na cidade toda), porque pode haver placas locais.
   cidade({ item: 12, rodada: 3, id: "florianopolis", nome: "Florianópolis", uf: "SC", ibge: "4205407", status: "a_confirmar", grupo: "Capitais",
-    detalhe: "regras municipais de caminhões e carga e descarga do Decreto 23.465/2022 (texto oficial não encontrado on-line); confira na Prefeitura antes de entrar no Centro",
-    fonte: { orgao: "Prefeitura de Florianópolis", doc: "Decreto nº 23.465/2022 (revogou o Decreto 12.374/2013); texto oficial não encontrado on-line", data: "06/01/2022", link: "" } });
+    detalhe: "a regra municipal de caminhões e carga e descarga de 2013 foi revogada pelo Decreto 23.465/2022 sem regra nova no lugar; pode haver placas locais, confira na Prefeitura antes de entrar no Centro",
+    fonte: { orgao: "Prefeitura de Florianópolis", doc: "Decreto nº 23.465/2022 (Diário Oficial Eletrônico do Município nº 3106 de 06/01/2022): revogou o Decreto 12.374/2013 sem pôr regra nova", data: "06/01/2022", link: "https://www.pmf.sc.gov.br/arquivos/diario/pdf/06_01_2022_22.02.19.ce40d4bd20eccf29e05a727c893a14b7.pdf" } });
   // SC-401 (Rodovia José Carlos Daux), subida das madeireiras: restrição de VERÃO da Secretaria de Estado da Infraestrutura e Mobilidade (SIE),
   // notícia oficial de 18/12/2026. Só sentido centro-bairro (a pista que sobe para o norte), km 19,1 ao 16,8 (viaduto do João Paulo ao viaduto do Floripa Shopping).
   // Desenho: ferramentas/desenhos/floripa-sc401-subida.json = pista norte do OpenStreetMap, afastada da pista sul onde as duas ficam coladas
