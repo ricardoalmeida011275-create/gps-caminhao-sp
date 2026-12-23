@@ -344,18 +344,37 @@ export default function ({ cidade, acrescentarR1, TODOS, SEG_SEX, SAB }) {
         livreAte: { peso: 3.5 }, perto: { ponto: [-54.6170, -20.4620], raio: 1500 }, chave: "14 de Julho", ruas: ["^Rua 14 de Julho$"],
         manter: p => p[1] >= -20.4685 && p[1] <= -20.4553 }] });
 
-  // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: CUIABÁ (22/12/2026) ----------
-  // Cidade NOVA, A CONFIRMAR. Duas leis oficiais "em vigor" (portal de legislação da Câmara) e que se contradizem:
-  // Lei 5.463/2011 (Gazeta Municipal 1.078): ZAC até 10 t livre, 16–24 t só 8h–12h, 14h–17h30, 20h–6h e sáb a partir das 8h, acima de 24 t só 20h–6h;
-  // ZRM (perímetro do Art. 4º) 16–24 t só 20h–6h, acima de 24 t proibido; resto da cidade acima de 24 t só 20h–6h e sáb a partir das 14h.
-  // LC 389/2015 (Uso e Ocupação do Solo), arts. 188–190: ZAC 4–16 t proibido 6h–20h dias úteis e 6h–14h sáb, acima de 16 t proibido sempre;
-  // demais zonas acima de 16 t proibido 6h–20h dias úteis e 6h–14h sáb. As duas liberam as mesmas vias (Miguel Sutil entre a Barão de Melgaço e a Ponte Nova,
-  // Rodovia dos Imigrantes, Emanuel Pinheiro, Helder Cândia, Palmiro Paes de Barros, BR-364, Sebastião de Oliveira, Ciríaco Cândia).
-  // A Semob (notícias de 2023–2024) cita a Lei 5.463 com outros horários (11h30–13h30 e 17h30–19h30). Sem saber qual vale, fica só o aviso amarelo.
-  cidade({ item: 15, rodada: 3, id: "cuiaba", nome: "Cuiabá", uf: "MT", ibge: "5103403", status: "a_confirmar", grupo: "Capitais",
-    detalhe: "duas leis em vigor com regras diferentes: no Centro, caminhão acima de 4 t a 16 t pode ser proibido das 6h às 20h; fora das rodovias e da Av. Miguel Sutil, caminhão pesado (acima de 16 t ou 24 t) só das 20h às 6h e sábado depois das 14h; confira com a Semob",
-    fonte: { orgao: "Prefeitura e Câmara de Cuiabá (Semob)", doc: "Lei nº 5.463/2011 e Lei Complementar nº 389/2015, arts. 188 a 190 (as duas em vigor, com horários e pesos diferentes)", data: "03/11/2015",
-      link: "https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L54632011.html" } });
+  // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: CUIABÁ (22/12/2026; revisão: CONFIRMADA) ----------
+  // Primeiro entrou A CONFIRMAR: duas leis "em vigor" e que se contradizem (Lei 5.463/2011 e LC 389/2015, arts. 188–190, esta mais rígida).
+  // Revisão (22/12/2026): notícia oficial da Prefeitura de 08/09/2026 (supervisor de operações da Semob) diz as regras que a Semob aplica hoje,
+  // que são as da Lei 5.463/2011. O Ricardo decidiu: confirmar com a regra da Semob; a LC 389 fica só no texto.
+  // Lei 5.463: Art. 2º ZAC (até 10 t livre; 16–24 t só 8h–12h, 14h–17h30, 20h–6h e sáb a partir das 8h; acima de 24 t só 20h–6h);
+  // Art. 5º ZRM (16–24 t só 20h–6h; acima de 24 t proibido sempre); Art. 6º bairros e corredores (até 24 t livre; acima de 24 t só 20h–6h nos dias úteis
+  // e sáb a partir das 14h); Art. 7º vias livres a qualquer hora (Zona de Alto Impacto, Emanuel Pinheiro, Palmiro Paes de Barros, Helder Cândia,
+  // Miguel Sutil da Barão de Melgaço até a Ponte Nova, Sebastião de Oliveira, Rodovia dos Imigrantes, BR-364 dos Imigrantes até o perímetro urbano, Ciríaco Cândia).
+  // Lado seguro: 10 a 16 t (a lei não fala) conta como toco/truck; domingo no Centro segue os horários da semana; feriado segue o dia da semana.
+  // Desenhos (ferramentas/desenhos, traçado do OpenStreetMap): cuiaba-centro.json = ZAC (Anexo I, item 2.1, da LC 389, 434 ha medidos contra 441,6 da lei)
+  //   unida à ZRM; cuiaba-zrm.json = ZRM (Art. 4º da Lei 5.463); cuiaba-area-carretas.json = bairros de Cuiabá (OSM, 268 km²) menos o Distrito Industrial
+  //   e menos 25 m de cada lado das vias do Art. 7º (a Ponte Nova = Ponte Maria Eliza Bocaiúva Corrêa da Costa, onde a Miguel Sutil termina).
+  const fonteCba = { orgao: "Prefeitura de Cuiabá (Semob)", doc: "Lei nº 5.463/2011 (Gazeta Municipal nº 1.078 de 30/09/2011), regras confirmadas pela Semob em notícia oficial de 08/09/2026", data: "08/09/2026",
+    link: "https://www.cuiaba.mt.gov.br/noticias/operacao-remove-400-metros-de-fiacao-irregular-apos-denuncia-de-incidente-com-veiculo-pesado" };
+  const T6 = [{ dias: TODOS, de: 6, ate: 20 }];
+  cidade({ item: 15, rodada: 3, id: "cuiaba", nome: "Cuiabá", uf: "MT", ibge: "5103403", status: "confirmada", grupo: "Capitais", fonte: fonteCba,
+    veiculos: "Pelo peso bruto total (PBT). Até 10 t: livre em toda a cidade. Caminhão toco e truck (acima de 10 t até 24 t): no Centro só 8h–12h, 14h–17h30 e 20h–6h (sábado a partir das 8h); na Zona de Restrição Máxima (miolo do Centro e centro histórico) só 20h–6h; nos bairros livre. Carreta e caminhão acima de 24 t: proibido sempre na Zona de Restrição Máxima; no resto do Centro só 20h–6h; nos bairros e corredores só 20h–6h nos dias úteis e sábado a partir das 14h. Sempre livres: Rod. dos Imigrantes, BR-364, Rod. Emanuel Pinheiro, Rod. Palmiro Paes de Barros, Rod. Helder Cândia, Av. Sebastião de Oliveira, Av. Ciríaco Cândia, Av. Miguel Sutil da R. Barão de Melgaço até a Ponte Nova e o Distrito Industrial. Fora disso, só com Autorização Especial de Trânsito (AET) da Semob. Atenção: a Lei Complementar 389/2015 (uso do solo) traz regra mais rígida (no Centro, 4 a 16 t proibido 6h–20h e acima de 16 t sempre; no resto, acima de 16 t proibido 6h–20h); o app segue o que a Semob aplica (Lei 5.463/2011). Domingo no Centro: o app usa os horários da semana; feriado segue o dia da semana.",
+    regras: [
+      { id: "zrm24", nome: "Cuiabá – Zona de Restrição Máxima (acima de 24 t)", curto: "ZRM de Cuiabá (carreta)", tipo: "area",
+        hora: "Acima de 24 t: proibido sempre", horarios: [{ dias: TODOS, de: 0, ate: 24 }], livreAte: { peso: 24 }, desenho: { geoArq: "cuiaba-zrm.json" } },
+      { id: "zrm10", nome: "Cuiabá – Zona de Restrição Máxima (toco e truck)", curto: "ZRM de Cuiabá", tipo: "area",
+        hora: "Acima de 10 t: só das 20h às 6h", horarios: T6, livreAte: { peso: 10 }, desenho: { geoArq: "cuiaba-zrm.json" } },
+      { id: "centro24", nome: "Cuiabá – Centro (Zona de Área Central, acima de 24 t)", curto: "Centro de Cuiabá (carreta)", tipo: "area",
+        hora: "Acima de 24 t: só das 20h às 6h", horarios: T6, livreAte: { peso: 24 }, desenho: { geoArq: "cuiaba-centro.json" } },
+      { id: "centro10", nome: "Cuiabá – Centro (Zona de Área Central, toco e truck)", curto: "Centro de Cuiabá", tipo: "area",
+        hora: "Acima de 10 t: proibido 6h–8h, 12h–14h e 17h30–20h · sábado só 6h–8h",
+        horarios: [{ dias: [0, 1, 2, 3, 4, 5], de: 6, ate: 8 }, { dias: [0, 1, 2, 3, 4, 5], de: 12, ate: 14 }, { dias: [0, 1, 2, 3, 4, 5], de: 17.5, ate: 20 }, { dias: SAB, de: 6, ate: 8 }],
+        livreAte: { peso: 10 }, desenho: { geoArq: "cuiaba-centro.json" } },
+      { id: "bairros24", nome: "Cuiabá – bairros e corredores (acima de 24 t)", curto: "Cuiabá: carreta de dia", tipo: "area",
+        hora: "Acima de 24 t: seg a sex 6h–20h · sáb 6h–14h (rodovias, Miguel Sutil e Distrito Industrial livres)",
+        horarios: [{ dias: SEG_SEX, de: 6, ate: 20 }, { dias: SAB, de: 6, ate: 14 }], livreAte: { peso: 24 }, desenho: { geoArq: "cuiaba-area-carretas.json" } }] });
 
   // ---------- RODADA 3 – CAPITAIS DO CENTRO-OESTE: BRASÍLIA (DF) (22/12/2026) ----------
   // Cidade NOVA. Fonte: SINJ-DF (sistema oficial de normas do DF), textos lidos.
