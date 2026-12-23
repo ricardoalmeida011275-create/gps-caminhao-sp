@@ -21,7 +21,7 @@
     // ---------- GRÁTIS ----------
     navegacaoSimples:  { plano: "gratis", nome: "Navegação simples (rota comum, sem desviar das restrições de caminhão)" },
     mapaRestricoes:    { plano: "gratis", nome: "Mapa com as áreas restritas (só para ver)" },
-    buscaEndereco:     { plano: "gratis", nome: "Busca de endereço, favoritos e recentes" },
+    buscaEndereco:     { plano: "gratis", nome: "Busca de endereço simples (OpenStreetMap, ao tocar em Buscar), favoritos e recentes" },
     postosDiesel:      { plano: "gratis", nome: "Postos de diesel" },
     emergencia:        { plano: "gratis", nome: "Botão de emergência 🆘 e contatos de emergência" },
     marcarProblema:    { plano: "gratis", nome: "Marcar problema" },
@@ -100,9 +100,26 @@
   // Use antes de abrir uma função: se estiver bloqueada, mostra o cadeado e devolve false
   function exigir(chave) { if (liberado(chave)) return true; cadeado(chave); return false; }
 
+  /* 3 dias antes de o teste acabar: avisa uma vez (só com a cobrança ligada e nunca durante a viagem) */
+  var K_AVISO_FIM = "rotaLiberada.avisoFimTeste";
+  function avisarFimDoTeste() {
+    if (!COBRANCA_LIGADA || !document.body || document.body.classList.contains("navegando")) return;
+    var c = situacao(); if (!c || c.bloqueado || c.estado !== "teste") return;
+    var dias = Math.ceil((c.fim - Date.now()) / 86400000), marca = new Date(c.fim).toDateString();
+    if (dias < 1 || dias > 3) return;
+    try { if (localStorage.getItem(K_AVISO_FIM) === marca) return; localStorage.setItem(K_AVISO_FIM, marca); } catch (e) { return; }
+    var t = document.createElement("div"); t.id = "avisoFimTeste"; t.setAttribute("role", "status");
+    t.style.cssText = "position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99990;background:#14171a;color:#fff;border-radius:14px;padding:12px 14px;font:600 16px/1.4 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    t.innerHTML = '<span></span> <button type="button" style="margin-left:6px;background:#ffd400;color:#14171a;border:0;border-radius:8px;padding:8px 16px;font:inherit">OK</button>';
+    t.firstChild.textContent = "⏳ Seu teste termina em " + (dias === 1 ? "1 dia" : dias + " dias") + ". No plano grátis, a busca é mais simples.";
+    t.querySelector("button").onclick = function () { t.remove(); };
+    document.body.appendChild(t);
+  }
+  setTimeout(avisarFimDoTeste, 5000); setInterval(avisarFimDoTeste, 60000);
+
   window.PLANOS = {
     COBRANCA_LIGADA: COBRANCA_LIGADA, FUNCOES: FUNCOES, liberado: liberado, exigir: exigir, cadeado: cadeado, temTudo: temTudo,
-    TESTE: TESTE, diasDoTeste: diasDoTeste,
+    TESTE: TESTE, diasDoTeste: diasDoTeste, avisarFimDoTeste: avisarFimDoTeste,
     // Para o teste no computador: PLANOS._testeCobranca(true) liga a cobrança só nesta aba
     _testeCobranca: function (v) { if (location.hostname === "localhost") { COBRANCA_LIGADA = !!v; window.PLANOS.COBRANCA_LIGADA = COBRANCA_LIGADA; } }
   };

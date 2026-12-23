@@ -504,6 +504,7 @@ body.navegando .leaflet-control-attribution { font-size: 9px; opacity: .6; paddi
   display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 14px;
 }
 .sugestoes button:hover, .sugestoes button:focus-visible { background: var(--fundo); }
+.sugestoes .linha-buscar { background: var(--fundo); font-weight: 700; }
 .sugestoes small { display: block; color: var(--suave); font-size: 12px; }
 .sugestoes .fonte-busca { font-size: 11px; color: var(--suave); padding: 4px 10px 2px; }
 
@@ -2080,7 +2081,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
      - Camada de trânsito no mapa (verde = livre, laranja = lento, vermelho = parado).
      - Tempo de viagem com o trânsito de agora em cada opção de rota (a rota continua a nossa,
        que respeita as restrições de SP; a TomTom só mede quanto ela vai demorar agora).
-     Plano grátis da TomTom: 2.500 pedidos de rota por dia (a camada do mapa tem cota própria).
+     Plano grátis da TomTom: 20.000 rotas por MÊS (a camada do mapa tem cota própria).
      Se a cota acabar, o app segue sem trânsito, sozinho. */
   var TOMTOM_TRANSITO = "ncM7RNS5JAM47HC6BDVSam2arpEqRKb0";
   // Só no computador de testes (localhost): a chave do app é travada no site do app, então o teste usa outra,
@@ -2208,8 +2209,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
      eixos e carga perigosa) e com o trânsito. O app refaz esse caminho no nosso serviço de rotas, por pontos de
      passagem, e confere contra TODAS as restrições de SP (CET, ZMRC, ZER, horários), como sempre.
      Ela só fica em 1º lugar se passar pelas restrições tão bem quanto a rota de antes.
-     Se a TomTom falhar ou a cota do dia acabar, fica a rota de antes, sem o motorista perceber.
-     Plano grátis da TomTom: 2.500 pedidos por dia para todos os motoristas juntos. Por isso as respostas ficam guardadas. */
+     Se a TomTom falhar ou a cota do mês acabar, fica a rota de antes, sem o motorista perceber.
+     Plano grátis da TomTom: 20.000 rotas e 2.500 ordens de entrega por MÊS, para todos os motoristas juntos. Por isso as respostas ficam guardadas. */
   var guardaTomTom = {};
   function lembrar(chave, validadeMs, criar) {
     var x = guardaTomTom[chave];
@@ -2239,14 +2240,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     } catch (e) {}
   }
   // Pedido à TomTom com prazo; cota acabou ou chave recusada: fica 30 min sem pedir (o app usa o jeito de antes)
+  var ordemDescansaAte = 0;   // a ordem das entregas tem cota própria: se ela acabar, as rotas continuam
   function pedirTomTom(url, init, ms) {
-    if (Date.now() < transitoDescansaAte) return Promise.resolve(null);
+    var ehOrdem = url.indexOf("/waypointoptimization/") > 0;
+    if (Date.now() < (ehOrdem ? ordemDescansaAte : transitoDescansaAte)) return Promise.resolve(null);
     var controle = window.AbortController ? new AbortController() : null;
     var relogio = controle ? setTimeout(function () { controle.abort(); }, ms || 8000) : null;
     init = Object.assign({}, init || {}, { signal: controle ? controle.signal : undefined });
     return fetch(url, init).then(function (r) {
       clearTimeout(relogio);
-      if (!r.ok) { if (r.status === 429 || r.status === 403) transitoDescansaAte = Date.now() + 30 * 60000; return null; }
+      if (!r.ok) { if (r.status === 429 || r.status === 403) { if (ehOrdem) ordemDescansaAte = Date.now() + 30 * 60000; else transitoDescansaAte = Date.now() + 30 * 60000; } return null; }
       return r.json();
     }, function () { clearTimeout(relogio); return null; });
   }
@@ -2887,15 +2890,24 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
        1) TomTom (principal: numeração de casas do Brasil mais completa)
        2) busca do OpenRouteService (reserva, quando a chave dele está salva no aparelho)
        3) OpenStreetMap/Nominatim (reserva; só quando o motorista toca em "Buscar" no teclado, regra de uso do Nominatim)
+     Economia (23/12/2026): endereço, rua e CEP vão na busca só de endereço da TomTom (Geocoding, 20.000 por mês);
+     só lugar pelo nome (posto, empresa, mercado) usa a busca completa (Search, 2.500 por mês). Antes de consultar, o app
+     mostra favoritos, recentes, lugares conhecidos e resultados já buscados.
+     Plano grátis com a cobrança ligada (planos.js): só OpenStreetMap e só quando o motorista toca em "Buscar".
      CEP: o ViaCEP (gratuito, sem chave) completa a rua e o bairro, depois a posição é procurada como acima.
      Se o número não for achado, o app leva até a rua e avisa "Número aproximado – confira na chegada". */
 
-  // Chave do TomTom: plano grátis, sem cartão (2.500 buscas por dia).
+  // Chave do TomTom: plano grátis, sem cartão (por MÊS: 20.000 buscas de endereço e 2.500 buscas de lugares pelo nome).
   // Ela está protegida no painel do TomTom para funcionar SÓ em rota.topvtrine.com e no endereço antigo (ricardoalmeida011275-create.github.io).
-  // Em qualquer outro site o TomTom recusa. Se a cota do dia acabar, o app usa as reservas sozinho.
+  // Em qualquer outro site o TomTom recusa. Se a cota do mês acabar, o app usa as reservas sozinho.
   var TOMTOM_CHAVE = "RWlB1L4NB3BtIWyLuusFbjK1Lx5qUqNL";
   var TOMTOM = "https://api.tomtom.com/search/2";
-  var tomtomDescansaAte = 0;   // quando o TomTom recusa (cota do dia), fica 10 minutos sem perguntar a ele
+  // Cada serviço tem a sua cota: quando a TomTom recusa um deles, só ele descansa e o app usa a reserva
+  var buscaDescansa = { geo: 0, lugar: 0, reverso: 0 };
+  function anotarRecusa(servico, status) {
+    if (status === 401 || status === 403) buscaDescansa[servico] = Date.now() + 30 * 60000;
+    else if (status === 429) buscaDescansa[servico] = Date.now() + 5 * 60000;
+  }
   var memoriaBusca = {};       // não gasta cota buscando o mesmo texto duas vezes
 
   function pedirJson(url, segundos) {
@@ -2911,6 +2923,25 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (memoriaBusca[url]) return Promise.resolve(memoriaBusca[url]);
     return pedirJson(url, segundos).then(function (j) { memoriaBusca[url] = j; return j; });
   }
+
+  /* Resultados já buscados: ficam no celular, para repetir a busca sem gastar consulta (TomTom 7 dias, OpenStreetMap 30 dias) */
+  var CHAVE_BUSCAS = "rotaCaminhaoSP.buscas";
+  function lerBuscas() { try { var o = JSON.parse(ler(CHAVE_BUSCAS) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function buscarComMemoria(servico, texto, dias, criar) {
+    var f = focoBusca(), chave = servico + "|" + normalizar(texto) + "|" + f.lat.toFixed(1) + "," + f.lon.toFixed(1), g = lerBuscas()[chave];
+    // cópia: quem recebe a lista muda o bairro e a ordem
+    if (g && Date.now() - g.em < dias * 86400000) return Promise.resolve(JSON.parse(JSON.stringify(g.l)));
+    return criar().then(function (l) {
+      if (l.length) {
+        var o = lerBuscas(); o[chave] = { em: Date.now(), l: l };
+        Object.keys(o).sort(function (a, b) { return o[b].em - o[a].em; }).slice(80).forEach(function (k) { delete o[k]; });
+        gravar(CHAVE_BUSCAS, JSON.stringify(o));
+        return JSON.parse(JSON.stringify(l));
+      }
+      return l;
+    });
+  }
+  function normalizar(s) { return semAcento(s).replace(/[^a-z0-9]+/g, " ").trim(); }
 
   /* Todos os serviços viram o mesmo formato: { nome, rua, numero, detalhe, lat, lon, tipo, fonte }
      tipo: "exato" (número conhecido), "faixa" (número calculado pela numeração da rua), "rua", "lugar" */
@@ -2942,20 +2973,45 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return UFS[semAcento(t)] || "";
   }
   function cidadeUF(cidade, uf) { return cidade ? cidade + (uf ? " - " + uf : "") : (uf || ""); }
-  function tomtomBuscar(texto, comNumero) {
-    if (Date.now() < tomtomDescansaAte) return Promise.reject(new Error("TomTom descansando"));
-    // Brasil inteiro: a posição do motorista só dá preferência aos lugares perto dele (sem raio, que cortava o resto do país)
-    var f = focoBusca();
-    var q = new URLSearchParams({ key: TOMTOM_CHAVE, countrySet: "BR", language: "pt-BR", limit: "6", lat: f.lat.toFixed(2), lon: f.lon.toFixed(2) });
-    if (!comNumero) { q.set("typeahead", "true"); q.set("idxSet", "PAD,Addr,Str,Geo,POI"); }
-    var url = TOMTOM + "/" + (comNumero ? "geocode" : "search") + "/" + encodeURIComponent(texto) + ".json?" + q.toString();
-    return pedirGuardado(url, 10).then(function (j) {
-      return (j.results || []).map(itemTomTom);
-    }, function (e) {
-      if (e.status === 403 || e.status === 401) tomtomDescansaAte = Date.now() + 10 * 60 * 1000;
-      throw e;
+  // servico: "geo" (só endereços, cota de 20.000 por mês) ou "lugar" (busca completa, 2.500 por mês)
+  function tomtomBuscar(texto, servico) {
+    return buscarComMemoria(servico, texto, 7, function () {
+      if (Date.now() < buscaDescansa[servico]) return Promise.reject(new Error("TomTom descansando"));
+      // Brasil inteiro: a posição do motorista só dá preferência aos lugares perto dele (sem raio, que cortava o resto do país)
+      var f = focoBusca();
+      var q = new URLSearchParams({ key: TOMTOM_CHAVE, countrySet: "BR", language: "pt-BR", limit: "6", lat: f.lat.toFixed(2), lon: f.lon.toFixed(2) });
+      if (servico === "lugar") { q.set("typeahead", "true"); q.set("idxSet", "PAD,Addr,Str,Geo,POI"); }
+      return pedirGuardado(TOMTOM + "/" + (servico === "geo" ? "geocode" : "search") + "/" + encodeURIComponent(texto) + ".json?" + q.toString(), 10).then(function (j) {
+        return (j.results || []).map(itemTomTom);
+      }, function (e) { anotarRecusa(servico, e.status); throw e; });
     });
   }
+  // Endereço (rua, com ou sem número) ou lugar pelo nome (posto, empresa, mercado)?
+  var NOME_DE_LUGAR = /\b(posto|mercado|supermercado|hipermercado|atacadao|atacadista|assai|carrefour|shopping|hospital|hotel|pousada|restaurante|lanchonete|padaria|farmacia|drogaria|empresa|loja|galpao|cd|centro de distribuicao|transportadora|logistica|terminal|rodoviaria|aeroporto|porto|ceasa|ceagesp|escola|faculdade|universidade|igreja|oficina|borracharia|graal|condominio|fabrica|deposito)\b/;
+  function ehEndereco(texto, numero) {
+    if (TIPO_RUA.test(texto)) return true;
+    return !!numero && !NOME_DE_LUGAR.test(semAcento(texto));
+  }
+  // A rua digitada veio mesmo? (palavra pela metade ou apelido: a busca de endereço devolve outra rua parecida)
+  var NAO_CONFERE = /^(um|dois|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|quinze|vinte|trinta|doutor|prof|professor|eng|engenheiro|cel|coronel|cap|capitao|gen|general|sen|senador|dep|deputado|pres|presidente|ver|vereador|pref|prefeito|dom|dona|santo|santa|sao|bairro|centro|numero)$/;
+  function veioARua(texto, l) {
+    var ps = normalizar(ruaBase(texto.split(",")[0])).split(" ").filter(function (p) { return p.length > 2 && !/\d/.test(p) && !PALAVRAS_VAZIAS[p] && !NAO_CONFERE.test(p); });
+    if (!ps.length) return l.length > 0;
+    return l.some(function (i) {
+      var tem = normalizar([i.rua || i.nome, i.cidade, i.uf, i.regiao].join(" ")).split(" ");
+      return ps.every(function (p) { return tem.indexOf(p) >= 0; });
+    });
+  }
+  function tomtomProcurar(texto, numero, explicito) {
+    if (!ehEndereco(texto, numero)) return tomtomBuscar(texto, "lugar");
+    return tomtomBuscar(texto, "geo").then(function (l) {
+      // Não veio a rua: pergunta à busca completa (com número, só se não veio nada ou se o motorista tocou em Buscar)
+      if (veioARua(texto, l) || (numero && l.length && !explicito)) return l;
+      return tomtomBuscar(texto, "lugar").then(function (l2) { return l2.concat(l); }, function () { return l; });
+    });
+  }
+  // Plano grátis com a cobrança ligada: busca simples (só OpenStreetMap, só ao tocar em "Buscar"). Com a cobrança desligada, nunca.
+  function buscaSimples() { return !!(window.PLANOS && window.PLANOS.COBRANCA_LIGADA && !window.PLANOS.temTudo()); }
 
   function itemPelias(f) {
     var p = f.properties || {}, c = f.geometry.coordinates, ehEnd = p.layer === "address";
@@ -2978,12 +3034,25 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     });
   }
 
+  // Regras do serviço público do OpenStreetMap (Nominatim): no máximo 1 pedido por segundo, nunca a cada letra, e guardar os repetidos
+  var filaOSM = Promise.resolve(), ultimoOSM = 0;
+  function pedirOSM(url, segundos) {
+    var p = filaOSM.then(function () {
+      var falta = ultimoOSM + 1100 - Date.now();
+      return falta > 0 ? new Promise(function (ok) { setTimeout(ok, falta); }) : null;
+    }).then(function () { ultimoOSM = Date.now(); return pedirJson(url, segundos); });
+    filaOSM = p.catch(function () {});
+    return p;
+  }
   function nominatimBuscar(texto) {
+    return buscarComMemoria("osm", texto, 30, function () { return nominatimPedir(texto); });
+  }
+  function nominatimPedir(texto) {
     // Brasil inteiro: a caixa em volta do motorista só dá preferência (bounded=0), não corta o resto do país
     var f = focoBusca();
     var q = new URLSearchParams({ q: texto, format: "jsonv2", addressdetails: "1", limit: "6", countrycodes: "br",
       "accept-language": "pt-BR", viewbox: [f.lon - 0.6, f.lat + 0.6, f.lon + 0.6, f.lat - 0.6].map(function (v) { return v.toFixed(2); }).join(","), bounded: "0" });
-    return pedirGuardado("https://nominatim.openstreetmap.org/search?" + q.toString(), 12).then(function (lista) {
+    return pedirOSM("https://nominatim.openstreetmap.org/search?" + q.toString(), 12).then(function (lista) {
       return (lista || []).map(function (x) {
         var a = x.address || {}, rua = a.road || a.pedestrian || "", temNum = !!(a.house_number && rua);
         return {
@@ -3107,7 +3176,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       // puxados para perto do motorista. Pergunta uma vez pelo endereço completo (geocode da TomTom, guardado).
       var resto = r ? semAcento(r.resto.join(" ")) : "";
       if (!r || resto.replace(/[^a-z]/g, "").length < 4 || res.itens.some(function (i) { return naCidade(i, resto); })) return res;
-      return tomtomBuscar(texto, true).then(function (l) {
+      if (buscaSimples()) return res;
+      return tomtomBuscar(texto, "geo").then(function (l) {
         var bons = l.filter(function (i) { return naCidade(i, resto); });
         if (bons.length) { res.itens = bons.concat(res.itens); if (res.fontes.indexOf("TomTom") < 0) res.fontes.push("TomTom"); }
         return res;
@@ -3124,7 +3194,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function naCidade(i, resto) { return !!(resto && i.cidade && resto.indexOf(semAcento(i.cidade)) >= 0); }
   function procurarNosServicos1(texto, numero, explicito) {
     var itens = [], fontes = [], principalFora = false;
-    return tomtomBuscar(texto, !!numero).then(function (l) { itens = l; fontes.push("TomTom"); }, function () {
+    if (buscaSimples()) {
+      if (!explicito) return Promise.resolve({ itens: [], fontes: [], principalFora: false });
+      return nominatimBuscar(texto).then(function (l) { return { itens: l, fontes: ["OpenStreetMap"], principalFora: false }; });
+    }
+    return tomtomProcurar(texto, numero, explicito).then(function (l) { itens = l; fontes.push("TomTom"); }, function () {
       principalFora = true;
       return peliasBuscar(texto, numero).then(function (l) { itens = l; fontes.push("OpenRouteService"); }, function () {});
     }).then(function () {
@@ -3142,11 +3216,20 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
 
   /* Monta a lista que o motorista vê: número exato primeiro; se não houver, "número aproximado" na rua */
-  function montarResultados(itens, numero) {
+  function montarResultados(itens, numero, texto) {
+    // Rua igual à digitada vem antes de rua só parecida (ex.: "Rua Augusta" antes de "Rua Augusta Balbina", de outra cidade)
+    var digitado = normalizar(texto || ""), palavras = digitado.split(" "), foco = focoEmSP() ? null : focoBusca();
+    function combina(i) {
+      if (!texto) return 0;
+      var igual = normalizar(ruaBase(i.rua)).split(" ").every(function (p) { return palavras.indexOf(p) >= 0; });
+      return (igual ? 2 : 0) + (i.cidade && (" " + digitado + " ").indexOf(" " + normalizar(i.cidade) + " ") >= 0 ? 1 : 0);
+    }
     var saida = [], vistos = {}, ruasIguais = {};
     function guardarItem(it) {
       var chave = semAcento(it.nome) + "|" + it.lat.toFixed(4) + "|" + it.lon.toFixed(4);
       if (vistos[chave]) return; vistos[chave] = true;
+      // OpenStreetMap: o mesmo endereço vem uma vez para cada loja do prédio; mostra um só
+      if (it.fonte === "OpenStreetMap" && it.tipo === "exato" && saida.some(function (x) { return x.fonte === it.fonte && x.nome === it.nome && x.cidade === it.cidade && Math.abs(x.lat - it.lat) < 0.002 && Math.abs(x.lon - it.lon) < 0.002; })) return;
       if (it.tipo === "rua") {   // a mesma avenida vem em vários pedaços: mostra no máximo 2
         var n = semAcento(it.nome);
         ruasIguais[n] = (ruasIguais[n] || 0) + 1;
@@ -3156,7 +3239,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     }
     if (numero) {
       var comNumero = itens.filter(function (i) { return (i.tipo === "exato" || i.tipo === "faixa") && mesmoNumero(i.numero, numero); });
-      comNumero.sort(function (a, b) { return (a.tipo === "exato" ? 0 : 1) - (b.tipo === "exato" ? 0 : 1); });
+      comNumero.sort(function (a, b) { return combina(b) - combina(a) || faixaDeSP(a, foco) - faixaDeSP(b, foco) || (a.tipo === "exato" ? 0 : 1) - (b.tipo === "exato" ? 0 : 1); });
       comNumero.forEach(guardarItem);
       if (!comNumero.length) {
         var base = itens.filter(function (i) { return i.rua && i.tipo !== "lugar"; })[0];
@@ -3189,23 +3272,40 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     }
     function mostrarRapidos(texto) {
       lista.innerHTML = "";
-      var q = semAcento(texto).trim();
+      var q = semAcento(texto).trim(), qn = normalizar(texto), favs = [];
+      function bate(t) { return semAcento(t).indexOf(q) >= 0 || (qn.length >= 2 && normalizar(t).indexOf(qn) >= 0); }
       if (q.length >= 2) {
-        lerFavoritos().filter(function (f) { return semAcento(f.nome).indexOf(q) >= 0 || semAcento(f.end).indexOf(q) >= 0; }).slice(0, 4)
-          .forEach(function (f) { linha("⭐", f.nome, "Favorito · " + f.end, function () { irPara(f.lat, f.lon, f.nome, { aproximado: f.aprox, tipo: "favorito" }); }); });
+        lerFavoritos().filter(function (f) { return bate(f.nome) || bate(f.end); }).slice(0, 4)
+          .forEach(function (f) { favs.push(f); linha("⭐", f.nome, "Favorito · " + f.end, function () { irPara(f.lat, f.lon, f.nome, { aproximado: f.aprox, tipo: "favorito" }); }); });
+        // Destinos recentes: não gasta consulta para ir de novo ao mesmo lugar
+        if (typeof lerRecentes === "function") lerRecentes().filter(function (r) {
+          return bate(r.nome) && r.nome !== "Ponto marcado no mapa" && !favs.some(function (f) { return Math.abs(f.lat - r.lat) < 0.0002 && Math.abs(f.lon - r.lon) < 0.0002; });
+        }).slice(0, 3).forEach(function (r) {
+          var p = r.nome.split(" – ");
+          linha("🕘", p[0], "Recente" + (p[1] ? " · " + p.slice(1).join(" – ") : ""), function () { irPara(r.lat, r.lon, r.nome, { aproximado: r.aprox, tipo: r.tipo, rua: r.rua }); });
+        });
       }
       if (!numeroDigitado(texto) && !acharCep(texto)) {
         buscarLocal(texto).forEach(function (l) {
           linha("📌", l.nome, ["Lugar conhecido", l.bairro, cidadeUF(l.cidade || "São Paulo", "SP")].filter(Boolean).join(", "), function () { irPara(l.lat, l.lon, l.nome, { tipo: "lugar" }); });
         });
       }
-      lista.hidden = !lista.children.length;
+      var achou = lista.children.length > 0;
+      lista.hidden = !achou;
+      return achou;
     }
+    // Botão "Buscar" na lista: no plano grátis é o único jeito de buscar; nos outros, aparece quando já há algo guardado no app
+    function linhaBuscar(texto) {
+      linha("🔍", "Buscar", texto, function () { clearTimeout(espera); if (campo.value.trim().length >= 3) pesquisar(campo.value.trim(), true); });
+      lista.lastChild.firstChild.classList.add("linha-buscar");
+      lista.hidden = false;
+    }
+    var AVISO_PLUS = "No Plus, a busca encontra endereços com mais precisão.";
     function desenhar(texto, r, explicito) {
       mostrarRapidos(texto);
       if (r.aviso) linha("ℹ️", r.aviso, "", null);
       if (r.cep) linha("📮", "CEP " + r.cep.cep + ": " + r.cep.logradouro, [r.cep.bairro, r.cep.localidade + " - " + r.cep.uf, "dados do ViaCEP"].filter(Boolean).join(", "), null);
-      var res = r.itens ? montarResultados(r.itens, r.numero) : [];
+      var res = r.itens ? montarResultados(r.itens, r.numero, r.texto || texto) : [];
       res.forEach(function (it) {
         var nome = it.nome + (it.detalhe ? " – " + it.detalhe : "");
         var ex = { tipo: it.tipo, rua: it.rua || "" };
@@ -3215,6 +3315,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         else linha(it.tipo === "rua" ? "🛣️" : "📌", it.nome, it.detalhe, function () { irPara(it.lat, it.lon, nome, ex); });
       });
       if (r.principalFora && !explicito) linha("ℹ️", "A busca principal não respondeu agora.", "Toque em Buscar (🔍) no teclado para procurar no OpenStreetMap.", null);
+      if (buscaSimples() && !r.aviso && (!res.length || (r.numero && !res.some(function (i) { return mesmoNumero(i.numero, r.numero) && i.tipo !== "aprox"; })))) {
+        if (!res.length) linha("ℹ️", "Não achei este endereço.", "Confira o nome da rua e a cidade, ou segure o dedo no mapa no lugar certo.", null);
+        linha("⭐", AVISO_PLUS, "", null);
+      }
       if (!lista.children.length) linha("ℹ️", "Nada encontrado.", explicito ? "Confira o nome da rua, tente com o bairro, ou segure o dedo no mapa no lugar certo." : "Toque em Buscar (🔍) no teclado para procurar também no OpenStreetMap, ou segure o dedo no mapa no lugar certo.", null);
       if (r.fontes && r.fontes.length) {
         var li = document.createElement("li"); li.className = "fonte-busca";
@@ -3230,7 +3334,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           if (!c) return { aviso: "Não achei o CEP " + cep.formatado + ". Confira os números." };
           if (!c.logradouro) return { aviso: "O CEP " + cep.formatado + " vale para " + c.localidade + " inteira, sem rua. Digite o nome da rua e o número." };
           var t = c.logradouro + (cep.numero ? ", " + cep.numero : "") + ", " + (c.bairro ? c.bairro + ", " : "") + c.localidade + " - " + c.uf;
-          return procurarNosServicos(t, cep.numero, explicito).then(function (r) { r.cep = c; r.numero = cep.numero; return r; });
+          return procurarNosServicos(t, cep.numero, explicito).then(function (r) { r.cep = c; r.numero = cep.numero; r.texto = t; return r; });
         }, function () { return { aviso: "Não consegui consultar o CEP agora (sem internet ou o ViaCEP não respondeu)." }; });
       } else {
         var numero = numeroDigitado(texto);
@@ -3282,9 +3386,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       clearTimeout(espera); vez++;
       var texto = campo.value.trim();
       // Favoritos e lugares conhecidos aparecem na hora, mesmo sem internet
-      mostrarRapidos(texto);
+      var achou = mostrarRapidos(texto);
+      if (texto.length < 3) return;
+      // Plano grátis: sem sugestões a cada letra, só ao tocar em "Buscar"
+      if (buscaSimples()) { linhaBuscar(texto); return; }
       if (texto.length < 4) return;
-      espera = setTimeout(function () { pesquisar(texto, false); }, 600);
+      // Já está nos favoritos, recentes ou lugares conhecidos: não consulta sozinho; o motorista pede mais se quiser
+      if (achou) { linhaBuscar(texto); return; }
+      if (/^[\d\s-]+$/.test(texto) && !acharCep(texto)) return;                     // CEP pela metade
+      if (TIPO_RUA.test(texto) && texto.replace(TIPO_RUA, "").length < 3) return;   // só "Rua Au"
+      espera = setTimeout(function () { pesquisar(texto, false); }, 1000);   // espera parar de digitar
     });
     campo.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") lista.hidden = true;
@@ -3427,16 +3538,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* ---------- Segurar o dedo no mapa: "Ir para cá" ---------- */
   function nomeDoPonto(lat, lon) {
-    var tt = Date.now() >= tomtomDescansaAte ?
+    var tt = !buscaSimples() && Date.now() >= buscaDescansa.reverso ?
       pedirJson(TOMTOM + "/reverseGeocode/" + lat.toFixed(6) + "," + lon.toFixed(6) + ".json?" +
         new URLSearchParams({ key: TOMTOM_CHAVE, language: "pt-BR", radius: "80" }).toString(), 8)
         .then(function (j) {
           var a = j.addresses && j.addresses[0] && j.addresses[0].address;
           if (!a || !a.streetName) throw new Error("sem rua");
           return { rua: a.streetName, numero: a.streetNumber || "", cidade: a.municipality || "", uf: siglaUF(a.countrySubdivisionCode || a.countrySubdivision), cep: cepDe(a.extendedPostalCode) || cepDe(a.postalCode) };
-        }) : Promise.reject(new Error("TomTom descansando"));
+        }, function (e) { anotarRecusa("reverso", e.status); throw e; }) : Promise.reject(new Error("TomTom descansando"));
     return tt.catch(function () {
-      return pedirJson("https://nominatim.openstreetmap.org/reverse?" + new URLSearchParams({ format: "jsonv2", lat: lat, lon: lon, zoom: "18", "accept-language": "pt-BR" }).toString(), 8)
+      return pedirOSM("https://nominatim.openstreetmap.org/reverse?" + new URLSearchParams({ format: "jsonv2", lat: lat, lon: lon, zoom: "18", "accept-language": "pt-BR" }).toString(), 8)
         .then(function (j) { var a = j.address || {}; if (!a.road) throw new Error("sem rua"); return { rua: a.road, numero: a.house_number || "", cidade: a.city || a.town || a.village || "", uf: siglaUF(a["ISO3166-2-lvl4"] || a.state), cep: cepDe(a.postcode) }; });
     }).then(function (e) {
       // Bairro só o oficial (CEP conferido no ViaCEP e da mesma rua); senão, rua, número e cidade
@@ -5270,7 +5381,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* ===== Desvio do trânsito durante a viagem (pedido do Ricardo, 15/12/2026) =====
      A cada 5 minutos confere o trânsito do trecho que falta. Só quando o atraso à frente é de 4 minutos ou mais pede
-     outro caminho à TomTom (economiza a cota do dia). O desvio precisa economizar pelo menos 5 minutos.
+     outro caminho à TomTom (economiza a cota do mês). O desvio precisa economizar pelo menos 5 minutos.
      REGRA PRINCIPAL: a restrição vem antes do tempo. Caminho mais rápido que passa em via ou área proibida não é oferecido.
      A rota NUNCA troca sozinha: só se o motorista tocar em "Aceitar". Carro: normal, sem as restrições de caminhão. */
   var DESVIO = { atrasoMin: 240, economiaMin: 300, faltaMin: 3000, longe: 60, antes: 150, segundosNaTela: 60, descansoMs: 10 * 60000 };
@@ -6944,7 +7055,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (organizando) return;
     var r0 = lerRoteiro(), pend0 = r0.paradas.filter(function (p) { return !p.feita; });
     if (pend0.length < 2) return;
-    if (estado.veiculo === "carro" || Date.now() < transitoDescansaAte) { organizarOrdemLinhaReta(); return; }
+    if (estado.veiculo === "carro" || Date.now() < ordemDescansaAte) { organizarOrdemLinhaReta(); return; }
     // 1º a ordem pela distância no mapa (base para dividir em blocos de até 10); depois a TomTom acerta com o tempo de caminhão
     var guardaAntes = JSON.stringify(r0);
     organizarOrdemLinhaReta.silencioso = true; organizarOrdemLinhaReta();
@@ -8643,7 +8754,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (aoTentar) aoTentar(1, 1);
     return tomtomViagem(orig, dest, opcoes.rumoInicial).then(function (tt) {
       if (!tt) {
-        var e = new Error("Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do dia)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
+        var e = new Error("Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do mês)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
         e.status = 0; throw e;
       }
       return montarBrasil(tt, orig, dest, m, opcoes).then(function (res) {

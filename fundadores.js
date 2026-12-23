@@ -42,7 +42,8 @@
   function gravar(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   // Relatório de uso no ADM: conta buscas e rotas pedidas à TomTom (só o número; o pedido segue igual)
-  function usoPend() { var u = ler(K_USO); return u && typeof u === "object" ? { b: Number(u.b) || 0, r: Number(u.r) || 0 } : { b: 0, r: 0 }; }
+  function usoPend() { var u = ler(K_USO); u = u && typeof u === "object" ? u : {}; return { b: Number(u.b) || 0, r: Number(u.r) || 0, g: Number(u.g) || 0, v: Number(u.v) || 0, o: Number(u.o) || 0 }; }
+  // b = todas as buscas (g = só de endereço, v = nome da rua de um ponto do mapa); r = todas as rotas (o = ordem das entregas)
   (function () {
     if (!window.fetch || window.fetch.__contaUso) return;
     var original = window.fetch;
@@ -50,7 +51,9 @@
       try {
         var url = typeof rec === "string" ? rec : (rec && rec.url) || "";
         if (/^https:\/\/api\.tomtom\.com\/(search|routing)\//.test(url)) {
-          var u = usoPend(); if (/\/search\//.test(url)) u.b++; else u.r++; gravar(K_USO, u);
+          var u = usoPend(); if (/\/search\//.test(url)) { u.b++; if (/\/geocode\//.test(url)) u.g++; else if (/\/reverseGeocode\//.test(url)) u.v++; }
+          else { u.r++; if (/\/waypointoptimization\//.test(url)) u.o++; }
+          gravar(K_USO, u);
         }
       } catch (e) {}
       return original.apply(this, arguments);
@@ -143,7 +146,9 @@
     if (ler(K_ESPERA)) return "espera";
     return "fim";
   }
-  function liberado() { var e = estado(); return e !== "bloqueado" && e !== "cadastro" && e !== "segurado" && (e !== "fim" || semInternetHoje); }
+  function liberado() { var e = estado(); return e !== "bloqueado" && e !== "cadastro" && e !== "segurado" && (e !== "fim" || semInternetHoje || cobranca()); }
+  // Cobrança ligada (planos.js): quem passou do teste cai no plano grátis, sem tela travando
+  function cobranca() { return !!(window.PLANOS && window.PLANOS.COBRANCA_LIGADA); }
 
   function chamar(corpo) {
     var corte = window.AbortController ? new AbortController() : null;
@@ -409,11 +414,11 @@
     // de hora em hora (antes 6 h): bloqueio, dias a mais e acesso livre dados no ADM chegam mais rápido
     if (!forcar && !pend && Date.now() - (Number(ler(K_PING)) || 0) < 3600000) return Promise.resolve();
     var uso = usoPend();
-    return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend, viagens: String(nv), buscas: String(uso.b), rotas: String(uso.r) }).then(function (j) {
+    return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend, viagens: String(nv), buscas: String(uso.b), rotas: String(uso.r), geo: String(uso.g), reverso: String(uso.v), ordens: String(uso.o) }).then(function (j) {
       gravar(K_PING, Date.now());
       if (j && j.ok) {   // o servidor guardou: tira só o que foi mandado (o que chegou nesse meio-tempo fica para a próxima)
         var v2 = (Number(ler(K_VIAGEM)) || 0) - nv; gravar(K_VIAGEM, v2 > 0 ? v2 : null);
-        var u2 = usoPend(); gravar(K_USO, { b: Math.max(0, u2.b - uso.b), r: Math.max(0, u2.r - uso.r) });
+        var u2 = usoPend(); ["b", "r", "g", "v", "o"].forEach(function (k) { u2[k] = Math.max(0, u2[k] - uso[k]); }); gravar(K_USO, u2);
         if (typeof j.msgs === "number") { var mm = ler(K_MSG) || {}; mm.novas = j.msgs; mm.tem = !!j.temMsgs; gravar(K_MSG, mm); atualizarMsgs(); }
       }
       if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
@@ -591,7 +596,7 @@
     if (e === "bloqueado") { var c = ler(K_CONTA); if (!(c && c.bloqueado)) bloqueado(); return false; }   // conta Google bloqueada: a tela é do conta.js
     if (e === "cadastro") { if (!$("fuCadastrar")) telaCadastro(); return false; }
     if (e === "segurado") { if (!$("fuDeNovo")) telaSegurado(); return false; }
-    if (e === "fim" && !semInternetHoje) { if (!$("fuEnviar")) formulario(true); return false; }
+    if (e === "fim" && !semInternetHoje && !cobranca()) { if (!$("fuEnviar")) formulario(true); return false; }
     if (telaEl && telaEl.classList.contains("fu-cheia")) fechar(); else atualizarSelo();
     return true;
   }
@@ -616,6 +621,7 @@
       var e = estado();
       if (e === "fundador" || e === "chave") return { estado: "parceiro", bloqueado: false, fim: 0, semConta: true };
       if (e === "teste") return { estado: "teste", bloqueado: false, fim: fimDoTeste(), semConta: true };
+      if (cobranca() && (e === "fim" || e === "espera")) return { estado: "vencido", bloqueado: false, fim: fimDoTeste(), semConta: true };
       if (e === "cadastro" || e === "segurado") return { estado: "teste", bloqueado: true, fim: 0, semConta: true };
       return null;
     }
