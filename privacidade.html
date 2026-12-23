@@ -33,7 +33,7 @@ th { color: var(--suave); font-weight: 600; }
 <main>
 <div class="cartao">
   <h1>Política de Privacidade</h1>
-  <p class="sub">App <strong>Rota Liberada</strong> – GPS de caminhão que respeita as restrições · Última atualização: 17 de dezembro de 2026</p>
+  <p class="sub">App <strong>Rota Liberada</strong> – GPS de caminhão que respeita as restrições · Última atualização: 23 de dezembro de 2026</p>
 
   <p class="aviso">Ferramenta de apoio: respeite sempre a sinalização e as regras oficiais de trânsito (CET e prefeituras). As restrições podem mudar.</p>
 
@@ -46,7 +46,13 @@ th { color: var(--suave); font-weight: 600; }
     <li>Se o cadastro estiver desligado pelo responsável, você testa o app por 14 dias sem cadastro. As vagas de fundador foram encerradas: quem já é fundador continua com o acesso dele, e os dados que informou (<strong>nome, WhatsApp e a cidade onde roda</strong>) seguem guardados como explicado abaixo.</li>
     <li>Entrar com a conta Google é opcional e serve para dicas, relatos, indicações e viagem ao vivo. Nesse caso há um cadastro curto: <strong>nome, telefone (WhatsApp) e tipo de caminhão</strong>. Serve para liberar o seu acesso (teste grátis, parceiro ou assinante), para as indicações de amigos e para o responsável falar com você. Não pedimos nem guardamos a senha do Google.</li>
     <li>Receber as novidades do app pelo WhatsApp é <strong>opcional</strong>: só se você marcar que aceita.</li>
-    <li>Sua <strong>localização é usada só para traçar a rota e guiar a navegação</strong>. Não guardamos o seu histórico de viagens nem sabemos onde você está. A única exceção é a função <strong>Motoristas no mapa</strong>, que vem desligada: se você ligar, os outros motoristas veem só a sua região aproximada (item 3).</li>
+    <li>Sua <strong>localização é usada para traçar a rota e guiar a navegação</strong>. Não guardamos o histórico das suas viagens. Ela só é mostrada a outras pessoas ou enviada para nós quando você usa uma destas funções (item 3):
+      <ul>
+        <li><strong>Compartilhar viagem ao vivo</strong> e <strong>botão de emergência 🆘</strong>: quem tiver o link vê a sua posição exata.</li>
+        <li><strong>Motoristas no mapa</strong> (vem desligada): os outros motoristas veem só a sua região aproximada.</li>
+        <li><strong>Avisos, relatos, dicas e sugestões</strong>: o local vai junto com o que você enviar.</li>
+      </ul></li>
+    <li>As <strong>avaliações de paradas e as dicas de entrega</strong> que você escreve aparecem para outros motoristas, sem mostrar o seu nome.</li>
     <li>Para saber quantas pessoas usam o app, cada celular recebe um <strong>código sorteado</strong> que não diz quem você é.</li>
     <li>As medidas do caminhão, os favoritos, o final da placa e as preferências <strong>ficam guardados só no seu celular</strong>.</li>
     <li>O app <strong>não tem anúncios, não usa rastreadores de publicidade e não vende dados</strong>.</li>
@@ -56,9 +62,14 @@ th { color: var(--suave); font-weight: 600; }
   <table>
     <thead><tr><th>Dado</th><th>Para que serve</th><th>Onde fica</th></tr></thead>
     <tbody>
-      <tr><td>Localização do aparelho (GPS)</td><td>Marcar o ponto de saída, acompanhar a navegação, avisar manobras e recalcular a rota.</td><td>Usada no momento. Os pontos de saída e de destino são enviados aos serviços de rota e de endereço (item 4) só para calcular a rota. Não guardamos.</td></tr>
+      <tr><td>Localização do aparelho (GPS)</td><td>Marcar o ponto de saída, acompanhar a navegação, avisar manobras e recalcular a rota.</td><td>Usada no momento. Os pontos de saída e de destino são enviados aos serviços de rota e de endereço (item 4) só para calcular a rota. Não guardamos, a não ser nas funções que você escolher usar, explicadas nas linhas abaixo.</td></tr>
       <tr><td>Região aproximada na função "Motoristas no mapa" (opcional, vem desligada)</td><td>Mostrar no mapa, para quem usa o app, que há motoristas do Rota Liberada naquela região. Só durante a navegação, fora dos primeiros 5 minutos e dos últimos 2 km da viagem. Você desliga quando quiser em <strong>☰ › Motoristas no mapa</strong>.</td><td>O celular arredonda a posição para um quadrado de cerca de 2 km e envia à central do app com um código sorteado a cada viagem, sem nome, telefone, placa, caminhão, carga ou destino. Só a última região é usada, por até 5 minutos; não há histórico.</td></tr>
-      <tr><td>Endereços e CEPs digitados</td><td>Encontrar o local de saída e de destino.</td><td>Enviados aos serviços de endereço (item 4) no momento da busca.</td></tr>
+      <tr><td>Viagem ao vivo e botão de emergência 🆘 (opcionais): primeiro nome, posição exata, destino, previsão de chegada e se você pediu ajuda</td><td>Deixar a pessoa que você escolher acompanhar a viagem. Começa quando você toca em "Compartilhar viagem ao vivo" ou segura o botão 🆘 por 2 segundos (se tiver entrado com o Google).</td><td>No Google Firebase (item 4). A posição é atualizada a cada 30 segundos, mais ou menos, e só a última fica guardada, sem o caminho percorrido. <strong>Qualquer pessoa com o link consegue ver, sem precisar de conta.</strong> O link para de mostrar a viagem quando você chega, encerra ou para de compartilhar, ou depois de 12 horas. O último registro continua guardado, sem aparecer no link, até ser apagado; você pode pedir a exclusão (item 7).</td></tr>
+      <tr><td>Avaliações de pontos de parada: nota, o que o lugar tem, preço e comentário</td><td>Ajudar outros motoristas a escolher onde parar.</td><td>No Google Firebase, ligadas à sua conta. <strong>Outros motoristas que entraram com o Google leem a nota e o comentário</strong>, sem ver o seu nome. O responsável pode apagar.</td></tr>
+      <tr><td>Dicas "Como é entregar aqui": local da entrega, onde estacionar, horário, espera e comentário</td><td>Ajudar outros motoristas que vão entregar no mesmo lugar.</td><td>No Google Firebase, ligadas à sua conta. <strong>Outros motoristas que entraram com o Google leem a dica</strong>, sem ver o seu nome. Não escreva nome de pessoa, telefone, e-mail ou placa. O responsável pode apagar.</td></tr>
+      <tr><td>Sugestão de ponto de parada, ajuste do ponto de chegada e aviso de tentativa de roubo ou local perigoso: local, data e o que você escrever</td><td>Melhorar o mapa e avisar outros motoristas.</td><td>No Google Firebase, com a sua conta (o aviso de perigo e o ajuste de chegada levam também o seu nome). Só o responsável vê quem enviou. Depois de aprovado, o ponto aparece para os outros motoristas sem o seu nome.</td></tr>
+      <tr><td>Foto de placa de restrição (opcional): foto, local, texto e o código sorteado do celular</td><td>Conferir uma placa que o app ainda não conhece.</td><td>Na central do app (item 4). Não vai o seu nome nem o seu telefone. Só o responsável vê a foto; se for aprovada, o app mostra só o aviso no mapa.</td></tr>
+      <tr><td>Endereços e CEPs digitados ou falados (busca por voz)</td><td>Encontrar o local de saída e de destino.</td><td>Enviados aos serviços de endereço (item 4) no momento da busca. Na busca por voz, quem transforma a fala em texto é o navegador do celular, que pode enviar o áudio à empresa dele (no Chrome, o Google). O app não guarda o áudio.</td></tr>
       <tr><td>Dados do caminhão (tipo, altura, largura, comprimento, peso, eixos, carga perigosa)</td><td>Traçar uma rota que respeite as medidas e as restrições do seu veículo.</td><td>Guardados só no seu celular. As medidas são enviadas ao serviço de rotas junto com o pedido de rota.</td></tr>
       <tr><td>Final da placa</td><td>Calcular o rodízio.</td><td>Só no seu celular. Não é enviado para fora.</td></tr>
       <tr><td>Favoritos e preferências (tema claro/escuro, voz)</td><td>Facilitar o uso do app.</td><td>Só no seu celular.</td></tr>
@@ -72,7 +83,8 @@ th { color: var(--suave); font-weight: 600; }
       <tr><td>Nome e WhatsApp para novidades (opcional)</td><td>Só se você preencher e marcar que aceita: para o responsável pelo app enviar novidades, acompanhar os testes e pedir sua opinião sobre o app. Com o cadastro, o responsável vê o seu nome junto com os dias em que você usou o app e quantas viagens começou (nunca a localização, as rotas ou os endereços). Você pode corrigir ou apagar a qualquer momento em <strong>👤 Meu cadastro</strong>.</td><td>No seu celular e na central do app (item 4), em pasta protegida. Só o responsável pelo app vê. Não é vendido nem passado a ninguém.</td></tr>
       <tr><td>Código sorteado do celular e uso do app</td><td>Contar quantos celulares usam o app: data do primeiro e do último uso, quantas vezes abriu, quantas viagens começou, os dias em que usou nos últimos 35 dias (com o número de viagens de cada dia) e a versão do app. Sem localização, rotas ou endereços.</td><td>Na central do app. Não identifica você, a não ser que você também tenha deixado nome e WhatsApp.</td></tr>
       <tr><td>Novidades lidas</td><td>Mostrar cada novidade do app uma vez só e saber quantas pessoas leram.</td><td>No seu celular e na central do app (só o código sorteado).</td></tr>
-      <tr><td>Pontos onde você saiu da rota ou tocou em "Marcar problema"</td><td>Você conferir no fim da viagem se foi erro do app e, se quiser, enviar pelo WhatsApp para corrigirmos.</td><td>Só no seu celular. Só sai dele se você tocar em enviar pelo WhatsApp.</td></tr>
+      <tr><td>Pontos onde você saiu da rota ou tocou em "Marcar problema"</td><td>Você conferir no fim da viagem se foi erro do app e, se quiser, enviar para corrigirmos.</td><td>Ficam no seu celular até você tocar em enviar. Ao enviar, o relato abre no WhatsApp e, se você entrou com o Google, também é guardado no Google Firebase com o seu nome, o local, a data e o que você escreveu. Nos relatos de destino errado vão também o endereço buscado e onde o caminhão parou. Só o responsável vê.</td></tr>
+      <tr><td>Mensagens trocadas com o responsável dentro do app</td><td>Tirar dúvidas e receber ajuda.</td><td>Na central do app (item 4). Só você e o responsável veem. São apagadas quando você exclui a conta.</td></tr>
       <tr><td>Entregas do roteiro (Entregue / Não entregue, motivo, horário) e fotos dos comprovantes</td><td>Você controlar as entregas do dia e, se quiser, mandar o resumo ou as fotos pelo WhatsApp.</td><td>Só no seu celular. Só sai dele se você tocar em enviar. As fotos ficam guardadas no app e são apagadas quando você apaga o roteiro ou desmarca a entrega.</td></tr>
       <tr><td>Avisos de "Esperar liberar" e de hora de sair</td><td>Avisar com som e, se você permitir, com notificação do celular.</td><td>Só no seu celular. Se você usar "Pôr na agenda", o Google Agenda recebe só o horário e o texto do aviso.</td></tr>
       <tr><td>Endereço de internet (IP) do aparelho</td><td>Controlar o limite de pedidos de rota por aparelho, para o serviço gratuito não acabar para todos.</td><td>A central do app guarda apenas um código embaralhado do IP (não o IP em si) e apaga a contagem todo dia. A hospedagem pode manter registros técnicos de acesso por um tempo curto, como qualquer site.</td></tr>
@@ -83,8 +95,8 @@ th { color: var(--suave); font-weight: 600; }
   <h2>4. Serviços de terceiros que o app usa</h2>
   <p>Para funcionar, o app conversa com estes serviços. Cada um recebe só o necessário para responder (por exemplo, os pontos da rota ou o texto do endereço) e também recebe o IP do aparelho, como acontece em qualquer acesso à internet:</p>
   <ul>
-    <li><strong>Central do Rota Liberada</strong> (gps.topvtrine.com, hospedada na HostGator, Brasil): repassa os pedidos de rota, guarda o cadastro opcional, a contagem de uso e o mural de novidades.</li>
-    <li><strong>Google Firebase</strong> (Authentication e Firestore; dados guardados em São Paulo, Brasil): login com a conta Google e o cadastro e o acesso do motorista.</li>
+    <li><strong>Central do Rota Liberada</strong> (gps.topvtrine.com, hospedada na HostGator, Brasil): repassa os pedidos de rota, guarda o cadastro opcional, a contagem de uso, o mural de novidades, as mensagens com o responsável e as fotos de placas enviadas.</li>
+    <li><strong>Google Firebase</strong> (Authentication e Firestore; dados guardados em São Paulo, Brasil): login com a conta Google, o cadastro e o acesso do motorista, a viagem ao vivo, as avaliações, as dicas, as sugestões e os relatos.</li>
     <li><strong>OpenRouteService / HeiGIT</strong> (Alemanha): calcula as rotas e faz parte das buscas de endereço.</li>
     <li><strong>TomTom</strong> (Holanda): busca de endereços com número, trânsito, rota de caminhão (recebe a saída, o destino e as medidas do caminhão) e a ordem das entregas (recebe os pontos das entregas). Não recebe o seu nome nem a sua conta.</li>
     <li><strong>OpenStreetMap / Nominatim</strong> (internacional): mapa de fundo e busca de endereços de reserva.</li>
@@ -98,19 +110,23 @@ th { color: var(--suave); font-weight: 600; }
   <ul>
     <li>Não vende nem aluga dados.</li>
     <li>Não mostra anúncios e não usa ferramentas de publicidade ou de estatística de terceiros.</li>
-    <li>Não guarda na central o histórico das suas rotas nem das suas posições.</li>
+    <li>Não guarda o histórico das suas rotas nem o caminho que você percorreu. Ficam guardados só os locais que você envia e a última posição da viagem ao vivo (item 3).</li>
     <li>Não manda mensagens automáticas no seu WhatsApp. As novidades são enviadas pelo responsável, só para quem aceitou.</li>
-    <li>Não acessa contatos, fotos, câmera ou microfone.</li>
+    <li>Não acessa os contatos do celular. A câmera, as fotos e o microfone só são usados quando você toca para tirar ou escolher uma foto, ou para fazer uma busca por voz.</li>
   </ul>
 
   <h2>6. Permissões do celular</h2>
   <ul>
     <li><strong>Localização:</strong> para saber onde você está durante a rota. Você pode negar e escolher a saída tocando no mapa ou digitando o endereço.</li>
     <li><strong>Manter a tela ligada:</strong> durante a navegação, para você não perder as instruções.</li>
+    <li><strong>Câmera ou fotos (opcional):</strong> só quando você toca para fotografar um comprovante ou uma placa.</li>
+    <li><strong>Microfone (opcional):</strong> só quando você toca no botão de busca por voz.</li>
+    <li><strong>Notificações (opcional):</strong> para os avisos de hora de sair e de esperar liberar.</li>
   </ul>
 
   <h2>7. Seus direitos (LGPD)</h2>
   <p>Para apagar o cadastro (nome, Gmail e WhatsApp), toque em ☰ › <strong>Excluir minha conta</strong>: os dados são apagados do servidor na hora. Fica só uma marca embaralhada do telefone e do Gmail (que não permite saber quais são) para o teste grátis não recomeçar num novo cadastro.</p>
+  <p>O que você enviou usando a conta Google (avaliações, dicas, sugestões, avisos, relatos e o último registro da viagem ao vivo) e as fotos de placas <strong>não são apagados por esse botão</strong>. Para apagar, peça pelo e-mail <a href="mailto:contato@topvtrine.com">contato@topvtrine.com</a>.</p>
   <p>Você pode pedir informações sobre seus dados, correção ou exclusão, e tirar dúvidas pelo e-mail <a href="mailto:contato@topvtrine.com">contato@topvtrine.com</a>. Se você deixou nome e WhatsApp para as novidades, pode apagar sozinho a qualquer momento em <strong>👤 Meu cadastro → Apagar meu cadastro</strong>. Para apagar o cadastro de fundador, da lista de espera ou do motorista (conta, telefone e acesso), peça pelo e-mail acima ou pelo WhatsApp do responsável: o cadastro é apagado e você deixa de ter acesso ao app.</p>
 
   <h2>8. Crianças</h2>
