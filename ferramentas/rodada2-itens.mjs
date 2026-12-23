@@ -610,12 +610,31 @@ cidade({ item: 28, rodada: 3, id: "joao-pessoa", nome: "João Pessoa", uf: "PB",
     link: "https://planodiretor.joaopessoa.pb.gov.br/wp-content/uploads/2025/03/Codigo-de-Posturas-1995.pdf" } });
 
 
-// Nordeste 6 – Recife (PE): restrição no Centro só achada em notícias oficiais da Prefeitura (2012), sem número de ato;
-// Diário Oficial do Recife tem busca com reCAPTCHA (pulado); legiscidade e www2.recife não respondem; Lei 18.133/2015 (carga e descarga) só no leismunicipais (403).
-cidade({ item: 29, rodada: 3, id: "recife", nome: "Recife", uf: "PE", ibge: "2611606", status: "a_confirmar", grupo: "Capitais",
-  detalhe: "a Prefeitura do Recife anunciou em 05/2012 (Plano de Carga e Descarga da CTTU) que caminhão com mais de 6 m não circula de segunda a sexta das 6h às 20h no Centro: proibido em todo o bairro de Santo Antônio; no bairro do Recife só pelo anel das pontes Giratória e do Limoeiro; em São José só pela Av. Sul e pela Rua Imperial; e proibido na pista leste do Cais do Apolo; não achamos o número do ato nem o texto oficial, e a Lei 18.133/2015 trata de carga e descarga; siga as placas e confirme com a CTTU",
-  fonte: { orgao: "Prefeitura do Recife – CTTU", doc: "Notícias oficiais da Prefeitura de 02/05/2012 e 07/05/2012 (Plano de Carga e Descarga); ato não encontrado", data: "07/05/2012",
-    link: "https://www2.recife.pe.gov.br/noticias/07/05/2012/comeca-valer-medida-de-restricao-de-circulacao-de-caminhoes-no-centro-do-recife" } });
+// Nordeste 6 – Recife (PE) – CONFIRMADA na revisão das capitais a confirmar (22/12/2026).
+// Atos achados no Diário Oficial do Recife nº 059 de 19/05/2012 (Portarias Técnicas CTTU nº 035, 036 e 037/2012, de 17/05/2012):
+// carga com mais de 6 m de comprimento proibida em dia útil 6h–20h nas ruas dos bairros do Recife, Santo Antônio e São José.
+// Exceções da portaria: Recife = Ponte Giratória (Doze de Setembro), Av. Alfredo Lisboa, Av. Militar, Ponte do Limoeiro, Cais do Apolo pista oeste
+// (sentido norte-sul); São José = Ponte Giratória, Cais de Santa Rita, Praça das Cinco Pontas, Rua Imperial, Praça Sérgio Loreto, Rua do Muniz;
+// Santo Antônio = nenhuma. Busca no Diário Oficial (2012–2026): nada que revogue ou altere. Lado seguro: só as vias da portaria ficam liberadas
+// (a notícia de 2012 citava também Cais da Alfândega e Av. Sul, que não estão no texto da portaria).
+// Desenhos: bairros do OpenStreetMap (relações 4264912, 4265802, 4264914) menos 25 m de cada lado das vias liberadas.
+// Cais do Apolo: a pista oeste (liberada) fica a só 11–29 m da pista leste (proibida) e o app não separa sentido nem pista (ele já
+// desconta 30 m da borda das áreas); liberar a oeste soltaria a leste junto → pelo lado seguro o Cais do Apolo fica dentro da área.
+{ const fonteRec = { orgao: "Prefeitura do Recife – CTTU", doc: "Portarias Técnicas CTTU nº 035, 036 e 037/2012 (Diário Oficial do Recife nº 059 de 19/05/2012)", data: "19/05/2012",
+    link: "https://diariooficial.recife.pe.gov.br/dia/2012-05-19?edicao=3723&pagina=17" };
+  const H6 = [{ dias: SEG_SEX, de: 6, ate: 20 }];
+  cidade({ item: 29, rodada: 3, id: "recife", nome: "Recife", uf: "PE", ibge: "2611606", status: "confirmada", grupo: "Capitais", fonte: fonteRec,
+    veiculos: "Caminhão (veículo de carga) com mais de 6 m de comprimento não circula de segunda a sexta (dias úteis), das 6h às 20h, nas ruas dos bairros do Recife, Santo Antônio e São José. No bairro do Recife ficam liberadas a Ponte Giratória, a Av. Alfredo Lisboa, a Av. Militar, a Ponte do Limoeiro e a pista oeste do Cais do Apolo (sentido norte-sul); como o app não separa essa pista da pista leste, que é proibida e fica colada a ela, o app trata o Cais do Apolo inteiro como proibido (lado seguro). Em São José ficam liberadas a Ponte Giratória, o Cais de Santa Rita, a Praça das Cinco Pontas, a Rua Imperial, a Praça Sérgio Loreto e a Rua do Muniz. Em Santo Antônio não há via liberada. Até 6 m, sábado, domingo e feriado: sem essa restrição. Pelo lado seguro, só as vias escritas nas portarias ficam liberadas (a notícia de 2012 citava também o Cais da Alfândega e a Av. Sul). Siga as placas.",
+    regras: [
+      { id: "bairrorecife", nome: "Recife – Bairro do Recife (carga acima de 6 m)", curto: "Bairro do Recife", tipo: "area",
+        hora: "Mais de 6 m de comprimento: seg a sex (dias úteis) 6h–20h", horarios: H6, feriadoLivre: true,
+        livreAte: { comprimento: 6 }, desenho: { geoArq: "recife-bairro-do-recife.json" } },
+      { id: "santoantonio", nome: "Recife – Santo Antônio (carga acima de 6 m)", curto: "Santo Antônio (Recife)", tipo: "area",
+        hora: "Mais de 6 m de comprimento: seg a sex (dias úteis) 6h–20h", horarios: H6, feriadoLivre: true,
+        livreAte: { comprimento: 6 }, desenho: { geoArq: "recife-santo-antonio.json" } },
+      { id: "saojose", nome: "Recife – São José (carga acima de 6 m)", curto: "São José (Recife)", tipo: "area",
+        hora: "Mais de 6 m de comprimento: seg a sex (dias úteis) 6h–20h", horarios: H6, feriadoLivre: true,
+        livreAte: { comprimento: 6 }, desenho: { geoArq: "recife-sao-jose.json" } }] }); }
 
 
 // Nordeste 7 – Maceió (AL): Portaria DMTT nº 082/2014 (Fernandes Lima e Durval de Góes Monteiro, acima de 5 t nos picos) e

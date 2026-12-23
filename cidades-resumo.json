@@ -3454,15 +3454,15 @@
    "uf": "PE",
    "ibge": "2611606",
    "rodada": 3,
-   "status": "a_confirmar",
+   "status": "confirmada",
    "conferido": "2026-12-22",
    "fonte": {
     "orgao": "Prefeitura do Recife – CTTU",
-    "doc": "Notícias oficiais da Prefeitura de 02/05/2012 e 07/05/2012 (Plano de Carga e Descarga); ato não encontrado",
-    "data": "07/05/2012",
-    "link": "https://www2.recife.pe.gov.br/noticias/07/05/2012/comeca-valer-medida-de-restricao-de-circulacao-de-caminhoes-no-centro-do-recife"
+    "doc": "Portarias Técnicas CTTU nº 035, 036 e 037/2012 (Diário Oficial do Recife nº 059 de 19/05/2012)",
+    "data": "19/05/2012",
+    "link": "https://diariooficial.recife.pe.gov.br/dia/2012-05-19?edicao=3723&pagina=17"
    },
-   "nRegras": 0,
+   "nRegras": 3,
    "grupo": "Capitais"
   },
   {
