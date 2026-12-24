@@ -98,7 +98,9 @@
      ================================================================= */
   var CHAVE_AOVIVO = "rotaCaminhaoSP.aoVivo", INTERVALO_AOVIVO = 30000, DURACAO_AOVIVO = 12 * 3600000;
   var aoVivo = J(CHAVE_AOVIVO, null);
-  if (aoVivo && Date.now() - aoVivo.desde > DURACAO_AOVIVO) { aoVivo = null; G(CHAVE_AOVIVO, null); }
+  if (aoVivo && Date.now() - aoVivo.desde > DURACAO_AOVIVO) { apagarDepois(aoVivo.codigo); aoVivo = null; G(CHAVE_AOVIVO, null); }
+  // O registro é apagado do servidor pelo conta.js (na hora, ou na próxima abertura se estiver sem internet)
+  function apagarDepois(c) { G("rotaCaminhaoSP.aoVivoApagar", (J("rotaCaminhaoSP.aoVivoApagar", []) || []).concat({ c: c, em: Date.now() }).slice(-20)); }
   function novoCodigo() {
     var L = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(20), s = "";
     try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 20; i++) a[i] = Math.floor(Math.random() * 256); }
@@ -135,9 +137,9 @@
   }
   function pararAoVivo(motivo) {
     if (!aoVivo) return;
-    var c = aoVivo.codigo, criado = aoVivo.criado;
+    var c = aoVivo.codigo;
     aoVivo = null; G(CHAVE_AOVIVO, null);
-    if (criado && conta()) conta().aoVivoParar(c).catch(function () {});
+    if (conta()) conta().aoVivoParar(c).catch(function () {}); else apagarDepois(c);
     atualizarBotaoAoVivo();
     if (motivo && nav.ativo) RL.mostrarAlertaNav(motivo, "info");
   }
@@ -805,6 +807,70 @@
   RL.ganchos.paradasAprovadas = function () { return (window.PLANOS && !window.PLANOS.liberado("paradas")) ? [] : paradasOk; };
   function pidDe(p) { return p.pid || ("p" + Math.round(p.lat * 1e4) + "_" + Math.round(p.lon * 1e4)); }
   var cacheAval = {};
+
+  /* ---------- Comentários de outros motoristas: denunciar, bloquear quem escreveu e apagar o próprio ----------
+     O que foi denunciado ou bloqueado some na hora deste celular; a denúncia vai para o painel do Ricardo. */
+  var CHAVE_OCULTOS = "rotaCaminhaoSP.comentariosOcultos", CHAVE_BLOQ = "rotaCaminhaoSP.motoristasBloqueados", comVistos = {};
+  function semOcultos(tipo, l) {
+    var o = J(CHAVE_OCULTOS, []) || [], b = J(CHAVE_BLOQ, []) || [];
+    return l.filter(function (d) { return b.indexOf(d.uid) < 0 && o.indexOf(tipo + ":" + d.id) < 0; });
+  }
+  function meuUid() { var c = conta(); return (c && c.meuUid && c.meuUid()) || ""; }
+  function htmlComentario(tipo, d, texto) {
+    var k = tipo + ":" + d.id; comVistos[k] = { tipo: tipo, d: d, texto: texto };
+    return '<div class="x-com" data-com-caixa="' + esc(k) + '"><i>"' + esc(texto) + '"</i><button type="button" class="x-com-bt" data-com="' + esc(k) + '">' + (d.uid && d.uid === meuUid() ? "🗑️ Apagar o meu" : "🚩 Denunciar") + '</button></div>';
+  }
+  css.textContent += ".x-com{display:flex;align-items:center;gap:8px;margin-top:4px}.x-com i{flex:1;min-width:0;overflow-wrap:anywhere}" +
+    ".x-com-bt{flex:none;font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:6px 10px;border:1px solid #c5d0dd;border-radius:10px;background:#fff;color:#7a1f1f;cursor:pointer}";
+  // "capture": o balão do mapa segura os toques, então o app escuta antes dele
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("[data-com]"); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation(); telaComentario(b.getAttribute("data-com"));
+  }, true);
+  function sumirComentarios(f) {
+    [].forEach.call(document.querySelectorAll("[data-com-caixa]"), function (x) { var v = comVistos[x.getAttribute("data-com-caixa")]; if (v && f(v)) x.remove(); });
+  }
+  function telaComentario(k) {
+    var v = comVistos[k], c = conta(); if (!v || !c) return;
+    if (!parado()) { RL.mostrarAlertaNav("🚚 Pare o caminhão em local seguro para fazer isso.", "info"); return; }
+    var alvo = '<p class="cp-bloco"><i>"' + esc(v.texto) + '"</i></p>', erro = '<p id="cmErro" role="alert" style="color:#b71c1c;font-weight:700"></p>', t;
+    var falhou = function (b) { return function () { b.disabled = false; el("cmErro").textContent = "Não deu para enviar agora. Confira a internet e tente de novo."; }; };
+    if (v.d.uid && v.d.uid === meuUid()) {
+      t = janela("telaComentario", "🗑️ Apagar o que você escreveu", alvo + '<p class="cad-dica">Some para todos os motoristas' + (v.tipo === "avaliacao" ? ", junto com a sua nota." : ", junto com o resto da dica.") + '</p>' + erro + '<button type="button" class="x-btn vermelho" id="cmApagar" style="width:100%">Apagar</button>');
+      el("cmApagar").onclick = function () {
+        var b = this; b.disabled = true;
+        c.apagarMeuComentario(v.tipo, v.d.id).then(function () {
+          cacheAval = {}; cacheDicas = {}; sumirComentarios(function (x) { return x.d.id === v.d.id; }); t.hidden = true; RL.avisoRapido("✅ Apagado.");
+        }, falhou(b));
+      };
+      return;
+    }
+    var motivo = "";
+    t = janela("telaComentario", "🚩 Denunciar comentário", alvo + '<p class="x-rot">O que tem de errado?</p><div class="x-grade">' +
+      ["Ofensa ou palavrão", "Mentira ou golpe", "Dado pessoal", "Propaganda", "Outro motivo"].map(function (x) { return '<button type="button" class="x-btn" aria-pressed="false" data-motivo="' + x + '">' + x + '</button>'; }).join("") + '</div>' + erro +
+      '<button type="button" class="btn-rota" id="cmDenunciar">Enviar denúncia</button><p class="cad-dica">O comentário some do seu app e o responsável confere.</p>' +
+      '<button type="button" class="x-btn" id="cmBloquear" style="width:100%;margin-top:6px">🚫 Bloquear quem escreveu</button><p class="cad-dica">Você deixa de ver tudo o que esse motorista escrever. Ele não fica sabendo.</p>');
+    [].forEach.call(t.querySelectorAll("[data-motivo]"), function (b) { b.onclick = function () { motivo = b.getAttribute("data-motivo"); [].forEach.call(t.querySelectorAll("[data-motivo]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }; });
+    el("cmDenunciar").onclick = function () {
+      if (!motivo) { el("cmErro").textContent = "Escolha o motivo."; return; }
+      var b = this; b.disabled = true;
+      c.denunciarComentario({ tipo: v.tipo, alvo: v.d.id, autor: v.d.uid, motivo: motivo, texto: v.texto }).then(function () {
+        G(CHAVE_OCULTOS, (J(CHAVE_OCULTOS, []) || []).concat(k).slice(-500));
+        sumirComentarios(function (x) { return x.tipo === v.tipo && x.d.id === v.d.id; }); t.hidden = true; RL.avisoRapido("✅ Denúncia enviada. Obrigado por avisar!");
+      }, falhou(b));
+    };
+    el("cmBloquear").onclick = function () {
+      var l = J(CHAVE_BLOQ, []) || []; if (l.indexOf(v.d.uid) < 0) l.push(v.d.uid); G(CHAVE_BLOQ, l); mostrarBloqueados();
+      sumirComentarios(function (x) { return x.d.uid === v.d.uid; }); t.hidden = true; RL.avisoRapido("🚫 Bloqueado. Para desfazer: ☰ › Motoristas bloqueados.");
+    };
+  }
+  var itemBloq = itemMenu("btnBloqueados", "🚫", "Motoristas bloqueados", "Ver de novo o que eles escrevem", "", function () {
+    var n = (J(CHAVE_BLOQ, []) || []).length;
+    var t = janela("telaBloqueados", "🚫 Motoristas bloqueados", '<p class="cad-dica">Você bloqueou ' + n + (n === 1 ? " motorista" : " motoristas") + '. Os comentários não mostram nomes, então só dá para desbloquear todos de uma vez.</p><button type="button" class="btn-rota" id="bqLimpar">Desbloquear todos</button>');
+    el("bqLimpar").onclick = function () { G(CHAVE_BLOQ, []); mostrarBloqueados(); t.hidden = true; RL.avisoRapido("✅ Desbloqueados."); };
+  });
+  function mostrarBloqueados() { itemBloq.hidden = !(J(CHAVE_BLOQ, []) || []).length; }
+  mostrarBloqueados();
   function resumoAval(l) {
     if (!l.length) return null;
     var soma = 0, cont = { banho: 0, comida: 0, seguranca: 0, pernoite: 0, banheiro: 0 }, gratis = 0, pago = 0;
@@ -812,7 +878,7 @@
     var tem = Object.keys(cont).filter(function (k) { return cont[k] * 2 >= l.length; });
     var nomes = { banho: "🚿 banho", comida: "🍽️ comida", seguranca: "🛡️ seguro", pernoite: "🛏️ pernoite", banheiro: "🚻 banheiro" };
     return { media: soma / l.length, n: l.length, itens: tem.map(function (k) { return nomes[k]; }).concat(gratis || pago ? [gratis >= pago ? "grátis" : "pago"] : []),
-      comentarios: l.filter(function (a) { return a.comentario; }).sort(function (a, b) { return b.criadoEm - a.criadoEm; }).slice(0, 3).map(function (a) { return a.comentario; }) };
+      comentarios: l.filter(function (a) { return a.comentario; }).sort(function (a, b) { return b.criadoEm - a.criadoEm; }).slice(0, 3) };
   }
   RL.ganchos.popupPosto = function (p, div) {
     if (window.PLANOS && !window.PLANOS.liberado("paradas")) return;
@@ -827,9 +893,9 @@
     var pr = cacheAval[pid] && Date.now() - cacheAval[pid].t < 600000 ? Promise.resolve(cacheAval[pid].l) : (c && c.avaliacoesParada ? c.avaliacoesParada(pid) : Promise.reject());
     pr.then(function (l) {
       cacheAval[pid] = { t: Date.now(), l: l };
-      var r = resumoAval(l);
+      var r = resumoAval(semOcultos("avaliacao", l));
       caixa.innerHTML = r ? '<b>' + "⭐".repeat(Math.round(r.media)) + " " + r.media.toFixed(1).replace(".", ",") + '</b> (' + r.n + (r.n === 1 ? " avaliação" : " avaliações") + ')' +
-        (r.itens.length ? "<br>" + esc(r.itens.join(" · ")) : "") + r.comentarios.map(function (x) { return '<br><i>"' + esc(x) + '"</i>'; }).join("")
+        (r.itens.length ? "<br>" + esc(r.itens.join(" · ")) : "") + r.comentarios.map(function (a) { return htmlComentario("avaliacao", a, a.comentario); }).join("")
         : '<span style="color:var(--suave)">Ainda sem avaliações. Seja o primeiro!</span>';
     }, function () { caixa.innerHTML = '<span style="color:var(--suave)">Avaliações: entre na conta e tenha internet.</span>'; });
   };
@@ -843,6 +909,7 @@
       [["banho", "🚿 Banho"], ["comida", "🍽️ Comida"], ["seguranca", "🛡️ Segurança"], ["pernoite", "🛏️ Pernoite"], ["banheiro", "🚻 Banheiro"]].map(function (x) { return '<button type="button" class="x-btn" aria-pressed="false" data-tem="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<p class="x-rot">Preço</p><div class="x-grade"><button type="button" class="x-btn" aria-pressed="false" data-preco="gratis">Grátis</button><button type="button" class="x-btn" aria-pressed="false" data-preco="pago">Pago</button></div>' +
       '<p class="x-rot">Comentário (opcional)</p><input class="x-campo" id="avCom" maxlength="200" placeholder="Ex.: pátio grande, banho limpo">' +
+      '<p class="cad-dica">Outros motoristas vão ler. Ao enviar, você aceita as <a href="privacidade.html#comentarios" target="_blank" rel="noopener">regras dos comentários</a>: sem ofensa, mentira, propaganda ou dado pessoal.</p>' +
       '<p id="avErro" style="color:#b71c1c;font-weight:700"></p><button type="button" class="btn-rota" id="avSalvar">Enviar avaliação</button>';
     var t = janela("telaAvaliar", "⭐ Avaliar ponto de parada", html);
     [].forEach.call(t.querySelectorAll("[data-nota]"), function (b) { b.onclick = function () { nota = +b.getAttribute("data-nota"); [].forEach.call(t.querySelectorAll("[data-nota]"), function (x) { x.setAttribute("aria-pressed", String(+x.getAttribute("data-nota") <= nota)); }); }; });
@@ -942,11 +1009,11 @@
   function liberadoDicas() { return !window.PLANOS || window.PLANOS.liberado("entregarAqui"); }
   function dicasAqui(lat, lon) {
     var k = lat.toFixed(3) + "_" + lon.toFixed(3);
-    if (cacheDicas[k] && Date.now() - cacheDicas[k].t < 600000) return Promise.resolve(cacheDicas[k].l);
+    if (cacheDicas[k] && Date.now() - cacheDicas[k].t < 600000) return Promise.resolve(semOcultos("dica", cacheDicas[k].l));
     var c = conta(); if (!c || !c.dicasPerto) return Promise.resolve([]);
     return c.dicasPerto(lat, lon).then(function (l) {
       l = l.filter(function (d) { return distM({ lat: lat, lon: lon }, d) <= RAIO_DICA; }).sort(function (a, b) { return b.criadoEm - a.criadoEm; });
-      cacheDicas[k] = { t: Date.now(), l: l }; return l;
+      cacheDicas[k] = { t: Date.now(), l: l }; return semOcultos("dica", l);
     }).catch(function () { return []; });
   }
   function resumoDicas(l) {
@@ -956,16 +1023,16 @@
     var espTop = Object.keys(esp).sort(function (a, b) { return esp[b] - esp[a]; })[0];
     var itens = [];
     var est = l.filter(function (d) { return d.estacionar; })[0]; if (est) itens.push("🅿️ " + est.estacionar);
-    var hor = l.filter(function (d) { return d.horario; })[0]; if (hor) itens.push("🕘 Portão: " + hor.horario);
+    var hor = l.filter(function (d) { return d.horario; })[0]; if (hor) itens.push("🕘 Portão: " + hor.horario);   // texto livre: entra também na lista de comentários, para poder denunciar
     if (esp[espTop]) itens.push("⏳ Espera " + { rapido: "rápida", medio: "média", demorado: "demorada" }[espTop]);
     if (maioria(cont(function (d) { return d.doca; }))) itens.push("🚛 Tem doca");
     if (cont(function (d) { return d.portaoBaixo; })) itens.push("⚠️ Portão baixo (" + cont(function (d) { return d.portaoBaixo; }) + " de " + n + ")");
     if (cont(function (d) { return d.ruaApertada; })) itens.push("↔️ Rua apertada (" + cont(function (d) { return d.ruaApertada; }) + " de " + n + ")");
-    return { n: n, itens: itens, comentarios: l.filter(function (d) { return d.comentario; }).slice(0, 3).map(function (d) { return d.comentario; }) };
+    return { n: n, itens: itens, comentarios: l.filter(function (d) { return d.comentario; }).slice(0, 3), portao: hor && !hor.comentario ? hor : null };
   }
   function htmlDicas(r) {
     return '<details class="risco-caixa" style="background:#eef4fb;color:#123"><summary><b>📦 Como é entregar aqui</b> (' + r.n + (r.n === 1 ? " dica" : " dicas") + ' de motoristas)</summary>' +
-      r.itens.map(function (x) { return "<div>" + esc(x) + "</div>"; }).join("") + r.comentarios.map(function (x) { return '<div><i>"' + esc(x) + '"</i></div>'; }).join("") + '</details>';
+      r.itens.map(function (x) { return "<div>" + esc(x) + "</div>"; }).join("") + r.comentarios.concat(r.portao ? [r.portao] : []).map(function (d) { return htmlComentario("dica", d, (d.horario ? "Portão: " + d.horario + (d.comentario ? " · " : "") : "") + d.comentario); }).join("") + '</details>';
   }
   // Ao ver a rota para um endereço (antes de sair)
   RL.ganchos.resultado = function () {
@@ -985,7 +1052,7 @@
     var k = estado.B.lat.toFixed(4) + estado.B.lon.toFixed(4); if (dicaChegada === k) return; dicaChegada = k;
     dicasAqui(estado.B.lat, estado.B.lon).then(function (l) {
       var r = resumoDicas(l); if (!r) return;
-      RL.mostrarAlertaNav("📦 Dicas de motoristas aqui: " + r.itens.slice(0, 3).join(" · ") + (r.comentarios[0] ? ' · "' + r.comentarios[0] + '"' : ""), "info");
+      RL.mostrarAlertaNav("📦 Dicas de motoristas aqui: " + r.itens.slice(0, 3).join(" · ") + (r.comentarios[0] ? ' · "' + r.comentarios[0].comentario + '"' : ""), "info");
     });
   });
   // Pergunta "Como foi entregar aqui?" (só parado)
@@ -1000,6 +1067,7 @@
       '<p class="x-rot">Marque o que tem</p><div class="x-grade3">' + [["doca", "🚛 Doca"], ["portaoBaixo", "⚠️ Portão baixo"], ["ruaApertada", "↔️ Rua apertada"]].map(function (x) { return '<button type="button" class="x-btn" aria-pressed="false" data-tg="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<p class="x-rot">Horário do portão (opcional)</p><input class="x-campo" id="dcHor" maxlength="60" placeholder="ex.: 7h às 17h">' +
       '<p class="x-rot">Comentário curto (opcional)</p><input class="x-campo" id="dcCom" maxlength="200" placeholder="Sem nome de pessoa nem telefone">' +
+      '<p class="cad-dica">Outros motoristas vão ler. Ao enviar, você aceita as <a href="privacidade.html#comentarios" target="_blank" rel="noopener">regras dos comentários</a>: sem ofensa, mentira, propaganda ou dado pessoal.</p>' +
       '<p id="dcErro" style="color:#b71c1c;font-weight:700"></p><button type="button" class="btn-rota" id="dcEnviar">Enviar dica</button>';
     var t = janela("telaDica", "📦 Como foi entregar aqui?", html);
     t.querySelector(".x-fechar").textContent = "Pular";

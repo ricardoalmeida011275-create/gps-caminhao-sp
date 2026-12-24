@@ -276,12 +276,16 @@ async function criarCadastro(u, c) {
     if (indicadoPor === u.uid) indicadoPor = "";
   }
   const parceiro = (await fs.getDoc(fs.doc(db, "parceirosPre", c.tel))).exists();
+  // Já teve conta e excluiu: volta com a data do 1º cadastro (o teste grátis não recomeça)
+  let antes = null;
+  try { const x = await fs.getDoc(fs.doc(db, "exContas", await marcaDoGmail(u.email))); if (x.exists()) antes = x.data(); } catch (e) {}
+  if (antes) indicadoPor = "";
   let codigo = novoCodigo();
   for (let i = 0; i < 4 && (await fs.getDoc(fs.doc(db, "codigos", codigo))).exists(); i++) codigo = novoCodigo();
   const b = fs.writeBatch(db);
   b.set(fs.doc(db, "motoristas", u.uid), {
-    nome: c.nome, telefone: c.tel, caminhao: c.caminhao, tipo: parceiro ? "parceiro" : "teste", bloqueado: false,
-    criadoEm: fs.serverTimestamp(), codigo, indicadoPor, primeiraViagemEm: null, bonus: [], assinaturaAte: null,
+    nome: c.nome, telefone: c.tel, caminhao: c.caminhao, tipo: parceiro ? "parceiro" : "teste", bloqueado: antes ? antes.bloqueado : false,
+    criadoEm: antes ? antes.em : fs.serverTimestamp(), codigo, indicadoPor, primeiraViagemEm: null, bonus: [], assinaturaAte: null,
     email: u.email || "", aceiteWhats: !!c.aceite
   });
   b.set(fs.doc(db, "telefones", c.tel), { uid: u.uid });
@@ -447,7 +451,7 @@ async function buscarPontosRisco() {
     window.dispatchEvent(new CustomEvent("rota-pontos-risco", { detail: lista }));
   } catch (e) { /* fica a lista guardada */ }
 }
-function depoisDoLogin() { enviarRiscos().catch(() => {}); buscarPontosRisco(); enviarFilasRelatos().catch(() => {}); buscarCorrecoes(); }
+function depoisDoLogin() { enviarRiscos().catch(() => {}); limparViagensVelhas().catch(() => {}); buscarPontosRisco(); enviarFilasRelatos().catch(() => {}); buscarCorrecoes(); }
 
 /* ---------- Relatos e correções de endereço (pedido de 28/11/2026) ----------
    - relatos: o que o motorista conta no fim da viagem ou no "Marcar problema" (só o Ricardo lê, aba "Relatos").
@@ -527,9 +531,92 @@ async function aoVivoAtualizar(codigo, d) {
   if (d.emergencia) m.emergencia = true;
   await fs.updateDoc(fs.doc(db, "aoVivo", codigo), m);
 }
+/* Terminou a viagem: o registro é APAGADO do servidor. Sem internet, o código fica na fila do celular e é apagado depois. */
+const CHAVE_VIVO = "rotaCaminhaoSP.aoVivo", CHAVE_VIVO_APAGAR = "rotaCaminhaoSP.aoVivoApagar", CHAVE_VIVO_LIMPO = "rotaCaminhaoSP.aoVivoLimpoEm";
 async function aoVivoParar(codigo) {
+  if (codigo) gravar(CHAVE_VIVO_APAGAR, (ler(CHAVE_VIVO_APAGAR) || []).filter((x) => x.c !== codigo).concat({ c: codigo, em: Date.now() }).slice(-20));
+  const fila = ler(CHAVE_VIVO_APAGAR) || [];
+  if (!fila.length) return;
   const { fs, db } = await dbUsuario();
-  await fs.updateDoc(fs.doc(db, "aoVivo", codigo), { ativo: false, atualizadoEm: fs.serverTimestamp() });
+  for (const x of fila) {
+    const ref = fs.doc(db, "aoVivo", x.c);
+    try { await fs.deleteDoc(ref); }
+    catch (e) {
+      if (!e || e.code !== "permission-denied") throw e;   // sem internet: tenta de novo na próxima abertura
+      try { await fs.updateDoc(ref, { ativo: false, atualizadoEm: fs.serverTimestamp() }); } catch (e2) {}   // pelo menos o link para na hora
+      if (Date.now() - x.em < 3 * DIA) continue;
+    }
+    gravar(CHAVE_VIVO_APAGAR, (ler(CHAVE_VIVO_APAGAR) || []).filter((y) => y.c !== x.c));
+  }
+}
+// Viagens antigas deste motorista que ficaram guardadas (encerradas ou com mais de 12 horas): confere uma vez por dia
+async function limparViagensVelhas() {
+  await aoVivoParar();
+  if (Date.now() - (ler(CHAVE_VIVO_LIMPO) || 0) < DIA) return;
+  const { u, fs, db } = await dbUsuario(), atual = (ler(CHAVE_VIVO) || {}).codigo;
+  const q = await fs.getDocs(fs.query(fs.collection(db, "aoVivo"), fs.where("uid", "==", u.uid))), velhas = [];
+  q.forEach((d) => { const x = d.data(); if (d.id !== atual && (!x.ativo || ms(x.expira) < Date.now())) velhas.push(d.ref); });
+  for (const r of velhas) await fs.deleteDoc(r);
+  gravar(CHAVE_VIVO_LIMPO, Date.now());
+}
+
+/* ---------- Comentários de outros motoristas: denunciar e apagar o próprio ----------
+   tipo "avaliacao" (ponto de parada) ou "dica" (como é entregar aqui). A denúncia vai para o painel do Ricardo. */
+const COLECAO_COMENTARIO = { avaliacao: "avaliacoesParada", dica: "dicasEntrega" };
+async function denunciarComentario(d) {
+  const { u, fs, db } = await dbUsuario();
+  await fs.setDoc(fs.doc(db, "denuncias", d.tipo + "__" + d.alvo + "__" + u.uid), {
+    uid: u.uid, tipo: d.tipo, alvo: d.alvo, autor: d.autor, motivo: txt(d.motivo, 40), texto: txt(d.texto, 400),
+    situacao: "nova", criadoEm: fs.serverTimestamp()
+  });
+}
+async function apagarMeuComentario(tipo, id) {
+  const { fs, db } = await dbUsuario();
+  await fs.deleteDoc(fs.doc(db, COLECAO_COMENTARIO[tipo], id));
+}
+
+/* ---------- Excluir a conta: apaga tudo o que este motorista gravou no Google Firebase ----------
+   Fica só a marca embaralhada do Gmail com a data do 1º cadastro (o teste grátis não recomeça e bloqueio não some). */
+const COLECOES_DO_MOTORISTA = ["aoVivo", "dicasEntrega", "avaliacoesParada", "riscoMarcas", "relatos", "correcoesSugeridas", "paradasSugeridas", "denuncias"];
+async function marcaDoGmail(email) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+const precisaConfirmar = (u) => Date.now() - (Date.parse((u.metadata && u.metadata.lastSignInTime) || "") || 0) > 4 * 60000;
+async function prepararExclusao() {
+  await carregarFirebase();
+  const u = await usuarioAtual();
+  return { google: !!u, email: (u && u.email) || "", confirmar: !!u && precisaConfirmar(u) };
+}
+async function excluirTudo() {
+  if (!fb) await carregarFirebase();
+  const { fs, db, au } = fb, u = fb.auth.currentUser || await usuarioAtual();
+  if (!u) return { google: false };
+  if (precisaConfirmar(u)) await au.reauthenticateWithPopup(u, new au.GoogleAuthProvider());   // confirma que é o dono da conta
+  for (const c of COLECOES_DO_MOTORISTA) {
+    const q = await fs.getDocs(fs.query(fs.collection(db, c), fs.where("uid", "==", u.uid))), refs = [];
+    q.forEach((d) => refs.push(d.ref));
+    for (let i = 0; i < refs.length; i += 20) { const b = fs.writeBatch(db); refs.slice(i, i + 20).forEach((r) => b.delete(r)); await b.commit(); }
+  }
+  const ref = fs.doc(db, "motoristas", u.uid), snap = await fs.getDoc(ref);
+  if (snap.exists()) {
+    const m = snap.data(), b = fs.writeBatch(db);
+    b.set(fs.doc(db, "exContas", await marcaDoGmail(u.email)), { em: m.criadoEm, bloqueado: !!m.bloqueado });
+    if (m.telefone) b.delete(fs.doc(db, "telefones", m.telefone));
+    if (m.codigo) b.delete(fs.doc(db, "codigos", m.codigo));
+    b.delete(ref);
+    await b.commit();
+  }
+  // O mesmo login serve ao app Controle Financeiro Top: se a pessoa usa os dois, o login continua valendo lá
+  const outroApp = (await fs.getDoc(fs.doc(db, "financeiroUsuarios", u.uid))).exists();
+  if (outroApp) await au.signOut(fb.auth); else await au.deleteUser(u);
+  limparContaDoCelular();
+  return { google: true, outroApp };
+}
+function limparContaDoCelular() {
+  [CHAVE, CHAVE_IND, CHAVE_VIAGEM, CHAVE_RISCO_FILA, CHAVE_REL_FILA, CHAVE_COR_FILA, CHAVE_VIVO, CHAVE_VIVO_APAGAR, CHAVE_VIVO_LIMPO].forEach((k) => gravar(k, null));
+  conta = null;
+  ["secConta", "secIndique"].forEach((id) => { const x = $(id); if (x) x.remove(); });
 }
 
 /* ---------- "Como é entregar aqui" (dicasEntrega) ----------
@@ -571,7 +658,7 @@ async function avaliarParada(pid, d) {
 async function avaliacoesParada(pid) {
   const { fs, db } = await dbUsuario();
   const q = await fs.getDocs(fs.query(fs.collection(db, "avaliacoesParada"), fs.where("pid", "==", pid)));
-  const l = []; q.forEach((d) => l.push({ ...d.data(), criadoEm: ms(d.data().criadoEm) }));
+  const l = []; q.forEach((d) => l.push({ id: d.id, ...d.data(), criadoEm: ms(d.data().criadoEm) }));
   return l;
 }
 async function sugerirParada(d) {
@@ -610,6 +697,7 @@ window.RotaConta = {
   googleBasico,
   marcarRisco,
   aoVivoIniciar, aoVivoAtualizar, aoVivoParar,
+  denunciarComentario, apagarMeuComentario, prepararExclusao, excluirTudo, meuUid: () => (conta && conta.uid) || "",
   salvarDica, dicasPerto, avaliarParada, avaliacoesParada, sugerirParada, paradasAprovadas, alertasManuais,
   enviarRelato, sugerirCorrecao, buscarCorrecoes, enviarFilasRelatos,
   viagem: () => { marcarViagem(); },

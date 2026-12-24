@@ -495,23 +495,58 @@
 
   /* Menu ☰ › Excluir minha conta */
   function telaExcluir() {
-    var c = cadastro(); if (!c) return;
-    tela('<h2>🗑️ Excluir minha conta</h2><p>Seu nome, Gmail e WhatsApp são apagados do servidor e o app pede o cadastro de novo. ' +
-      'Favoritos e configurações deste celular continuam aqui.</p><p class="fu-mini">Cadastro: ' + esc(c.nome) + " · " + esc(c.email) + "</p>" +
-      '<p class="fu-erro" id="fuErro" role="alert"></p><button type="button" class="fu-bt" id="fuExcluir" style="background:#d32f2f;color:#fff">Excluir minha conta</button>' +
+    var c = cadastro(), rc = window.RotaConta, pronto = null;
+    if (!c && !(rc && rc.temConta())) return;
+    tela('<h2>🗑️ Excluir minha conta</h2><p><b>Apaga do servidor, na hora:</b> seu cadastro, as mensagens, as fotos de placas enviadas deste celular e tudo o que você enviou com a conta Google (avaliações, dicas, relatos, avisos e viagem ao vivo).</p>' +
+      '<p>Você perde o acesso atual, e isso não pode ser desfeito. Favoritos e configurações deste celular continuam aqui.</p>' + (c ? '<p class="fu-mini">Cadastro: ' + esc(c.nome) + " · " + esc(c.email) + "</p>" : "") +
+      '<p class="fu-mini" id="fuGoogle"></p><p class="fu-erro" id="fuErro" role="alert"></p><button type="button" class="fu-bt" id="fuExcluir" style="background:#d32f2f;color:#fff">Excluir minha conta</button>' +
       '<button type="button" class="fu-bt fu-sec op-fechar" id="fuDepois">Voltar</button>');
     $("fuDepois").onclick = fechar;
+    function preparar() {
+      return (rc ? rc.prepararExclusao() : Promise.reject(new Error("internet"))).then(function (p) {
+        pronto = p; if (!$("fuGoogle")) return;
+        $("fuGoogle").textContent = !p.google ? "Você não está com a conta Google neste celular. Se já enviou avaliações ou dicas com ela, entre na conta antes de excluir."
+          : "Conta Google: " + p.email + (p.confirmar ? ". O Google vai pedir para você confirmar a conta." : "");
+      });
+    }
+    preparar().catch(function () {});
     $("fuExcluir").onclick = function () {
-      var b = this; b.disabled = true; b.textContent = "Excluindo…";
-      chamarCad({ acao: "excluir", id: c.id, token: c.token }).then(function (j) {
-        if (j && (j.ok || /não encontrado/i.test(j.erro || ""))) {
-          gravar(K_CAD, null); gravar(K_PING, null);
-          tela('<div class="fu-selo">✅</div><h2>Conta excluída</h2><p>Seus dados foram apagados do servidor.</p><button type="button" class="fu-bt" id="fuOk">OK</button>', true);
-          $("fuOk").onclick = function () { fechar(); verificar(); }; return;
-        }
-        b.disabled = false; b.textContent = "Excluir minha conta"; $("fuErro").textContent = (j && j.erro) || "Não deu agora. Tente de novo.";
-      }).catch(function () { b.disabled = false; b.textContent = "Excluir minha conta"; $("fuErro").textContent = "Sem internet. Conecte e tente de novo."; });
+      var b = this; b.disabled = true; b.textContent = "Excluindo…"; $("fuErro").textContent = "";
+      // Ordem: Google, fotos de placas, contato das novidades e, por último, o cadastro. Se algo falhar, dá para tocar de novo.
+      (pronto ? Promise.resolve() : preparar()).then(function () { return pronto.google ? rc.excluirTudo() : { google: false }; })
+        .then(function (g) { return apagarDoAparelho().then(function () { return g; }); })
+        .then(function (g) {
+          if (!c) return g;
+          return chamarCad({ acao: "excluir", id: c.id, token: c.token }).then(function (j) {
+            if (j && (j.ok || /não encontrado/i.test(j.erro || ""))) return g;
+            throw { aviso: (j && j.erro) || "Não deu agora. Tente de novo." };
+          });
+        }).then(function (g) {
+          gravar(K_CAD, null); gravar(K_PING, null); gravar(K_MSG, null);
+          tela('<div class="fu-selo">✅</div><h2>Conta excluída</h2><p>Seus dados foram apagados do servidor.</p>' +
+            (g.outroApp ? '<p class="fu-mini">O seu login do Google continua valendo no app Controle Financeiro Top.</p>' : "") + '<button type="button" class="fu-bt" id="fuOk">OK</button>', true);
+          $("fuOk").onclick = function () { fechar(); verificar(); };
+        }).catch(function (e) {
+          var k = String((e && e.code) || ""); b.disabled = false; b.textContent = "Excluir minha conta"; if (!$("fuErro")) return;
+          $("fuErro").textContent = (e && e.aviso) || (/popup|cancelled/.test(k) ? "Falta confirmar a conta Google. Toque de novo e escolha a sua conta."
+            : /mismatch/.test(k) ? "Você escolheu outra conta Google. Escolha a mesma do app." : /permission/.test(k) ? "Não deu para apagar tudo agora. Tente mais tarde ou escreva para contato@topvtrine.com."
+            : "Não deu para terminar. Confira a internet e toque de novo.");
+        });
     };
+  }
+  // Fotos de placas e contato das novidades: ficam ligados ao código sorteado deste celular, não ao nome
+  function apagarDoAparelho() {
+    var id = ""; try { id = localStorage.getItem("rotaCaminhaoSP.aparelho") || ""; } catch (e) {}
+    if (!/^[a-z0-9]{16,40}$/.test(id)) return Promise.resolve();
+    function pedir(url, semCadastro) {
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "apagar", id: id }) }).then(function (r) {
+        if (r.ok || (semCadastro && (r.status === 400 || r.status === 404))) return;   // não havia contato guardado: nada a apagar
+        throw { aviso: r.status === 429 ? "Muitos pedidos seguidos. Espere 1 minuto e toque de novo." : "Não deu para apagar tudo agora. Tente de novo." };
+      });
+    }
+    return Promise.all([pedir("https://gps.topvtrine.com/placas-api.php"), pedir("https://gps.topvtrine.com/app.php", true)]).then(function () {
+      ["rotaCaminhaoSP.placasFila", "rotaCaminhaoSP.cadastro"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    });
   }
 
   /* ---------- Quem já tinha acesso ---------- */
@@ -565,7 +600,7 @@
         : ler(K_ESPERA) ? "Lista de espera<small>Você já está na lista</small>"
         : "Quero ser fundador<small>Acesso vitalício e gratuito</small>";
     }
-    var xc = $("secExcluirConta"); if (xc) xc.hidden = !cadastro();
+    var xc = $("secExcluirConta"); if (xc) xc.hidden = !cadastro() && !(window.RotaConta && window.RotaConta.temConta());
     if ($("secMensagens")) $("secMensagens").hidden = !mostraMsgs();
     if (document.body.classList.contains("modo-inicio")) document.documentElement.style.setProperty("--alt-base", base.offsetHeight + "px");
   }
@@ -583,7 +618,7 @@
     mi.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaMensagens(); };
     corpo.appendChild(mi);
     var x = document.createElement("button"); x.type = "button"; x.className = "menu-item"; x.id = "secExcluirConta";
-    x.innerHTML = '<span class="mi-icone" aria-hidden="true">🗑️</span><span class="mi-texto">Excluir minha conta<small>Apaga nome, Gmail e WhatsApp do servidor</small></span>';
+    x.innerHTML = '<span class="mi-icone" aria-hidden="true">🗑️</span><span class="mi-texto">Excluir minha conta<small>Apaga do servidor tudo o que é seu</small></span>';
     x.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaExcluir(); };
     corpo.appendChild(x);
   }
