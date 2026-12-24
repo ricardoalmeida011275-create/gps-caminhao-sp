@@ -2652,6 +2652,15 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     });
     return pastasUF[uf].corpo;
   }
+  // Pasta de um estado para quem carrega depois (radares.js): cria no lugar certo da ordem alfabética, se ainda não existe
+  function pastaEstado(uf) {
+    var corpo = pastaUF(uf), d = pastasUF[uf].d;
+    if (!d.parentNode) {
+      var depois = [].filter.call(lista.querySelectorAll("details.uf-pasta"), function (x) { return ordemNome(NOME_UF[x.id.slice(3)] || "", NOME_UF[uf] || uf) > 0; })[0];
+      lista.insertBefore(d, depois || lista.querySelector(":scope > p.nota"));
+    }
+    return corpo;
+  }
   function tituloCidade(uf, nome) {
     var p = document.createElement("p"); p.className = "uf-cidade"; p.textContent = nome;
     pastaUF(uf).appendChild(p);
@@ -9442,6 +9451,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     avisoAtual: function (f) { return avisos.fontes[f] || null; },
     registrarAviso: function (fonte, id) { AVISO_EL[fonte] = id; el(id).addEventListener("click", function () { var a = avisos.fontes[fonte]; if (a) { avisos.fechados[fonte + "|" + a.chave] = true; escolherAviso(); } }); },
     // ganchos que extras.js preenche (o app chama se existirem)
+    pastaEstado: pastaEstado, nomeUF: function (uf) { return NOME_UF[uf] || uf; },
     ganchos: {}
   };
 
@@ -9530,6 +9540,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="radares-sp.js"></script>
 <script src="radares-der-sp.js"></script>
 <script src="radares-prf-sp.js"></script>
+<script src="radares-prf-br.js"></script>
 <script src="radares-cidades-sp.js"></script>
 <script src="alturas-sp.js"></script>
 <script src="radares.js"></script>
