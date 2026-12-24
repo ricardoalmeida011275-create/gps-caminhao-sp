@@ -17,7 +17,7 @@
 //    (ferramentas/riscos-ssp.mjs). O mesmo para a cidade do Rio (riscos-rio.js), do ISP-RJ.
 //
 // 4) RADARES: da cidade de São Paulo (CET, radares-cet.mjs) e das rodovias estaduais
-//    (DER-SP, radares-der.py). Entram no app sozinhos; tabela esquisita não entra e vira aviso.
+//    (DER-SP, radares-der.py) e federais (PRF, radares-prf.py). Entram no app sozinhos; tabela esquisita não entra e vira aviso.
 //
 // O que o robô já viu fica guardado em ferramentas/robo-estado.json.
 // Na primeira vez ele só anota como está tudo (não avisa nada).
@@ -255,8 +255,8 @@ async function abrirAviso(aviso) {
 }
 
 /* =================== Radares das rodovias (Python) =================== */
-function rodarRadaresDer() {
-  const r = spawnSync(process.platform === "win32" ? "python" : "python3", [RAIZ + "ferramentas/radares-der.py"], { encoding: "utf8", timeout: 600000, stdio: ["ignore", "pipe", "inherit"] });
+function rodarPython(arquivo) {
+  const r = spawnSync(process.platform === "win32" ? "python" : "python3", [RAIZ + "ferramentas/" + arquivo], { encoding: "utf8", timeout: 600000, stdio: ["ignore", "pipe", "inherit"] });
   try { return JSON.parse(r.stdout.trim().split("\n").pop()); }
   catch (e) { return { erro: r.error ? r.error.message : "o programa parou sem resposta (código " + r.status + ")" }; }
 }
@@ -300,23 +300,25 @@ if (!SO_LUGARES && !SO_REGRAS) {
       fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
     }
   } catch (e) { console.log("Radares: não deu para atualizar agora (" + e.message + "). Fica o arquivo antigo."); aviso.semResposta.push("Radares de São Paulo (CET)"); }
-  // Radares das rodovias estaduais (tabela pública do DER-SP)
-  const der = rodarRadaresDer(), hoje = new Date().toISOString().slice(0, 10), eDer = estado.radaresDer || {};
-  console.log("Radares das rodovias:", JSON.stringify(der));
-  if (der.estranho || der.erro) {
-    const falhas = (eDer.falhas || 0) + 1;
-    estado.radaresDer = { ...eDer, falhas };
-    if (der.estranho) aviso.regras.push(`Radares das rodovias (DER-SP): ${der.estranho}. Ficou a lista antiga (${eDer.ate || "22/12/2026"}).`);
-    else {
-      aviso.semResposta.push("Radares das rodovias (DER-SP)");
-      if (falhas % 3 === 0) aviso.regras.push(`Radares das rodovias (DER-SP): ${falhas} semanas seguidas sem conseguir atualizar (${der.erro}). A lista do app está ficando velha.`);
-    }
-  } else {
-    estado.radaresDer = { ate: der.ate, qtd: der.qtd, conferidoEm: hoje, falhas: 0 };
-    if (der.mudou) {
-      const sw = fs.readFileSync(ARQ_SW, "utf8");
-      fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
-      if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n✅ Radares das rodovias (DER-SP, ${der.ate}): ${der.qtd} pontos; entraram ${der.entraram}, saíram ${der.sairam}, mudaram de limite ${der.limite}.\n`);
+  // Radares das rodovias: estaduais (tabela pública do DER-SP) e federais com concessionária (tabela pública da PRF)
+  for (const [campo, nome, arquivo, ate0] of [["radaresDer", "DER-SP", "radares-der.py", "22/12/2026"], ["radaresPrf", "PRF", "radares-prf.py", "24/12/2026"]]) {
+    const x = rodarPython(arquivo), hoje = new Date().toISOString().slice(0, 10), antes = estado[campo] || {};
+    console.log(`Radares das rodovias (${nome}):`, JSON.stringify(x));
+    if (x.estranho || x.erro) {
+      const falhas = (antes.falhas || 0) + 1;
+      estado[campo] = { ...antes, falhas };
+      if (x.estranho) aviso.regras.push(`Radares das rodovias (${nome}): ${x.estranho}. Ficou a lista antiga (${antes.ate || ate0}).`);
+      else {
+        aviso.semResposta.push(`Radares das rodovias (${nome})`);
+        if (falhas % 3 === 0) aviso.regras.push(`Radares das rodovias (${nome}): ${falhas} semanas seguidas sem conseguir atualizar (${x.erro}). A lista do app está ficando velha.`);
+      }
+    } else {
+      estado[campo] = { ate: x.ate, qtd: x.qtd, conferidoEm: hoje, falhas: 0 };
+      if (x.mudou) {
+        const sw = fs.readFileSync(ARQ_SW, "utf8");
+        fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
+        if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n✅ Radares das rodovias (${nome}, ${x.ate}): ${x.qtd} pontos; entraram ${x.entraram}, saíram ${x.sairam}, mudaram de limite ${x.limite}.\n`);
+      }
     }
   }
 }
