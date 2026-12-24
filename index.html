@@ -8653,26 +8653,73 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (html && antes) antes.insertAdjacentHTML("beforebegin", html);
   };
 
-  /* --- Na navegação: ao entrar em área laranja ou vermelha, avisa uma vez por área (tela e voz) --- */
+  /* --- Na navegação: avisa ANTES de entrar em área laranja ou vermelha (tela e voz) e mostra a faixa na entrada --- */
   AVISO_EL.risco = "navRisco";
   el("navRisco").addEventListener("click", function () { var a = avisos.fontes.risco; if (a) { avisos.fechados["risco|" + a.chave] = true; escolherAviso(); } });
   var FRASE_RISCO = "Atenção: região com registros de roubo de carga. Evite parar, mantenha portas travadas.";
-  var riscoNav = { viagem: null, falados: {} };
+  var riscoNav = { viagem: null, falados: {}, voz: {}, antes: null };
+  function chaveRisco(a) { return "dp" + (a.f.properties.regiao || a.dp); }   // manchas vizinhas da mesma região contam como uma só
+  // Trechos da rota dentro de área laranja ou vermelha: [{ de, ate, chaves }] em metros desde o começo da rota (calcula uma vez por rota).
+  // Áreas com menos de 500 m entre elas viram um trecho só: a voz fala uma vez, não a cada bairro.
+  function trechosRisco(r) {
+    if (r.trechosRisco) return r.trechosRisco;
+    var l = [], atual = null;
+    for (var i = 0; i < r.coords.length - 1; i++) {
+      var c = r.coords[i], d = r.coords[i + 1], m = r.acum[i + 1] - r.acum[i], n = Math.max(1, Math.ceil(m / 25));
+      for (var k = 0; k < n; k++) {
+        var t = k / n, a = dentroRisco(c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t);
+        if (!a || a.nivel < 2) continue;
+        var sp = r.acum[i] + m * t;
+        if (!atual || sp - atual.ate > 500) { atual = { de: sp, ate: sp, metros: 0, chaves: {} }; l.push(atual); }
+        atual.ate = sp; atual.metros += m / n; atual.chaves[chaveRisco(a)] = true;
+      }
+    }
+    // só "encosta" na área (menos de 100 m): não avisa antes
+    return (r.trechosRisco = l.filter(function (x) { return x.metros >= 100; }));
+  }
+  function vozJaDada(t) { return Object.keys(t.chaves).every(function (k) { return riscoNav.voz[k]; }); }
+  function marcarVoz(t) { Object.keys(t.chaves).forEach(function (k) { riscoNav.voz[k] = true; }); }
+  function falarRisco(frase) { if (!window.PLANOS || window.PLANOS.liberado("areasRisco")) falar(frase, "aviso"); }
+  function vozOcupada() { return !!(window.speechSynthesis && speechSynthesis.speaking); }
+  // Os avisos de restrição vêm primeiro
+  function restricaoNaTela() { var pr = avisos.fontes.proib; return (pr && pr.nivel >= 2) || avisos.fontes.saida; }
+  // Antes de entrar: 1 km antes na cidade, 2 km antes na estrada (acima de uns 65 km/h)
+  function riscoAFrente() {
+    var r = estado.rota, s = nav.sAtual || 0;
+    if (!r || !r.acum || !r.coords || nav.recalculando || nav.foraDesde || nav.semRedeFora || nav.chegou) return;
+    if (riscoNav.antes && (riscoNav.antes.rota !== r || s > riscoNav.antes.de)) { riscoNav.antes = null; definirAviso("risco", null); }
+    var t = trechosRisco(r).filter(function (x) { return x.de > s; })[0];
+    if (!t || vozJaDada(t)) return;
+    var falta = t.de - s;
+    if (falta > (giro.velocidade >= 18 ? 2000 : 1000) || falta < 150) return;   // muito em cima: fica para o aviso da entrada
+    if (restricaoNaTela() || vozOcupada()) return;
+    // conversão chegando: a voz da curva vem primeiro (se ainda sobrar tempo para avisar depois dela)
+    var curva = (r.passos || []).filter(function (p) { return p.inicio > s + 3; })[0];
+    if (curva && curva.inicio - s < 200 && falta - (curva.inicio - s) > 250) return;
+    marcarVoz(t); riscoNav.antes = { rota: r, de: t.de };
+    var arred = Math.round(falta / 100) * 100, naTela = falta >= 1500 ? "2 km" : falta >= 850 ? "1 km" : arred + " m",
+      naVoz = falta >= 1500 ? "2 quilômetros" : falta >= 850 ? "1 quilômetro" : arred + " metros";
+    el("navRisco").innerHTML = "🛡️ " + escapar("Em " + naTela + ": região com registros de roubo de carga.") + "<small> Se precisar parar, pare antes.</small>";
+    definirAviso("risco", { nivel: 1.5, chave: "antes" + Object.keys(t.chaves).join("+"), segundos: 12 });
+    falarRisco("Atenção: em " + naVoz + ", região com registros de roubo de carga. Se precisar parar, pare antes.");
+  }
   setInterval(function () {
     if (!nav.ativo) { el("navRisco").hidden = true; return; }
-    if (riscoNav.viagem !== nav.viagem) { riscoNav = { viagem: nav.viagem, falados: {} }; }
+    if (riscoNav.viagem !== nav.viagem) { riscoNav = { viagem: nav.viagem, falados: {}, voz: {}, antes: null }; }
     if (!nav.ultimaPos || !riscoAreas.length) return;
     var a = dentroRisco(nav.ultimaPos.lon, nav.ultimaPos.lat);
-    if (!a || a.nivel < 2) { if (avisos.fontes.risco) definirAviso("risco", null); return; }
-    var chave = "dp" + (a.f.properties.regiao || a.dp);   // manchas vizinhas da mesma região contam como uma só
+    if (!a || a.nivel < 2) { if (avisos.fontes.risco && !riscoNav.antes) definirAviso("risco", null); riscoAFrente(); return; }
+    riscoNav.antes = null;
+    var chave = chaveRisco(a);
     if (riscoNav.falados[chave]) return;   // uma vez só por área nesta viagem
-    // Os avisos de restrição vêm primeiro: espera eles saírem da tela e a voz terminar
-    var pr = avisos.fontes.proib, sd = avisos.fontes.saida;
-    if ((pr && pr.nivel >= 2) || sd || (window.speechSynthesis && speechSynthesis.speaking)) return;
-    riscoNav.falados[chave] = Date.now();
+    var comVoz = !riscoNav.voz[chave];     // já avisou antes de entrar: agora só a faixa na tela
+    if (restricaoNaTela() || (comVoz && vozOcupada())) return;
+    riscoNav.falados[chave] = Date.now(); riscoNav.voz[chave] = true;
+    var r = estado.rota, s = nav.sAtual || 0;
+    if (r && r.acum && r.coords) trechosRisco(r).forEach(function (t) { if (t.chaves[chave] && s >= t.de - 100 && s <= t.ate + 100) marcarVoz(t); });
     el("navRisco").innerHTML = "🛡️ " + escapar("Atenção: região com registros de roubo de carga.") + "<small> Evite parar, mantenha portas travadas.</small>";
     definirAviso("risco", { nivel: 1.5, chave: chave, segundos: 12 });
-    if (!window.PLANOS || window.PLANOS.liberado("areasRisco")) falar(FRASE_RISCO, "aviso");
+    if (comVoz) falarRisco(FRASE_RISCO);
   }, 1500);
 
   /* --- Marcar "Tentativa de roubo / local perigoso" (só parado ou depois da viagem; vai para o painel do Ricardo) --- */
