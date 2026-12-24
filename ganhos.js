@@ -1,7 +1,7 @@
 /* Exemplos de ganho do parceiro (regras do Ricardo, 24/12/2026). Valores em centavos, antes do imposto.
    Os números abaixo são os de fábrica; os do painel chegam por usar(). */
 (function (g) {
-  var PRECO = 1490, TAXA = 15;
+  var PRECO = 1590, TAXA = 15;
   var ATE = [50, 150, 300, 400, 500, 750, 0];
   var PCT = [20, 25, 30, 35, 40, 50, 55], PCT_DIA = [40, 40, 40, 40, 40, 50, 55];
   var TITULOS = [
