@@ -2798,6 +2798,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return CENTRAL + "?caminho=" + encodeURIComponent(caminho) + (parametros ? "&" + parametros : "");
   }
 
+  var SEM_INTERNET_ROTA = "📵 Você está sem internet. Para traçar uma rota nova é preciso ter sinal. Ligue os dados do celular ou o Wi-Fi (e desligue o modo avião) e toque em \"Traçar rota\" de novo.";
   function explicarErro(status, corpo) {
     var cod = corpo && corpo.error && (corpo.error.code || corpo.error);
     var msg = corpo && corpo.error && (corpo.error.message || (typeof corpo.error === "string" ? corpo.error : ""));
@@ -2807,7 +2808,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (cod === 2010) return "Não encontrei rua perto de um dos pontos. Tente um endereço mais exato ou toque no mapa em cima de uma rua.";
     if (cod === 2004 || cod === 2003) return "A rota passa dos limites do serviço grátis (até 150 km quando há áreas para desviar). Escolha pontos mais próximos.";
     if (cod === 2009) return "Não existe caminho possível que respeite as restrições deste horário. Tente outro horário.";
-    if (status === 0) return "Não consegui falar com o serviço de rotas. Confira a internet e se a chave foi copiada inteira (ela é um código comprido). Se a chave estiver errada, o serviço recusa sem explicar.";
+    if (status === 0 && navigator.onLine === false) return SEM_INTERNET_ROTA;
+    if (status === 0) return "Não consegui falar com o serviço de rotas. Confira a internet e toque em \"Traçar rota\" de novo." +
+      (estado.chave ? " Se continuar, confira se a sua chave foi copiada inteira (ela é um código comprido)." : "");
     return "O serviço de rotas devolveu um erro" + (msg ? ": " + msg : " (código " + status + ")") + ".";
   }
 
@@ -8790,7 +8793,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (aoTentar) aoTentar(1, 1);
     return tomtomViagem(orig, dest, opcoes.rumoInicial).then(function (tt) {
       if (!tt) {
-        var e = new Error("Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do mês)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
+        var e = new Error(navigator.onLine === false ? SEM_INTERNET_ROTA : "Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do mês)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
         e.status = 0; throw e;
       }
       return montarBrasil(tt, orig, dest, m, opcoes).then(function (res) {
