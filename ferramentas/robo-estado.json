@@ -785,7 +785,7 @@
    "desde": "2026-11-19"
   }
  },
- "ultimaConferencia": "2026-12-24T17:55:27.225Z",
+ "ultimaConferencia": "2026-12-24T20:23:20.572Z",
  "riscos": {
   "ate": "10/2026",
   "conferidoEm": "2026-12-24"
@@ -802,6 +802,12 @@
  "radaresDer": {
   "ate": "22/12/2026",
   "qtd": 1181,
+  "conferidoEm": "2026-12-24",
+  "falhas": 0
+ },
+ "radaresPrf": {
+  "ate": "24/12/2026",
+  "qtd": 48,
   "conferidoEm": "2026-12-24",
   "falhas": 0
  }
