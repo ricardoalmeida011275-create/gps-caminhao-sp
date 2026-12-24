@@ -30,7 +30,7 @@
     if (!v || !v.mensal || !v.faixas || !v.faixas.length || !v.diamante || v.diamante.length !== v.faixas.length) return;
     PRECO = Number(v.mensal); TAXA = Number(v.taxa) || 0; ATE = v.faixas.map(function (f) { return Number(f.ate) || 0; });
     PCT = v.faixas.map(function (f) { return Number(f.pct) || 0; }); PCT_DIA = v.diamante.map(function (f) { return Number(f.pct) || 0; });
-    G.PRECO = PRECO; G.TAXA = TAXA; G.DIA = Number(v.dia) || 20;
+    G.PRECO = PRECO; G.TAXA = TAXA; G.DIA = Number(v.dia) || 20; if (v.minimo !== undefined) G.MINIMO = Number(v.minimo) || 0;
   }
-  var G = g.GANHOS = { usar: usar, DIA: 20, PRECO: PRECO, TAXA: TAXA, TITULOS: TITULOS, METAS: METAS, tituloDe: tituloDe, faixas: faixas, ganho: ganho, real: real };
+  var G = g.GANHOS = { usar: usar, DIA: 20, MINIMO: 5000, PRECO: PRECO, TAXA: TAXA, TITULOS: TITULOS, METAS: METAS, tituloDe: tituloDe, faixas: faixas, ganho: ganho, real: real };
 })(typeof window === "undefined" ? globalThis : window);
