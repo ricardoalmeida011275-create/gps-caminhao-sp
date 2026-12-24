@@ -1,5 +1,5 @@
 // Faz o celular aceitar instalar o app e guarda a última versão para abrir sem internet.
-const CACHE = "rota-caminhao-v146";
+const CACHE = "rota-caminhao-v147";
 const ARQUIVOS = ["./", "./index.html", "./ganhos.js", "./parceria.js", "./dados-restricoes.js", "./restricoes-cidades.js", "./locais-sp.js", "./zer-sp.js", "./onibus-sp.js", "./bloqueios-sp.js", "./riscos-sp.js", "./alertas-cet.js", "./planos.js", "./extras.js", "./offline.js", "./velocidade.js", "./chegada.js", "./estacoes-sp.js?v=80", "./lugares.js?v=80", "./motoristas.js", "./vozes.js", "./voltar.js", "./ordem-menu.js", "./nossos-apps.js", "./chave-acesso.js", "./mudanca.js", "./fundadores.js", "./conta.js", "./manifest.webmanifest", "./icones/logo-192.png", "./icones/logo-512.png"];
 // Bibliotecas de fora (mapa, cálculos, letras, login): guardadas para o app abrir sem internet
 const CACHE_LIBS = "rota-libs-v1";
@@ -11,8 +11,8 @@ const LIBS = [
   "https://unpkg.com/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js"
 ];
 const HOSTS_LIBS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.com"];
-// O mapa de SP baixado (offline.js) fica num cache separado, que só o app apaga
-const MANTER = [CACHE, CACHE_LIBS, "rota-mapa-sp"];
+// Os mapas baixados (offline.js: Grande SP e estados) ficam em caches separados, que só o app apaga
+const MANTER = [CACHE, CACHE_LIBS, "rota-mapa-sp", "rota-mapas-uf"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

@@ -50,7 +50,7 @@
     paradas:           { plano: "plus", nome: "Pontos de parada com avaliações" },
     frete:             { plano: "plus", nome: "Calculadora de frete" },
     entregarAqui:      { plano: "plus", nome: "\"Como é entregar aqui\"" },
-    mapaOffline:       { plano: "plus", nome: "Modo sem internet (mapa de SP salvo no celular)" },
+    mapaOffline:       { plano: "plus", nome: "Modo sem internet (mapas salvos no celular)" },
     // Funções que já existiam e não estavam na lista do Ricardo: ficaram PLUS (ver PROGRESSO.md)
     minhasViagens:     { plano: "plus", nome: "Minhas viagens (tempo previsto x real)" },
     faixasOnibus:      { plano: "plus", nome: "Avisos de faixa e corredor de ônibus na viagem" },

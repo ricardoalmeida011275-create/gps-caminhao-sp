@@ -17,7 +17,7 @@
   var ID = "mudancaRota.id", FOI = "mudancaRota.foi", VEIO = "mudancaRota.veio";
   var INICIO = "rotaLiberada.testeInicio";
   // Não vão: o mapa baixado (fica no outro endereço) e cópias que o app busca de novo
-  var NAO_LEVA = [P + "mapaOffline", P + "dicaMapaOffline", P + "lugares4", P + "postos", P + "chaveTesteTomTom"];
+  var NAO_LEVA = [P + "mapaOffline", P + "mapasUF", P + "dicaMapaOffline", P + "lugares4", P + "postos", P + "chaveTesteTomTom"];
   var LIMITE = 900000;
   var BUSCA = location.search;
 

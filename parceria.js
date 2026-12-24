@@ -1,5 +1,5 @@
 /* =====================================================================
-   "Seja parceiro do Rota" (24/12/2026): botão na tela inicial, no topo do menu e no fim da viagem,
+   "Seja parceiro do Rota" (24/12/2026): botão no topo do menu e no fim da viagem,
    apresentação em tela cheia (uma vez, com o app parado; "Agora não" = volta só depois de 30 dias),
    tela com os ganhos e o pedido. O Ricardo aprova no painel (Parceiros). Nada aparece durante a navegação.
    Servidor: cadastro-api.php, ações "parceria" e "pedirParceria". Contas: ganhos.js.
@@ -69,8 +69,7 @@
   function pintar() { var t = textos(); botoes.forEach(function (b) { b.innerHTML = '<span class="sp-ic" aria-hidden="true">' + t[0] + '</span><span class="sp-tx">' + (b.dataset.titulo && !ler().situacao ? b.dataset.titulo : t[1]) + "<small>" + t[2] + '</small></span><span class="sp-seta" aria-hidden="true">›</span>'; }); }
   function botao(id, titulo) { var b = document.createElement("button"); b.type = "button"; b.className = "sp-faixa"; b.id = id; if (titulo) b.dataset.titulo = titulo; b.addEventListener("click", abrir); botoes.push(b); return b; }
 
-  // 1. Tela inicial
-  $("iniBase").appendChild(botao("btnParceiroIni"));
+  // Fora da tela inicial desde 24/12/2026 (pedido do Ricardo): fica no menu, no fim da viagem e em "Seu acesso"
   // 2. Topo do menu (a ordem fica em ordem-menu.js)
   $("menuCorpo").appendChild(botao("btnParceiroMenu"));
   // 4. Fim da viagem
