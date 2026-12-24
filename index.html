@@ -4111,6 +4111,38 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return ruins;
   }
 
+  /* Só vão para o serviço de rotas as áreas PERTO da viagem (uma rota em SP não precisa desviar de Belém ou Palmas),
+     e as muito grandes vão em pedaços: o serviço recusa polígono com mais de 200 km² ou 20 km de lado (23/12/2026). */
+  var pedacosDeArea = new WeakMap();
+  function emPedacos(poli) {
+    if (pedacosDeArea.has(poli)) return pedacosDeArea.get(poli);
+    var f = turf.polygon(poli), b = turf.bbox(f), meio = (b[1] + b[3]) / 2 * Math.PI / 180;
+    var larg = (b[2] - b[0]) * 111.32 * Math.cos(meio), alt = (b[3] - b[1]) * 111.32, saida = [];
+    if (turf.area(f) < 150e6 && larg < 18 && alt < 18) saida = [{ c: poli, b: b }];
+    else {
+      var nx = Math.ceil(larg / 11), ny = Math.ceil(alt / 11), dx = (b[2] - b[0]) / nx, dy = (b[3] - b[1]) / ny;
+      for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
+        var corte = null;
+        try { corte = turf.intersect(f, turf.bboxPolygon([b[0] + i * dx, b[1] + j * dy, b[0] + (i + 1) * dx, b[1] + (j + 1) * dy])); } catch (e) {}
+        if (corte) juntarPoligonos([corte]).forEach(function (c) { saida.push({ c: c, b: turf.bbox(turf.polygon(c)) }); });
+      }
+    }
+    pedacosDeArea.set(poli, saida);
+    return saida;
+  }
+  function desviosPerto(polis, pontos) {
+    var lons = pontos.map(function (p) { return p[0]; }), lats = pontos.map(function (p) { return p[1]; });
+    var o = Math.min.apply(null, lons), l = Math.max.apply(null, lons), s = Math.min.apply(null, lats), n = Math.max.apply(null, lats);
+    // Folga em volta da viagem: 25 km, ou metade do tamanho dela (o desvio pode abrir bastante)
+    var folga = Math.max(0.25, Math.max(l - o, n - s) / 2), perto = [];
+    polis.forEach(function (poli) {
+      emPedacos(poli).forEach(function (x) {
+        if (x.b[2] >= o - folga && x.b[0] <= l + folga && x.b[3] >= s - folga && x.b[1] <= n + folga) perto.push(x.c);
+      });
+    });
+    return perto;
+  }
+
   // preferencia: "fastest" (mais rápida, puxa para as avenidas) ou "shortest" (mais curta)
   function pedirRota(orig, dest, desvios, alternativas, preferencia, limiteSeg, via) {
     var ehCarro = estado.veiculo === "carro";
@@ -4138,7 +4170,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (opRota.pedagio) evitar.push("tollways");
     if (opRota.balsa) evitar.push("ferries");
     if (evitar.length) corpo.options.avoid_features = evitar;
-    var polis = juntarPoligonos(desvios);
+    var polis = desviosPerto(juntarPoligonos(desvios), corpo.coordinates);
     if (polis.length) corpo.options.avoid_polygons = { type: "MultiPolygon", coordinates: polis };
     // Perfil do serviço de rotas: carro ou caminhão
     return chamar(ORS + "/v2/directions/" + (ehCarro ? "driving-car" : "driving-hgv") + "/geojson", {
