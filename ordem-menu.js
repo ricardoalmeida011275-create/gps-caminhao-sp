@@ -18,7 +18,7 @@
     ],
     funcoes: [
       ["Ferramentas do motorista", ["btnJornada", "btnGastos", "btnFrete", "btnDocs", "btnTempos", "btnSugerirParada", "btnMarcarMenu"]],
-      ["Mapa e alertas", ["btnMapaOff", "btnVelocidade"]]
+      ["Mapa e alertas", ["btnMapaOff", "btnVelocidade", "btnRadares"]]
     ],
     conta: [
       ["Minha conta", ["secFundador", "secEntrar", "secConta", "btnMeuCadastro"]],

@@ -26,6 +26,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { atualizarRiscos } from "./riscos-ssp.mjs";
 import { atualizarRiscosRio } from "./riscos-rio.mjs";
+import { atualizarRadares } from "./radares-cet.mjs";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ARQ_LOCAIS = RAIZ + "locais-sp.js";
@@ -279,6 +280,15 @@ if (!SO_LUGARES && !SO_REGRAS) {
       fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
     }
   } catch (e) { console.log("Riscos do Rio: não deu para atualizar agora (" + e.message + "). Fica o arquivo antigo."); aviso.semResposta.push("Áreas de risco do Rio (ISP-RJ)"); }
+  // Radares da cidade de São Paulo (planilha pública da CET)
+  try {
+    const r = await atualizarRadares();
+    estado.radares = { ate: r.ate, qtd: r.qtd, conferidoEm: new Date().toISOString().slice(0, 10) };
+    if (r.mudou) {
+      const sw = fs.readFileSync(ARQ_SW, "utf8");
+      fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
+    }
+  } catch (e) { console.log("Radares: não deu para atualizar agora (" + e.message + "). Fica o arquivo antigo."); aviso.semResposta.push("Radares de São Paulo (CET)"); }
 }
 estado.ultimaConferencia = new Date().toISOString();
 fs.writeFileSync(ARQ_ESTADO, JSON.stringify(estado, null, 1) + "\n", "utf8");
