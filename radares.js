@@ -1,6 +1,7 @@
 /* =====================================================================
-   RADARES E ALTURA DAS PONTES – cidade de São Paulo e rodovias estaduais de SP (24/12/2026)
+   RADARES E ALTURA DAS PONTES – cidade de São Paulo e rodovias estaduais e federais de SP (24/12/2026)
    - Rodovias: radares-der-sp.js (DER-SP, dados abertos CC-BY 4.0), com limite de carro e de caminhão separados.
+   - Rodovias federais com concessionária: radares-prf-sp.js (PRF, só os ativos), no mesmo formato.
    - Cidades: radares-cidades-sp.js (listas das prefeituras; só os pontos confirmados na rua).
    - Dados oficiais da CET-SP: radares-sp.js (planilha pública, CC-BY 4.0) e alturas-sp.js (resposta e-SIC 105590).
    - Mapa: ícones quando o mapa está perto; ligam e desligam em "Mapa das restrições" (São Paulo, capital).
@@ -16,18 +17,18 @@
   "use strict";
   if (!window.RL || !window.RLExtras) return;
   var X = window.RLExtras, el = RL.el, nav = RL.nav, estado = RL.estado, esc = RL.escapar, mapa = RL.mapa;
-  var RD = window.RADARES_SP || { lista: [] }, AL = window.ALTURAS_SP || { lista: [] }, DR = window.RADARES_DER_SP || { lista: [] }, CD = window.RADARES_CIDADES_SP || { cidades: [] };
-  if (!RD.lista.length && !AL.lista.length && !DR.lista.length && !CD.cidades.length) return;
+  var RD = window.RADARES_SP || { lista: [] }, AL = window.ALTURAS_SP || { lista: [] }, DR = window.RADARES_DER_SP || { lista: [] }, PR = window.RADARES_PRF_SP || { lista: [] }, CD = window.RADARES_CIDADES_SP || { cidades: [] };
+  if (!RD.lista.length && !AL.lista.length && !DR.lista.length && !PR.lista.length && !CD.cidades.length) return;
   var CHAVE = "rotaCaminhaoSP.radares", cfg = Object.assign({ mapaRadar: true, mapaRodovia: true, mapaCidades: true, mapaAltura: true, avisoRadar: true, avisoAltura: true }, X.J(CHAVE, {}) || {});
   function guardar() { X.G(CHAVE, cfg); }
 
   var radares = RD.lista.map(function (r, i) {
     var v = r[3] ? r[3].split("/").map(Number) : [];
     return { tipo: "radar", id: "r" + i, lon: r[0], lat: r[1], rumo: r[2], limites: v, limite: v.length === 1 ? v[0] : 0, faz: r[4].replace(/[XW]/g, ""), duvida: r[4].indexOf("X") >= 0, folga: r[4].indexOf("W") >= 0 ? 38 : 22, local: r[5], p: RL.xy(r[0], r[1]) };
-  }).concat(DR.lista.map(function (r) {
+  }).concat(DR.lista.concat(PR.lista).map(function (r, i) {
     // id pelo lugar (não muda quando a lista for atualizada). dois = fiscaliza os dois sentidos da rodovia
     return { tipo: "radar", id: "d" + r[6].replace(/\W/g, "") + "k" + r[7] + r[8].replace(/\W/g, ""), lon: r[0], lat: r[1], rumo: r[2], leve: r[3], pesado: r[4], limites: [], limite: 0, faz: "V", duvida: false, folga: r[5] || 25, dois: !!r[5],
-      rodovia: r[6], sentido: r[8], lombada: !!r[10], local: r[6] + ", km " + r[7].toLocaleString("pt-BR", { maximumFractionDigits: 3 }) + " · " + r[9], p: RL.xy(r[0], r[1]) };
+      prf: i >= DR.lista.length, rodovia: r[6], sentido: r[8], lombada: !!r[10], local: r[6] + ", km " + r[7].toLocaleString("pt-BR", { maximumFractionDigits: 3 }) + " · " + r[9], p: RL.xy(r[0], r[1]) };
   }));
   // Outras cidades: id pelo lugar; dois = fiscaliza (ou pode fiscalizar) os dois sentidos da rua
   CD.cidades.forEach(function (c) {
@@ -42,7 +43,7 @@
     var c = estado.caminhao;
     return o.faz === "C" || !(c && c.eixos > 0 && c.eixos <= 3);
   }
-  // Nas rodovias o DER informa dois limites: o de carro e o de caminhão
+  // Nas rodovias o DER e a PRF informam dois limites: o de carro e o de caminhão
   function limiteDe(o) { return o.pesado ? (estado.veiculo === "carro" ? o.leve : o.pesado) : o.limite; }
   var alturas = AL.lista.map(function (a, i) {
     return { tipo: "altura", id: "a" + i, lon: a[0], lat: a[1], rumo: a[2], h: a[3], lado: a[4], obra: a[5], via: a[6], sentido: a[7], placas: a[8], vistoria: a[9], duvida: !!a[10], folga: 15, p: RL.xy(a[0], a[1]) };
@@ -77,7 +78,7 @@
   /* ---------- Balões ---------- */
   function htmlRadar(r) {
     if (r.pesado) return '<div class="pop-risco" style="border:0;margin:0;padding:0"><b>📷 ' + (r.lombada ? "Lombada eletrônica" : "Radar") + " · caminhão " + r.pesado + " km/h</b><br>" + esc(r.local) + "<br>Carro: " + r.leve + " km/h<br>Sentido: " + esc(r.sentido) +
-      '<br><span class="nota">Fonte: DER-SP, ' + esc(DR.ate) + ". Siga sempre a placa.</span></div>";
+      '<br><span class="nota">Fonte: ' + (r.prf ? "PRF, " + esc(PR.ate) : "DER-SP, " + esc(DR.ate)) + ". Siga sempre a placa.</span></div>";
     return '<div class="pop-risco" style="border:0;margin:0;padding:0"><b>📷 ' + (r.lombada ? "Lombada eletrônica" : "Radar") + (r.limite ? " · limite " + r.limite + " km/h" : "") + "</b><br>" + esc(r.local) +
       (r.limites.length > 1 ? "<br>A CET informa mais de um limite (" + r.limites.join(" e ") + " km/h) e não diz qual vale para caminhão: siga a placa." : "") +
       "<br>Fiscaliza: " + esc(r.faz.split("").map(function (k) { return FAZ[k]; }).filter(Boolean).join(", ") || "não informado") + "." +
@@ -341,11 +342,11 @@
     itemMapa("liga-radares-cidades", "mapaCidades", "📷 Radares de outras cidades", CD.cidades.map(function (c) { return c.nome + " (" + c.lista.length + ")"; }).join(", ") + ". Só os locais confirmados na rua: a prefeitura pode ter outros. Aproxime o mapa para ver.",
       "Fontes: " + CD.cidades.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.fonte) + "</a> (" + esc(c.ate) + ")"; }).join(", ") + " · ruas: OpenStreetMap · números de rua: IBGE, Censo 2022", cid);
   }
-  if (DR.lista.length && el("ufCapitalSP")) {
-    var rod = document.createElement("div"); rod.id = "ufRodoviasSP"; rod.className = "ufs"; rod.innerHTML = '<p class="uf-cidade">Rodovias estaduais</p>';
+  if ((DR.lista.length || PR.lista.length) && el("ufCapitalSP")) {
+    var rod = document.createElement("div"); rod.id = "ufRodoviasSP"; rod.className = "ufs"; rod.innerHTML = '<p class="uf-cidade">Rodovias estaduais e federais</p>';
     el("ufCapitalSP").insertAdjacentElement("afterend", rod);
-    itemMapa("liga-radares-rodovia", "mapaRodovia", "📷 Radares das rodovias", DR.lista.length + " pontos de radar fixo ligados. Aproxime o mapa para ver. O número é o limite para caminhão (ou para carro, se você escolheu carro). Radar portátil não aparece.",
-      'Fonte: <a href="https://dersp.der.sp.gov.br/WebSite/MalhaRodoviaria/PesquisaRadar.aspx" target="_blank" rel="noopener">DER-SP</a> (CC-BY 4.0), ' + esc(DR.ate) + " · ruas: OpenStreetMap", rod);
+    itemMapa("liga-radares-rodovia", "mapaRodovia", "📷 Radares das rodovias", "Estaduais (" + DR.lista.length + ") e federais com concessionária (" + PR.lista.length + "): Dutra, Régis Bittencourt, Fernão Dias, Rio-Santos e BR-153. Só os radares fixos ativos que confirmamos na pista. Aproxime o mapa para ver. O número é o limite para caminhão (ou para carro, se você escolheu carro). Radar portátil não aparece.",
+      'Fonte: <a href="https://dersp.der.sp.gov.br/WebSite/MalhaRodoviaria/PesquisaRadar.aspx" target="_blank" rel="noopener">DER-SP</a> (CC-BY 4.0), ' + esc(DR.ate) + ', e <a href="https://www.gov.br/prf/pt-br/assuntos/fiscalizacao-de-velocidade/radares-fixos" target="_blank" rel="noopener">PRF</a>, ' + esc(PR.ate) + " · ruas: OpenStreetMap", rod);
   }
 
   /* ---------- Menu ☰ › avisos na viagem ---------- */
@@ -361,9 +362,9 @@
     var c = alturaCaminhao();
     var t = X.janela("telaRadares", "📷 Radares e altura das pontes",
       '<span class="x-rot">Radar na viagem</span>' + par("avisoRadar") + '<span class="x-rot">Viaduto mais baixo que o caminhão</span>' + par("avisoAltura") +
-      '<p class="off-txt" style="font-size:14px">Radares: <b>cidade de São Paulo, rodovias estaduais de SP' + (CD.cidades.length ? " e parte dos radares de " + esc(CD.cidades.map(function (c) { return c.nome; }).join(", ")) : "") + '</b>. Altura: <b>cidade de São Paulo</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
+      '<p class="off-txt" style="font-size:14px">Radares: <b>cidade de São Paulo, rodovias estaduais de SP, rodovias federais com concessionária' + (CD.cidades.length ? " e parte dos radares de " + esc(CD.cidades.map(function (c) { return c.nome; }).join(", ")) : "") + '</b>. Altura: <b>cidade de São Paulo</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
       (c ? "Seu caminhão cadastrado tem <b>" + numM(c, 2) + "</b> de altura." : "<b>Cadastre o seu caminhão</b> para receber o aviso de altura.") +
-      "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), DER-SP (rodovias, " + esc(DR.ate) + ") e prefeituras.</p>");
+      "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), DER-SP (rodovias estaduais, " + esc(DR.ate) + "), PRF (rodovias federais, " + esc(PR.ate) + ") e prefeituras.</p>");
     [].forEach.call(t.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { cfg[b.getAttribute("data-c")] = b.getAttribute("data-v") === "1"; guardar(); atualizarMenu(); tela(); }; });
   }
   desenhar();
