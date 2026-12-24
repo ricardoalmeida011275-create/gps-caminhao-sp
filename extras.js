@@ -1099,7 +1099,7 @@
   var PORTAS = [
     ["#btnAbrirRoteiro", "entregas"], [".espera-botoes [data-a='posto']", "esperarLiberar"], ["#btnEsperarAqui", "esperarLiberar"],
     ["#btnChegarCalc", "horarioIdeal"], ["#selPlaca", "rodizio"], ["#btnTempos", "minhasViagens"], ["#btnEnviarChegada", "enviarChegada"],
-    ["#opPedagio", "pedagioBalsa"], ["#opBalsa", "pedagioBalsa"], ["#opRisco", "areasRisco"], ["#liga-risco", "areasRisco"]
+    ["#opPedagio", "pedagioBalsa"], ["#opBalsa", "pedagioBalsa"], ["#opRisco", "areasRisco"], ["#liga-risco", "areasRisco"], ["#liga-risco-rj", "areasRisco"]
   ];
   function portaDe(alvo) {
     for (var i = 0; i < PORTAS.length; i++) { var x = alvo.closest && alvo.closest(PORTAS[i][0]); if (x) return PORTAS[i][1]; }

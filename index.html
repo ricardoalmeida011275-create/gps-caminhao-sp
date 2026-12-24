@@ -1849,6 +1849,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="bloqueios-sp.js"></script>
 <script src="riscos-sp.js"></script>
 <script src="riscos-estado-sp.js"></script>
+<script src="riscos-rio.js"></script>
 <script src="alertas-cet.js"></script>
 <script src="planos.js"></script>
 <script>
@@ -8388,7 +8389,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       '<label class="chave-op"><span>⛴️ Evitar balsas</span><input type="checkbox" id="opBalsa"></label>' +
       '<label class="chave-op"><span>🛡️ Evitar áreas de alto risco</span><input type="checkbox" id="opRisco"></label>' +
       '<p class="nota">Fica salvo neste celular e vale para as próximas rotas. Na cidade de São Paulo quase não há pedágio nem balsa: serve mais para as estradas e o litoral.</p>' +
-      '<p class="nota">🛡️ Alto risco: regiões em vermelho no mapa (registros de roubo de carga, SSP-SP). A rota desvia delas só se ficar no máximo 15% mais longa. As restrições de caminhão vêm sempre primeiro.</p></div>';
+      '<p class="nota">🛡️ Alto risco: regiões em vermelho no mapa (registros de roubo de carga, dados oficiais: SSP-SP e ISP-RJ). A rota desvia delas só se ficar no máximo 15% mais longa. As restrições de caminhão vêm sempre primeiro.</p></div>';
     corpo.insertBefore(d, el("secCamadas"));
     d.addEventListener("toggle", function () {
       if (!d.open) return;
@@ -8427,7 +8428,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   var CHAVE_RISCO_MAPA = "rotaCaminhaoSP.riscoMapa", CHAVE_PONTOS_RISCO = "rotaCaminhaoSP.pontosRisco";
   // Resto do estado de SP (24/12/2026): regiões montadas pelo local de cada boletim da SSP, com a mesma régua da capital
   var RG = window.RISCOS_ESTADO || null;
-  var riscoAreas = ((RS && RS.areas && RS.areas.features) || []).concat((RG && RG.areas && RG.areas.features) || []).map(function (f) {
+  // Cidade do Rio de Janeiro (24/12/2026): registros por delegacia do ISP-RJ, com a mesma régua de São Paulo
+  var RJ = window.RISCOS_RIO || null;
+  var riscoAreas = ((RS && RS.areas && RS.areas.features) || []).concat((RG && RG.areas && RG.areas.features) || [], (RJ && RJ.areas && RJ.areas.features) || []).map(function (f) {
     var b = turf.bbox(f);
     return { f: f, nivel: f.properties.nivel, dp: f.properties.dp, caixa: b };
   });
@@ -8441,9 +8444,18 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     }
     return achou;
   }
-  function textoFonteRisco() { return RS ? "Fonte: SSP-SP, dados até " + RS.ate : ""; }
+  // Fonte certa para as áreas mostradas: SSP-SP em São Paulo, ISP-RJ no Rio (sem lista = São Paulo)
+  function textoFonteRisco(areas) {
+    var rio = (areas || []).some(function (a) { return a.f.properties.delegacia; }), sp = !rio || areas.some(function (a) { return !a.f.properties.delegacia; });
+    var p = []; if (sp && RS) p.push("SSP-SP, dados até " + RS.ate); if (rio && RJ) p.push("ISP-RJ, dados até " + RJ.ate);
+    return p.length ? "Fonte: " + p.join(" · ") : "";
+  }
   function htmlRisco(a) {
     var n = NIVEL_RISCO[a.nivel], pr = a.f.properties;
+    if (pr.delegacia) return '<div class="pop-risco"><b class="n' + a.nivel + '">🛡️ ' + n.nome + ': região com registros de roubo de carga</b><br>' + escapar(pr.cidade) + ', área da ' + pr.delegacia + 'ª DP: ' +
+      pr.casos + ' registros em 12 meses (' + escapar(RJ.periodo) + ').' +
+      '<ul>' + DICAS_RISCO.map(function (d) { return "<li>" + escapar(d) + "</li>"; }).join("") + '</ul>' +
+      '<span class="nota">' + escapar(textoFonteRisco([a])) + ' (registros por delegacia). Áreas: ISP-RJ.</span></div>';
     if (pr.cidade) return '<div class="pop-risco"><b class="n' + a.nivel + '">🛡️ ' + n.nome + ': região com registros de roubo de carga</b><br>' + escapar(pr.cidade) + ': até ' +
       pr.casos + ' registros num raio de 1 km em 12 meses (' + escapar(RG.periodo) + ').' +
       '<ul>' + DICAS_RISCO.map(function (d) { return "<li>" + escapar(d) + "</li>"; }).join("") + '</ul>' +
@@ -8490,7 +8502,24 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       '<span class="item-hora">Amarelo: atenção · laranja: risco médio · vermelho: risco alto (comparado com a média da capital). Vale para a capital e mais ' + (RG ? RG.cidades : 0) + ' cidades do estado de São Paulo. Roubo em rodovia sem o quilômetro certo no boletim não entra. Não é restrição: o caminhão pode passar. Toque na área para ver as dicas.</span>' +
       '<span class="item-fonte">' + (RS ? 'Fonte: <a href="https://www.ssp.sp.gov.br/estatistica/dados-mensais" target="_blank" rel="noopener">SSP-SP</a>, dados até ' + escapar(RS.ate) + ' · áreas: GeoSampa (capital) e IBGE (outras cidades)' : "Dados ainda não carregados") + '</span>';
     el("ufCapitalSP").appendChild(li);
-    li.querySelector("input").addEventListener("change", function (ev) { mostrarRisco = ev.target.checked; gravar(CHAVE_RISCO_MAPA, mostrarRisco ? "1" : "0"); atualizarCamadaRisco(); });
+    // O mesmo botão na pasta do Rio de Janeiro: liga e desliga junto com o de São Paulo
+    var pastaRJ = RJ && document.querySelector("#uf-RJ .uf-corpo"), botoes = [li.querySelector("input")];
+    if (pastaRJ) {
+      var lr = document.createElement("div"); lr.className = "item";
+      lr.innerHTML = '<input type="checkbox" id="liga-risco-rj"' + (mostrarRisco ? " checked" : "") + ' aria-label="Mostrar áreas de risco de roubo de carga">' +
+        '<label class="item-nome" for="liga-risco-rj">🛡️ Áreas de risco (roubo de carga)</label><span class="chip atencao">Aviso</span>' +
+        '<span class="item-hora">Vale para a cidade do Rio de Janeiro. Amarelo: atenção · laranja: risco médio · vermelho: risco alto (mesma régua de São Paulo). Cada área é a região de uma delegacia. Não é restrição: o caminhão pode passar. Toque na área para ver as dicas. Este botão liga e desliga as áreas de todos os estados.</span>' +
+        '<span class="item-fonte">Fonte: <a href="https://www.ispdados.rj.gov.br/estatistica.html" target="_blank" rel="noopener">ISP-RJ</a>, dados até ' + escapar(RJ.ate) + '</span>';
+      var tit = document.createElement("p"); tit.className = "uf-cidade"; tit.textContent = "Rio de Janeiro (capital)";
+      pastaRJ.insertBefore(lr, pastaRJ.firstChild); pastaRJ.insertBefore(tit, lr);
+      botoes.push(lr.querySelector("input"));
+    }
+    botoes.forEach(function (b) {
+      b.addEventListener("change", function () {
+        mostrarRisco = b.checked; botoes.forEach(function (x) { x.checked = mostrarRisco; });
+        gravar(CHAVE_RISCO_MAPA, mostrarRisco ? "1" : "0"); atualizarCamadaRisco();
+      });
+    });
   })();
   // Toque no mapa: se for numa área de risco, mostra o nível, a fonte e as dicas
   // (dentro de uma área restrita, junta as duas informações no mesmo balão)
@@ -8595,7 +8624,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       var soInevitavel = !rr.evitaveis.length && Object.keys(rr.inevitavel).some(function (k) { return rr.areas[k] && rr.areas[k].nivel === 3; });
       html += '<div class="risco-caixa">🛡️ <b>Sua rota passa por região de alto risco.</b> (' + km(rr.vermelho) + ' em região com registros de roubo de carga)' +
         (soInevitavel ? "<br><small>A saída ou o destino fica nessa região.</small>" : motivo ? "<br><small>" + escapar(motivo) + "</small>" : "") +
-        "<br><small>Evite parar e mantenha portas travadas. " + escapar(textoFonteRisco()) + ".</small>" +
+        "<br><small>Evite parar e mantenha portas travadas. " + escapar(textoFonteRisco(Object.keys(rr.areas).map(function (k) { return rr.areas[k]; }))) + ".</small>" +
         (rr.evitaveis.length && !res.riscoNaoEvitado && !res.riscoEvitado && !nav.ativo ? '<button type="button" class="btn-pequeno" id="btnRotaSemRisco">Ver rota alternativa</button>' : "") + '</div>';
     }
     if (!html) return;
@@ -9058,7 +9087,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function rotaBrasil(orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (aoTentar) aoTentar(1, 1);
-    return tomtomViagem(orig, dest, opcoes.rumoInicial).then(function (tt) {
+    var caixasRisco = opcoes.caixasRisco || [];   // desvio de alto risco pedido pelo motorista (normal: nenhuma)
+    return tomtomViagem(orig, dest, opcoes.rumoInicial, caixasRisco.length ? caixasRisco : undefined).then(function (tt) {
       if (!tt) {
         var e = new Error(navigator.onLine === false ? SEM_INTERNET_ROTA : "Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do mês)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
         e.status = 0; throw e;
@@ -9067,7 +9097,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         var temRestr = res && !res.saida && res.restrito && res.restrito.metros > 0;
         // Carro não tem restrição de caminhão; "passa" = o motorista escolheu passar (recálculo na viagem)
         if (!temRestr || estado.veiculo === "carro" || opcoes.preferencia === "passa") return [res];
-        var evitar = [];
+        var evitar = caixasRisco.slice();
         function tentar(base, vez) {
           caixasRestritas(base.coords, m, orig, dest).forEach(function (c) { if (evitar.length < 10) evitar.push(c); });
           if (!evitar.length) return Promise.resolve(null);
@@ -9088,6 +9118,52 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         });
       });
     });
+  }
+  // Viagem longa com "evitar alto risco": pede à TomTom outro caminho longe das áreas vermelhas (24/12/2026).
+  // Mesmas regras do desvio dentro de São Paulo: nunca troca restrição por risco e no máximo 15% mais longa.
+  // O trecho da região de SP já é desviado pelo nosso cálculo, então aqui só contam as áreas de fora dela.
+  function caixasDeRisco(coords, rr, orig, dest) {
+    var pts = amostrar(coords), caixas = [];
+    rr.evitaveis.forEach(function (a) {
+      var meus = pts.filter(function (q) { return dentroRisco(q.lon, q.lat) === a; });
+      if (!meus.length || meus.every(function (q) { return naZonaSP(q.lon, q.lat); })) return;
+      var b = a.caixa, temPonta = [orig, dest].some(function (p) { return p.lon > b[0] - 0.01 && p.lon < b[2] + 0.01 && p.lat > b[1] - 0.01 && p.lat < b[3] + 0.01; });
+      if (temPonta) {   // a saída ou o destino fica colado: evita só em volta do pedaço da rota
+        meus = meus.filter(function (q) { return Math.min(distM(q.lon, q.lat, orig.lon, orig.lat), distM(q.lon, q.lat, dest.lon, dest.lat)) > 2500; });
+        if (!meus.length) return;
+        var x = meus.map(function (q) { return q.lon; }), y = meus.map(function (q) { return q.lat; });
+        b = [Math.min.apply(null, x) - 0.005, Math.min.apply(null, y) - 0.005, Math.max.apply(null, x) + 0.005, Math.max.apply(null, y) + 0.005];
+        if ([orig, dest].some(function (p) { return p.lon > b[0] && p.lon < b[2] && p.lat > b[1] && p.lat < b[3]; })) return;
+      }
+      caixas.push({ c: b, m: rr.metros[a.dp] });
+    });
+    return caixas.sort(function (p, q) { return q.m - p.m; }).slice(0, 10).map(function (o) { return o.c; });   // a TomTom aceita até 10
+  }
+  function desviarRiscoBrasil(lista, orig, dest, m, opcoes) {
+    var base = lista && lista[0];
+    if (!base || base.saida || !base.coords || !base.restrito || !riscoAreas.length || !querEvitarRisco(dest)) return lista;
+    var rr = riscoNaRota(base.coords, orig, dest); base.risco = rr;
+    if (!rr.evitaveis.length || rr.vermelho < 200) return lista;
+    function fica(motivo) { lista.forEach(function (r) { r.riscoNaoEvitado = motivo; }); return lista; }
+    function tentar(caixas, vez) {
+      if (!caixas.length) return Promise.resolve(fica("semCaminho"));
+      return rotaBrasil(orig, dest, m, null, Object.assign({}, opcoes || {}, { caixasRisco: caixas })).then(function (l2) {
+        var nova = l2 && l2[0];
+        if (!nova || nova.saida || !nova.restrito) return fica("semCaminho");
+        var rn = riscoNaRota(nova.coords, orig, dest);
+        if (location.hostname === "localhost") window._ultimoRisco = { vez: vez, base: base.distancia, nova: nova.distancia, antes: rr.vermelho, depois: rn.vermelho, caixas: caixas };
+        if (nova.restrito.metros > base.restrito.metros + 50 || (nova.problemas || []).length > (base.problemas || []).length) return fica("restricao");
+        if (nova.distancia > base.distancia * MAX_A_MAIS_RISCO) return fica("longa");
+        if (rn.vermelho >= 200 && rn.vermelho > rr.vermelho * 0.5) {
+          // fugiu de uma área e caiu em outra: mais uma tentativa, evitando também as novas
+          var mais = vez < 2 ? caixasDeRisco(nova.coords, rn, orig, dest).filter(function (c) { return !caixas.some(function (x) { return String(x) === String(c); }); }) : [];
+          return mais.length && caixas.length < 10 ? tentar(caixas.concat(mais).slice(0, 10), vez + 1) : fica("igual");
+        }
+        l2.forEach(function (r) { r.riscoEvitado = { km: Math.max(0, r.distancia - base.distancia) }; r.risco = riscoNaRota(r.coords, orig, dest); });
+        return l2;
+      }, function () { return fica("semCaminho"); });
+    }
+    return tentar(caixasDeRisco(base.coords, rr, orig, dest), 1);
   }
   function montarBrasil(tt, orig, dest, m, opcoes) {
     {
@@ -9175,7 +9251,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   calcularRota = function (orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (opcoes.soSP) return calcularRotaSP(orig, dest, m, aoTentar, opcoes);
-    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes);
+    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); });
     return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
   };
 

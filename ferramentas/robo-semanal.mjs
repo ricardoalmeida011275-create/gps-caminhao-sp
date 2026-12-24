@@ -14,7 +14,7 @@
 //    para conferir antes. Regra errada pode gerar multa para o motorista.
 // 3) ÁREAS DE RISCO (riscos-sp.js): roubo de carga por delegacia, da SSP-SP.
 //    Quando a SSP publica um mês novo (1 vez por mês), refaz o mapa sozinho
-//    (ferramentas/riscos-ssp.mjs).
+//    (ferramentas/riscos-ssp.mjs). O mesmo para a cidade do Rio (riscos-rio.js), do ISP-RJ.
 //
 // O que o robô já viu fica guardado em ferramentas/robo-estado.json.
 // Na primeira vez ele só anota como está tudo (não avisa nada).
@@ -25,6 +25,7 @@ import vm from "node:vm";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { atualizarRiscos } from "./riscos-ssp.mjs";
+import { atualizarRiscosRio } from "./riscos-rio.mjs";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ARQ_LOCAIS = RAIZ + "locais-sp.js";
@@ -258,8 +259,10 @@ if (!SO_LUGARES) await conferirRegras(estado, aviso);
 // 3) ÁREAS DE RISCO (roubo de carga, SSP-SP): quando a SSP publica um mês novo, refaz riscos-sp.js
 //    e sobe a versão do app. Se a SSP ou o GeoSampa não responderem, o arquivo antigo continua valendo.
 if (!SO_LUGARES && !SO_REGRAS) {
+  let mudouSP = false;
   try {
     const r = await atualizarRiscos(false);
+    mudouSP = r.mudou;
     estado.riscos = { ate: r.ate, conferidoEm: new Date().toISOString().slice(0, 10) };
     if (r.mudou) {
       const sw = fs.readFileSync(ARQ_SW, "utf8");
@@ -267,6 +270,15 @@ if (!SO_LUGARES && !SO_REGRAS) {
       if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n✅ Áreas de risco atualizadas (SSP-SP, dados até ${r.ate}): ${r.resumo.vermelho} vermelhas, ${r.resumo.laranja} laranjas, ${r.resumo.amarelo} amarelas.\n`);
     }
   } catch (e) { console.log("Riscos: não deu para atualizar agora (" + e.message + "). Fica o arquivo antigo."); aviso.semResposta.push("Áreas de risco (SSP-SP)"); }
+  // Rio: a régua usa a média de São Paulo, então refaz também quando São Paulo muda
+  try {
+    const r = await atualizarRiscosRio(mudouSP);
+    estado.riscosRio = { ate: r.ate, conferidoEm: new Date().toISOString().slice(0, 10) };
+    if (r.mudou) {
+      const sw = fs.readFileSync(ARQ_SW, "utf8");
+      fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
+    }
+  } catch (e) { console.log("Riscos do Rio: não deu para atualizar agora (" + e.message + "). Fica o arquivo antigo."); aviso.semResposta.push("Áreas de risco do Rio (ISP-RJ)"); }
 }
 estado.ultimaConferencia = new Date().toISOString();
 fs.writeFileSync(ARQ_ESTADO, JSON.stringify(estado, null, 1) + "\n", "utf8");
