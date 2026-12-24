@@ -16,6 +16,9 @@
 //    Quando a SSP publica um mês novo (1 vez por mês), refaz o mapa sozinho
 //    (ferramentas/riscos-ssp.mjs). O mesmo para a cidade do Rio (riscos-rio.js), do ISP-RJ.
 //
+// 4) RADARES: da cidade de São Paulo (CET, radares-cet.mjs) e das rodovias estaduais
+//    (DER-SP, radares-der.py). Entram no app sozinhos; tabela esquisita não entra e vira aviso.
+//
 // O que o robô já viu fica guardado em ferramentas/robo-estado.json.
 // Na primeira vez ele só anota como está tudo (não avisa nada).
 // =====================================================================
@@ -23,6 +26,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { atualizarRiscos } from "./riscos-ssp.mjs";
 import { atualizarRiscosRio } from "./riscos-rio.mjs";
@@ -250,6 +254,13 @@ async function abrirAviso(aviso) {
   console.log("Aviso no GitHub:", r.status);
 }
 
+/* =================== Radares das rodovias (Python) =================== */
+function rodarRadaresDer() {
+  const r = spawnSync(process.platform === "win32" ? "python" : "python3", [RAIZ + "ferramentas/radares-der.py"], { encoding: "utf8", timeout: 600000, stdio: ["ignore", "pipe", "inherit"] });
+  try { return JSON.parse(r.stdout.trim().split("\n").pop()); }
+  catch (e) { return { erro: r.error ? r.error.message : "o programa parou sem resposta (código " + r.status + ")" }; }
+}
+
 /* =================== Principal =================== */
 const estado = lerEstado();
 const primeiraVez = !estado.fontes || !Object.keys(estado.fontes).length;
@@ -289,6 +300,25 @@ if (!SO_LUGARES && !SO_REGRAS) {
       fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
     }
   } catch (e) { console.log("Radares: não deu para atualizar agora (" + e.message + "). Fica o arquivo antigo."); aviso.semResposta.push("Radares de São Paulo (CET)"); }
+  // Radares das rodovias estaduais (tabela pública do DER-SP)
+  const der = rodarRadaresDer(), hoje = new Date().toISOString().slice(0, 10), eDer = estado.radaresDer || {};
+  console.log("Radares das rodovias:", JSON.stringify(der));
+  if (der.estranho || der.erro) {
+    const falhas = (eDer.falhas || 0) + 1;
+    estado.radaresDer = { ...eDer, falhas };
+    if (der.estranho) aviso.regras.push(`Radares das rodovias (DER-SP): ${der.estranho}. Ficou a lista antiga (${eDer.ate || "22/12/2026"}).`);
+    else {
+      aviso.semResposta.push("Radares das rodovias (DER-SP)");
+      if (falhas % 3 === 0) aviso.regras.push(`Radares das rodovias (DER-SP): ${falhas} semanas seguidas sem conseguir atualizar (${der.erro}). A lista do app está ficando velha.`);
+    }
+  } else {
+    estado.radaresDer = { ate: der.ate, qtd: der.qtd, conferidoEm: hoje, falhas: 0 };
+    if (der.mudou) {
+      const sw = fs.readFileSync(ARQ_SW, "utf8");
+      fs.writeFileSync(ARQ_SW, sw.replace(/rota-caminhao-v(\d+)/, (m, n) => "rota-caminhao-v" + (parseInt(n, 10) + 1)), "utf8");
+      if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n✅ Radares das rodovias (DER-SP, ${der.ate}): ${der.qtd} pontos; entraram ${der.entraram}, saíram ${der.sairam}, mudaram de limite ${der.limite}.\n`);
+    }
+  }
 }
 estado.ultimaConferencia = new Date().toISOString();
 fs.writeFileSync(ARQ_ESTADO, JSON.stringify(estado, null, 1) + "\n", "utf8");

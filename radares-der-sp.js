@@ -1,4 +1,4 @@
-// Radares fixos em operação nas rodovias estaduais de SP. Fonte: DER-SP, dados abertos, licença CC-BY 4.0 (radares.xml). Ruas: OpenStreetMap (ODbL).
+// Radares fixos em operação nas rodovias estaduais de SP. Fonte: DER-SP, dados abertos, licença CC-BY 4.0 (radares.xml). Ruas: OpenStreetMap (ODbL). Gerado por ferramentas/radares-der.py.
 // Cada item: [longitude, latitude, rumo em graus, limite carro, limite caminhão, 0 = um sentido ou folga em metros = os dois sentidos, rodovia, km, sentido, município, 1 = lombada eletrônica]
 window.RADARES_DER_SP = {"ate":"22/12/2026","lista":[
 [-46.577762,-23.311819,46,40,40,30,"SP 008",34.29,"Norte e Sul","Mairiporã",0],
@@ -412,7 +412,7 @@ window.RADARES_DER_SP = {"ate":"22/12/2026","lista":[
 [-47.930989,-21.533185,205,110,90,0,"SP 255",40.8,"Sul","Guatapará",0],
 [-47.948644,-21.571832,16,40,40,0,"SP 255",45.5,"Norte","Guatapará",1],
 [-47.948806,-21.571529,201,40,40,0,"SP 255",45.5,"Sul","Guatapará",1],
-[-48.131659,-21.793236,57,100,80,0,"SP 255",77.5,"Norte","Araraquara",0],
+[-48.131659,-21.793236,57,90,80,0,"SP 255",77.5,"Norte","Araraquara",0],
 [-48.143654,-21.800021,238,90,80,0,"SP 255",78.95,"Sul","Araraquara",0],
 [-48.15255,-21.808286,40,100,80,27,"SP 255",80.7,"Sul","Araraquara",0],
 [-48.157384,-21.812735,77,90,80,0,"SP 255",80.93,"Norte","Araraquara",0],
