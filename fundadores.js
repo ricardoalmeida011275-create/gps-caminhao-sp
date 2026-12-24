@@ -421,7 +421,7 @@
         var u2 = usoPend(); ["b", "r", "g", "v", "o"].forEach(function (k) { u2[k] = Math.max(0, u2[k] - uso[k]); }); gravar(K_USO, u2);
         if (typeof j.msgs === "number") { var mm = ler(K_MSG) || {}; mm.novas = j.msgs; mm.tem = !!j.temMsgs; gravar(K_MSG, mm); atualizarMsgs(); }
       }
-      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
+      if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.meu = j.cadastro.meu || n.meu || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
       else if (j && j.existe === false) gravar(K_CAD, null);   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
       verificar();
     }, function () {});

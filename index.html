@@ -2751,7 +2751,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* ---------- Convidar motoristas (qualquer pessoa pode mandar) ---------- */
   // O link não leva chave nenhuma: as rotas passam pela central (gps.topvtrine.com), que guarda a chave escondida.
-  function linkConvite() { return location.origin + location.pathname; }
+  // Com cadastro, leva só o código de quem convidou (?ind=), para gravar quem indicou quem.
+  function linkConvite() {
+    var c = null; try { c = JSON.parse(localStorage.getItem("rotaLiberada.cadastro") || "null"); } catch (e) {}
+    return location.origin + location.pathname + (c && /^[A-Z0-9]{3,12}$/.test(c.meu || "") ? "?ind=" + c.meu : "");
+  }
   function textoConvite() {
     return "Fala! Estou usando o Rota Liberada, um aplicativo de GPS para caminhão em São Paulo, que está em teste. " +
       "Ele traça a rota respeitando as restrições da CET (ZMRC, rodízio e avenidas proibidas por horário), de acordo com o tipo de veículo.\n\n" +
