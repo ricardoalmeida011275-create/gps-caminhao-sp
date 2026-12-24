@@ -2,7 +2,7 @@
    O menu principal fica curto, só com o essencial do caminhão e da viagem.
    O resto foi para duas páginas dentro do próprio menu:
      🧰 Funções adicionais      (jornada, gastos, frete, documentos, mapa sem internet…)
-     👤 Conta e configurações   (acesso, indique e ganhe, cadastro, aparência, sobre…)
+     👤 Conta e configurações   (acesso, cadastro, aparência, sobre…)
    Cada parte do app coloca seus itens no menu na hora em que carrega; este arquivo
    só reorganiza a ordem e diz em que página cada item fica (não muda o que o item faz).
    Itens novos que não estiverem na lista ficam junto do item que vinha antes deles
@@ -11,6 +11,7 @@
   "use strict";
   var PAGINAS = {
     principal: [
+      ["Ganhe com o Rota", ["btnParceiroMenu"]],
       ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
       ["Segurança", ["btnContatosEmerg"]],
       ["Mais", ["btnPagFuncoes", "btnPagConta"]]
@@ -20,7 +21,7 @@
       ["Mapa e alertas", ["btnMapaOff", "btnVelocidade"]]
     ],
     conta: [
-      ["Minha conta", ["secFundador", "secEntrar", "secConta", "secIndique", "btnMeuCadastro"]],
+      ["Minha conta", ["secFundador", "secEntrar", "secConta", "btnMeuCadastro"]],
       ["App", ["btnNovidades", "btnYoutube", "secConfig", "secConvite", "secAmigo", "secSobre", "secNossosApps"]]
     ]
   };
@@ -51,7 +52,7 @@
   }
   var extras = {
     btnPagFuncoes: botaoPagina("btnPagFuncoes", "🧰", "Funções adicionais", "Jornada, gastos, frete, documentos, mapa sem internet…", "funcoes"),
-    btnPagConta: botaoPagina("btnPagConta", "👤", "Conta e configurações", "Acesso, indique e ganhe, cadastro, aparência", "conta")
+    btnPagConta: botaoPagina("btnPagConta", "👤", "Conta e configurações", "Acesso, cadastro, aparência", "conta")
   };
   // Topo das páginas: "Voltar ao menu" + título
   var topos = {};

@@ -320,11 +320,11 @@ function telaVencido() {
     '<button class="rl-btn" id="rlAssinar">Assinar</button>' +
     '<div id="rlBreve" hidden><p style="margin-top:14px"><b>Em breve</b> a assinatura estará disponível. Fale com o Ricardo pelo WhatsApp:</p>' +
     '<a class="rl-btn rl-zap" target="_blank" rel="noopener" href="' + linkZap("Oi Ricardo, meu teste do Rota Liberada acabou e quero continuar usando.") + '">WhatsApp do Ricardo</a></div>' +
-    '<button class="rl-btn rl-sec" id="rlIndicar">🎁 Indique e ganhe ' + diasI() + ' dias</button>' +
+    (window.Parceria ? '<button class="rl-btn rl-sec" id="rlIndicar">💰 Seja parceiro do Rota</button>' : "") +
     '<button class="rl-btn rl-sec" id="rlAtualizar">Já falei com o Ricardo – conferir de novo</button>' +
     '<button class="rl-btn rl-sec" id="rlSair">Sair desta conta</button>');
   $("rlAssinar").onclick = () => { $("rlBreve").hidden = false; $("rlAssinar").hidden = true; };
-  $("rlIndicar").onclick = () => telaIndicar(true);
+  if ($("rlIndicar")) $("rlIndicar").onclick = () => window.Parceria.abrir();
   $("rlAtualizar").onclick = conferirDeNovo;
   $("rlSair").onclick = sair;
 }
@@ -342,23 +342,7 @@ async function conferirDeNovo() {
   catch (e) { mostrarSituacao(); }
 }
 
-/* ---------- Indique e ganhe ---------- */
-function textoIndicacao() {
-  return "Fala! Estou usando o Rota Liberada, GPS de caminhão que respeita as restrições de São Paulo (ZMRC, rodízio e horários da CET).\n\n" +
-    "Baixe pelo link: " + LINK_APP + "?ind=" + conta.codigo + "\n\n" +
-    "No cadastro, use meu código " + conta.codigo + " e ganhe " + (diasN() + diasI()) + " dias grátis em vez de " + diasN() + ".";
-}
-function telaIndicar(voltarVencido) {
-  tela("<h2>🎁 Indique e ganhe " + diasI() + " dias</h2>" +
-    "<p>Mande o app para um amigo caminhoneiro. Ele ganha <b>" + (diasN() + diasI()) + " dias grátis</b> (" + diasI() + " a mais) e você ganha <b>+" + diasI() + " dias</b> quando ele fizer a primeira viagem.</p>" +
-    '<p class="rl-mini" style="margin-bottom:0">Seu código:</p><div class="rl-codigo">' + esc(conta.codigo) + "</div>" +
-    '<p class="rl-mini">Indicados: ' + (conta.indicados || 0) + " · já viajaram: " + (conta.indicadosViajaram || 0) + (conta.estado === "parceiro" ? " · Você é parceiro: seu acesso já é liberado, mas a indicação conta no painel." : "") + "</p>" +
-    '<a class="rl-btn rl-zap" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(textoIndicacao()) + '">Enviar pelo WhatsApp</a>' +
-    '<button class="rl-btn rl-sec" id="rlVoltar">Voltar</button>');
-  $("rlVoltar").onclick = () => voltarVencido ? telaVencido() : fecharTela();
-}
-
-/* ---------- Menu ☰: "Seu acesso" e "Indique e ganhe" ---------- */
+/* ---------- Menu ☰: "Seu acesso" ("Indique e ganhe" virou "Seja parceiro do Rota", em parceria.js) ---------- */
 function textoAcesso(c) {
   if (c.bloqueado) return "Seu acesso: bloqueado";
   if (c.estado === "parceiro") return "Seu acesso: Parceiro";
@@ -387,10 +371,6 @@ function montarMenu() {
       '<div class="menu-conteudo"><div class="rl-menu-info" id="rlContaInfo"></div><button type="button" class="btn-pequeno" id="rlSairMenu">Sair desta conta</button></div>';
     corpo.insertBefore(a, corpo.firstChild);
     $("rlSairMenu").onclick = () => { if (confirm("Sair da sua conta neste celular? Para voltar, é só entrar de novo com o Google.")) sair(); };
-    const i = document.createElement("button"); i.type = "button"; i.className = "menu-item"; i.id = "secIndique";
-    i.innerHTML = '<span class="mi-icone" aria-hidden="true">🎁</span><span class="mi-texto">Indique e ganhe ' + diasI() + ' dias<small>Seu código e envio pelo WhatsApp</small></span>';
-    i.onclick = () => { const f = $("menuFundo"); if (f) f.hidden = true; telaIndicar(false); };
-    corpo.insertBefore(i, a.nextSibling);
   }
   $("rlAcessoTxt").innerHTML = esc(textoAcesso(conta)) + "<small>" + esc(conta.nome || "") + "</small>";
   $("rlContaInfo").innerHTML = "<b>" + esc(conta.nome || "") + "</b><br>" + esc(textoAcesso(conta)) +

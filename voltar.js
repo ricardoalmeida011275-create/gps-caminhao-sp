@@ -12,17 +12,17 @@
   var B = document.body, $ = function (id) { return document.getElementById(id); };
 
   /* Telas que cobrem o mapa (todas as janelas do app usam uma destas classes) */
-  var SELETOR = ".nav-opcoes, .chegada-aviso, .menu-fundo, .tela-busca, .fim-fundo, .aj-tela, .rl-tela, .fu-tela, .tela-resumo";
+  var SELETOR = ".nav-opcoes, .chegada-aviso, .menu-fundo, .tela-busca, .fim-fundo, .aj-tela, .rl-tela, .fu-tela, .tela-resumo, .sp-tela, .sp-ap";
   /* Botão que fecha cada tela (o mesmo que o motorista tocaria). Sem botão na lista: procura "Fechar/Voltar" dentro dela. */
   var FECHAR = {
-    menuFundo: "btnFecharMenu", telaBusca: "btnVoltarBusca", telaRoteiro: "btnVoltarRoteiro", fimViagem: "btnFimInicio",
+    menuFundo: "btnFecharMenu", telaParceria: "spFechar", apParceria: "apNao", telaBusca: "btnVoltarBusca", telaRoteiro: "btnVoltarRoteiro", fimViagem: "btnFimInicio",
     chegadaAviso: "btnAindaNao", chegouPergunta: "btnChegouNao", desvioAviso: "btnDesvioNao", telaMotoristas: "btnMotFechar", telaVozes: "btnVozFechar", telaAjustar: "ajCancelar", telaCadastro: "btnCadPular",
     telaEspera: "btnEsFechar", telaEntrega: "btnEnDepois", telaAviso: "btnAvOk", navOpcoes: "btnFecharOpcoes",
     revisao: "btnRevFechar", telaNovidade: "btnNovOk", telaTempos: "btnFecharTempos", telaPostosEspera: "btnPeFechar",
     confirmaProibido: "btnCpVoltar", resumoRestrito: "btnRrFechar", telaResumo: "btnResumoVoltar"
   };
   /* Telas que já têm a própria setinha ← no canto de cima (não precisa da setinha flutuante) */
-  var TEM_SETA = { telaBusca: 1, telaRoteiro: 1, menuFundo: 1, telaResumo: 1 };
+  var TEM_SETA = { telaParceria: 1, apParceria: 1, telaBusca: 1, telaRoteiro: 1, menuFundo: 1, telaResumo: 1 };
 
   function visivel(e) { return !!e && !e.hidden && e.isConnected && getComputedStyle(e).display !== "none"; }
   // Tela de entrada/bloqueio da conta (login, cadastro, teste acabou): não é "uma tela a mais", é o começo do app
