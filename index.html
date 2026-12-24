@@ -1848,6 +1848,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="onibus-sp.js"></script>
 <script src="bloqueios-sp.js"></script>
 <script src="riscos-sp.js"></script>
+<script src="riscos-estado-sp.js"></script>
 <script src="alertas-cet.js"></script>
 <script src="planos.js"></script>
 <script>
@@ -8417,14 +8418,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   /* ================= ÁREAS DE RISCO (roubo de carga) =================
      Dados oficiais: SSP-SP (estatística mensal por delegacia, últimos 12 meses), arquivo riscos-sp.js,
      atualizado pelo robô quando a SSP publica um mês novo. Nível comparado com a média da cidade.
-     Mais os pontos marcados por motoristas que o Ricardo aprovou no painel (valem 90 dias).
+     Mais os pontos marcados por 3 ou mais motoristas diferentes e aprovados pelo Ricardo no painel (sempre amarelos).
      Regras: linguagem neutra ("região com registros"); nunca atrapalha os avisos de restrição,
      que continuam mais importantes; a rota NUNCA troca restrição por risco. */
   var RS = window.RISCOS_SP || null;
-  var NIVEL_RISCO = { 1: { nome: "Atenção", cor: "#f9a825", fundo: 0.10 }, 2: { nome: "Risco médio", cor: "#ef6c00", fundo: 0.13 }, 3: { nome: "Risco alto", cor: "#d32f2f", fundo: 0.16 } };
+  var NIVEL_RISCO = { 1: { nome: "Atenção", cor: "#f9a825", fundo: 0.10 }, 2: { nome: "Risco médio", cor: "#ef6c00", fundo: 0.16 }, 3: { nome: "Risco alto", cor: "#d32f2f", fundo: 0.22 } };
   var DICAS_RISCO = ["Evite parar, principalmente à noite.", "Mantenha portas travadas e vidros fechados.", "Prefira postos e locais movimentados para descansar.", "Em caso de roubo, não reaja. Ligue 190."];
   var CHAVE_RISCO_MAPA = "rotaCaminhaoSP.riscoMapa", CHAVE_PONTOS_RISCO = "rotaCaminhaoSP.pontosRisco";
-  var riscoAreas = ((RS && RS.areas && RS.areas.features) || []).map(function (f) {
+  // Resto do estado de SP (24/12/2026): regiões montadas pelo local de cada boletim da SSP, com a mesma régua da capital
+  var RG = window.RISCOS_ESTADO || null;
+  var riscoAreas = ((RS && RS.areas && RS.areas.features) || []).concat((RG && RG.areas && RG.areas.features) || []).map(function (f) {
     var b = turf.bbox(f);
     return { f: f, nivel: f.properties.nivel, dp: f.properties.dp, caixa: b };
   });
@@ -8440,7 +8443,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   function textoFonteRisco() { return RS ? "Fonte: SSP-SP, dados até " + RS.ate : ""; }
   function htmlRisco(a) {
-    var n = NIVEL_RISCO[a.nivel];
+    var n = NIVEL_RISCO[a.nivel], pr = a.f.properties;
+    if (pr.cidade) return '<div class="pop-risco"><b class="n' + a.nivel + '">🛡️ ' + n.nome + ': região com registros de roubo de carga</b><br>' + escapar(pr.cidade) + ': até ' +
+      pr.casos + ' registros num raio de 1 km em 12 meses (' + escapar(RG.periodo) + ').' +
+      '<ul>' + DICAS_RISCO.map(function (d) { return "<li>" + escapar(d) + "</li>"; }).join("") + '</ul>' +
+      '<span class="nota">Fonte: SSP-SP, dados até ' + escapar(RG.ate) + ' (local dos boletins de ocorrência). Contorno das cidades: IBGE.</span></div>';
     return '<div class="pop-risco"><b class="n' + a.nivel + '">🛡️ ' + n.nome + ': região com registros de roubo de carga</b><br>' +
       a.f.properties.casos + ' registros em 12 meses (' + escapar(RS.periodo) + '), ' + String(a.f.properties.vezes).replace(".", ",") + ' vezes a média da cidade por km².' +
       '<ul>' + DICAS_RISCO.map(function (d) { return "<li>" + escapar(d) + "</li>"; }).join("") + '</ul>' +
@@ -8454,14 +8461,14 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   riscoAreas.forEach(function (a) {
     var n = NIVEL_RISCO[a.nivel];
     L.geoJSON(a.f, { pane: "riscos", renderer: rendRisco, interactive: false,
-      style: { color: n.cor, weight: 1.5, dashArray: "2 6", opacity: 0.8, fillColor: n.cor, fillOpacity: 0 } }).addTo(camadaRisco);
+      style: { color: n.cor, weight: 2, dashArray: "2 6", opacity: 0.8, fillColor: n.cor, fillOpacity: n.fundo } }).addTo(camadaRisco);
   });
   var camadaPontosRisco = L.layerGroup().addTo(camadaRisco);
-  var pontosRisco = lerJsonLocal(CHAVE_PONTOS_RISCO, []) || [];
+  var pontosRisco = (lerJsonLocal(CHAVE_PONTOS_RISCO, []) || []).filter(function (p) { return p.motoristas >= 3; });   // guardados antes da regra dos 3 não valem
   function desenharPontosRisco() {
     camadaPontosRisco.clearLayers();
     pontosRisco.filter(function (p) { return p.ate > Date.now(); }).forEach(function (p) {
-      L.circle([p.lat, p.lon], { pane: "riscos", renderer: rendRisco, interactive: false, radius: 200, color: "#f9a825", weight: 2, dashArray: "2 5", fillColor: "#f9a825", fillOpacity: 0 }).addTo(camadaPontosRisco);
+      L.circle([p.lat, p.lon], { pane: "riscos", renderer: rendRisco, interactive: false, radius: 200, color: "#f9a825", weight: 2, dashArray: "2 5", fillColor: "#f9a825", fillOpacity: 0.10 }).addTo(camadaPontosRisco);
     });
   }
   desenharPontosRisco();
@@ -8480,8 +8487,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var li = document.createElement("div"); li.className = "item";
     li.innerHTML = '<input type="checkbox" id="liga-risco"' + (mostrarRisco ? " checked" : "") + ' aria-label="Mostrar áreas de risco de roubo de carga">' +
       '<label class="item-nome" for="liga-risco">🛡️ Áreas de risco (roubo de carga)</label><span class="chip atencao">Aviso</span>' +
-      '<span class="item-hora">Amarelo: atenção · laranja: risco médio · vermelho: risco alto (comparado com a média da cidade). Não é restrição: o caminhão pode passar. Toque na área para ver as dicas.</span>' +
-      '<span class="item-fonte">' + (RS ? 'Fonte: <a href="https://www.ssp.sp.gov.br/estatistica/dados-mensais" target="_blank" rel="noopener">SSP-SP</a>, dados até ' + escapar(RS.ate) + ' · áreas das delegacias: GeoSampa' : "Dados ainda não carregados") + '</span>';
+      '<span class="item-hora">Amarelo: atenção · laranja: risco médio · vermelho: risco alto (comparado com a média da capital). Vale para a capital e mais ' + (RG ? RG.cidades : 0) + ' cidades do estado de São Paulo. Roubo em rodovia sem o quilômetro certo no boletim não entra. Não é restrição: o caminhão pode passar. Toque na área para ver as dicas.</span>' +
+      '<span class="item-fonte">' + (RS ? 'Fonte: <a href="https://www.ssp.sp.gov.br/estatistica/dados-mensais" target="_blank" rel="noopener">SSP-SP</a>, dados até ' + escapar(RS.ate) + ' · áreas: GeoSampa (capital) e IBGE (outras cidades)' : "Dados ainda não carregados") + '</span>';
     el("ufCapitalSP").appendChild(li);
     li.querySelector("input").addEventListener("change", function (ev) { mostrarRisco = ev.target.checked; gravar(CHAVE_RISCO_MAPA, mostrarRisco ? "1" : "0"); atualizarCamadaRisco(); });
   })();
@@ -8491,7 +8498,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (!mostrarRisco || nav.ativo) return;
     var a = dentroRisco(e.latlng.lng, e.latlng.lat), pr = pontoRiscoPerto(e.latlng.lng, e.latlng.lat);
     if (!a && !pr) return;
-    var html = (a ? htmlRisco(a) : "") + (pr ? '<div class="pop-risco"><b class="n1">⚠️ Ponto de atenção informado por motoristas</b><br>Revisado pelo Rota Liberada. Vale até ' +
+    var html = (a ? htmlRisco(a) : "") + (pr ? '<div class="pop-risco"><b class="n1">⚠️ Atenção: informado por motoristas</b><br>' + pr.motoristas + ' motoristas marcaram este local. Não é dado oficial. Vale até ' +
       new Date(pr.ate).toLocaleDateString("pt-BR") + '.<ul><li>' + escapar(DICAS_RISCO[0]) + '</li><li>' + escapar(DICAS_RISCO[1]) + '</li></ul></div>' : "");
     setTimeout(function () {
       var p = mapa._popup;
@@ -8657,7 +8664,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (!nav.ultimaPos || !riscoAreas.length) return;
     var a = dentroRisco(nav.ultimaPos.lon, nav.ultimaPos.lat);
     if (!a || a.nivel < 2) { if (avisos.fontes.risco) definirAviso("risco", null); return; }
-    var chave = "dp" + a.dp;
+    var chave = "dp" + (a.f.properties.regiao || a.dp);   // manchas vizinhas da mesma região contam como uma só
     if (riscoNav.falados[chave]) return;   // uma vez só por área nesta viagem
     // Os avisos de restrição vêm primeiro: espera eles saírem da tela e a voz terminar
     var pr = avisos.fontes.proib, sd = avisos.fontes.saida;
@@ -8679,7 +8686,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     '<button type="button" class="risco-opcao" id="tpDestino">📍 Destino ou entrada no lugar errado<small>O app levou para o ponto ou a rua errada</small></button>' +
     '<label class="rev-texto-rot">Conte o que aconteceu (opcional)<textarea class="rev-texto" id="tpTexto" maxlength="400" rows="2"></textarea></label></div>' +
     '<div id="tpConfirma" hidden><p class="cp-bloco">Vamos enviar <b>este local</b> como <b>tentativa de roubo / local perigoso</b>, com o seu nome, para o Rota Liberada conferir.</p>' +
-    '<p class="cad-dica">Ele <b>não aparece no mapa na hora</b>: só depois de revisado. Se aprovado, vira um ponto de atenção por 90 dias.</p>' +
+    '<p class="cad-dica">Ele <b>não aparece no mapa na hora</b>: só quando outros motoristas marcarem o mesmo lugar e o Rota Liberada conferir.</p>' +
     '<p class="cad-dica">🚓 Em perigo agora? Ligue <b>190</b>.</p>' +
     '<button type="button" class="btn-rota" id="tpEnviar">Enviar para revisão</button></div>' +
     '<div id="tpPlacaBox" hidden><p class="cp-bloco">📸 Tire uma foto <b>da placa</b> (dá para ler o que ela diz). Vamos mandar a foto e <b>este local</b> para o Rota Liberada conferir.</p>' +

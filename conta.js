@@ -395,7 +395,9 @@ async function marcarViagem() {
 
 /* ---------- Áreas de risco: "Tentativa de roubo / local perigoso" ----------
    A marcação vai para riscoMarcas (só o Ricardo lê e aprova no painel). Sem internet, fica na fila do celular.
-   Os pontos aprovados (riscoPontos, valem 90 dias) aparecem no mapa de todos. */
+   Um caso só não muda o mapa: precisa de 3 motoristas diferentes (a conta e a aprovação ficam no painel).
+   Os pontos aprovados (riscoPontos, valem 90 dias depois da última marcação) aparecem em amarelo no mapa de todos. */
+const MIN_MOTORISTAS_RISCO = 3;
 const CHAVE_RISCO_FILA = "rotaCaminhaoSP.riscoFila", CHAVE_PONTOS = "rotaCaminhaoSP.pontosRisco";
 async function enviarRiscos() {
   const fila = ler(CHAVE_RISCO_FILA) || [];
@@ -426,7 +428,7 @@ async function buscarPontosRisco() {
     const { fs, db } = fb;
     const q = await fs.getDocs(fs.query(fs.collection(db, "riscoPontos"), fs.where("ate", ">", fs.Timestamp.now())));
     const lista = [];
-    q.forEach((d) => { const x = d.data(); if (typeof x.lat === "number" && typeof x.lon === "number") lista.push({ lat: x.lat, lon: x.lon, ate: ms(x.ate) }); });
+    q.forEach((d) => { const x = d.data(); if (typeof x.lat === "number" && typeof x.lon === "number" && x.motoristas >= MIN_MOTORISTAS_RISCO) lista.push({ lat: x.lat, lon: x.lon, ate: ms(x.ate), motoristas: x.motoristas }); });
     gravar(CHAVE_PONTOS, lista);
     window.dispatchEvent(new CustomEvent("rota-pontos-risco", { detail: lista }));
   } catch (e) { /* fica a lista guardada */ }
