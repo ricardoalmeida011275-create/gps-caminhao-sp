@@ -317,6 +317,7 @@ body.navegando .btn-centro { left: max(12px, env(safe-area-inset-left, 0px)); ri
 .btn-apagar-cad { display: block; width: 100%; margin-top: 10px; background: transparent; border: 0; color: var(--proibido); font-weight: 700; font-size: 15px; cursor: pointer; padding: 8px; }
 .nov-item { border-left: 4px solid var(--aviso); padding: 4px 0 4px 10px; margin: 10px 0; }
 .nov-item p { margin: 0; font-size: 17px; white-space: pre-wrap; }
+.nov-item a { color: #1565c0; font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
 .nov-item small { color: var(--suave); font-size: 13px; }
 .painel-extras { display: flex; gap: 8px; margin-bottom: 12px; }
 .painel-extras button { flex: 1; }
@@ -6616,10 +6617,21 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   // Novidades
   var novidadesNaTela = [];
   function dataCurta(iso) { var d = new Date(iso); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); }
+  // Endereço de site vira link que abre fora do app. O resto do texto continua protegido (escapar).
+  function textoComLinks(t) {
+    var re = /(^|[^\w@.\/-])((?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|net|org|app|tv|me|be|io|br)(?![\w.-])(?:\/[^\s<>"']*)?)/gi, saida = "", fim = 0, m;
+    t = String(t == null ? "" : t);
+    while ((m = re.exec(t))) {
+      var ini = m.index + m[1].length, u = m[2].replace(/[.,;:!?)\]]+$/, "");
+      saida += escapar(t.slice(fim, ini)) + '<a href="' + escapar(/^https?:\/\//i.test(u) ? u : "https://" + u) + '" target="_blank" rel="noopener noreferrer">' + escapar(u) + "</a>";
+      fim = re.lastIndex = ini + u.length;
+    }
+    return saida + escapar(t.slice(fim));
+  }
   function mostrarNovidades(lista, marcarVista) {
     novidadesNaTela = marcarVista ? lista : [];
     document.getElementById("novLista").innerHTML = lista.length
-      ? lista.map(function (n) { return '<div class="nov-item"><p>' + escapar(n.texto) + '</p><small>' + dataCurta(n.data) + '</small></div>'; }).join("")
+      ? lista.map(function (n) { return '<div class="nov-item"><p>' + textoComLinks(n.texto) + '</p><small>' + dataCurta(n.data) + '</small></div>'; }).join("")
       : '<p class="cad-texto">Nenhuma novidade por enquanto.</p>';
     document.getElementById("telaNovidade").hidden = false;
   }

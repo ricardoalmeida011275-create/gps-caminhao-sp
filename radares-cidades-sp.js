@@ -113,12 +113,35 @@ window.RADARES_CIDADES_SP = {"cidades":[
 [-47.629056,-22.734107,192,50,"V",48,0,"Av. Alberto Vollet Sachs, próximo à Rua Eça de Queiroz"],
 [-47.653182,-22.713468,342,50,"V",25,1,"Rua Gioconda Fiorim Oriani, próximo à Av. Rui Barbosa"],
 [-47.632901,-22.716079,182,0,"E",25,0,"Av. Independência, próximo à Rua Barão do Piracicamirim"],
-[-47.633577,-22.712909,319,0,"E",28,0,"Av. Pádua Dias, próximo à Av. Comendador Pedro Morganti"]
+[-47.633577,-22.712909,319,0,"E",28,0,"Av. Pádua Dias, próximo à Av. Comendador Pedro Morganti"],
+[-47.639222,-22.710868,118,50,"V",40,0,"Av. Centenário, 900, dos dois lados"],
+[-47.690566,-22.673643,113,50,"V",31,0,"Rua Corcovado, 915, dos dois lados"],
+[-47.645999,-22.742073,153,50,"V",25,0,"Av. 31 de Março, 780"],
+[-47.644981,-22.744133,158,50,"V",28,0,"Av. 31 de Março, 1001"],
+[-47.666711,-22.740233,259,50,"V",30,0,"Av. Madre Maria Teodora, 913"],
+[-47.626019,-22.742278,132,50,"V",46,0,"Av. Rio das Pedras, 611"],
+[-47.639424,-22.735365,28,50,"V",42,0,"Av. Independência, 1524"],
+[-47.628897,-22.735326,11,50,"V",60,0,"Av. Alberto Vollet Sachs, próximo ao 2200"],
+[-47.624299,-22.7262,291,50,"V",26,0,"Av. Cássio Paschoal Padovani, 215"],
+[-47.664114,-22.689668,142,50,"V",25,0,"Av. Brasília, 1078"],
+[-47.640581,-22.737276,202,50,"VSP",60,0,"Av. Independência, próximo ao 1273"],
+[-47.650258,-22.703179,75,50,"VSP",56,0,"Av. Limeira, 722"],
+[-47.657994,-22.747755,309,50,"VSP",49,0,"Av. Raposo Tavares, 1234"],
+[-47.656701,-22.703657,320,0,"E",39,0,"Av. Primeiro de Agosto, próximo ao 343"],
+[-47.665018,-22.730102,152,0,"E",25,0,"Av. Dr. Paulo de Moraes, 374"],
+[-47.645305,-22.757724,73,0,"E",25,0,"Av. Comendador Luciano Guidotti, 2933"],
+[-47.647173,-22.754896,339,0,"E",41,0,"Av. São Paulo, 1883"],
+[-47.651131,-22.70229,143,0,"E",25,0,"Av. Monsenhor Martinho Salgot, 313"],
+[-47.612862,-22.730984,123,0,"E",51,0,"Av. Cássio Paschoal Padovani, 1520, lado oposto"]
 ]},
 {"nome":"Ribeirão Preto","fonte":"RP Mobi, Prefeitura de Ribeirão Preto","ate":"12/2026","url":"https://www.ribeiraopreto.sp.gov.br/portal/rpmobi/radares","lista":[
 [-47.793504,-21.19779,311,40,"V",35,1,"Av. Costábile Romano, 540, lado oposto"],
 [-47.811086,-21.169119,304,50,"VSP",35,0,"Av. Fábio Barreto x Av. Jerônimo Gonçalves"],
 [-47.80872,-21.17066,307,50,"VSP",33,0,"Av. Dr. Francisco Junqueira x Av. Saudade"],
-[-47.81096,-21.169199,303,50,"VSP",32,0,"Av. Dr. Francisco Junqueira x Rua Sergipe"]
+[-47.81096,-21.169199,303,50,"VSP",32,0,"Av. Dr. Francisco Junqueira x Rua Sergipe"],
+[-47.780641,-21.210208,282,70,"V",28,0,"Av. Maurílio Biagi, 2727, lado oposto"],
+[-47.795235,-21.21443,352,60,"V",45,0,"Av. Carlos Eduardo de Gasperi Consoni, 1104"],
+[-47.794204,-21.216022,302,60,"V",60,0,"Av. Carlos Eduardo de Gasperi Consoni, 1181, mais 100 metros"],
+[-47.786937,-21.206674,73,60,"V",26,0,"Av. Leão XIII, 435"]
 ]}
 ]};

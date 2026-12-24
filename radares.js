@@ -339,7 +339,7 @@
     var cid = document.createElement("div"); cid.id = "ufCidadesRadarSP"; cid.className = "ufs"; cid.innerHTML = '<p class="uf-cidade">Radares em outras cidades</p>';
     el("ufCapitalSP").insertAdjacentElement("afterend", cid);
     itemMapa("liga-radares-cidades", "mapaCidades", "📷 Radares de outras cidades", CD.cidades.map(function (c) { return c.nome + " (" + c.lista.length + ")"; }).join(", ") + ". Só os locais confirmados na rua: a prefeitura pode ter outros. Aproxime o mapa para ver.",
-      "Fontes: " + CD.cidades.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.fonte) + "</a> (" + esc(c.ate) + ")"; }).join(", ") + " · ruas: OpenStreetMap", cid);
+      "Fontes: " + CD.cidades.map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.fonte) + "</a> (" + esc(c.ate) + ")"; }).join(", ") + " · ruas: OpenStreetMap · números de rua: IBGE, Censo 2022", cid);
   }
   if (DR.lista.length && el("ufCapitalSP")) {
     var rod = document.createElement("div"); rod.id = "ufRodoviasSP"; rod.className = "ufs"; rod.innerHTML = '<p class="uf-cidade">Rodovias estaduais</p>';
