@@ -2389,15 +2389,21 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // Viagem pelo Brasil (fora da região de SP): já é a rota de caminhão da TomTom, com as restrições no trecho de SP
     if (viagemBrasil(orig, dest)) return calcularRota(orig, dest, m, null, Object.assign({ alternativas: false, semTransito: true, preferencia: opRota.tipo === "curta" ? "shortest" : "fastest" }, extra || {})).then(function (l) { return l[0] || null; }, function () { return null; });
     // 1º pedido sem desvio; se o caminho dela pegar área/avenida proibida agora, até 2 pedidos a mais desviando delas
-    var desviar = [];
+    var desviar = [], metros0 = 0, nomesBaixos = [];
     function pedir(volta) {
       return tomtomCaminhao(orig, dest, desviar.map(function (x) { return x.b; })).then(function (tt) {
         if (!tt || volta >= 2) return tt;
         var ign = { rodizio: dentroDe("rodizio", orig.lon, orig.lat) || dentroDe("rodizio", dest.lon, dest.lat), zmrc: dentroDe("zmrc", orig.lon, orig.lat) || dentroDe("zmrc", dest.lon, dest.lat) };
         var pbs = conferir(tt.pts, m, ign).filter(function (pb) { return pb.tipo !== "zerc"; });
-        if (!pbs.length) return tt;
+        var baixos = viadutosBaixos(tt.pts).filter(function (a) { return distM(a.centro[0], a.centro[1], orig.lon, orig.lat) > 60 && distM(a.centro[0], a.centro[1], dest.lon, dest.lat) > 60 && !desviar.some(function (x) { return x.id === a.id; }); });
+        if (!pbs.length && !baixos.length) return tt;
+        // viaduto mais baixo que o caminhão vem primeiro (a TomTom aceita até 10 áreas)
+        desviar = baixos.map(function (a) { return { tipo: "altura", id: a.id, b: a.caixa }; }).concat(desviar);
+        var antesAlt = desviar.length - baixos.length;
+        if (!metros0) metros0 = tt.metros;
+        baixos.forEach(function (a) { if (nomesBaixos.indexOf(a.nome) < 0) nomesBaixos.push(a.nome); });
         var novo = retangulosDosProblemas(pbs, orig, dest, desviar);
-        if (novo.length === desviar.length) return tt;
+        if (novo.length === antesAlt) return tt;
         desviar = novo;
         return pedir(volta + 1).then(function (t2) { return t2 || tt; });
       });
@@ -2432,6 +2438,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         // Só vale se ficou parecida com o caminho da TomTom (nada de volta a mais)
         if (!r || r.distancia > total * 1.12 + 400) return null;
         r.preferencia = "tomtom";
+        if (nomesBaixos.length && !r.viadutoEvitado && !r.viadutoNaoEvitado) r.viadutoEvitado = { nomes: nomesBaixos, km: Math.max(0, r.distancia - metros0) };
         // Mesmo caminho da TomTom: aproveita o tempo com trânsito que ela já mandou (não gasta outro pedido)
         if (estado.modo === "agora" && transitoLiberado() && tt.seg && Math.abs(r.distancia - tt.metros) < Math.max(300, tt.metros * 0.03)) {
           r.transito = { seg: tt.seg, atraso: tt.atraso, em: Date.now(), trechos: tt.trechos };
@@ -4886,11 +4893,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     desenharOpcoes(lista, 0);
     exibirResultado(lista[0]);
   }
-  function rotaLimpa(r) { return !!r && !r.problemas.length && !(r.ruins || []).length && r.restrito.metros < 25; }
+  function rotaLimpa(r) { return !!r && !r.problemas.length && !(r.ruins || []).length && r.restrito.metros < 25 && !viadutosBaixos(r.coords).length; }
   function melhorDoTipo(lista, tipo) {
     var menor = Math.min.apply(null, lista.map(function (r) { return Math.round(r.restrito.metros / 50); }));
     function nota(r) { return tipo === "curta" ? r.distancia : tipo === "eco" ? litrosEstimados(r) : r.duracao; }
-    return lista.filter(function (r) { return Math.round(r.restrito.metros / 50) === menor; }).sort(function (x, y) { return nota(x) - nota(y); })[0];
+    var boas = lista.filter(function (r) { return Math.round(r.restrito.metros / 50) === menor; }), livres = boas.filter(function (r) { return !viadutosBaixos(r.coords).length; });
+    return (livres.length ? livres : boas).sort(function (x, y) { return nota(x) - nota(y); })[0];
   }
   // Uma rota só, do tipo escolhido no menu. Sem resposta: null (o app faz o cálculo completo).
   // "feitas" guarda o que já foi pedido, para o cálculo completo não pedir de novo.
@@ -4970,6 +4978,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (tomtom && rapida && Math.abs(tomtom.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) rapida = null;
       if (tomtom && curta && Math.abs(tomtom.distancia - curta.distancia) < Math.max(150, curta.distancia * 0.02)) curta = null;
       var lista = listaBrasil || [tomtom, rapida, curta, apps].filter(Boolean);
+      // Saída ou destino já dentro da zona: primeiro tira a opção que bateria em viaduto baixo, depois compara os metros na zona
+      if (!listaBrasil && naArea) { var livresAlt = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (livresAlt.length) lista = livresAlt; }
       mostrarMsg("");
       // Regra principal: só fica a opção (ou as opções) com o MENOR trecho em área restrita.
       // Ex.: se a rápida desvia de tudo e a curta não conseguiu, a curta sai da tela.
@@ -4977,6 +4987,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       var descartada = listaBrasil ? [] : lista.filter(function (o) { return Math.round(o.restrito.metros / 50) > menor; });
       if (!listaBrasil) lista = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) === menor; });
       if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : descartada[0].preferencia === "tomtom" ? "Caminhão (TomTom)" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
+      // Opção que passa embaixo de viaduto mais baixo que o caminhão sai da tela, se houver outra livre
+      if (!listaBrasil) { var semBaixo = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (semBaixo.length) lista = semBaixo; }
       if (fixo) {
         // Entre as que melhor respeitam as restrições, a do tipo que o motorista escolheu
         if (unica && lista.indexOf(unica) < 0 && Math.round(unica.restrito.metros / 50) <= menor) lista.push(unica);
@@ -8669,6 +8681,76 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       }, function () { lista.forEach(function (r) { r.alertasCet.naoDesviou = "semCaminho"; }); return lista; });
     });
   };
+  /* --- Viaduto ou ponte mais baixo que o caminhão (lista da CET, radares.js): pede outra rota sem passar embaixo dele.
+     A barreira vai junto com os outros desvios da rota (desviosAnteriores), então o recálculo na viagem já sai desviando.
+     Só troca se NÃO piorar as restrições; sem outro caminho, fica a rota e o aviso. --- */
+  function viadutosBaixos(coords) {
+    try { return (window.RL && RL.ganchos.viadutosNaRota && RL.ganchos.viadutosNaRota(coords)) || []; } catch (e) { return []; }
+  }
+  // Cada tentativa gasta pedidos da central: no máximo 4 por viagem (as opções rápida, curta e TomTom dividem a mesma conta, por 2 minutos)
+  var tentativasAltura = {};
+  function contaAltura(orig, dest) {
+    var k = [orig.lon, orig.lat, dest.lon, dest.lat].map(function (n) { return (+n).toFixed(3); }).join(",") + "|" + (estado.caminhao ? estado.caminhao.altura : ""), agora = Date.now();
+    Object.keys(tentativasAltura).forEach(function (x) { if (agora - tentativasAltura[x].em > 120000) delete tentativasAltura[x]; });
+    return tentativasAltura[k] || (tentativasAltura[k] = { em: agora, n: 0, semCaminho: false });
+  }
+  var calcularRotaSemAltura = calcularRota;
+  calcularRota = function (orig, dest, m, aoTentar, opcoes) {
+    opcoes = Object.assign({}, opcoes || {});
+    function longeDasPontas(d) { return !d.centro || (distM(d.centro[0], d.centro[1], orig.lon, orig.lat) > 60 && distM(d.centro[0], d.centro[1], dest.lon, dest.lat) > 60); }
+    if (opcoes.desviosAnteriores) opcoes.desviosAnteriores = opcoes.desviosAnteriores.filter(longeDasPontas);
+    return calcularRotaSemAltura(orig, dest, m, aoTentar, opcoes).then(function (lista) {
+      var base = lista && lista[0];
+      if (!base || !base.coords || base.soSaida) return lista;
+      var ach = viadutosBaixos(base.coords);
+      if (!ach.length) return lista;
+      function restrOk(r) {
+        if (r.problemas.length > base.problemas.length || (r.ruins || []).length > (base.ruins || []).length) return false;
+        if (r.restrito.metros <= base.restrito.metros + 50) return true;
+        // Saída ou destino dentro da zona: pode andar um pouco mais na MESMA zona para não bater, mas nunca entrar em via ou zona proibida nova
+        var antes = {};
+        (base.restrito.itens || []).forEach(function (o) { antes[o.tipo] = (antes[o.tipo] || 0) + (o.metros || 0); });
+        return (r.restrito.itens || []).every(function (o) { return antes[o.tipo] !== undefined && (AREAS_TODAS.indexOf(o.tipo) >= 0 || (o.metros || 0) <= antes[o.tipo] + 50); });
+      }
+      function pronta(l, desviados) {
+        l.forEach(function (r) { r.viadutoEvitado = { nomes: desviados, km: Math.max(0, r.distancia - base.distancia) }; });
+        return l;
+      }
+      var nomes = ach.map(function (a) { return a.nome; });
+      // Outra opção do mesmo pedido já passa livre: usa ela, sem pedir de novo
+      var livre = lista.filter(function (r) { return restrOk(r) && !viadutosBaixos(r.coords).length; });
+      if (livre.length) return pronta(livre, nomes);
+      var conta = contaAltura(orig, dest);
+      function tentar(achados, ja, vez) {
+        if (conta.semCaminho || conta.n >= 4) return Promise.resolve(null);
+        // De novo no mesmo viaduto: a rota entrou por uma rua depois da barreira; então fecha embaixo dele mesmo
+        var novos = achados.map(function (a) {
+          var id = "alt" + a.id, b = ja.some(function (x) { return x.id === id; }) ? a.noViaduto : a;
+          return { tipo: "altura", fixo: true, id: b === a ? id : id + "v", centro: b.centro, poli: b.poli };
+        }).filter(function (d) { return longeDasPontas(d) && !ja.some(function (x) { return x.id === d.id; }); });
+        if (!novos.length) return Promise.resolve(null);
+        ja = ja.concat(novos);
+        var o2 = Object.assign({}, opcoes, { desviosAnteriores: (opcoes.desviosAnteriores || []).concat(ja), prazoSeg: Math.min(opcoes.prazoSeg || 25, 15) });
+        // Pontos de passagem perto do viaduto obrigariam a rota a voltar para ele: tira esses pontos
+        if (o2.viaPontos) {
+          o2.viaPontos = o2.viaPontos.filter(function (p) { return ja.every(function (d) { return distM(p[0], p[1], d.centro[0], d.centro[1]) > 600; }); });
+          if (!o2.viaPontos.length) delete o2.viaPontos;
+        }
+        conta.n++;
+        return calcularRotaSemAltura(orig, dest, m, null, o2).then(function (l2) {
+          var bons = (l2 || []).filter(restrOk), limpos = bons.filter(function (r) { return !viadutosBaixos(r.coords).length; });
+          if (limpos.length) return limpos;
+          var resto = bons[0] || (l2 && l2[0]);
+          return resto && vez < 4 ? tentar(viadutosBaixos(resto.coords), ja, vez + 1) : null;
+        }, function (e) { if (e && e.status === 404) conta.semCaminho = true; throw e; });
+      }
+      return tentar(ach, [], 1).then(function (l2) {
+        if (l2) return pronta(l2, nomes);
+        lista.forEach(function (r) { r.viadutoNaoEvitado = true; });
+        return lista;
+      }, function () { lista.forEach(function (r) { r.viadutoNaoEvitado = true; }); return lista; });
+    });
+  };
   var exibirResultadoSemAlerta = exibirResultado;
   exibirResultado = function (res) {
     exibirResultadoSemAlerta(res);
@@ -9204,6 +9286,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
               (r.avisos || []).forEach(function (t) { if (avisos.indexOf(t) < 0) avisos.push(t); });
               if (r.alertasCet && !extrasSP.alertasCet) extrasSP.alertasCet = r.alertasCet;
               if (r.riscoEvitado && !extrasSP.riscoEvitado) extrasSP.riscoEvitado = r.riscoEvitado;
+              if (r.viadutoEvitado && !extrasSP.viadutoEvitado) extrasSP.viadutoEvitado = r.viadutoEvitado;
+              if (r.viadutoNaoEvitado) extrasSP.viadutoNaoEvitado = true;
               if (primeiro && r.saida) extrasSP.saida = r;
               if (!extrasSP.veiculoTexto) extrasSP.veiculoTexto = r.veiculoTexto;
             }
@@ -9233,6 +9317,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         res.chegada = somarMinutos(m, res.duracao / 60);
         if (extrasSP.alertasCet) res.alertasCet = extrasSP.alertasCet;
         if (extrasSP.riscoEvitado) res.riscoEvitado = extrasSP.riscoEvitado;
+        if (extrasSP.viadutoEvitado) res.viadutoEvitado = extrasSP.viadutoEvitado;
+        if (extrasSP.viadutoNaoEvitado) res.viadutoNaoEvitado = true;
         if (extrasSP.saida) {   // começou dentro da zona restrita: a saída vem primeiro, depois o resto da viagem
           var rs = extrasSP.saida;
           res.saida = rs.saida; res.saidaMetros = rs.saidaMetros; res.saidaIdx = rs.saidaIdx; res.completa = true;

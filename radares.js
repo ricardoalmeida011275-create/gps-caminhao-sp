@@ -7,7 +7,8 @@
      Altura: só quando a placa é mais baixa que o caminhão cadastrado; 700 m antes e de novo a 200 m.
    - PERIGO DE COLISÃO: se o caminhão vai na direção de um viaduto mais baixo que ele, MESMO FORA DA ROTA, toca sirene,
      vibra, fala e deixa a borda da tela vermelha até ele parar, desviar ou passar.
-   - NÃO muda a rota: quem decide é a placa da rua.
+   - A rota desvia dos viadutos mais baixos que o caminhão (index.html usa RL.ganchos.viadutosNaRota). Onde há dúvida de
+     qual pista ele vai usar, não desvia: só avisa. Quem decide é a placa da rua.
    ===================================================================== */
 (function () {
   "use strict";
@@ -141,18 +142,48 @@
     });
   }
 
+  /* ---------- Para o cálculo da rota: viadutos em que o caminhão não passa, com a barreira 25 m ANTES deles
+     (em cima do viaduto fecharia também a avenida que passa por cima) ---------- */
+  function pontoEm(coords, alvo) {
+    var s = 0;
+    for (var i = 1; i < coords.length; i++) {
+      var a = RL.xy(coords[i - 1][0], coords[i - 1][1]), b = RL.xy(coords[i][0], coords[i][1]), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d > 0 && s + d >= alvo) { var t = Math.max(0, (alvo - s) / d); return [coords[i - 1][0] + (coords[i][0] - coords[i - 1][0]) * t, coords[i - 1][1] + (coords[i][1] - coords[i - 1][1]) * t]; }
+      s += d;
+    }
+    return coords[coords.length - 1];
+  }
+  function barreira(p) {
+    var fy = 7 / 110574, fx = 7 / (111320 * Math.cos(p[1] * Math.PI / 180)), b = [p[0] - fx, p[1] - fy, p[0] + fx, p[1] + fy];
+    return { centro: p, caixa: b, poli: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] } } };
+  }
+  RL.ganchos.viadutosNaRota = function (coords) {
+    var c = alturaCaminhao(), vistos = {};
+    if (!c || !coords || coords.length < 2) return [];
+    return noCaminho(coords, gAltura, 15).filter(function (x) { return x.o.h && x.o.h < c && !x.o.duvida; }).map(function (x) {
+      var antes = barreira(pontoEm(coords, Math.max(0, x.s - 25))), nele = barreira(pontoEm(coords, x.s));
+      return { id: x.o.id, noViaduto: nele, nome: x.o.obra + ", " + x.o.via, h: x.o.h, centro: antes.centro, caixa: antes.caixa, poli: antes.poli };
+    }).filter(function (a) { var k = a.id + "|" + a.centro[0].toFixed(4) + a.centro[1].toFixed(4); if (vistos[k]) return false; vistos[k] = 1; return true; });
+  };
+
   /* ---------- Antes de sair: aviso na tela da rota ---------- */
   var resultadoAntes = RL.ganchos.resultado;
   RL.ganchos.resultado = function (res) {
     if (resultadoAntes) resultadoAntes(res);
-    var velho = el("caixaAlturas"); if (velho) velho.remove();
+    ["caixaAlturas", "caixaDesvioAltura"].forEach(function (id) { var velho = el(id); if (velho) velho.remove(); });
     if (!cfg.avisoAltura || !res || !res.coords) return;
     var l = baixas(res).filter(function (x) { return x.principal; }), vistos = {}, antes = el("btnNavegar");
     l = l.filter(function (x) { var k = x.o.obra + x.o.via; if (vistos[k]) return false; vistos[k] = 1; return true; });
+    var ev = res.viadutoEvitado;
+    if (ev && antes && !l.some(function (x) { return !x.o.duvida; })) {
+      var un = ev.nomes.filter(function (n, i, t) { return t.indexOf(n) === i; });
+      antes.insertAdjacentHTML("beforebegin", '<p class="risco-caixa ok" id="caixaDesvioAltura">↕️ Rota desviando de viaduto mais baixo que o seu caminhão: ' + esc(un.slice(0, 3).join("; ")) + (un.length > 3 ? " e mais " + (un.length - 3) : "") +
+        (ev.km >= 100 ? " (" + RL.km(ev.km) + " a mais)" : "") + ". Fonte: CET-SP.</p>");
+    }
     if (!l.length || !antes) return;
     antes.insertAdjacentHTML("beforebegin", '<p class="risco-caixa" id="caixaAlturas">↕️ <b>Altura:</b> pela lista da CET, esta rota passa por placa mais baixa que o seu caminhão (' + numM(l[0].c, 2) + "): " +
       l.slice(0, 4).map(function (x) { return esc(x.o.obra + ", " + x.o.via) + " <b>(" + numM(x.h) + ")</b>"; }).join("; ") + (l.length > 4 ? " e mais " + (l.length - 4) : "") +
-      ". Escolha outra opção de rota ou confira a placa antes de ir.</p>");
+      ". " + (res.viadutoNaoEvitado ? "Não achei outro caminho sem entrar em rua proibida. " : "") + "Confira a placa antes de ir.</p>");
   };
 
   /* ---------- Na viagem ---------- */
@@ -294,7 +325,7 @@
     var c = alturaCaminhao();
     var t = X.janela("telaRadares", "📷 Radares e altura das pontes",
       '<span class="x-rot">Radar na viagem</span>' + par("avisoRadar") + '<span class="x-rot">Viaduto mais baixo que o caminhão</span>' + par("avisoAltura") +
-      '<p class="off-txt" style="font-size:14px">Vale para a <b>cidade de São Paulo</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. ' +
+      '<p class="off-txt" style="font-size:14px">Vale para a <b>cidade de São Paulo</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
       (c ? "Seu caminhão cadastrado tem <b>" + numM(c, 2) + "</b> de altura." : "<b>Cadastre o seu caminhão</b> para receber o aviso de altura.") +
       "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fonte: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026).</p>");
     [].forEach.call(t.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { cfg[b.getAttribute("data-c")] = b.getAttribute("data-v") === "1"; guardar(); atualizarMenu(); tela(); }; });
