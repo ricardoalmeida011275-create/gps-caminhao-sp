@@ -17,7 +17,7 @@
   "use strict";
   if (!window.RL || !window.RLExtras) return;
   var X = window.RLExtras, el = RL.el, nav = RL.nav, estado = RL.estado, esc = RL.escapar, mapa = RL.mapa;
-  var RD = window.RADARES_SP || { lista: [] }, AL = window.ALTURAS_SP || { lista: [] }, DR = window.RADARES_DER_SP || { lista: [] }, PR = window.RADARES_PRF_SP || { lista: [] }, PB = window.RADARES_PRF_BR || { ufs: {} }, CD = window.RADARES_CIDADES_SP || { cidades: [] };
+  var RD = window.RADARES_SP || { lista: [] }, AL = window.ALTURAS_SP || { lista: [] }, DR = window.RADARES_DER_SP || { lista: [] }, PR = window.RADARES_PRF_SP || { lista: [] }, PB = window.RADARES_PRF_BR || { ufs: {} }, CD = window.RADARES_CIDADES_SP || { cidades: [] }, ES = window.RADARES_ESTADOS || { cidades: [] };
   if (!RD.lista.length && !AL.lista.length && !DR.lista.length && !PR.lista.length && !CD.cidades.length) return;
   var CHAVE = "rotaCaminhaoSP.radares", cfg = Object.assign({ mapaRadar: true, mapaRodovia: true, mapaCidades: true, mapaAltura: true, avisoRadar: true, avisoAltura: true }, X.J(CHAVE, {}) || {});
   function guardar() { X.G(CHAVE, cfg); }
@@ -38,9 +38,10 @@
     });
   });
   // Outras cidades: id pelo lugar; dois = fiscaliza (ou pode fiscalizar) os dois sentidos da rua
-  CD.cidades.forEach(function (c) {
+  // ES: rodovias estaduais (rod) e capitais de outros estados, no mesmo formato
+  CD.cidades.concat(ES.cidades).forEach(function (c) {
     c.lista.forEach(function (r) {
-      radares.push({ tipo: "radar", id: "c" + r[0] + "_" + r[1] + r[4] + r[3] + "_" + r[2], cidade: c, lon: r[0], lat: r[1], rumo: r[2], limites: r[3] ? [r[3]] : [], limite: r[3], faz: r[4], duvida: false, folga: r[5] || 25, dois: !!r[5], lombada: !!r[6], local: r[7] + " · " + c.nome, p: RL.xy(r[0], r[1]) });
+      radares.push({ tipo: "radar", id: "c" + r[0] + "_" + r[1] + r[4] + r[3] + "_" + r[2], cidade: c, lon: r[0], lat: r[1], rumo: r[2], limites: r[3] ? [r[3]] : [], limite: r[3], faz: r[4], duvida: false, folga: r[5] || 25, dois: !!r[5], lombada: !!r[6], rodEst: !!c.rod, local: r[7] + (c.rod ? " (" + c.uf + ")" : " · " + c.nome), p: RL.xy(r[0], r[1]) });
     });
   });
   // Só fiscaliza caminhão (C: local ou horário proibido, E: mais de 3 eixos)? Então não vale para carro; o E também não vale para caminhão com até 3 eixos cadastrado
@@ -106,7 +107,7 @@
     camada.clearLayers();
     var z = mapa.getZoom(), b = mapa.getBounds().pad(0.15), c = alturaCaminhao();
     radares.forEach(function (r) {
-      if (r.pesado ? !cfg.mapaRodovia || z < ZOOM_RODOVIA : z < ZOOM_RADAR || (r.cidade ? !cfg.mapaCidades : !cfg.mapaRadar)) return;
+      if (r.pesado || r.rodEst ? !cfg.mapaRodovia || z < ZOOM_RODOVIA : z < ZOOM_RADAR || (r.cidade ? !cfg.mapaCidades : !cfg.mapaRadar)) return;
       if (!b.contains([r.lat, r.lon])) return;
       var vel = r.faz.indexOf("V") >= 0, lm = limiteDe(r);
       L.marker([r.lat, r.lon], { keyboard: false, title: "Radar", icon: L.divIcon({ className: "rd-ico" + (vel ? "" : " outro"), html: lm && vel ? String(lm) : "📷", iconSize: [30, 30] }) })
@@ -358,12 +359,18 @@
 
   // Outros estados: um item na pasta de cada um; todos ligam e desligam junto com o de São Paulo
   if (RL.pastaEstado) {
+    var somaUF = {}; Object.keys(PB.ufs).forEach(function (uf) { somaUF[uf] = PB.ufs[uf].length; });
+    ES.cidades.forEach(function (c) { somaUF[c.uf] = (somaUF[c.uf] || 0) + c.lista.length; });
     Object.keys(PB.ufs).forEach(function (uf) {
       var L = PB.ufs[uf], brs = []; L.forEach(function (r) { var b = r[6].replace(" ", "-"); if (brs.indexOf(b) < 0) brs.push(b); });
       itemMapa("liga-radares-" + uf, "mapaRodovia", "📷 Radares das rodovias federais", L.length + " pontos em rodovias com concessionária: " + brs.join(", ") + ". Só os radares fixos ativos que confirmamos na pista. Aproxime o mapa para ver. Radar portátil não aparece.",
         'Fonte: <a href="https://www.gov.br/prf/pt-br/assuntos/fiscalizacao-de-velocidade/radares-fixos" target="_blank" rel="noopener">PRF</a>, ' + esc(PB.ate) + " · ruas: OpenStreetMap", RL.pastaEstado(uf));
-      var q = document.querySelector("#uf-" + uf + " summary small"); if (q) q.textContent = (q.textContent ? q.textContent + " · " : "") + L.length + " radares";
     });
+    ES.cidades.forEach(function (c, i) {
+      itemMapa("liga-radares-est-" + i, c.rod ? "mapaRodovia" : "mapaCidades", "📷 Radares: " + esc(c.rod ? c.nome.toLowerCase() : c.nome), c.lista.length + " locais que confirmamos na via; o órgão pode ter outros. A lista traz um limite só, sem separar caminhão. Aproxime o mapa para ver.",
+        'Fonte: <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.fonte) + "</a> (" + esc(c.ate) + ") · ruas: OpenStreetMap", RL.pastaEstado(c.uf));
+    });
+    Object.keys(somaUF).forEach(function (uf) { var q = document.querySelector("#uf-" + uf + " summary small"); if (q) q.textContent = (q.textContent ? q.textContent + " · " : "") + somaUF[uf] + " radares"; });
   }
 
   /* ---------- Menu ☰ › avisos na viagem ---------- */
@@ -379,7 +386,7 @@
     var c = alturaCaminhao();
     var t = X.janela("telaRadares", "📷 Radares e altura das pontes",
       '<span class="x-rot">Radar na viagem</span>' + par("avisoRadar") + '<span class="x-rot">Viaduto mais baixo que o caminhão</span>' + par("avisoAltura") +
-      '<p class="off-txt" style="font-size:14px">Radares: <b>cidade de São Paulo, rodovias estaduais de SP, rodovias federais com concessionária em SP' + (Object.keys(PB.ufs).length ? ", " + Object.keys(PB.ufs).join(", ") : "") + (CD.cidades.length ? " e parte dos radares de " + esc(CD.cidades.map(function (c) { return c.nome; }).join(", ")) : "") + '</b>. Altura: <b>cidade de São Paulo</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
+      '<p class="off-txt" style="font-size:14px">Radares: <b>cidade de São Paulo, rodovias estaduais de SP, rodovias federais com concessionária em SP' + (Object.keys(PB.ufs).length ? ", " + Object.keys(PB.ufs).join(", ") : "") + (CD.cidades.length ? " e parte dos radares de " + esc(CD.cidades.map(function (c) { return c.nome; }).join(", ")) : "") + (ES.cidades.length ? ". Outros estados, em parte: " + esc(ES.cidades.map(function (c) { return c.rod ? c.nome.toLowerCase() + " (" + c.uf + ")" : c.nome; }).join(", ")) : "") + '</b>. Altura: <b>cidade de São Paulo</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
       (c ? "Seu caminhão cadastrado tem <b>" + numM(c, 2) + "</b> de altura." : "<b>Cadastre o seu caminhão</b> para receber o aviso de altura.") +
       "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), DER-SP (rodovias estaduais, " + esc(DR.ate) + "), PRF (rodovias federais, " + esc(PR.ate) + ") e prefeituras.</p>");
     [].forEach.call(t.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { cfg[b.getAttribute("data-c")] = b.getAttribute("data-v") === "1"; guardar(); atualizarMenu(); tela(); }; });
