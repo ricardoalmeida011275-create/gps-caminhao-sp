@@ -375,6 +375,8 @@
       itemMapa("liga-radares-est-" + i, c.rod ? "mapaRodovia" : "mapaCidades", "📷 Radares: " + esc(c.rod ? c.nome.toLowerCase() : c.nome), c.lista.length + " locais que confirmamos na via; o órgão pode ter outros. A lista traz um limite só, sem separar caminhão. Aproxime o mapa para ver.",
         'Fonte: <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.fonte) + "</a> (" + esc(c.ate) + ") · ruas: OpenStreetMap", RL.pastaEstado(c.uf));
     });
+    // SP: soma tudo (capital, DER, PRF, cidades e DNIT), não só o DNIT
+    if (somaUF.SP) somaUF.SP = radares.length - Object.keys(somaUF).reduce(function (n, uf) { return uf === "SP" ? n : n + somaUF[uf]; }, 0);
     Object.keys(somaUF).forEach(function (uf) { var q = document.querySelector("#uf-" + uf + " summary small"); if (q) q.textContent = (q.textContent ? q.textContent + " · " : "") + somaUF[uf] + " radares"; });
   }
 
