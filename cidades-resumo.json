@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-25-r2",
+ "versao": "2026-12-25-r3",
  "cidades": [
   {
    "id": "guarulhos",
@@ -938,7 +938,7 @@
    "ibge": "3554102",
    "rodada": 2,
    "status": "confirmada",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Taubaté (Secretaria de Mobilidade Urbana)",
     "doc": "Decreto nº 13.885/2016 (Zona de Restrição de Carga e Descarga)",
@@ -1584,7 +1584,7 @@
    "ibge": "3540705",
    "rodada": 2,
    "status": "confirmada",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Porto Ferreira (Segurança e Mobilidade Urbana)",
     "doc": "Decreto nº 1.995/2022 (perímetro e horários publicados no site oficial)",
@@ -1652,7 +1652,7 @@
    "ibge": "3522406",
    "rodada": 2,
    "status": "confirmada",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Itapeva",
     "doc": "Lei nº 3.052/2010 (área central e horário de carga e descarga), Imprensa Oficial nº 426",

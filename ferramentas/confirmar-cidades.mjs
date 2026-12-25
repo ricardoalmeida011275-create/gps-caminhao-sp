@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", VERSAO = "2026-12-25-r2";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", VERSAO = "2026-12-25-r3";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -45,6 +45,16 @@ for (const n of NOVAS) {
   if (n.vias) ler(n.vias).forEach(v => d.feicoes.features.push({ type: "Feature", properties: v.mao ? { tipo, nome: v.nome, mao: 1 } : { tipo, nome: v.nome }, geometry: { type: "LineString", coordinates: v.coords } }));
   if (n.area) { const p = ler(n.area); d.feicoes.features.push({ type: "Feature", properties: { tipo, nome: n.regra.nome }, geometry: { type: "Polygon", coordinates: [p.concat([p[0]])] } }); }
 }
+// Contornos refeitos rua a rua pelo texto oficial (25/12/2026): antes eram marcados com 4 cantos
+const CONTORNOS = [["porto-ferreira", "centro", "porto-ferreira-centro"], ["itapeva", "centro", "itapeva-centro"], ["nova-odessa", "zmrc", "nova-odessa-centro"]];
+for (const [id, regra, arq] of CONTORNOS) {
+  const f = d.feicoes.features.filter(f => f.properties.tipo === "c_" + id.replace(/-/g, "_") + "_" + regra), p = ler(arq);
+  if (f.length !== 1) throw new Error("contorno não achado: " + id);
+  f[0].geometry = { type: "Polygon", coordinates: [p.concat([p[0]])] };
+}
+// Taubaté, Decreto 13.885/2016, art. 2º, § 2º: VUC de até 3,00 m x 7,00 m circula em qualquer dia e hora, mesmo acima de 3,5 t
+d.cidades.find(c => c.id === "taubate").regras[0].tambemLivre = { largura: 3, comprimento: 7 };
+for (const id of ["porto-ferreira", "itapeva", "taubate"]) d.cidades.find(c => c.id === id).conferido = resumo.cidades.find(c => c.id === id).conferido = DIA;
 d.versao = resumo.versao = VERSAO;
 fs.writeFileSync(ARQ, txt.slice(0, corte) + "window.RESTRICOES_CIDADES = " + JSON.stringify(d) + ";\n");
 fs.writeFileSync(RES, JSON.stringify(resumo, null, 1));

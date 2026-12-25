@@ -1927,6 +1927,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function situacaoCidade(x, m) {
     var r = x.r, cam = estado.caminhao, lim = r.livreAte;
     if (m.veiculo === "carro") return "liberado";
+    var tb = r.tambemLivre;   // outro tamanho que a regra libera, mesmo passando do limite de peso
+    if (tb && cam && cam.largura <= tb.largura && cam.comprimento <= tb.comprimento) return "liberado";
     if (lim) {
       if (cam && cam.tipo !== "carro" && (!lim.largura || cam.largura <= lim.largura) && (!lim.comprimento || cam.comprimento <= lim.comprimento) &&
           (!lim.peso || cam.peso <= lim.peso) && (!lim.eixos || cam.eixos <= lim.eixos)) return "liberado";
