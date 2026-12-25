@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-22-r2",
+ "versao": "2026-12-25-r2",
  "cidades": [
   {
    "id": "guarulhos",
@@ -233,15 +233,15 @@
    "uf": "SP",
    "ibge": "3505708",
    "rodada": 1,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Barueri",
-    "doc": "Decreto nº 9.025/2019 citado (Alphaville/Tamboré seg–sex 17h–20h); texto oficial fora do ar",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 9.025 (Vias Estruturais Restritas)",
+    "data": "12/09/2019",
+    "link": "https://portal.barueri.sp.gov.br/Upload/Diario/pdf/JOB-1169-14Set2019-web_637039980038937304.pdf"
    },
-   "nRegras": 0
+   "nRegras": 1
   },
   {
    "id": "taboao",
@@ -699,15 +699,15 @@
    "uf": "SP",
    "ibge": "3552205",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "Prefeitura de Sorocaba (SEMOB/URBES)",
-    "doc": "Resolução SEMOB nº 02/2025 (Av. Dom Aguirre e Av. Carlos Reinaldo Mendes); texto oficial fora do ar",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Sorocaba (Secretaria de Mobilidade)",
+    "doc": "Resolução SEMOB nº 02/25, Jornal do Município nº 3.773",
+    "data": "12/08/2025",
+    "link": "http://noticias.sorocaba.sp.gov.br/wp-content/uploads/2025/08/noticias.sorocaba.sp.gov.br-3773-12-de-agosto-de-2025-reserva.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2"
   },
   {
@@ -767,15 +767,15 @@
    "uf": "SP",
    "ibge": "3520509",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Indaiatuba",
-    "doc": "Decreto nº 11.969 citado em reportagem; texto oficial não achado",
-    "data": "",
-    "link": ""
+    "doc": "Lei nº 5.478",
+    "data": "16/12/2008",
+    "link": "https://sapl.indaiatuba.sp.leg.br/consultas/norma_juridica/norma_juridica_mostrar_proc?cod_norma=4098"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2"
   },
   {
@@ -1668,15 +1668,15 @@
    "uf": "SP",
    "ibge": "3529302",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Matão",
-    "doc": "Decreto nº 5.386/2022 (art. 6º: acima de 4 t proibido na Área Azul seg–sex 9h–18h e sáb 9h–13h); o desenho da área está na Lei nº 1.089/1980, não achada",
-    "data": "03/02/2022",
-    "link": "https://www.matao.sp.gov.br/wp-content/uploads/2022/02/Atos-Oficiais-04.02.pdf"
+    "doc": "Decreto nº 6.114 (art. 6º)",
+    "data": "10/11/2026",
+    "link": "https://ecrie.com.br/sistema/conteudos/arquivo/a_248_0_1_13112026080825.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP triagem"
   },
   {

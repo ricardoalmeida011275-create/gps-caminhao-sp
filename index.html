@@ -3773,6 +3773,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   function rumo(a, b) { return Math.atan2(b[1] - a[1], b[0] - a[0]); }
   function paralelo(r1, r2) { var d = Math.abs(r1 - r2) % Math.PI; d = Math.min(d, Math.PI - d); return d < 0.5; } // ~30°
+  // Via proibida só num sentido (mao): o rumo precisa ser o mesmo, não vale o contrário
+  function mesmoRumo(v, r1, r2) { return paralelo(r1, r2) && (!v.mao || Math.cos(r1 - r2) > 0); }
 
   /* Nome da via para os avisos: o nome real, curto e sem erros de digitação do mapa da CET.
      Ex.: "AVENIDA SALIM FARAT MALUF - SENTIDO NORTE-SUL - EM TODA EXTENSÃO" → "Avenida Salim Farah Maluf" */
@@ -3808,7 +3810,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var pts = f.geometry.coordinates.map(function (c) { return xy(c[0], c[1]); });
     var minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
     pts.forEach(function (p) { minx = Math.min(minx, p[0]); miny = Math.min(miny, p[1]); maxx = Math.max(maxx, p[0]); maxy = Math.max(maxy, p[1]); });
-    return { tipo: f.properties.tipo, nome: nomeVia(f.properties.nome), nomeCet: f.properties.nome, coords: f.geometry.coordinates, pts: pts, caixa: [minx - 40, miny - 40, maxx + 40, maxy + 40] };
+    return { tipo: f.properties.tipo, mao: f.properties.mao, nome: nomeVia(f.properties.nome), nomeCet: f.properties.nome, coords: f.geometry.coordinates, pts: pts, caixa: [minx - 40, miny - 40, maxx + 40, maxy + 40] };
   });
 
   /* Áreas (sem os pedacinhos soltos), encolhidas 30 m para não bloquear as vias do contorno */
@@ -4001,7 +4003,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         var v = viasProibidas[j], c = v.caixa;
         if (s.p[0] < c[0] || s.p[0] > c[2] || s.p[1] < c[1] || s.p[1] > c[3]) continue;
         for (var k = 0; k < v.pts.length - 1; k++) {
-          if (distSeg(s.p, v.pts[k], v.pts[k + 1]) < 22 && paralelo(s.rumo, rumo(v.pts[k], v.pts[k + 1]))) { achou = v; break; }
+          if (distSeg(s.p, v.pts[k], v.pts[k + 1]) < 22 && mesmoRumo(v, s.rumo, rumo(v.pts[k], v.pts[k + 1]))) { achou = v; break; }
         }
         if (achou) break;
       }
@@ -4358,7 +4360,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (p[0] < c[0] || p[0] > c[2] || p[1] < c[1] || p[1] > c[3]) continue;
       if (situacao(v.tipo, m) !== "proibido") continue;
       for (var k = 0; k < v.pts.length - 1; k++) {
-        if (distSeg(p, v.pts[k], v.pts[k + 1]) < 15 && (rr === null || paralelo(rr, rumo(v.pts[k], v.pts[k + 1])))) return { via: v, tipo: v.tipo, nome: v.nome };
+        if (distSeg(p, v.pts[k], v.pts[k + 1]) < 15 && (rr === null || mesmoRumo(v, rr, rumo(v.pts[k], v.pts[k + 1])))) return { via: v, tipo: v.tipo, nome: v.nome };
       }
     }
     var t = AREAS_TODAS.filter(function (t) { return situacao(t, m) === "proibido" && dentroDe(t, lon, lat); })[0];
@@ -5877,7 +5879,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         var v = viasProib[j], c = v.caixa;
         if (q.p[0] < c[0] || q.p[0] > c[2] || q.p[1] < c[1] || q.p[1] > c[3]) continue;
         for (var k = 0; k < v.pts.length - 1; k++) {
-          if (distSeg(q.p, v.pts[k], v.pts[k + 1]) < 22 && paralelo(q.rumo, rumo(v.pts[k], v.pts[k + 1]))) { achou = { tipo: v.tipo, nome: v.nome || CAMADAS[v.tipo].curto, via: true }; break; }
+          if (distSeg(q.p, v.pts[k], v.pts[k + 1]) < 22 && mesmoRumo(v, q.rumo, rumo(v.pts[k], v.pts[k + 1]))) { achou = { tipo: v.tipo, nome: v.nome || CAMADAS[v.tipo].curto, via: true }; break; }
         }
       }
       if (!achou) {   // áreas: confere a cada ~20 m (pega também a entrada curta, ex.: destino logo depois da borda)

@@ -304,3 +304,6 @@ const resumo = { versao: saida.versao, cidades: saida.cidades.map(c => { const o
     fonte: { orgao: "Triagem", doc: "SEM RESTRIÇÃO ENCONTRADA (triagem de " + dia + ")" + (c.rapida ? " – conferido também o site oficial da Prefeitura" : ""), data: "", link: "" } }));
 }
 fs.writeFileSync(RAIZ + "cidades-resumo.json", JSON.stringify(resumo, null, 1));
+
+// Cidades confirmadas depois (texto oficial lido em 25/12/2026)
+await import("./confirmar-cidades.mjs");
