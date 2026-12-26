@@ -14,7 +14,7 @@
 //    para conferir antes. Regra errada pode gerar multa para o motorista.
 // 3) ÁREAS DE RISCO (riscos-sp.js): roubo de carga por delegacia, da SSP-SP.
 //    Quando a SSP publica um mês novo (1 vez por mês), refaz o mapa sozinho
-//    (ferramentas/riscos-ssp.mjs). O mesmo para a cidade do Rio (riscos-rio.js), do ISP-RJ.
+//    (ferramentas/riscos-ssp.mjs). O mesmo para o estado do Rio (riscos-rio.js), do ISP-RJ.
 //
 // 4) RADARES: da cidade de São Paulo (CET, radares-cet.mjs) e das rodovias estaduais
 //    (DER-SP, radares-der.py) e federais (PRF, radares-prf.py). Entram no app sozinhos; tabela esquisita não entra e vira aviso.

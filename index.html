@@ -8550,7 +8550,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   var CHAVE_RISCO_MAPA = "rotaCaminhaoSP.riscoMapa", CHAVE_PONTOS_RISCO = "rotaCaminhaoSP.pontosRisco";
   // Resto do estado de SP (24/12/2026): regiões montadas pelo local de cada boletim da SSP, com a mesma régua da capital
   var RG = window.RISCOS_ESTADO || null;
-  // Cidade do Rio de Janeiro (24/12/2026): registros por delegacia do ISP-RJ, com a mesma régua de São Paulo
+  // Estado do Rio de Janeiro (26/12/2026): registros por delegacia do ISP-RJ, com a mesma régua de São Paulo
   var RJ = window.RISCOS_RIO || null;
   var riscoAreas = ((RS && RS.areas && RS.areas.features) || []).concat((RG && RG.areas && RG.areas.features) || [], (RJ && RJ.areas && RJ.areas.features) || []).map(function (f) {
     var b = turf.bbox(f);
@@ -8630,10 +8630,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       var lr = document.createElement("div"); lr.className = "item";
       lr.innerHTML = '<input type="checkbox" id="liga-risco-rj"' + (mostrarRisco ? " checked" : "") + ' aria-label="Mostrar áreas de risco de roubo de carga">' +
         '<label class="item-nome" for="liga-risco-rj">🛡️ Áreas de risco (roubo de carga)</label><span class="chip atencao">Aviso</span>' +
-        '<span class="item-hora">Vale para a cidade do Rio de Janeiro. Amarelo: atenção · laranja: risco médio · vermelho: risco alto (mesma régua de São Paulo). Cada área é a região de uma delegacia. Não é restrição: o caminhão pode passar. Toque na área para ver as dicas. Este botão liga e desliga as áreas de todos os estados.</span>' +
+        '<span class="item-hora">Vale para o estado do Rio de Janeiro: capital, Baixada Fluminense, São Gonçalo e demais cidades. Área sem cor não quer dizer área sem risco. Amarelo: atenção · laranja: risco médio · vermelho: risco alto (mesma régua de São Paulo). Cada área é a região de uma delegacia. Não é restrição: o caminhão pode passar. Toque na área para ver as dicas. Este botão liga e desliga as áreas de todos os estados.</span>' +
         '<span class="item-fonte">Fonte: <a href="https://www.ispdados.rj.gov.br/estatistica.html" target="_blank" rel="noopener">ISP-RJ</a>, dados até ' + escapar(RJ.ate) + '</span>';
       var tit = document.createElement("p"); tit.className = "uf-cidade"; tit.textContent = "Rio de Janeiro (capital)";
-      pastaRJ.insertBefore(lr, pastaRJ.firstChild); pastaRJ.insertBefore(tit, lr);
+      pastaRJ.insertBefore(lr, pastaRJ.firstChild); pastaRJ.insertBefore(tit, lr.nextSibling);
+      var titE = document.createElement("p"); titE.className = "uf-cidade"; titE.textContent = "Todo o estado"; pastaRJ.insertBefore(titE, lr);
       botoes.push(lr.querySelector("input"));
     }
     botoes.forEach(function (b) {
