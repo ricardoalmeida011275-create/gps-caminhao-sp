@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r4",
+ "versao": "2026-12-26-r5",
  "cidades": [
   {
    "id": "guarulhos",
@@ -2163,17 +2163,18 @@
    "nome": "Petrópolis",
    "uf": "RJ",
    "ibge": "3303906",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "fonte": {
-    "orgao": "Prefeitura de Petrópolis",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "orgao": "PRF (SPRF-RJ)",
+    "doc": "Portaria nº 408, km 102 ao 81, só na subida",
+    "data": "14/11/2024",
+    "link": "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-408-de-14-de-novembro-de-2024-597103846"
    },
    "nRegras": 0,
-   "grupo": "RJ Fase 1"
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "detalhe": "BR-040, subida da serra: carreta de 3 eixos ou mais proibida sexta e véspera de feriado 14h–22h e sábado 8h–14h"
   },
   {
    "id": "mage",
@@ -2418,34 +2419,36 @@
    "nome": "Contagem",
    "uf": "MG",
    "ibge": "3118601",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "fonte": {
-    "orgao": "Prefeitura de Contagem",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Contagem (Transcon)",
+    "doc": "Notícias da Prefeitura; lista completa não encontrada",
+    "data": "2024",
+    "link": "https://portal.contagem.mg.gov.br/portal/noticias/0/3/80440/transcon-faz-intervencao-para-impedir-circulacao-de-veiculos-pesados-na-rua-dos-suicos-no-riacho"
    },
    "nRegras": 0,
-   "grupo": "MG Fase 1"
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "detalhe": "mais de 90 vias proíbem veículo pesado, como a R. dos Suíços e a R. Pe. José Maria de Man (esta, acima de 2 eixos)"
   },
   {
    "id": "betim",
    "nome": "Betim",
    "uf": "MG",
    "ibge": "3106705",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Betim",
-    "doc": "nenhum decreto encontrado",
+    "doc": "Notícia da Prefeitura; ato não encontrado",
     "data": "",
-    "link": ""
+    "link": "https://www.betim.mg.gov.br/portal/noticias/0/3/11747/transito-betim-realiza-blitz-para-proibir-transito-de-veiculos-pesados-em-parte-do-bairro-brasileia"
    },
    "nRegras": 0,
-   "grupo": "MG Fase 1"
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "detalhe": "veículo pesado proibido em parte do bairro Brasileia, entre as avenidas Sebastião Dayrel e Amazonas"
   },
   {
    "id": "ribeirao-das-neves",
@@ -12535,6 +12538,330 @@
     "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 26/12/2026)",
     "data": "",
     "link": ""
+   }
+  },
+  {
+   "id": "rod-br365",
+   "nome": "BR-365 (MG) – ponte do Rio das Velhas",
+   "uf": "MG",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Alerta de novos limites da ponte, km 141,6",
+    "data": "30/07/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-sobre-novos-limites-operacionais-de-peso-e-dimensao-para-a-ponte-sobre-o-rio-das-velhas-na-br-365-mg"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-br265",
+   "nome": "BR-265 (MG) – Ponte Torta",
+   "uf": "MG",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Alertas de restrição da ponte sobre o rio Sapucaí, km 516",
+    "data": "24/11/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-trafego-na-ponte-sobre-o-rio-sapucai-na-br-265-mg"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-ponte-niteroi",
+   "nome": "Ponte Rio–Niterói (BR-101)",
+   "uf": "RJ",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "PRF (SPRF-RJ)",
+    "doc": "Portarias nº 406 e 407",
+    "data": "14/11/2024",
+    "link": "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-406-de-14-de-novembro-de-2024-597125791"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "rio-vias",
+   "nome": "Rio de Janeiro (Barra e Guaratiba)",
+   "uf": "RJ",
+   "ibge": "3304557",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "fimVigencia": "2027-03-22",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura do Rio (CRV)",
+    "doc": "Portaria TR/SUBG/CRV nº 10.417/2026 (D.O. Rio de 05/08/2026) e portaria do D.O. Rio de 04/12/2026, pág. 18",
+    "data": "04/12/2026",
+    "link": "https://doweb.rio.rj.gov.br/"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "juiz-de-fora",
+   "nome": "Juiz de Fora",
+   "uf": "MG",
+   "ibge": "3136702",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Juiz de Fora",
+    "doc": "Decreto nº 15.748 (Zona de Restrição de Circulação) e mapa oficial",
+    "data": "16/02/2023",
+    "link": "https://www.camarajf.mg.gov.br/sal/norma.php?njn=15748&njc=&njt=DECRE"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "montes-claros",
+   "nome": "Montes Claros",
+   "uf": "MG",
+   "ibge": "3143302",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "MCTrans (Montes Claros)",
+    "doc": "Portaria DTSV nº 002/2014 (limite de 4 t repetido pela Prefeitura em 15/03/2021)",
+    "data": "29/08/2014",
+    "link": "https://www.mctransonline.com.br/index.php/about/carga-e-descarga-circulacao-de-veiculos-na-area-central"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "ouro-preto",
+   "nome": "Ouro Preto",
+   "uf": "MG",
+   "ibge": "3146107",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Ouro Preto (OUROTRAN)",
+    "doc": "Decreto nº 9.110/2026, Decreto nº 8.047/2023 e Portaria SMST nº 03/2026",
+    "data": "07/01/2026",
+    "link": "https://www.ouropreto.mg.gov.br/transparencia/diario-publicacoes/3850"
+   },
+   "nRegras": 3
+  },
+  {
+   "id": "cascavel",
+   "nome": "Cascavel",
+   "uf": "PR",
+   "ibge": "4104808",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Transitar (Cascavel)",
+    "doc": "Resolução nº 002/2021 (Zona Central de Tráfego), republicada",
+    "data": "23/10/2021",
+    "link": "https://www.transitarcascavel.com.br/wp-content/uploads/RESOLUCAO-002-2021-ZCT-REPUBLICACAO-23.10.2021.pdf"
+   },
+   "nRegras": 6
+  },
+  {
+   "id": "campo-mourao",
+   "nome": "Campo Mourão",
+   "uf": "PR",
+   "ibge": "4104303",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Campo Mourão",
+    "doc": "Lei nº 5.019/2026 e Decreto nº 12.775/2026",
+    "data": "2026",
+    "link": "https://sapl.campomourao.pr.leg.br/norma/29315"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rolandia",
+   "nome": "Rolândia",
+   "uf": "PR",
+   "ibge": "4122404",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Rolândia",
+    "doc": "Lei nº 4.351/2025",
+    "data": "2025",
+    "link": "http://www.rolandia.pr.gov.br/noticias/Lei%20Ordin%C3%A1ria%204351%202025%20de%20Rol%C3%A2ndia%20PR.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-ponte-guaratuba",
+   "nome": "Ponte de Guaratuba e acessos (PR-412 e PR-508)",
+   "uf": "PR",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-PR",
+    "doc": "Portaria nº 239/2026",
+    "data": "04/05/2026",
+    "link": "https://www.parana.pr.gov.br/aen/Noticia/DERPR-divulga-portaria-que-reforca-restricoes-para-veiculos-de-carga-na-Ponte-de"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-br316",
+   "nome": "BR-316 (PA) – Belém e Ananindeua",
+   "uf": "PA",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 4,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Governo do Pará",
+    "doc": "Decreto nº 5.506/2026 (DOE nº 36.686)",
+    "data": "06/07/2026",
+    "link": "https://www.ioepa.com.br/"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "maringa",
+   "nome": "Maringá",
+   "uf": "PR",
+   "ibge": "4115200",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área central: acima de 8 t, das 10h às 19h",
+   "fonte": {
+    "orgao": "Prefeitura de Maringá",
+    "doc": "Lei Complementar nº 660/2007; falta o mapa da área",
+    "data": "2007",
+    "link": "https://sapl.cmm.pr.gov.br/media/sapl/public/normajuridica/2007/9478/9478_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "apucarana",
+   "nome": "Apucarana",
+   "uf": "PR",
+   "ibge": "4101408",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área central: caminhão maior que 2,20 m x 7,50 m, seg a sex 10h–17h e sáb, dom e feriado 9h–14h",
+   "fonte": {
+    "orgao": "Prefeitura de Apucarana",
+    "doc": "Lei Complementar nº 006/2015; falta a lista de ruas",
+    "data": "2015",
+    "link": "http://sapl.apucarana.pr.leg.br/media/sapl/public/normajuridica/2015/7093/7093_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "foz-do-iguacu",
+   "nome": "Foz do Iguaçu",
+   "uf": "PR",
+   "ibge": "4108304",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "a cidade tem regra própria para caminhão e o Foztrans fiscaliza",
+   "fonte": {
+    "orgao": "Foztrans (Foz do Iguaçu)",
+    "doc": "Decretos nº 26.801/2018 e 27.649/2019, citados no ofício do Foztrans; textos não encontrados",
+    "data": "24/02/2026",
+    "link": "https://sapl.fozdoiguacu.pr.leg.br/media/sapl/public/materialegislativa/2026/52602/oficio_no_1839_-_req._66.pdf"
+   }
+  },
+  {
+   "id": "macae",
+   "nome": "Macaé",
+   "uf": "RJ",
+   "ibge": "3302403",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: caminhão de 6 t ou mais, das 6h às 8h e das 17h às 20h",
+   "fonte": {
+    "orgao": "Prefeitura de Macaé",
+    "doc": "Notícia da Prefeitura; falta confirmar a regra atual",
+    "data": "2009",
+    "link": "https://macae.rj.gov.br/noticias/leitura/noticia/macae-regulamenta-transporte-de-carga"
+   }
+  },
+  {
+   "id": "maraba",
+   "nome": "Marabá",
+   "uf": "PA",
+   "ibge": "1504208",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "pontes do rio Itacaiúnas (BR-230): carreta tem horário proibido, seg a sáb",
+   "fonte": {
+    "orgao": "MPF no Pará",
+    "doc": "Decisão da Justiça noticiada pelo MPF; horários atuais a confirmar",
+    "data": "25/05/2026",
+    "link": "https://www.mpf.mp.br/o-mpf/unidades/pr-pa/noticias/justica-acata-pedido-do-mpf-e-determina-medidas-urgentes-para-pontes-em-maraba-pa"
+   }
+  },
+  {
+   "id": "pedro-afonso",
+   "nome": "Pedro Afonso",
+   "uf": "TO",
+   "ibge": "1716505",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ponte da BR-235 para Tupirama (km 162,6 ao 164,6): o DNIT lista a ponte com restrição de peso",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Tabela de restrições temporárias do Tocantins; falta o ato",
+    "data": "02/12/2026",
+    "link": "https://www.gov.br/dnit/pt-br/assuntos/infraestrutura-rodoviaria/aet/restricoes/restricao-temporaria/12-2026/to.pdf"
+   }
+  },
+  {
+   "id": "chapada-dos-guimaraes",
+   "nome": "Chapada dos Guimarães",
+   "uf": "MT",
+   "ibge": "5103007",
+   "grupo": "Lote 4 – MG, RJ, PR e PA",
+   "rodada": 4,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "MT-251, Portão do Inferno: caminhão acima de 3,85 t proibido do km 42,5 ao 52; no resto da serra, limite de 29 t, 14 m e 4 eixos",
+   "fonte": {
+    "orgao": "SINFRA-MT",
+    "doc": "Portaria nº 058/2024; falta confirmar se continua igual em 2026",
+    "data": "13/12/2024",
+    "link": "https://www.legisweb.com.br/legislacao/?id=470403"
    }
   }
  ]

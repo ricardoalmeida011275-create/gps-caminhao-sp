@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r4";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r5";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -162,10 +162,116 @@ const NOVAS = [
     ] }
 ];
 
+// ===== Lote 4 (26/12/2026): primeiros lugares de MG, RJ, PR e PA. "novo" cria a cidade ou rodovia que ainda não estava na lista =====
+const SEMPRE = [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }];
+const L4 = (nome, uf, ibge) => ({ nome, uf, ibge, grupo: "Lote 4 – MG, RJ, PR e PA", rodada: 4 });
+const ROD4 = (nome, uf) => ({ nome, uf, tipo: "rodovia", grupo: "Rodovias – outros estados", rodada: 4 });
+// Rio, Estrada Roberto Burle Marx: sábados, domingos e feriados de 27/12/2026 a 22/03/2027, das 6h às 22h
+const BURLE = []; for (let t = Date.UTC(2026, 11, 26); t <= Date.UTC(2027, 2, 22); t += 864e5) { const x = new Date(t), ymd = x.toISOString().slice(0, 10); if ([0, 6].includes(x.getUTCDay()) || ["2027-01-01", "2027-01-20", "2027-02-09"].includes(ymd)) BURLE.push([ymd + " 06:00", ymd + " 22:00"]); }
+NOVAS.push(
+  { id: "rod-br365", novo: ROD4("BR-365 (MG) – ponte do Rio das Velhas", "MG"), conferido: DIA2,
+    fonte: { orgao: "DNIT", doc: "Alerta de novos limites da ponte, km 141,6", data: "30/07/2026", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-sobre-novos-limites-operacionais-de-peso-e-dimensao-para-a-ponte-sobre-o-rio-das-velhas-na-br-365-mg" },
+    veiculos: "Só passa veículo com até 23 t de peso bruto total, até 15 m de comprimento e até 4 eixos. O DNIT muda este limite de tempos em tempos: confira a sinalização.",
+    regra: { id: "ponte", nome: "BR-365, km 141,6 – ponte do Rio das Velhas (Barra do Guaicuí)", curto: "Ponte do Rio das Velhas (BR-365)", tipo: "via", hora: "Acima de 23 t, 15 m ou 4 eixos: sempre",
+      horarios: SEMPRE, livreAte: { peso: 23, comprimento: 15, eixos: 4 }, semRuaLateral: true }, vias: "br365-ponte-vias" },
+  { id: "rod-br265", novo: ROD4("BR-265 (MG) – Ponte Torta", "MG"), conferido: DIA2,
+    fonte: { orgao: "DNIT", doc: "Alertas de restrição da ponte sobre o rio Sapucaí, km 516", data: "24/11/2026", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-trafego-na-ponte-sobre-o-rio-sapucai-na-br-265-mg" },
+    veiculos: "Proibido para veículo de carga e ônibus. Desvio oficial: Boa Esperança, MG-369, Campos Gerais, Alfenas, MG-491, Areado, MG-184 e Carmo do Rio Claro.",
+    regra: { id: "ponte", nome: "BR-265, km 516 – Ponte Torta, rio Sapucaí (Carmo do Rio Claro)", curto: "Ponte Torta (BR-265)", tipo: "via", hora: "Todos os dias, o dia todo",
+      horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "br265-ponte-vias" },
+  { id: "rod-ponte-niteroi", novo: ROD4("Ponte Rio–Niterói (BR-101)", "RJ"), conferido: DIA2,
+    fonte: { orgao: "PRF (SPRF-RJ)", doc: "Portarias nº 406 e 407", data: "14/11/2024", link: "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-406-de-14-de-novembro-de-2024-597125791" },
+    veiculos: "Caminhão de 2 eixos: proibido no sentido Rio, seg a sex 4h–10h. De 3 eixos ou mais: proibido no sentido Rio das 4h às 12h e no sentido Niterói das 12h às 22h, todos os dias. Produto perigoso das classes 1, 2.1, 2.3, 3, 4, 5, 6 e 8: proibido sempre. Caminhonete e camioneta livres.",
+    regras: [
+      { id: "rio", nome: "Ponte Rio–Niterói, sentido Rio", curto: "Ponte Rio–Niterói (sentido Rio)", tipo: "via", hora: "2 eixos: seg a sex 4h–10h · 3 eixos ou mais: todo dia 4h–12h",
+        horarios: [{ dias: SEG_SEX, de: 4, ate: 10 }, { dias: TODOS, de: 4, ate: 12, eixosMin: 3 }], vucLivre: false, semRuaLateral: true, vias: "ponte-niteroi-rio-vias" },
+      { id: "niteroi", nome: "Ponte Rio–Niterói, sentido Niterói", curto: "Ponte Rio–Niterói (sentido Niterói)", tipo: "via", hora: "3 eixos ou mais: todo dia 12h–22h",
+        horarios: [{ dias: TODOS, de: 12, ate: 22, eixosMin: 3 }], vucLivre: false, semRuaLateral: true, vias: "ponte-rio-niteroi-vias" }
+    ] },
+  { id: "rio-vias", novo: { ...L4("Rio de Janeiro (Barra e Guaratiba)", "RJ", "3304557"), fimVigencia: "2027-03-22" }, conferido: DIA2,
+    fonte: { orgao: "Prefeitura do Rio (CRV)", doc: "Portaria TR/SUBG/CRV nº 10.417/2026 (D.O. Rio de 05/08/2026) e portaria do D.O. Rio de 04/12/2026, pág. 18", data: "04/12/2026", link: "https://doweb.rio.rj.gov.br/" },
+    veiculos: "Proibido para caminhão, sem limite de peso ou tamanho no ato. Livres: emergência, concessionárias e coleta de lixo (Afonso de Taunay); serviço de utilidade pública e militares (Burle Marx).",
+    regras: [
+      { id: "taunay", nome: "Rio – Av. Afonso de Taunay (Barra), a partir da Av. Alda Garrido", curto: "Av. Afonso de Taunay (Rio)", tipo: "via", hora: "Todos os dias, o dia todo", horarios: SEMPRE, vucLivre: false, vias: "rio-taunay-vias" },
+      { id: "burle", nome: "Rio – Estr. Roberto Burle Marx (da Estr. do Grumari à Praia do Canto)", curto: "Estr. Roberto Burle Marx (Rio)", tipo: "via", hora: "Sáb, dom e feriado 6h–22h, até 22/03/2027", horarios: [], janelas: BURLE, vucLivre: false, vias: "rio-burle-vias" }
+    ] },
+  { id: "juiz-de-fora", novo: L4("Juiz de Fora", "MG", "3136702"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Juiz de Fora", doc: "Decreto nº 15.748 (Zona de Restrição de Circulação) e mapa oficial", data: "16/02/2023", link: "https://www.camarajf.mg.gov.br/sal/norma.php?njn=15748&njc=&njt=DECRE" },
+    veiculos: "Caminhão com capacidade de carga acima de 6 t (o app usa o peso que você cadastrou). As avenidas Itamar Franco e Olegário Maciel e a R. Santo Antônio, em volta do Centro, são livres para passar.",
+    regras: [
+      { id: "zrc", nome: "Juiz de Fora – Centro (Zona de Restrição de Circulação)", curto: "Centro (Juiz de Fora)", tipo: "area", hora: "Acima de 6 t: seg a sex 9h–20h · sáb 9h–15h (domingo e feriado livres)", horarios: [{ dias: SEG_SEX, de: 9, ate: 20 }, { dias: SAB, de: 9, ate: 15 }], feriadoLivre: true, livreAte: { peso: 6 }, area: "juiz-de-fora-area" },
+      { id: "vias", nome: "Juiz de Fora – vias da Zona de Restrição", curto: "Vias do Centro (Juiz de Fora)", tipo: "via", hora: "Acima de 6 t: seg a sex 9h–20h · sáb 9h–15h (domingo e feriado livres)", horarios: [{ dias: SEG_SEX, de: 9, ate: 20 }, { dias: SAB, de: 9, ate: 15 }], feriadoLivre: true, livreAte: { peso: 6 }, vias: "juiz-de-fora-vias" }
+    ] },
+  { id: "montes-claros", novo: L4("Montes Claros", "MG", "3143302"), conferido: DIA2,
+    fonte: { orgao: "MCTrans (Montes Claros)", doc: "Portaria DTSV nº 002/2014 (limite de 4 t repetido pela Prefeitura em 15/03/2021)", data: "29/08/2014", link: "https://www.mctransonline.com.br/index.php/about/carga-e-descarga-circulacao-de-veiculos-na-area-central" },
+    veiculos: "Capacidade de carga acima de 4 t: proibido a qualquer hora nas ruas do Centro da lista. De 1,5 t a 4 t: proibido das 12h às 19h em 10 dessas ruas. O app usa o peso que você cadastrou. Com autorização da MCTrans: urgência na saúde e entrega em obras.",
+    regras: [
+      { id: "4t", nome: "Montes Claros – ruas do Centro, acima de 4 t", curto: "Centro, acima de 4 t (Montes Claros)", tipo: "via", hora: "Acima de 4 t: todos os dias, o dia todo", horarios: SEMPRE, livreAte: { peso: 4 }, vias: "montes-claros-4t-vias" },
+      { id: "1t5", nome: "Montes Claros – ruas do Centro, de 1,5 t a 4 t", curto: "Centro, 1,5 t a 4 t (Montes Claros)", tipo: "via", hora: "De 1,5 t a 4 t: todos os dias 12h–19h", horarios: [{ dias: TODOS, de: 12, ate: 19 }, { feriado: true, de: 12, ate: 19 }], livreAte: { peso: 1.5 }, vias: "montes-claros-1t5-vias" }
+    ] },
+  { id: "ouro-preto", novo: L4("Ouro Preto", "MG", "3146107"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Ouro Preto (OUROTRAN)", doc: "Decreto nº 9.110/2026, Decreto nº 8.047/2023 e Portaria SMST nº 03/2026", data: "07/01/2026", link: "https://www.ouropreto.mg.gov.br/transparencia/diario-publicacoes/3850" },
+    avisoCidade: "Ouro Preto: caminhão de mineradora é proibido em qualquer tamanho nas vias da regra. Também há restrição em Antônio Pereira (Parque da Lapa e Estr. da Purificação) e no Centro histórico. Siga as placas.",
+    veiculos: "Proibido acima de 20 t de peso bruto total ou 12 m de comprimento (10 m em Santo Antônio do Leite) e, em qualquer tamanho, para caminhão de mineradora. Só passa com autorização da OUROTRAN.",
+    regras: [
+      { id: "12m", nome: "Ouro Preto – Av. Renê Gianetti e ruas de Amarantina e Cachoeira do Campo", curto: "Gianetti, Amarantina e Cachoeira (Ouro Preto)", tipo: "via", hora: "Acima de 20 t ou 12 m: sempre", horarios: SEMPRE, livreAte: { peso: 20, comprimento: 12 }, vias: "ouro-preto-12m-vias" },
+      { id: "10m", nome: "Ouro Preto – ruas de Santo Antônio do Leite", curto: "Santo Antônio do Leite (Ouro Preto)", tipo: "via", hora: "Acima de 20 t ou 10 m: sempre", horarios: SEMPRE, livreAte: { peso: 20, comprimento: 10 }, vias: "ouro-preto-10m-vias" },
+      { id: "largo", nome: "Ouro Preto – entorno da Igreja Queimada (Antônio Pereira)", curto: "Igreja Queimada (Ouro Preto)", tipo: "via", hora: "Acima de 3,5 t: sempre", horarios: SEMPRE, livreAte: { peso: 3.5 }, vias: "ouro-preto-largo-vias" }
+    ] },
+  { id: "cascavel", novo: L4("Cascavel", "PR", "4104808"), conferido: DIA2,
+    fonte: { orgao: "Transitar (Cascavel)", doc: "Resolução nº 002/2021 (Zona Central de Tráfego), republicada", data: "23/10/2021", link: "https://www.transitarcascavel.com.br/wp-content/uploads/RESOLUCAO-002-2021-ZCT-REPUBLICACAO-23.10.2021.pdf" },
+    veiculos: "Três zonas no Centro. Zona 3: até 15 t e 14 m. Zona 2: até 10 t e 14 m. Zona 1: até 7 t e 7 m. À noite (19h–7h) e do sábado 13h até segunda 7h o limite sobe para 23 t (zona 3) ou 15 t (zonas 1 e 2), sempre até 14 m. As rotas alternativas da Transitar ficam livres.",
+    regras: [
+      { id: "z1", nome: "Cascavel – Zona Central 1", curto: "Zona 1 (Cascavel)", tipo: "area", hora: "Acima de 7 t ou 7 m: seg a sex 7h–19h · sáb 7h–13h", horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 7, ate: 13 }], livreAte: { peso: 7, comprimento: 7 }, area: "cascavel-zct1" },
+      { id: "z1n", nome: "Cascavel – Zona Central 1, veículo grande", curto: "Zona 1, acima de 15 t ou 14 m (Cascavel)", tipo: "area", hora: "Acima de 15 t ou 14 m: sempre", horarios: SEMPRE, livreAte: { peso: 15, comprimento: 14 }, area: "cascavel-zct1" },
+      { id: "z2", nome: "Cascavel – Zona Central 2", curto: "Zona 2 (Cascavel)", tipo: "area", hora: "Acima de 10 t ou 14 m: seg a sex 7h–19h · sáb 7h–13h", horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 7, ate: 13 }], livreAte: { peso: 10, comprimento: 14 }, area: "cascavel-zct2" },
+      { id: "z2n", nome: "Cascavel – Zona Central 2, veículo grande", curto: "Zona 2, acima de 15 t ou 14 m (Cascavel)", tipo: "area", hora: "Acima de 15 t ou 14 m: sempre", horarios: SEMPRE, livreAte: { peso: 15, comprimento: 14 }, area: "cascavel-zct2" },
+      { id: "z3", nome: "Cascavel – Zona Central 3", curto: "Zona 3 (Cascavel)", tipo: "area", hora: "Acima de 15 t ou 14 m: seg a sex 7h–19h · sáb 7h–13h", horarios: [{ dias: SEG_SEX, de: 7, ate: 19 }, { dias: SAB, de: 7, ate: 13 }], livreAte: { peso: 15, comprimento: 14 }, area: "cascavel-zct3" },
+      { id: "z3n", nome: "Cascavel – Zona Central 3, veículo grande", curto: "Zona 3, acima de 23 t ou 14 m (Cascavel)", tipo: "area", hora: "Acima de 23 t ou 14 m: sempre", horarios: SEMPRE, livreAte: { peso: 23, comprimento: 14 }, area: "cascavel-zct3" }
+    ] },
+  { id: "campo-mourao", novo: L4("Campo Mourão", "PR", "4104303"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Campo Mourão", doc: "Lei nº 5.019/2026 e Decreto nº 12.775/2026", data: "2026", link: "https://sapl.campomourao.pr.leg.br/norma/29315" },
+    veiculos: "Proibido acima de 16 t de peso bruto total, 8 m de comprimento, 2,50 m de largura ou 4,40 m de altura. Com autorização da Prefeitura: seg a sex 18h–10h e sábado a partir das 13h.",
+    regra: { id: "central", nome: "Campo Mourão – Zona Central (entre R. Guarapuava, R. Santos Dumont, Av. Jorge Walter e Av. João Bento)", curto: "Zona Central (Campo Mourão)", tipo: "area", hora: "Acima de 16 t, 8 m ou 2,50 m de largura: sempre", horarios: SEMPRE, livreAte: { peso: 16, comprimento: 8, largura: 2.5 } }, area: "campo-mourao-area" },
+  { id: "rolandia", novo: L4("Rolândia", "PR", "4122404"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Rolândia", doc: "Lei nº 4.351/2025", data: "2025", link: "http://www.rolandia.pr.gov.br/noticias/Lei%20Ordin%C3%A1ria%204351%202025%20de%20Rol%C3%A2ndia%20PR.pdf" },
+    avisoCidade: "Rolândia: caminhão de 3 eixos ou mais não pode circular nas ruas do comércio e dos bairros. Use o Contorno Sul (PR-986) e o Contorno Norte (PR-323).",
+    veiculos: "Caminhão de 3 eixos ou mais. A lei vale para toda a área de comércio e moradia; o app desvia da Av. Ayrton Rodrigues Alves e avisa sobre o resto.",
+    regra: { id: "ayrton", nome: "Rolândia – Av. Ayrton Rodrigues Alves", curto: "Av. Ayrton Rodrigues Alves (Rolândia)", tipo: "via", hora: "3 eixos ou mais: sempre", horarios: SEMPRE, livreAte: { eixos: 2 } }, vias: "rolandia-vias" },
+  { id: "rod-ponte-guaratuba", novo: ROD4("Ponte de Guaratuba e acessos (PR-412 e PR-508)", "PR"), conferido: DIA2,
+    fonte: { orgao: "DER-PR", doc: "Portaria nº 239/2026", data: "04/05/2026", link: "https://www.parana.pr.gov.br/aen/Noticia/DERPR-divulga-portaria-que-reforca-restricoes-para-veiculos-de-carga-na-Ponte-de" },
+    veiculos: "Só passa veículo com até 26 t, até 18,6 m de comprimento e até 4 eixos. Vale na ponte, na PR-412 dentro de Guaratuba e de Matinhos, na PR-508 perto da praia e na PR-807 (R. Marechal Hermes).",
+    regra: { id: "ponte", nome: "Ponte de Guaratuba, PR-412 e PR-508 (Guaratuba e Matinhos)", curto: "Ponte de Guaratuba e PR-412", tipo: "via", hora: "Acima de 26 t, 18,6 m ou 4 eixos: sempre", horarios: SEMPRE, livreAte: { peso: 26, comprimento: 18.6, eixos: 4 }, semRuaLateral: true }, vias: "guaratuba-vias" },
+  { id: "rod-br316", novo: ROD4("BR-316 (PA) – Belém e Ananindeua", "PA"), conferido: DIA2,
+    fonte: { orgao: "Governo do Pará", doc: "Decreto nº 5.506/2026 (DOE nº 36.686)", data: "06/07/2026", link: "https://www.ioepa.com.br/" },
+    veiculos: "Carreta e outras combinações acima de 29 t de peso bruto total, do km 1,7 ao 9. Livre em sábado, domingo e feriado; se o feriado for prolongado, vale.",
+    regra: { id: "pico", nome: "BR-316, km 1,7 ao 9 (Belém–Ananindeua)", curto: "BR-316 (Belém)", tipo: "via", hora: "Carretas acima de 29 t: seg a sex 6h30–8h30 e 17h30–19h30",
+      horarios: [{ dias: SEG_SEX, de: 6.5, ate: 8.5 }, { dias: SEG_SEX, de: 17.5, ate: 19.5 }], soArticulado: true, livreAte: { peso: 29 }, semRuaLateral: true }, vias: "br316-vias" }
+);
+// Aviso amarelo em outros estados: há página oficial, mas falta o texto completo (ou a lista de ruas). O app avisa e não desvia
+const AMARELAS4 = [
+  ["contagem", "Contagem", "MG", "3118601", "mais de 90 vias proíbem veículo pesado, como a R. dos Suíços e a R. Pe. José Maria de Man (esta, acima de 2 eixos)", "Prefeitura de Contagem (Transcon)", "Notícias da Prefeitura; lista completa não encontrada", "2024", "https://portal.contagem.mg.gov.br/portal/noticias/0/3/80440/transcon-faz-intervencao-para-impedir-circulacao-de-veiculos-pesados-na-rua-dos-suicos-no-riacho"],
+  ["betim", "Betim", "MG", "3106705", "veículo pesado proibido em parte do bairro Brasileia, entre as avenidas Sebastião Dayrel e Amazonas", "Prefeitura de Betim", "Notícia da Prefeitura; ato não encontrado", "", "https://www.betim.mg.gov.br/portal/noticias/0/3/11747/transito-betim-realiza-blitz-para-proibir-transito-de-veiculos-pesados-em-parte-do-bairro-brasileia"],
+  ["maringa", "Maringá", "PR", "4115200", "área central: acima de 8 t, das 10h às 19h", "Prefeitura de Maringá", "Lei Complementar nº 660/2007; falta o mapa da área", "2007", "https://sapl.cmm.pr.gov.br/media/sapl/public/normajuridica/2007/9478/9478_texto_integral.pdf"],
+  ["apucarana", "Apucarana", "PR", "4101408", "área central: caminhão maior que 2,20 m x 7,50 m, seg a sex 10h–17h e sáb, dom e feriado 9h–14h", "Prefeitura de Apucarana", "Lei Complementar nº 006/2015; falta a lista de ruas", "2015", "http://sapl.apucarana.pr.leg.br/media/sapl/public/normajuridica/2015/7093/7093_texto_integral.pdf"],
+  ["foz-do-iguacu", "Foz do Iguaçu", "PR", "4108304", "a cidade tem regra própria para caminhão e o Foztrans fiscaliza", "Foztrans (Foz do Iguaçu)", "Decretos nº 26.801/2018 e 27.649/2019, citados no ofício do Foztrans; textos não encontrados", "24/02/2026", "https://sapl.fozdoiguacu.pr.leg.br/media/sapl/public/materialegislativa/2026/52602/oficio_no_1839_-_req._66.pdf"],
+  ["macae", "Macaé", "RJ", "3302403", "Centro: caminhão de 6 t ou mais, das 6h às 8h e das 17h às 20h", "Prefeitura de Macaé", "Notícia da Prefeitura; falta confirmar a regra atual", "2009", "https://macae.rj.gov.br/noticias/leitura/noticia/macae-regulamenta-transporte-de-carga"],
+  // Só aviso, de propósito: no teste, o desvio automático mandava a carreta subir pela serra velha (RJ-107)
+  ["petropolis", "Petrópolis", "RJ", "3303906", "BR-040, subida da serra: carreta de 3 eixos ou mais proibida sexta e véspera de feriado 14h–22h e sábado 8h–14h", "PRF (SPRF-RJ)", "Portaria nº 408, km 102 ao 81, só na subida", "14/11/2024", "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-408-de-14-de-novembro-de-2024-597103846"],
+  ["maraba", "Marabá", "PA", "1504208", "pontes do rio Itacaiúnas (BR-230): carreta tem horário proibido, seg a sáb", "MPF no Pará", "Decisão da Justiça noticiada pelo MPF; horários atuais a confirmar", "25/05/2026", "https://www.mpf.mp.br/o-mpf/unidades/pr-pa/noticias/justica-acata-pedido-do-mpf-e-determina-medidas-urgentes-para-pontes-em-maraba-pa"],
+  ["pedro-afonso", "Pedro Afonso", "TO", "1716505", "ponte da BR-235 para Tupirama (km 162,6 ao 164,6): o DNIT lista a ponte com restrição de peso", "DNIT", "Tabela de restrições temporárias do Tocantins; falta o ato", "02/12/2026", "https://www.gov.br/dnit/pt-br/assuntos/infraestrutura-rodoviaria/aet/restricoes/restricao-temporaria/12-2026/to.pdf"],
+  ["chapada-dos-guimaraes", "Chapada dos Guimarães", "MT", "5103007", "MT-251, Portão do Inferno: caminhão acima de 3,85 t proibido do km 42,5 ao 52; no resto da serra, limite de 29 t, 14 m e 4 eixos", "SINFRA-MT", "Portaria nº 058/2024; falta confirmar se continua igual em 2026", "13/12/2024", "https://www.legisweb.com.br/legislacao/?id=470403"]
+];
+
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
+// Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
+function criar(id, novo) {
+  for (const [l, extra] of [[d, { regras: [] }], [resumo, {}]]) { const c = l.cidades.find(c => c.id === id); if (c) Object.assign(c, novo); else l.cidades.push({ id, ...novo, ...extra }); }
+}
 for (const n of NOVAS) {
+  if (n.novo) criar(n.id, n.novo);
   const c = d.cidades.find(x => x.id === n.id), s = resumo.cidades.find(x => x.id === n.id);
   if (!c || !s) throw new Error("cidade não achada: " + n.id);
   // uma regra só (regra + vias/area na cidade) ou várias (regras, cada uma com as suas vias/area)
@@ -248,8 +354,12 @@ for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(A
   const c = l.cidades.find(c => c.id === id);
   Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
+for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of AMARELAS4) {
+  criar(id, { nome, uf, ibge, grupo: "Lote 4 – MG, RJ, PR e PA", rodada: 4 });
+  for (const l of [d, resumo]) Object.assign(l.cidades.find(c => c.id === id), { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } });
+}
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
-for (const [cidade, geometry] of Object.entries(ler("limites-ibge-sp2"))) {
+for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4") })) {
   d.limites.features = d.limites.features.filter(f => f.properties.cidade !== cidade);
   d.limites.features.push({ type: "Feature", properties: { cidade }, geometry });
 }
