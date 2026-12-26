@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r2",
+ "versao": "2026-12-26-r3",
  "cidades": [
   {
    "id": "guarulhos",
@@ -498,15 +498,15 @@
    "ibge": "3516408",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Franco da Rocha",
-    "doc": "Relação de vias com restrição de veículos pesados",
-    "data": "12/01/2024",
-    "link": "https://www.francodarocha.sp.gov.br/transporte/wp-content/uploads/sites/17/2024/04/Relacao-de-vias-com-restricao-de-veiculos-pesados-12_jan_2024.pdf"
+    "doc": "Lei nº 1.368/2018 (art. 14); decreto com as rotas de carga não encontrado",
+    "data": "12/11/2018",
+    "link": "https://leis.francodarocha.sp.gov.br/api/leis/export/1747/html-view"
    },
    "nRegras": 0,
-   "detalhe": "a Prefeitura lista cerca de 45 ruas com restrição a veículo pesado, sem informar peso nem horário"
+   "detalhe": "caminhão acima de 15 t (com a carga) só circula na cidade com autorização da Prefeitura; cerca de 45 ruas têm restrição a veículo pesado"
   },
   {
    "id": "poa",
@@ -864,16 +864,16 @@
    "ibge": "3548500",
    "rodada": 2,
    "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Santos",
-    "doc": "Aviso da Prefeitura; ato da CET-Santos não encontrado",
-    "data": "29/07/2022",
-    "link": "https://www.santos.sp.gov.br/?q=noticia/centro-de-santos-tera-monitoramento-reforcado-durante-desvio-no-transito-na-regiao-portuaria"
+    "doc": "Avisos da Prefeitura; ato da CET-Santos não encontrado",
+    "data": "13/06/2025",
+    "link": "https://www.santos.sp.gov.br/?q=noticia%2Fcentro-de-santos-muda-viario-e-restringe-veiculos-pesados-para-preservacao-de-area-historica"
    },
    "nRegras": 0,
    "grupo": "SP Fase 2",
-   "detalhe": "R. João Pessoa e Av. Martins Fontes: só veículo de até 2 eixos"
+   "detalhe": "Centro: R. João Pessoa e Av. Martins Fontes só até 2 eixos; R. Visconde do Rio Branco e R. Tiro Onze proibidas para mais de 9 m"
   },
   {
    "id": "bauru",
@@ -968,16 +968,16 @@
    "ibge": "3526902",
    "rodada": 2,
    "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Limeira",
-    "doc": "Decreto nº 294/2007; falta confirmar se ainda vale",
+    "doc": "Decreto nº 294/2007 (consta em vigor na Câmara)",
     "data": "24/09/2007",
-    "link": "http://consulta.limeira.sp.leg.br/arquivo?Id=294738"
+    "link": "https://legislacao.limeira.sp.leg.br/Limeira-SP/DecretosMunicipais/294-2007"
    },
    "nRegras": 0,
    "grupo": "SP Fase 2",
-   "detalhe": "Anel Viário: mais de 2 eixos, todos os dias 6h–22h, para quem só está de passagem"
+   "detalhe": "Anel Viário: caminhão com mais de 2 eixos e carreta proibidos das 6h às 22h, todos os dias, se só estiver de passagem (sem destino em Limeira, Cordeirópolis ou Iracemápolis)"
   },
   {
    "id": "guaruja",
@@ -985,15 +985,15 @@
    "uf": "SP",
    "ibge": "3518701",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Guarujá",
-    "doc": "Decreto nº 12.827/2018 e Resolução nº 02/2011; texto do decreto não encontrado",
-    "data": "2018",
-    "link": "https://www.guaruja.sp.gov.br/cadastro-de-caminhoes"
+    "doc": "Decreto nº 12.827/2018 (citado como em vigor no Decreto nº 17.271/2025)",
+    "data": "02/10/2018",
+    "link": "https://www.guaruja.sp.gov.br/plataforma/wp-content/uploads/2026/03/Decreto-12827-2018-de-Guaruja-SP-1.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 2,
    "grupo": "SP Fase 2",
    "detalhe": "há decreto municipal sobre o trânsito de caminhões; carreta só em algumas ruas"
   },
@@ -1226,15 +1226,15 @@
    "uf": "SP",
    "ibge": "3504107",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Atibaia",
-    "doc": "Carta de Serviços da Prefeitura; ato não encontrado",
-    "data": "",
-    "link": "https://cartadeservicos.atibaia.sp.gov.br/externa/servicos/126"
+    "doc": "Decreto nº 6.667/2012, Imprensa Oficial nº 1354 (lista de ruas repetida no Decreto nº 10.197/2022)",
+    "data": "17/01/2012",
+    "link": "https://prefeitura.atibaia.sp.gov.br/imprensa/pdf/2012/1354.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2",
    "detalhe": "a Prefeitura exige autorização onde há restrição; locais não informados"
   },
@@ -1517,16 +1517,16 @@
    "ibge": "3513504",
    "rodada": 2,
    "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Cubatão",
-    "doc": "Lei nº 2.978/2005 e Decreto nº 11.682/2022; textos não encontrados",
-    "data": "2022",
-    "link": "https://cubatao.sp.gov.br/cmt-implanta-radares-em-dois-pontos-do-municipio/"
+    "doc": "Lei nº 2.978/2005 e Decreto nº 11.682/2022; lista de ruas não encontrada",
+    "data": "05/08/2022",
+    "link": "https://cubatao.sp.gov.br/cubatao-intensifica-fiscalizacao-de-trafego-de-caminhoes-na-area-urbana/"
    },
    "nRegras": 0,
    "grupo": "SP Fase 2",
-   "detalhe": "R. Faixa do Oleoduto e Av. Joaquim Jorge Peralta: radar para caminhão com mais de 2 ou 3 eixos"
+   "detalhe": "área urbana: proibido caminhão com mais de 2 eixos; até 3 eixos, entrega no comércio é liberada das 7h às 13h, menos domingo e feriado"
   },
   {
    "id": "itanhaem",

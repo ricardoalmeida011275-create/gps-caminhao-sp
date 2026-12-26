@@ -1,8 +1,8 @@
 // Altura máxima (placa R-15) de viadutos, pontes, passarelas e passagens da cidade de São Paulo.
 // Fonte: CET-SP, resposta de 16/12/2026 ao pedido e-SIC 105590. Local no mapa: cruzamento das ruas no OpenStreetMap (ODbL), só quando houve certeza.
 // Cada item: [longitude, latitude, rumo da pista em graus (-1 = não se sabe), altura da pista (0 = só acesso/retorno), menor altura de acesso/retorno, obra, via, sentido, todas as placas, última vistoria, 1 = há outra pista ao lado com outra altura ou em outro nível]
-// Em dúvida (26/12/2026): em 5 pistas a altura da CET é maior que a placa registrada no OpenStreetMap; ali fica a MENOR das duas, só para pedir que o motorista confira a placa (nunca desvia).
-window.ALTURAS_SP = {"ate":"16/12/2026","fonte":"CET-SP (e-SIC 105590)","total":379,"noMapa":329,"lista":[[-46.641445,-23.629149,264,5.1,0,"Viaduto Dante Delmanto","Av Afonso D Escragnolle Taunay","IMIGRANTES / MARGINAL","pista local 5,1 m","09/08/2022",0],
+// Em dúvida (26/12/2026): em 11 pistas a altura da CET é maior que a placa registrada no OpenStreetMap; ali fica a MENOR das duas, só para pedir que o motorista confira a placa (nunca desvia).
+window.ALTURAS_SP = {"ate":"16/12/2026","fonte":"CET-SP (e-SIC 105590)","total":379,"noMapa":358,"lista":[[-46.641445,-23.629149,264,5.1,0,"Viaduto Dante Delmanto","Av Afonso D Escragnolle Taunay","IMIGRANTES / MARGINAL","pista local 5,1 m","09/08/2022",0],
 [-46.624315,-23.628477,82,5.4,0,"Passagem Maria Maluf","Av Afonso D Escragnolle Taunay","IMIGRANTES / ANCHIETA","pista única 5,4 m","12/03/2024",1],
 [-46.628071,-23.628859,261,5.9,0,"Viaduto Miguel Estefano","Av Afonso D Escragnolle Taunay","ANCHIETA / IMIGRANTES","pista única 5,9 m","12/03/2024",0],
 [-46.556061,-23.526015,326,0,4.4,"Viaduto Eng. Alberto Badra","Avenida Airton Pretini","MARG./ARIC.- ARIC./MARG.","retorno 4,4 m","26/05/2026",1],
@@ -454,4 +454,33 @@ window.ALTURAS_SP = {"ate":"16/12/2026","fonte":"CET-SP (e-SIC 105590)","total":
 [-46.639005,-23.548831,168,4.4,0,"Viaduto Dr. Eusebio Stevaux","Avenida Vinte e Tres de Maio","SANTANA / AEROPORTO","pista única 4,4 m","14/05/2023",0],
 [-46.649796,-23.581124,231,4.4,0,"Viaduto Tutoia Giovanni Bruno","Avenida Vinte e Tres de Maio","SANTANA / AEROPORTO","pista única 4,4 m","05/08/2023",0],
 [-46.649679,-23.581237,51,4.5,0,"Viaduto Tutoia Giovanni Bruno","Avenida Vinte e Tres de Maio","AEROPORTO / SANTANA","pista única 4,5 m","05/08/2023",0],
-[-46.661476,-23.625095,357,5,0,"Passarela Rolim Adolfo Amaro","Avenida Washington Luis","B/C","pista única 5,0 m","09/09/2023",0]]};
+[-46.661476,-23.625095,357,5,0,"Passarela Rolim Adolfo Amaro","Avenida Washington Luis","B/C","pista única 5,0 m","09/09/2023",0],
+[-46.630204,-23.636833,3,5.2,0,"Passarela Manuel de Andrade Pinto","Avenida Prof. Abraao de Morais","SANTOS / SAO PAULO","pista única 5,2 m","17/05/2024",0],
+[-46.630458,-23.636821,183,5.2,0,"Passarela Manuel de Andrade Pinto","Avenida Prof. Abraao de Morais","SAO PAULO / SANTOS","pista única 5,2 m","17/05/2024",0],
+[-46.571365,-23.45946,282,0,5.7,"Rodovia Fernão Dias","Rua Anoriaçu","CAPITAL / INTERIOR","retorno 5,7 m","10/05/2023",0],
+[-46.648663,-23.526239,242,4.4,0,"Viaduto Eng. Orlando Murgel","Rua Barra do Tibagi","PENHA / LAPA","pista única 4,4 m","28/03/2023",0],
+[-46.727315,-23.487989,326,5.3,0,"Raimundo Pereira de Magalhaes","Rua Camaroes","LAPA / PIRITUBA","pista única 5,3 m","30/03/2023",0],
+[-46.647561,-23.547982,134,0,4.4,"Passagem Praça Franklin Roosevelt","Rua da Consolacao","B/C","acesso 4,4 m","04/05/2025",1],
+[-46.722108,-23.652021,163,0,5,"Ponte Transamerica","Praça Fuad Elias Nauphal","UNICO","retorno 5,0 m","31/07/2022",1],
+[-46.691166,-23.596561,211,5.3,0,"Viaduto Republica da Armenia","Rua Funchal","CB/INT","pista única 5,3 m","02/07/2025",0],
+[-46.735531,-23.546813,322,0,5,"Ponte Jaguare","Avenida Jaguare","INT/CB","retorno 5,0 m","22/06/2026",0],
+[-46.725679,-23.644599,25,4.5,0,"Ponte Velha Joao Dias","Avenida Joao Dias","INT/CB","pista única 4,5 m","19/06/2026",1],
+[-46.690551,-23.590097,302,4.9,0,"Viaduto Marcelo Figueiredo Portugal G.","Avenida Pres. Juscelino Kubitschek","IBIRAPUERA/MARGINAL","pista única 4,9 m","01/08/2022",1],
+[-46.572272,-23.58278,129,0,5.1,"Viaduto CV Antonio Emydio de B. Filho","Avenida Prof Luiz Ignacio A. Mello","VP/IP - IP/VP","retorno 5,1 m","15/03/2024",0],
+[-46.665025,-23.526869,288,5.9,0,"Passarela Memorial da America Latina","Avenida Mario de Andrade","PENHA / LAPA","pista única 5,9 m","24/03/2023",0],
+[-46.557276,-23.536678,259,4.9,0,"Viaduto Antonio Abdo","Rua Melo Freire","B/C","pista única 4,9 m","09/06/2022",1],
+[-46.699464,-23.618382,196,0,5,"Ponte Morumbi- Caio Pompeo de Toledo","Avenida Morumbi","INT/CB","retorno 5,0 m","19/06/2026",0],
+[-46.702001,-23.61939,206,4.9,0,"Ponte Nova Morumbi - Jose de Camargo","Avenida Marg. Pinheiros","CB/INT","pista expressa 4,9 m","22/06/2026",1],
+[-46.524446,-23.499683,-1,4.7,0,"CPTM","Rua Quatiara","B/C","pista única 4,7 m","06/09/2022",0],
+[-46.638546,-23.549393,328,4.9,0,"Passarela Piques","Rua Riachuelo","AEROPORTO / SANTANA","pista única 4,9 m","05/08/2023",1],
+[-46.626881,-23.554385,265,4.4,0,"Viaduto Therezinha Zerbini","Vdto. Gov. Roberto Abreu Sodre","B/C","pista única 4,4 m","03/06/2023",0],
+[-46.617062,-23.626485,246,5.4,0,"Passagem Maria Maluf","Avenida Pres. Tancredo Neves","ANCHIETA / IMIGRANTES","pista única 5,4 m","17/06/2026",1],
+[-46.626608,-23.553484,124,4.5,0,"Viaduto Glicerio","Vd Therezinha Zerbini","ESTADO / RADIAL LESTE","pista única 4,5 m","04/05/2025",1],
+[-46.636819,-23.556547,60,0,4.3,"Viaduto Jaceguai","Avenida Vinte e Tres de Maio","B/C","pista única 4,3 m","07/08/2024",1],
+[-46.524446,-23.499683,-1,4.7,0,"CPTM","Praça Xavier Pinto Lima","C/B","pista única 4,7 m","06/09/2022",0],
+[-46.702308,-23.567258,342,4.5,0,"Estacao Pinheiros","Avenida Marg. Pinheiros","INT/CB","pista local 4,9 m; o mapa aberto mostra 4,5 m nesta pista: confira a placa","26/07/2022",1],
+[-46.635629,-23.543258,210,4.2,0,"Passagem Sao Joao Paulo Ii","Avenida Prestes Maia","SANTANA / AEROPORTO","pista única 4,9 m; o mapa aberto mostra 4,2 m nesta pista: confira a placa","21/06/2024",1],
+[-46.741177,-23.525305,233,4.6,0,"Viaduto Miguel Mofarrej","Rua Card. Santiago Luis Copello","LAPA / CEASA","pista única 5,6 m; o mapa aberto mostra 4,6 m nesta pista: confira a placa","20/05/2025",0],
+[-46.744583,-23.517413,233,5.3,0,"Acesso Rod Pres Castelo Branco","Avenida Marg. Tiete","AS/CB","pista única 5,4 m; o mapa aberto mostra 5,3 m nesta pista: confira a placa","25/05/2022",1],
+[-46.637695,-23.546897,43,4.2,0,"Passagem Sao Joao Paulo Ii","Av Vinte e Tres de Maio","AEROPORTO / SANTANA","pista única 4,8 m; o mapa aberto mostra 4,2 m nesta pista: confira a placa","04/05/2025",1],
+[-46.662002,-23.627796,217,5,0,"Passarela Waldemar Stiel","Avenida Washington Luis","C/B","pista única 6,1 m; o mapa aberto mostra 5,0 m nesta pista: confira a placa","01/03/2022",0]]};

@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r2";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r3";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -131,7 +131,24 @@ const NOVAS = [
     fonte: { orgao: "Prefeitura de São Roque", doc: "Decreto nº 6.800/2009, em vigor desde 01/11/2009 (Decreto nº 6.807/2009)", data: "21/09/2009", link: "https://www.camarasaoroque.sp.gov.br/leis/decreto_municipal/2009/6800.pdf" },
     veiculos: "Proibido para caminhão, inclusive para carga e descarga, sem limite de peso ou tamanho no decreto. Livre: veículo em serviço público. O decreto não fala de VUC nem de feriado: confira a sinalização.",
     regra: { id: "centro", nome: "São Roque – ruas do Centro", curto: "Centro (São Roque)", tipo: "via", hora: "Seg a sex 10h–19h",
-      horarios: [{ dias: SEG_SEX, de: 10, ate: 19 }], vucLivre: false }, vias: "sao-roque-centro-vias" }
+      horarios: [{ dias: SEG_SEX, de: 10, ate: 19 }], vucLivre: false }, vias: "sao-roque-centro-vias" },
+  // Guarujá: carreta só anda nas vias listadas. A área proibida já vem com essas vias, as rodovias e o porto recortados
+  { id: "guaruja", conferido: DIA2,
+    avisoCidade: "Guarujá: caminhão que presta serviço na cidade, de qualquer tamanho, precisa de cadastro anual na Diretoria de Trânsito (Decreto 12.827/2018).",
+    fonte: { orgao: "Prefeitura de Guarujá", doc: "Decreto nº 12.827/2018 (citado como em vigor no Decreto nº 17.271/2025)", data: "02/10/2018", link: "https://www.guaruja.sp.gov.br/plataforma/wp-content/uploads/2026/03/Decreto-12827-2018-de-Guaruja-SP-1.pdf" },
+    veiculos: "Carreta, bitrem, rodotrem e cavalo mecânico só circulam nas vias do porto (R. Prof. Idalino Pinês, Av. Santos Dumont a partir do nº 4.475 e Av. Ver. Lydio Martins Corrêa) e, com carga para empresas de lá, nas vias do CING. Fora delas, só com Autorização Especial da Diretoria de Trânsito. Nas vias do CING, véspera de feriado também é proibida: confira antes. Carga perigosa ou superdimensionada: só com autorização e escolta. Livres: socorro, polícia, bombeiros e serviços de utilidade pública.",
+    regras: [
+      { id: "fora_rotas", nome: "Guarujá – fora das vias do porto e do CING (carreta só com autorização)", curto: "Fora das vias do porto (Guarujá)", tipo: "area", hora: "Carreta e articulados: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], soArticulado: true, area: "guaruja-area" },
+      { id: "cing", nome: "Guarujá – vias do CING (Av. Santos Dumont, Al. das Margaridas, Av. Helena Maria e Av. dos Caiçaras)", curto: "Vias do CING (Guarujá)", tipo: "via", hora: "Carreta e articulados: seg a sex 6h–22h · sáb, dom, feriado e véspera o dia todo",
+        horarios: [{ dias: SEG_SEX, de: 6, ate: 22 }, { dias: [0, 6], de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], soArticulado: true, vias: "guaruja-cing-vias" }
+    ] },
+  { id: "atibaia", conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Atibaia", doc: "Decreto nº 6.667/2012, Imprensa Oficial nº 1354 (lista de ruas repetida no Decreto nº 10.197/2022)", data: "17/01/2012", link: "https://prefeitura.atibaia.sp.gov.br/imprensa/pdf/2012/1354.pdf" },
+    avisoCidade: "Atibaia: na Serrinha (Al. Prof. Lucas Nogueira Garcez) pode haver proibição de caminhão sem ato publicado: siga as placas.",
+    veiculos: "Proibido para caminhão com mais de 2,20 m de largura, 6,30 m de comprimento ou 3 t de carga (VUC é livre). Não há exceção para entrega. Livres: serviço público essencial identificado (luz, água, esgoto, telefone, guincho). Fora disso, só com Autorização Especial, pedida com 5 dias de antecedência.",
+    regra: { id: "centro", nome: "Atibaia – ruas do Centro (Quadrilátero de Restrição)", curto: "Centro (Atibaia)", tipo: "via", hora: "Seg a sex 9h–18h · sáb 9h–14h (domingo e feriado livres)",
+      horarios: [{ dias: SEG_SEX, de: 9, ate: 18 }, { dias: SAB, de: 9, ate: 14 }], feriadoLivre: true, livreAte: { largura: 2.2, comprimento: 6.3 } }, vias: "atibaia-centro-vias" }
 ];
 
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
@@ -199,13 +216,12 @@ for (const [id, detalhe] of Object.entries(AVISOS)) for (const l of [d, resumo])
 // Estavam "sem restrição", mas há indício oficial de proibição sem o texto completo: viram amarelas (só o aviso, sem desviar)
 const AMARELAS = {
   braganca: ["Av. Dom Pedro I, Av. Alberto Diniz, Av. José Gomes da Rocha Leal e Av. dos Imigrantes: seg a sex 7h–22h; Estr. Antônio Moreno e Av. Alpheu Grimello: só com cadastro; R. Itapechinga: proibida para quem vem da rodovia", "Decreto nº 2.484/2017 (página oficial; texto do decreto não encontrado)", "", "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados"],
-  "franco-da-rocha": ["a Prefeitura lista cerca de 45 ruas com restrição a veículo pesado, sem informar peso nem horário", "Relação de vias com restrição de veículos pesados", "12/01/2024", "https://www.francodarocha.sp.gov.br/transporte/wp-content/uploads/sites/17/2024/04/Relacao-de-vias-com-restricao-de-veiculos-pesados-12_jan_2024.pdf"],
+  "franco-da-rocha": ["caminhão acima de 15 t (com a carga) só circula na cidade com autorização da Prefeitura; cerca de 45 ruas têm restrição a veículo pesado", "Lei nº 1.368/2018 (art. 14); decreto com as rotas de carga não encontrado", "12/11/2018", "https://leis.francodarocha.sp.gov.br/api/leis/export/1747/html-view", DIA2],
   "rio-claro": ["área central: acima de 3 t, seg a sex 9h–18h e sáb 9h–15h", "Aviso da Prefeitura sobre as placas; ato não encontrado", "17/12/2021", "https://rioclaro.sp.gov.br/mobilidade-urbana-e-sistema-viario/placas-orientam-sobre-circulacao-de-caminhoes-em-rio-claro/"],
-  limeira: ["Anel Viário: mais de 2 eixos, todos os dias 6h–22h, para quem só está de passagem", "Decreto nº 294/2007; falta confirmar se ainda vale", "24/09/2007", "http://consulta.limeira.sp.leg.br/arquivo?Id=294738"],
+  limeira: ["Anel Viário: caminhão com mais de 2 eixos e carreta proibidos das 6h às 22h, todos os dias, se só estiver de passagem (sem destino em Limeira, Cordeirópolis ou Iracemápolis)", "Decreto nº 294/2007 (consta em vigor na Câmara)", "24/09/2007", "https://legislacao.limeira.sp.leg.br/Limeira-SP/DecretosMunicipais/294-2007", DIA2],
   "praia-grande": ["Av. Ayrton Senna e Av. Pres. Kennedy: veículo de carga de grande porte que só está de passagem", "Decreto nº 3.423/2002; falta confirmar se ainda vale", "2002", "https://www.praiagrande.sp.gov.br/Administracao/leisdecretos_view.asp?codLeis=1259"],
-  guaruja: ["há decreto municipal sobre o trânsito de caminhões; carreta só em algumas ruas", "Decreto nº 12.827/2018 e Resolução nº 02/2011; texto do decreto não encontrado", "2018", "https://www.guaruja.sp.gov.br/cadastro-de-caminhoes"],
-  cubatao: ["R. Faixa do Oleoduto e Av. Joaquim Jorge Peralta: radar para caminhão com mais de 2 ou 3 eixos", "Lei nº 2.978/2005 e Decreto nº 11.682/2022; textos não encontrados", "2022", "https://cubatao.sp.gov.br/cmt-implanta-radares-em-dois-pontos-do-municipio/"],
-  santos: ["R. João Pessoa e Av. Martins Fontes: só veículo de até 2 eixos", "Aviso da Prefeitura; ato da CET-Santos não encontrado", "29/07/2022", "https://www.santos.sp.gov.br/?q=noticia/centro-de-santos-tera-monitoramento-reforcado-durante-desvio-no-transito-na-regiao-portuaria"],
+  cubatao: ["área urbana: proibido caminhão com mais de 2 eixos; até 3 eixos, entrega no comércio é liberada das 7h às 13h, menos domingo e feriado", "Lei nº 2.978/2005 e Decreto nº 11.682/2022; lista de ruas não encontrada", "05/08/2022", "https://cubatao.sp.gov.br/cubatao-intensifica-fiscalizacao-de-trafego-de-caminhoes-na-area-urbana/", DIA2],
+  santos: ["Centro: R. João Pessoa e Av. Martins Fontes só até 2 eixos; R. Visconde do Rio Branco e R. Tiro Onze proibidas para mais de 9 m", "Avisos da Prefeitura; ato da CET-Santos não encontrado", "13/06/2025", "https://www.santos.sp.gov.br/?q=noticia%2Fcentro-de-santos-muda-viario-e-restringe-veiculos-pesados-para-preservacao-de-area-historica", DIA2],
   jundiai: ["radares fiscalizam o trânsito de veículos pesados 24 horas; ruas não informadas", "Notícia da Prefeitura; ato não encontrado", "07/05/2021", "https://jundiai.sp.gov.br/noticias/2021/05/07/por-seguranca-fiscalizacoes-de-avanco-de-sinal-vermelho-e-parada-sobre-faixa-sao-suspensas-das-23h-as-5h/"],
   // Lote de 26/12/2026: aviso melhor, com o que a própria prefeitura publica (5º item = dia da conferência)
   mogi: ["Av. Narciso Yague Guimarães: mais de 10 m, proibido das 6h às 22h; há radar de +10 m também na Rodrigues Filho, Y. Onishi e Pedro Eroles", "Notícia da Prefeitura e lista de radares; ato não encontrado", "2026", "https://mobilidadeservicos.mogidascruzes.sp.gov.br/site/radares", DIA2],
@@ -216,8 +232,7 @@ const AMARELAS = {
   itaquaquecetuba: ["viaduto da Emancipação: a Prefeitura anunciou proibição para caminhão com mais de 11 m", "Notícia da Prefeitura; ato não encontrado", "22/12/2025", "https://www.itaquaquecetuba.sp.gov.br/portal/noticias/ver.php?slug=itaqua-lanca-operacao-transito-livre-com-ampla-reestruturacao-viaria-para-melhorar-fluidez-e-seguranca", DIA2],
   tatui: ["Av. Dr. Sales Gomes, Av. Pompeo Reali e R. Alberto Seabra, São Bento, Santa Cruz e São Paulo: caminhão proibido; horário não informado", "Notícia da Prefeitura (regra desde 15/12/2025); ato não encontrado", "2025", "https://portal.tatui.sp.gov.br/noticias/obras-e-infraestrutura/tatui-implanta-nova-regulamentacao-de-trafego-para-caminhoes-a-partir-de-15-de-dezembro", DIA2],
   cotia: ["Estrada Velha de Cotia, perto do nº 692: proibido caminhão com mais de 2 eixos", "Notícia e lista de fiscalização da Prefeitura; ato não encontrado", "21/08/2023", "https://cotia.sp.gov.br/informacoes-dos-equipamentos-de-fiscalizacao-eletronica-instalados-no-municipio/", DIA2],
-  embu: ["o trânsito de caminhões tem regra própria e pode exigir autorização da Prefeitura (AET)", "Decreto nº 2.990/2024 (página oficial; texto do decreto não encontrado)", "02/07/2024", "https://cidadeembudasartes.sp.gov.br/autorizacao-especial-para-trafego-de-caminhao/", DIA2],
-  atibaia: ["a Prefeitura exige autorização onde há restrição; locais não informados", "Carta de Serviços da Prefeitura; ato não encontrado", "", "https://cartadeservicos.atibaia.sp.gov.br/externa/servicos/126"]
+  embu: ["o trânsito de caminhões tem regra própria e pode exigir autorização da Prefeitura (AET)", "Decreto nº 2.990/2024 (página oficial; texto do decreto não encontrado)", "02/07/2024", "https://cidadeembudasartes.sp.gov.br/autorizacao-especial-para-trafego-de-caminhao/", DIA2]
 };
 for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(AMARELAS)) for (const l of [d, resumo]) {
   const c = l.cidades.find(c => c.id === id);

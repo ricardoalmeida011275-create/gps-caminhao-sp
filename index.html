@@ -1924,9 +1924,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   } catch (e) {}
 
   /* Regra de uma cidade: "proibido", "liberado" ou "atencao" */
+  function ehArticulado(cam) { return !!cam && (["carreta", "bitrem", "rodotrem"].indexOf(cam.tipo) >= 0 || (cam.tipo === "outro" && cam.comprimento > 14)); }   // sem reboque, o limite legal é 14 m
   function situacaoCidade(x, m) {
     var r = x.r, cam = estado.caminhao, lim = r.livreAte;
     if (m.veiculo === "carro") return "liberado";
+    if (r.soArticulado && !ehArticulado(cam)) return "liberado";   // regra só para carreta e outros articulados (Guarujá)
     var tb = r.tambemLivre;   // outro tamanho que a regra libera, mesmo passando do limite de peso
     if (tb && cam && cam.largura <= tb.largura && cam.comprimento <= tb.comprimento) return "liberado";
     if (lim) {
