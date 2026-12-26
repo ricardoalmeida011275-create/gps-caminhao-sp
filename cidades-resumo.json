@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r3",
+ "versao": "2026-12-26-r4",
  "cidades": [
   {
    "id": "guarulhos",
@@ -1174,15 +1174,15 @@
    "uf": "SP",
    "ibge": "3507605",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-25",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Bragança Paulista",
-    "doc": "Decreto nº 2.484/2017 (página oficial; texto do decreto não encontrado)",
-    "data": "",
+    "doc": "Decreto nº 2.484/2017, alterado pelos Decretos nº 3.873 e 4.041/2022, 4.572/2024 e 4.866/2025, e página oficial da Mobilidade Urbana",
+    "data": "02/12/2025",
     "link": "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados"
    },
-   "nRegras": 0,
+   "nRegras": 2,
    "grupo": "SP Fase 2",
    "detalhe": "Av. Dom Pedro I, Av. Alberto Diniz, Av. José Gomes da Rocha Leal e Av. dos Imigrantes: seg a sex 7h–22h; Estr. Antônio Moreno e Av. Alpheu Grimello: só com cadastro; R. Itapechinga: proibida para quem vem da rodovia"
   },

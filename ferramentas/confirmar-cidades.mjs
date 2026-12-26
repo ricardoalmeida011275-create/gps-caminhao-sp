@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r3";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r4";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -148,7 +148,18 @@ const NOVAS = [
     avisoCidade: "Atibaia: na Serrinha (Al. Prof. Lucas Nogueira Garcez) pode haver proibição de caminhão sem ato publicado: siga as placas.",
     veiculos: "Proibido para caminhão com mais de 2,20 m de largura, 6,30 m de comprimento ou 3 t de carga (VUC é livre). Não há exceção para entrega. Livres: serviço público essencial identificado (luz, água, esgoto, telefone, guincho). Fora disso, só com Autorização Especial, pedida com 5 dias de antecedência.",
     regra: { id: "centro", nome: "Atibaia – ruas do Centro (Quadrilátero de Restrição)", curto: "Centro (Atibaia)", tipo: "via", hora: "Seg a sex 9h–18h · sáb 9h–14h (domingo e feriado livres)",
-      horarios: [{ dias: SEG_SEX, de: 9, ate: 18 }, { dias: SAB, de: 9, ate: 14 }], feriadoLivre: true, livreAte: { largura: 2.2, comprimento: 6.3 } }, vias: "atibaia-centro-vias" }
+      horarios: [{ dias: SEG_SEX, de: 9, ate: 18 }, { dias: SAB, de: 9, ate: 14 }], feriadoLivre: true, livreAte: { largura: 2.2, comprimento: 6.3 } }, vias: "atibaia-centro-vias" },
+  // Av. Dom Pedro I e Av. Alberto Diniz ficam só no aviso: a Prefeitura fala em "trechos" e não diz quais
+  { id: "braganca", conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Bragança Paulista", doc: "Decreto nº 2.484/2017, alterado pelos Decretos nº 3.873 e 4.041/2022, 4.572/2024 e 4.866/2025, e página oficial da Mobilidade Urbana", data: "02/12/2025", link: "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados" },
+    avisoCidade: "Bragança Paulista: trechos da Av. Dom Pedro I e da Av. Alberto Diniz também proíbem veículo pesado, seg a sex 7h–22h. O app não desvia dessas duas: siga as placas.",
+    veiculos: "A regra fala em veículo pesado, sem dizer o peso. Quem vai entregar em empresa nas avenidas só não pode das 7h às 9h e das 17h às 19h. Nas vias proibidas o dia todo, só passa quem vai a empresa com acesso único por elas e tem a placa cadastrada na Mobilidade Urbana. Livres com cadastro: urgência, serviço público essencial, valores, carga viva e perecível.",
+    regras: [
+      { id: "avenidas", nome: "Bragança Paulista – Av. dos Imigrantes e Av. José Gomes da Rocha Leal", curto: "Imigrantes e Rocha Leal (Bragança)", tipo: "via", hora: "Seg a sex 7h–22h",
+        horarios: [{ dias: SEG_SEX, de: 7, ate: 22 }], vias: "braganca-avenidas-vias" },
+      { id: "total", nome: "Bragança Paulista – Estr. Antônio Moreno, Av. Alpheu Grimello e R. Itapechinga", curto: "Vias proibidas 24 h (Bragança)", tipo: "via", hora: "Todos os dias, o dia todo (só com cadastro)",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false, vias: "braganca-total-vias" }
+    ] }
 ];
 
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
@@ -215,7 +226,6 @@ const AVISOS = {
 for (const [id, detalhe] of Object.entries(AVISOS)) for (const l of [d, resumo]) { const c = l.cidades.find(c => c.id === id); if (l === d || "detalhe" in c) c.detalhe = detalhe; }
 // Estavam "sem restrição", mas há indício oficial de proibição sem o texto completo: viram amarelas (só o aviso, sem desviar)
 const AMARELAS = {
-  braganca: ["Av. Dom Pedro I, Av. Alberto Diniz, Av. José Gomes da Rocha Leal e Av. dos Imigrantes: seg a sex 7h–22h; Estr. Antônio Moreno e Av. Alpheu Grimello: só com cadastro; R. Itapechinga: proibida para quem vem da rodovia", "Decreto nº 2.484/2017 (página oficial; texto do decreto não encontrado)", "", "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados"],
   "franco-da-rocha": ["caminhão acima de 15 t (com a carga) só circula na cidade com autorização da Prefeitura; cerca de 45 ruas têm restrição a veículo pesado", "Lei nº 1.368/2018 (art. 14); decreto com as rotas de carga não encontrado", "12/11/2018", "https://leis.francodarocha.sp.gov.br/api/leis/export/1747/html-view", DIA2],
   "rio-claro": ["área central: acima de 3 t, seg a sex 9h–18h e sáb 9h–15h", "Aviso da Prefeitura sobre as placas; ato não encontrado", "17/12/2021", "https://rioclaro.sp.gov.br/mobilidade-urbana-e-sistema-viario/placas-orientam-sobre-circulacao-de-caminhoes-em-rio-claro/"],
   limeira: ["Anel Viário: caminhão com mais de 2 eixos e carreta proibidos das 6h às 22h, todos os dias, se só estiver de passagem (sem destino em Limeira, Cordeirópolis ou Iracemápolis)", "Decreto nº 294/2007 (consta em vigor na Câmara)", "24/09/2007", "https://legislacao.limeira.sp.leg.br/Limeira-SP/DecretosMunicipais/294-2007", DIA2],
