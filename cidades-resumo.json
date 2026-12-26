@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r7",
+ "versao": "2026-12-26-r8",
  "cidades": [
   {
    "id": "guarulhos",
@@ -2472,17 +2472,17 @@
    "nome": "Santa Luzia",
    "uf": "MG",
    "ibge": "3157807",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 7,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Santa Luzia",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 4.056/2022, alterado pelo Decreto nº 4.412/2024",
+    "data": "01/10/2024",
+    "link": "https://www.santaluzia.mg.gov.br/wp-content/uploads/2022/09/4.056-Dispoe-sobre-a-organizacao-promocao-controle.pdf"
    },
-   "nRegras": 0,
-   "grupo": "MG Fase 1"
+   "nRegras": 1,
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS"
   },
   {
    "id": "ibirite",
@@ -3033,17 +3033,18 @@
    "nome": "Guarapari",
    "uf": "ES",
    "ibge": "3202405",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "fonte": {
-    "orgao": "Prefeitura de Guarapari",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "orgao": "Governo do Espírito Santo",
+    "doc": "Notícia do Governo; falta o ato publicado no Diário Oficial",
+    "data": "01/2024",
+    "link": "https://www.es.gov.br/Noticia/governo-regulamenta-trafego-de-caminhoes-na-rodovia-do-sol"
    },
    "nRegras": 0,
-   "grupo": "ES Fase 1"
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "detalhe": "Rodovia do Sol (ES-060), do km 33 ao km 39 (Village do Sol a Setiba): proibido acima de 23 t. Vale também na ES-477 até a ES-388. Use a BR-101 ou a ES-388"
   },
   {
    "id": "viana",
@@ -13186,6 +13187,176 @@
     "doc": "Decreto nº 8.401/2026",
     "data": "23/12/2026",
     "link": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/1798041326_6d0c1d47fff1_decreto_8.401_2026_restricao_de_veiculos_de_grande_porte_ass_jfc.pdf"
+   }
+  },
+  {
+   "id": "caruaru",
+   "nome": "Caruaru",
+   "uf": "PE",
+   "ibge": "2604106",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Caruaru",
+    "doc": "Lei nº 3.816/1997, alterada pela Lei nº 5.124/2011, art. 2º",
+    "data": "01/08/2011",
+    "link": "https://sapl.caruaru.pe.leg.br/media/sapl/public/normajuridica/2011/4584/lei_5.124_de_agosto_de_2011_-_alteracao_disciplina_trafego_de_autocargas.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "vitoria-da-conquista",
+   "nome": "Vitória da Conquista",
+   "uf": "BA",
+   "ibge": "2933307",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Câmara Municipal de Vitória da Conquista",
+    "doc": "Lei nº 872/1997, art. 2º",
+    "data": "30/06/1997",
+    "link": "https://sapl.vitoriadaconquista.ba.leg.br/media/sapl/public/normajuridica/1997/1670/leis_1997_872.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "cachoeiro",
+   "nome": "Cachoeiro de Itapemirim",
+   "uf": "ES",
+   "ibge": "3201209",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Cachoeiro de Itapemirim",
+    "doc": "Decreto nº 34.592/2024",
+    "data": "04/10/2024",
+    "link": "https://diario.cachoeiro.es.gov.br/uploads/dio/2/2024/d34592-1728072600.pdf"
+   },
+   "nRegras": 3
+  },
+  {
+   "id": "araxa",
+   "nome": "Araxá",
+   "uf": "MG",
+   "ibge": "3104007",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Câmara Municipal de Araxá",
+    "doc": "Lei nº 7.334/2019",
+    "data": "24/04/2019",
+    "link": "http://sapl.araxa.mg.leg.br/media/sapl/public/normajuridica/2019/8184/lei_7.334.doc"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "coronel-fabriciano",
+   "nome": "Coronel Fabriciano",
+   "uf": "MG",
+   "ibge": "3119401",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "acima de 23 t ou com mais de 3 eixos: proibido das 7h às 22h, todos os dias, em todo o Centro e nas avenidas Brasília, JK, Rubens Siqueira Maia e R. Antônio Mascarenhas, do Amaro Lanari até a ponte nova para Timóteo",
+   "fonte": {
+    "orgao": "Prefeitura de Coronel Fabriciano",
+    "doc": "Decreto nº 8.472/2023, em notícia da Prefeitura; falta o mapa do Centro",
+    "data": "26/01/2024",
+    "link": "https://www.fabriciano.mg.gov.br/materia/prefeitura-de-fabriciano-restringe-transito-de-caminhoes-pesados-na-area-urbana"
+   }
+  },
+  {
+   "id": "santa-maria",
+   "nome": "Santa Maria",
+   "uf": "RS",
+   "ibge": "4316907",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: acima de 7,5 t e 9 m proibido em dia útil das 8h às 20h e sábado das 8h às 14h",
+   "fonte": {
+    "orgao": "Prefeitura de Santa Maria",
+    "doc": "Decreto Executivo nº 082/2014; falta o anexo com as ruas",
+    "data": "30/07/2014",
+    "link": "https://www.santamaria.rs.gov.br/arquivos/baixar-arquivo/noticias/D07-721.pdf"
+   }
+  },
+  {
+   "id": "navegantes",
+   "nome": "Navegantes",
+   "uf": "SC",
+   "ibge": "4211306",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "carreta de contêiner só pode rodar na rota oficial: Via Portuária e 15 ruas ligadas ao porto. Também não pode estacionar na rua",
+   "fonte": {
+    "orgao": "Prefeitura de Navegantes",
+    "doc": "Decreto nº 618/2025, em notícia da Prefeitura",
+    "data": "04/03/2026",
+    "link": "https://navegantes.sc.gov.br/2026/03/04/caminhoes-que-transportam-conteineres-terao-vias-especificas-para-circular-em-navegantes/"
+   }
+  },
+  {
+   "id": "jequie",
+   "nome": "Jequié",
+   "uf": "BA",
+   "ibge": "2918001",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "caminhão com mais de 6,50 m só pode circular na cidade das 19h às 7h, de segunda a sexta, e das 14h às 22h no sábado",
+   "fonte": {
+    "orgao": "Prefeitura de Jequié",
+    "doc": "Lei nº 2.305/2023; vale para todas as ruas, sem dizer como fica a BR-116",
+    "data": "21/06/2023",
+    "link": "https://sapl.jequie.ba.leg.br/media/sapl/public/normajuridica/2023/1299/lei_no_2.305-2023.pdf"
+   }
+  },
+  {
+   "id": "barra-mansa",
+   "nome": "Barra Mansa",
+   "uf": "RJ",
+   "ibge": "3300407",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Distrito de Nossa Senhora do Amparo: proibido com carga de 14,5 t ou mais",
+   "fonte": {
+    "orgao": "Câmara Municipal de Barra Mansa",
+    "doc": "Lei nº 4.580/2016; não traz a lista de ruas",
+    "data": "23/08/2016",
+    "link": "http://sapl.barramansa.rj.leg.br/media/sapl/public/normajuridica/2016/1984/lei-4580-16.pdf"
+   }
+  },
+  {
+   "id": "balneario-camboriu",
+   "nome": "Balneário Camboriú",
+   "uf": "SC",
+   "ibge": "4202008",
+   "grupo": "Lote 7 – PE, BA, ES, MG, RJ, SC e RS",
+   "rodada": 7,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "até 3/1/2027, caminhão de concreto e de material de construção não pode circular na região central",
+   "fonte": {
+    "orgao": "Prefeitura de Balneário Camboriú",
+    "doc": "Decreto nº 13.779/2026, em notícia da Prefeitura",
+    "data": "08/12/2026",
+    "link": "https://www.bc.sc.gov.br/noticia/45183"
    }
   }
  ]

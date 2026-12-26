@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r7";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r8";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -363,6 +363,51 @@ NOVAS.push(
       { id: "g3", nome: "Rota do Sol – serra, acima de 57 t", curto: "Rota do Sol, serra, acima de 57 t", tipo: "via", hora: "Acima de 57 t, 19,80 m ou 7 eixos: sempre", horarios: SEMPRE, livreAte: RS_MAX, semRuaLateral: true, vias: "rota-sol-3-vias" }
     ] }
 );
+// Lote 7 (26/12/2026): cidades de PE, BA, ES e MG, mais avisos amarelos
+const L7 = (nome, uf, ibge) => ({ nome, uf, ibge, grupo: "Lote 7 – PE, BA, ES, MG, RJ, SC e RS", rodada: 7 });
+NOVAS.push(
+  { id: "caruaru", novo: L7("Caruaru", "PE", "2604106"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Caruaru", doc: "Lei nº 3.816/1997, alterada pela Lei nº 5.124/2011, art. 2º", data: "01/08/2011", link: "https://sapl.caruaru.pe.leg.br/media/sapl/public/normajuridica/2011/4584/lei_5.124_de_agosto_de_2011_-_alteracao_disciplina_trafego_de_autocargas.pdf" },
+    avisoCidade: "Caruaru: a lei também proíbe a Rua do Norte, a Rua Oscar Mariano, a Praça Coronel João Guilherme e a Praça do Governo, que não achei no mapa. Siga as placas.",
+    veiculos: "Caminhão acima de 5 t de peso bruto total não circula em 26 ruas do Centro, das 7h às 19h. Em outras ruas do Centro, como a Djalma Dutra e a Av. Rui Barbosa, ele passa, mas não pode carregar nem descarregar nesse horário. A lei não fala em feriado.",
+    regra: { id: "centro", nome: "Caruaru – ruas do Centro (Lei 5.124/2011)", curto: "Centro de Caruaru", tipo: "via", hora: "Acima de 5 t: todos os dias 7h–19h", horarios: [{ dias: TODOS, de: 7, ate: 19 }], livreAte: { peso: 5 } }, vias: "caruaru-vias" },
+  { id: "vitoria-da-conquista", novo: L7("Vitória da Conquista", "BA", "2933307"), conferido: DIA2,
+    fonte: { orgao: "Câmara Municipal de Vitória da Conquista", doc: "Lei nº 872/1997, art. 2º", data: "30/06/1997", link: "https://sapl.vitoriadaconquista.ba.leg.br/media/sapl/public/normajuridica/1997/1670/leis_1997_872.pdf" },
+    avisoCidade: "Vitória da Conquista: a lei também proíbe a Praça da Bandeira, que não achei no mapa. Siga as placas.",
+    veiculos: "Veículo pesado acima de 10 t não passa em 22 ruas e praças do Centro. No Centro também há horário para carga e descarga acima de 5 t (Lei nº 1.969/2013). A lei não fala em feriado.",
+    regra: { id: "centro", nome: "Vitória da Conquista – ruas do Centro (Lei 872/1997)", curto: "Centro de Vitória da Conquista", tipo: "via", hora: "Acima de 10 t: seg a sex 8h–19h · sáb 8h–13h", horarios: [{ dias: SEG_SEX, de: 8, ate: 19 }, { dias: SAB, de: 8, ate: 13 }], livreAte: { peso: 10 } }, vias: "vitoria-da-conquista-vias" },
+  // A placa oficial do anexo diz 16h, o texto do decreto diz 16h30: vale o horário da placa
+  { id: "cachoeiro", novo: L7("Cachoeiro de Itapemirim", "ES", "3201209"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Cachoeiro de Itapemirim", doc: "Decreto nº 34.592/2024", data: "04/10/2024", link: "https://diario.cachoeiro.es.gov.br/uploads/dio/2/2024/d34592-1728072600.pdf" },
+    veiculos: "Vale para caminhão vazio também, em 10 avenidas e ruas. Domingo e feriado livres. Não entram: guincho, coleta de lixo, luz, água, gás, transporte de valores, caminhão que atende indústria da área urbana e quem tem autorização da Prefeitura.",
+    regras: [
+      { id: "p16", nome: "Cachoeiro – vias do Decreto 34.592/2024, acima de 16 t", curto: "Vias de Cachoeiro, acima de 16 t", tipo: "via", hora: "Acima de 16 t: seg a sex 6h–8h30, 11h–13h30 e 16h–19h · sáb 8h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 8.5 }, { dias: SEG_SEX, de: 11, ate: 13.5 }, { dias: SEG_SEX, de: 16, ate: 19 }, { dias: SAB, de: 8, ate: 14 }], feriadoLivre: true, livreAte: { peso: 16 }, vias: "cachoeiro-vias" },
+      { id: "p23", nome: "Cachoeiro – vias do Decreto 34.592/2024, acima de 23 t", curto: "Vias de Cachoeiro, acima de 23 t", tipo: "via", hora: "Acima de 23 t: seg a sex 6h–20h · sáb 6h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 20 }, { dias: SAB, de: 6, ate: 14 }], feriadoLivre: true, livreAte: { peso: 23 }, vias: "cachoeiro-vias" },
+      { id: "art", nome: "Cachoeiro – vias do Decreto 34.592/2024, carretas", curto: "Vias de Cachoeiro, carretas", tipo: "via", hora: "Carretas e articulados: seg a sex 6h–20h · sáb 6h–14h", horarios: [{ dias: SEG_SEX, de: 6, ate: 20 }, { dias: SAB, de: 6, ate: 14 }], feriadoLivre: true, soArticulado: true, vias: "cachoeiro-vias" }
+    ] },
+  { id: "araxa", novo: L7("Araxá", "MG", "3104007"), conferido: DIA2,
+    fonte: { orgao: "Câmara Municipal de Araxá", doc: "Lei nº 7.334/2019", data: "24/04/2019", link: "http://sapl.araxa.mg.leg.br/media/sapl/public/normajuridica/2019/8184/lei_7.334.doc" },
+    veiculos: "A lei fala na capacidade de carga (acima de 8 t); o app usa o peso que você cadastrou. Feriado livre. Não entram: obras públicas, guincho de emergência, serviço de urgência e quem tem autorização da ASTRAN.",
+    regras: [
+      { id: "centro", nome: "Araxá – Zona de Restrição do Centro", curto: "Centro de Araxá", tipo: "area", hora: "Acima de 8 t: seg a sex 8h–18h · sáb 8h–14h", horarios: [{ dias: SEG_SEX, de: 8, ate: 18 }, { dias: SAB, de: 8, ate: 14 }], feriadoLivre: true, livreAte: { peso: 8 }, area: "araxa-centro" },
+      { id: "vias", nome: "Araxá – avenidas Senador Montandon, Imbiara, João Sena, Cap. Belarmino e R. Belo Horizonte", curto: "Avenidas de Araxá", tipo: "via", hora: "Acima de 8 t: seg a sex 8h–18h · sáb 8h–14h", horarios: [{ dias: SEG_SEX, de: 8, ate: 18 }, { dias: SAB, de: 8, ate: 14 }], feriadoLivre: true, livreAte: { peso: 8 }, vias: "araxa-vias" }
+    ] },
+  { id: "santa-luzia", novo: L7("Santa Luzia", "MG", "3157807"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Santa Luzia", doc: "Decreto nº 4.056/2022, alterado pelo Decreto nº 4.412/2024", data: "01/10/2024", link: "https://www.santaluzia.mg.gov.br/wp-content/uploads/2022/09/4.056-Dispoe-sobre-a-organizacao-promocao-controle.pdf" },
+    avisoCidade: "Santa Luzia: o decreto também proíbe a Rua João Santana, no Centro Histórico, que não achei no mapa. Siga as placas.",
+    veiculos: "Acima de 6,5 m de comprimento ou 5,5 t de peso bruto total não passa nem estaciona nas ruas do Centro Histórico. Não entram: água, luz, esgoto, gás, guincho, transporte de valores, lixo e quem tem autorização da Prefeitura (AEVP).",
+    regra: { id: "centro", nome: "Santa Luzia – Centro Histórico", curto: "Centro Histórico (Santa Luzia)", tipo: "via", hora: "Acima de 6,5 m ou 5,5 t: sempre", horarios: SEMPRE, livreAte: { peso: 5.5, comprimento: 6.5 } }, vias: "santa-luzia-vias" }
+);
+const AMARELAS7 = [
+  ["coronel-fabriciano", "Coronel Fabriciano", "MG", "3119401", "acima de 23 t ou com mais de 3 eixos: proibido das 7h às 22h, todos os dias, em todo o Centro e nas avenidas Brasília, JK, Rubens Siqueira Maia e R. Antônio Mascarenhas, do Amaro Lanari até a ponte nova para Timóteo", "Prefeitura de Coronel Fabriciano", "Decreto nº 8.472/2023, em notícia da Prefeitura; falta o mapa do Centro", "26/01/2024", "https://www.fabriciano.mg.gov.br/materia/prefeitura-de-fabriciano-restringe-transito-de-caminhoes-pesados-na-area-urbana"],
+  ["santa-maria", "Santa Maria", "RS", "4316907", "Centro: acima de 7,5 t e 9 m proibido em dia útil das 8h às 20h e sábado das 8h às 14h", "Prefeitura de Santa Maria", "Decreto Executivo nº 082/2014; falta o anexo com as ruas", "30/07/2014", "https://www.santamaria.rs.gov.br/arquivos/baixar-arquivo/noticias/D07-721.pdf"],
+  ["navegantes", "Navegantes", "SC", "4211306", "carreta de contêiner só pode rodar na rota oficial: Via Portuária e 15 ruas ligadas ao porto. Também não pode estacionar na rua", "Prefeitura de Navegantes", "Decreto nº 618/2025, em notícia da Prefeitura", "04/03/2026", "https://navegantes.sc.gov.br/2026/03/04/caminhoes-que-transportam-conteineres-terao-vias-especificas-para-circular-em-navegantes/"],
+  ["jequie", "Jequié", "BA", "2918001", "caminhão com mais de 6,50 m só pode circular na cidade das 19h às 7h, de segunda a sexta, e das 14h às 22h no sábado", "Prefeitura de Jequié", "Lei nº 2.305/2023; vale para todas as ruas, sem dizer como fica a BR-116", "21/06/2023", "https://sapl.jequie.ba.leg.br/media/sapl/public/normajuridica/2023/1299/lei_no_2.305-2023.pdf"],
+  ["barra-mansa", "Barra Mansa", "RJ", "3300407", "Distrito de Nossa Senhora do Amparo: proibido com carga de 14,5 t ou mais", "Câmara Municipal de Barra Mansa", "Lei nº 4.580/2016; não traz a lista de ruas", "23/08/2016", "http://sapl.barramansa.rj.leg.br/media/sapl/public/normajuridica/2016/1984/lei-4580-16.pdf"],
+  ["guarapari", "Guarapari", "ES", "3202405", "Rodovia do Sol (ES-060), do km 33 ao km 39 (Village do Sol a Setiba): proibido acima de 23 t. Vale também na ES-477 até a ES-388. Use a BR-101 ou a ES-388", "Governo do Espírito Santo", "Notícia do Governo; falta o ato publicado no Diário Oficial", "01/2024", "https://www.es.gov.br/Noticia/governo-regulamenta-trafego-de-caminhoes-na-rodovia-do-sol"],
+  // TIRAR depois de 3/1/2027
+  ["balneario-camboriu", "Balneário Camboriú", "SC", "4202008", "até 3/1/2027, caminhão de concreto e de material de construção não pode circular na região central", "Prefeitura de Balneário Camboriú", "Decreto nº 13.779/2026, em notícia da Prefeitura", "08/12/2026", "https://www.bc.sc.gov.br/noticia/45183"]
+];
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
 // Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
@@ -453,8 +498,8 @@ for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(A
   const c = l.cidades.find(c => c.id === id);
   Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
-for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5]) {
-  criar(id, AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
+for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7]) {
+  criar(id, AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
   for (const l of [d, resumo]) Object.assign(l.cidades.find(c => c.id === id), { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } });
 }
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
