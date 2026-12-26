@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r8",
+ "versao": "2026-12-26-r9",
  "cidades": [
   {
    "id": "guarulhos",
@@ -994,8 +994,7 @@
     "link": "https://www.guaruja.sp.gov.br/plataforma/wp-content/uploads/2026/03/Decreto-12827-2018-de-Guaruja-SP-1.pdf"
    },
    "nRegras": 2,
-   "grupo": "SP Fase 2",
-   "detalhe": "há decreto municipal sobre o trânsito de caminhões; carreta só em algumas ruas"
+   "grupo": "SP Fase 2"
   },
   {
    "id": "sumare",
@@ -1183,8 +1182,7 @@
     "link": "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados"
    },
    "nRegras": 2,
-   "grupo": "SP Fase 2",
-   "detalhe": "Av. Dom Pedro I, Av. Alberto Diniz, Av. José Gomes da Rocha Leal e Av. dos Imigrantes: seg a sex 7h–22h; Estr. Antônio Moreno e Av. Alpheu Grimello: só com cadastro; R. Itapechinga: proibida para quem vem da rodovia"
+   "grupo": "SP Fase 2"
   },
   {
    "id": "itu",
@@ -1235,8 +1233,7 @@
     "link": "https://prefeitura.atibaia.sp.gov.br/imprensa/pdf/2012/1354.pdf"
    },
    "nRegras": 1,
-   "grupo": "SP Fase 2",
-   "detalhe": "a Prefeitura exige autorização onde há restrição; locais não informados"
+   "grupo": "SP Fase 2"
   },
   {
    "id": "itapetininga",
@@ -2540,17 +2537,18 @@
    "nome": "Nova Lima",
    "uf": "MG",
    "ibge": "3144805",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Nova Lima",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Lei nº 2.815/2020, na página de autorização da Prefeitura; faltam os quilômetros e os dias",
+    "data": "29/12/2020",
+    "link": "https://www.novalima.mg.gov.br/inicio/portal-servicos/servico/autorizacao_especial_de_circulacao_na_mg_030_rotineira"
    },
    "nRegras": 0,
-   "grupo": "MG Fase 1"
+   "grupo": "Lote 8 – todas as regiões",
+   "detalhe": "MG-030, trecho da cidade: veículo de 25 t ou mais só passa em alguns horários e com cadastro na Prefeitura; o Centro também tem regra própria"
   },
   {
    "id": "esmeraldas",
@@ -3349,17 +3347,18 @@
    "nome": "Boa Vista",
    "uf": "RR",
    "ibge": "1400100",
-   "rodada": 3,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Boa Vista",
-    "doc": "nenhuma lei ou decreto de restrição de caminhão em vigor (a Lei 2.053/2019, de carga e descarga no comércio, foi revogada pela Lei 2.071/2019)",
-    "data": "18/12/2019",
-    "link": "https://publicacoes.boavista.rr.gov.br/storage/5015/6a9773eb126b07063a35cfec89a69885.pdf"
+    "doc": "Lei nº 2.053/2019; não traz a lista de ruas",
+    "data": "25/11/2019",
+    "link": "https://www.normasbrasil.com.br/norma/lei-2053-2019-boa-vista_386666.html"
    },
    "nRegras": 0,
-   "grupo": "Capitais"
+   "grupo": "Lote 8 – todas as regiões",
+   "detalhe": "nas ruas de comércio, veículo de carga tem horário para circular e descarregar; nas avenidas de maior comércio, só até 6 m de comprimento e 2,20 m de largura"
   },
   {
    "id": "palmas",
@@ -3487,14 +3486,14 @@
    "ibge": "2704302",
    "rodada": 3,
    "status": "confirmada",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Maceió – DMTT",
     "doc": "Portaria DMTT nº 082/2014 (publicada em 19/02/2014) e portaria do DMTT no Diário Oficial Eletrônico de Maceió de 22/01/2026 (Mercado da Produção), conforme notícias oficiais do DMTT de 2023, 2025 e 2026",
     "data": "22/01/2026",
     "link": "https://maceio.al.gov.br/noticias/dmtt/dmtt-reordena-circulacao-veiculos-pesados-no-entorno-do-mercado-da-producao"
    },
-   "nRegras": 2,
+   "nRegras": 3,
    "grupo": "Capitais"
   },
   {
@@ -12833,37 +12832,37 @@
   },
   {
    "id": "pedro-afonso",
-   "nome": "Pedro Afonso",
+   "nome": "BR-235, ponte Pedro Afonso–Tupirama",
    "uf": "TO",
    "ibge": "1716505",
-   "grupo": "Lote 4 – MG, RJ, PR e PA",
-   "rodada": 4,
-   "status": "a_confirmar",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "confirmada",
    "conferido": "2026-12-26",
-   "detalhe": "ponte da BR-235 para Tupirama (km 162,6 ao 164,6): o DNIT lista a ponte com restrição de peso",
    "fonte": {
     "orgao": "DNIT",
-    "doc": "Tabela de restrições temporárias do Tocantins; falta o ato",
-    "data": "02/12/2026",
-    "link": "https://www.gov.br/dnit/pt-br/assuntos/infraestrutura-rodoviaria/aet/restricoes/restricao-temporaria/12-2026/to.pdf"
-   }
+    "doc": "Notícia oficial do DNIT (tráfego totalmente restrito) e tabela de restrições de dezembro/2026",
+    "data": "17/07/2026",
+    "link": "https://www.gov.br/dnit/pt-br/assuntos/noticias-periodo-eleitoral/dnit-restringe-totalmente-o-trafego-na-ponte-sobre-o-rio-tocantins-br-235-to"
+   },
+   "nRegras": 1
   },
   {
    "id": "chapada-dos-guimaraes",
    "nome": "Chapada dos Guimarães",
    "uf": "MT",
    "ibge": "5103007",
-   "grupo": "Lote 4 – MG, RJ, PR e PA",
-   "rodada": 4,
-   "status": "a_confirmar",
+   "grupo": "Centro-Oeste",
+   "rodada": 7,
+   "status": "confirmada",
    "conferido": "2026-12-26",
-   "detalhe": "MT-251, Portão do Inferno: caminhão acima de 3,85 t proibido do km 42,5 ao 52; no resto da serra, limite de 29 t, 14 m e 4 eixos",
    "fonte": {
     "orgao": "SINFRA-MT",
-    "doc": "Portaria nº 058/2024; falta confirmar se continua igual em 2026",
-    "data": "13/12/2024",
+    "doc": "Portaria nº 058/2024, alterada pela Portaria nº 41/2025",
+    "data": "02/07/2025",
     "link": "https://www.legisweb.com.br/legislacao/?id=470403"
-   }
+   },
+   "nRegras": 3
   },
   {
    "id": "rod-br402",
@@ -12993,11 +12992,11 @@
    "rodada": 5,
    "status": "a_confirmar",
    "conferido": "2026-12-26",
-   "detalhe": "vias do Centro: circulação restrita para caminhão pesado",
+   "detalhe": "Centro: caminhão com 3 eixos ou mais não pode circular de segunda a sábado, das 6h às 20h",
    "fonte": {
     "orgao": "Prefeitura de Macaíba",
-    "doc": "Notícia da Prefeitura; falta ler o decreto",
-    "data": "2026",
+    "doc": "Decreto nº 2.286/2026 (Lei nº 2.550/2025), em notícia da Prefeitura; falta a lista de ruas",
+    "data": "20/05/2026",
     "link": "https://macaiba.rn.gov.br/transito-de-macaiba-restringe-circulacao-para-caminhoes-pesados-nas-vias-do-centro/"
    }
   },
@@ -13357,6 +13356,278 @@
     "doc": "Decreto nº 13.779/2026, em notícia da Prefeitura",
     "data": "08/12/2026",
     "link": "https://www.bc.sc.gov.br/noticia/45183"
+   }
+  },
+  {
+   "id": "rod-terceira-ponte",
+   "nome": "Terceira Ponte (Vitória–Vila Velha)",
+   "uf": "ES",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 8,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-ES",
+    "doc": "Instrução de Serviço nº 021-N/2004 e Lei Estadual nº 9.602/2010",
+    "data": "23/12/2010",
+    "link": "https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI96022010.html"
+   },
+   "nRegras": 3
+  },
+  {
+   "id": "porto-seguro",
+   "nome": "Porto Seguro",
+   "uf": "BA",
+   "ibge": "2925303",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Porto Seguro",
+    "doc": "Decreto nº 16.578/2024",
+    "data": "18/12/2024",
+    "link": "https://doem.org.br/ba/portoseguro/diarios/previsualizar/OjeYLzjB"
+   },
+   "nRegras": 3
+  },
+  {
+   "id": "feira-de-santana",
+   "nome": "Feira de Santana",
+   "uf": "BA",
+   "ibge": "2910800",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Feira de Santana – SMT",
+    "doc": "Lei nº 3.527/2015, alterada pelas Leis nº 4.257/2024 e 4.359/2025; horários conforme notícia oficial da SMT",
+    "data": "20/10/2026",
+    "link": "https://diariooficial.feiradesantana.ba.gov.br/atos/legislativo/2MGNJ5FE311220241947.pdf"
+   },
+   "nRegras": 4
+  },
+  {
+   "id": "lages",
+   "nome": "Lages",
+   "uf": "SC",
+   "ibge": "4209300",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Lages",
+    "doc": "Notícia oficial da Prefeitura (restrição permanente); o número do ato não foi informado",
+    "data": "22/07/2026",
+    "link": "https://www.lages.sc.gov.br/noticia-descricao/10473/ponte-do-bairro-habitacao-e-liberada-para-trafego-apos-obras-de-recuperacao-com-restricao-permanente-para-veiculos-acima-de-15-toneladas"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rorainopolis",
+   "nome": "BR-174, Terra Waimiri-Atroari (Rorainópolis)",
+   "uf": "RR",
+   "ibge": "1400472",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "BR-174 entre Roraima e Amazonas: o trecho da Terra Indígena Waimiri-Atroari fecha à noite, por volta das 18h às 6h. Não há outro caminho: programe a passagem para o dia",
+   "fonte": {
+    "orgao": "Senado Federal",
+    "doc": "Requerimentos nº 264 a 266/2026 sobre a restrição na BR-174; ato com o horário atual não encontrado",
+    "data": "2026",
+    "link": "https://www25.senado.leg.br/web/atividade/materias/-/materia/173466"
+   }
+  },
+  {
+   "id": "paranagua",
+   "nome": "Paranaguá",
+   "uf": "PR",
+   "ibge": "4118204",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro Histórico: proibido acima de 6 t; em bairros e conjuntos habitacionais, acima de 12 t. Siga pela BR-277, Av. Bento Rocha e Av. Ayrton Senna para o porto",
+   "fonte": {
+    "orgao": "Prefeitura de Paranaguá",
+    "doc": "Lei nº 1.913/1995, resumida no Plano de Mobilidade; falta a lista de ruas",
+    "data": "2023",
+    "link": "https://www.paranagua.pr.gov.br/imgbank2/file/semur/pmtc/Produto%203.2%20%E2%80%93%20Propostas%20V4.pdf"
+   }
+  },
+  {
+   "id": "passo-fundo",
+   "nome": "Passo Fundo",
+   "uf": "RS",
+   "ibge": "4314100",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Av. Brasil e outros pontos do Centro: proibido caminhão com carga acima de 7 t",
+   "fonte": {
+    "orgao": "Prefeitura de Passo Fundo",
+    "doc": "Decreto nº 78/2021, em notícia da Prefeitura; faltam ruas e horários",
+    "data": "21/06/2021",
+    "link": "https://www.pmpf.rs.gov.br/secretaria-de-seguranca-publica/2021/06/21/circulacao-de-caminhoes-no-centro-e-restringida-14921/"
+   }
+  },
+  {
+   "id": "joinville",
+   "nome": "Joinville",
+   "uf": "SC",
+   "ibge": "4209102",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "perímetro central: proibido veículo com capacidade de carga acima de 5 t",
+   "fonte": {
+    "orgao": "Prefeitura de Joinville",
+    "doc": "Joinville Cidade em Dados 2016; faltam ruas, horários e confirmar se ainda vale",
+    "data": "2016",
+    "link": "https://www.joinville.sc.gov.br/wp-content/uploads/2016/01/Joinville-Cidade-em-Dados-2016.pdf"
+   }
+  },
+  {
+   "id": "tubarao",
+   "nome": "Tubarão",
+   "uf": "SC",
+   "ibge": "4218707",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "pontes com restrição a veículo pesado: a da divisa com Treze de Maio (São Cristóvão) e a da Praia Redonda (R. Andrino Sales Borges)",
+   "fonte": {
+    "orgao": "Prefeitura de Tubarão",
+    "doc": "Notícias da Prefeitura; restrição temporária, sem prazo",
+    "data": "12/2026",
+    "link": "https://tubarao.sc.gov.br/ponte-que-divide-tubarao-e-treze-de-maio-e-parcialmente-interditada/"
+   }
+  },
+  {
+   "id": "teofilo-otoni",
+   "nome": "Teófilo Otoni",
+   "uf": "MG",
+   "ibge": "3168606",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro (Av. Getúlio Vargas, R. Epaminondas Otoni, Praça Tiradentes e outras 16 vias): caminhão acima de 7 t e carreta, seg a sex 6h–20h e sáb 8h–14h",
+   "fonte": {
+    "orgao": "Prefeitura de Teófilo Otoni",
+    "doc": "Lei nº 7.942/2026; falta o decreto que regulamenta",
+    "data": "11/02/2026",
+    "link": "https://sapl.teofilootoni.mg.leg.br/media/sapl/public/normajuridica/2026/9725/lei_7942.pdf"
+   }
+  },
+  {
+   "id": "pocos-de-caldas",
+   "nome": "Poços de Caldas",
+   "uf": "MG",
+   "ibge": "3151800",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Área de Restrição do Centro: acima de 7 t, proibido das 8h31 às 19h59 sem autorização",
+   "fonte": {
+    "orgao": "Prefeitura de Poços de Caldas",
+    "doc": "Ofício nº 598/2021 e Decretos nº 8.984/2007, 9.186/2008 e 10.501/2012; faltam os dias da semana",
+    "data": "2021",
+    "link": "https://siave.pocosdecaldas.mg.leg.br/arquivo?Id=135292"
+   }
+  },
+  {
+   "id": "sao-joao-del-rei",
+   "nome": "São João del-Rei",
+   "uf": "MG",
+   "ibge": "3162500",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro Histórico: a circulação de veículo pesado é restrita desde 20/11/2022",
+   "fonte": {
+    "orgao": "Prefeitura de São João del-Rei",
+    "doc": "Lei de trânsito de veículos pesados, citada pela Prefeitura; texto não encontrado",
+    "data": "20/11/2022",
+    "link": "https://saojoaodelrei.mg.gov.br/"
+   }
+  },
+  {
+   "id": "corumba",
+   "nome": "Corumbá",
+   "uf": "MS",
+   "ibge": "5003207",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área do Patrimônio Histórico e entorno: caminhão com capacidade acima de 8,5 t não tem circulação livre",
+   "fonte": {
+    "orgao": "Prefeitura de Corumbá – AGETRAT",
+    "doc": "Resolução AGETRAT nº 1/2015; falta o mapa da área",
+    "data": "21/05/2015",
+    "link": "https://do.corumba.ms.gov.br/legislacao/corumba/download/56092"
+   }
+  },
+  {
+   "id": "bonito-ms",
+   "nome": "Bonito",
+   "uf": "MS",
+   "ibge": "5002209",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "MS-345, ponte do Rio Miranda (Águas do Miranda): só até 10 t, um veículo por vez",
+   "fonte": {
+    "orgao": "Prefeitura de Bonito",
+    "doc": "Notícia da Prefeitura; confirmar se a obra já terminou",
+    "data": "23/07/2026",
+    "link": "https://www.bonito.ms.gov.br/2026/07/23/trafego-na-ponte-da-ms-345-sobre-o-rio-miranda-sera-interditado-no-dia-28-de-julho/"
+   }
+  },
+  {
+   "id": "caldas-novas",
+   "nome": "Caldas Novas",
+   "uf": "GO",
+   "ibge": "5204508",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "rodovias estaduais (GO) de pista simples: veículo com mais de 3 eixos não pode rodar em 27/12, 31/12, 1/1 e 3/1/2027, das 7h às 20h",
+   "fonte": {
+    "orgao": "GOINFRA",
+    "doc": "Portaria nº 20/2026",
+    "data": "03/02/2026",
+    "link": "https://goias.gov.br/goinfra/wp-content/uploads/sites/77/2026/08/Portaria_020_2026_PR.pdf"
+   }
+  },
+  {
+   "id": "pirenopolis",
+   "nome": "Pirenópolis",
+   "uf": "GO",
+   "ibge": "5217302",
+   "grupo": "Lote 8 – todas as regiões",
+   "rodada": 8,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "rodovias estaduais (GO) de pista simples: veículo com mais de 3 eixos não pode rodar em 27/12, 31/12, 1/1 e 3/1/2027, das 7h às 20h",
+   "fonte": {
+    "orgao": "GOINFRA",
+    "doc": "Portaria nº 20/2026",
+    "data": "03/02/2026",
+    "link": "https://goias.gov.br/goinfra/wp-content/uploads/sites/77/2026/08/Portaria_020_2026_PR.pdf"
    }
   }
  ]

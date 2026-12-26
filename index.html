@@ -9110,7 +9110,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function viagemBrasil(orig, dest) { return !!(orig && dest) && (kmDoCentroSP(orig) > 60 || kmDoCentroSP(dest) > 60); }
 
   // Rota inteira da TomTom com as instruções (1 consulta; a mesma viagem nos últimos 10 min usa a resposta guardada)
-  function tomtomViagem(A, B, rumo, evitar) {
+  function tomtomViagem(A, B, rumo, evitar, passarPor) {   // passarPor = [lat, lon] do desvio oficial: a rota passa a até 300 m dele, sem parada
     var carro = estado.veiculo === "carro";
     var q = new URLSearchParams(Object.assign({ key: TOMTOM_TRANSITO, travelMode: carro ? "car" : "truck", routeType: tipoTomTom(),
       traffic: estado.modo === "agora" ? "true" : "false", instructionsType: "text", language: "pt-BR", sectionType: "traffic" },
@@ -9123,7 +9123,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (opRota.balsa) q.append("avoid", "ferries");
     // Recálculo: direção em que o caminhão vem andando (a rota nova segue em frente, sem mandar voltar)
     if (rumo !== null && rumo !== undefined && isFinite(rumo)) q.set("vehicleHeading", String(Math.round((rumo + 360) % 360)));
-    var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
+    var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + (passarPor ? "circle(" + passarPor[0] + "," + passarPor[1] + ",300):" : "") + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
     // Desvio de área restrita: as caixas a evitar vão no corpo do pedido (POST)
     var init = {};
     if (evitar && evitar.length) init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avoidAreas: { rectangles: evitar.map(function (c) {
@@ -9316,12 +9316,28 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           evitar = caixasRisco.slice();   // sem desvio, ou volta grande demais: tenta com as cercas pequenas
           return tentar(res, 1, true).then(function (r3) { return r3 && (!r2 || pesoRestr(r3) < pesoRestr(r2) - 50 || (r3.distancia < r2.distancia && pesoRestr(r3) <= pesoRestr(r2) + 50)) ? r3 : r2; });
         }).then(function (r2) {
-          if (!r2 || pesoRestr(r2) >= pesoRestr(res)) return [res];   // não há caminho melhor: fica a única que existe
           // Não troca uma rodovia proibida por outra: fugindo da Serra do Rio do Rastro, a carreta ia para a do Corvo Branco (26/12/2026)
           var jaTinha = res.restrito.itens.map(function (o) { return o.tipo; });
-          if (r2.restrito.itens.some(function (o) { return rodoviaInteira(o.tipo) && jaTinha.indexOf(o.tipo) < 0; })) return [res];
-          r2.preferencia = "desvia"; res.preferencia = "passa"; r2.numero = 0; res.numero = 1;
-          return [r2, res];
+          function serve(r) {
+            return !!r && pesoRestr(r) < pesoRestr(res) && !r.restrito.itens.some(function (o) { return rodoviaInteira(o.tipo) && jaTinha.indexOf(o.tipo) < 0; });
+          }
+          function pronta(r) { r.preferencia = "desvia"; res.preferencia = "passa"; r.numero = 0; res.numero = 1; return [r, res]; }
+          if (serve(r2)) return pronta(r2);
+          // A TomTom só evita "se der". Se ela não achou saída, tenta passar pelo desvio oficial da regra (desvios: [{ ate: peso máximo em t, por: [lat, lon] }])
+          var peso = (estado.caminhao && estado.caminhao.peso) || 0, por = [];
+          jaTinha.forEach(function (tp) {
+            var r = REGRA_CID[tp] && REGRA_CID[tp].r;
+            ((r && r.desvios) || []).forEach(function (d) { if (por.length < 2 && por.indexOf(d.por) < 0 && (!d.ate || peso <= d.ate)) por.push(d.por); });
+          });
+          if (!por.length) return [res];   // não há caminho melhor: fica a única que existe
+          return Promise.all(por.map(function (p) {
+            return tomtomViagem(orig, dest, opcoes.rumoInicial, evitar.length ? evitar.slice() : undefined, p).then(function (t3) {
+              return t3 ? montarBrasil(t3, orig, dest, m, opcoes) : null;
+            }).catch(function () { return null; });
+          })).then(function (rs) {
+            rs = rs.filter(function (r) { return serve(r) && !r.saida && pesoRestr(r) < pesoRestr(res) / 2; }).sort(function (a, b) { return pesoRestr(a) - pesoRestr(b) || a.distancia - b.distancia; });
+            return rs.length ? pronta(rs[0]) : [res];
+          });
         });
       });
     });

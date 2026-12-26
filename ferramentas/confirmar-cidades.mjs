@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r8";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r9";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -259,8 +259,6 @@ const AMARELAS4 = [
   // Só aviso, de propósito: no teste, o desvio automático mandava a carreta subir pela serra velha (RJ-107)
   ["petropolis", "Petrópolis", "RJ", "3303906", "BR-040, subida da serra: carreta de 3 eixos ou mais proibida sexta e véspera de feriado 14h–22h e sábado 8h–14h", "PRF (SPRF-RJ)", "Portaria nº 408, km 102 ao 81, só na subida", "14/11/2024", "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-408-de-14-de-novembro-de-2024-597103846"],
   ["maraba", "Marabá", "PA", "1504208", "pontes do rio Itacaiúnas (BR-230): carreta tem horário proibido, seg a sáb", "MPF no Pará", "Decisão da Justiça noticiada pelo MPF; horários atuais a confirmar", "25/05/2026", "https://www.mpf.mp.br/o-mpf/unidades/pr-pa/noticias/justica-acata-pedido-do-mpf-e-determina-medidas-urgentes-para-pontes-em-maraba-pa"],
-  ["pedro-afonso", "Pedro Afonso", "TO", "1716505", "ponte da BR-235 para Tupirama (km 162,6 ao 164,6): o DNIT lista a ponte com restrição de peso", "DNIT", "Tabela de restrições temporárias do Tocantins; falta o ato", "02/12/2026", "https://www.gov.br/dnit/pt-br/assuntos/infraestrutura-rodoviaria/aet/restricoes/restricao-temporaria/12-2026/to.pdf"],
-  ["chapada-dos-guimaraes", "Chapada dos Guimarães", "MT", "5103007", "MT-251, Portão do Inferno: caminhão acima de 3,85 t proibido do km 42,5 ao 52; no resto da serra, limite de 29 t, 14 m e 4 eixos", "SINFRA-MT", "Portaria nº 058/2024; falta confirmar se continua igual em 2026", "13/12/2024", "https://www.legisweb.com.br/legislacao/?id=470403"]
 ];
 
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
@@ -303,7 +301,7 @@ const AMARELAS5 = [
   ["vilhena", "Vilhena", "RO", "1100304", "dentro da cidade, acima de 27 t: proibido 6h30–8h, 11h–14h e 17h–19h30, todos os dias. Livres: rodovias federais, Setor Industrial, Av. Celso Mazutti e Av. Marechal Rondon", "Prefeitura de Vilhena", "Leis nº 4.857/2018 e 5.361/2020; falta o mapa do perímetro urbano", "07/10/2020", "https://sapl.vilhena.ro.leg.br/media/sapl/public/normajuridica/2020/38/lei_no_5.361-2020.pdf"],
   ["rolim-de-moura", "Rolim de Moura", "RO", "1100288", "linhas vicinais (zona rural): caminhão com carga acima de 15 t proibido de novembro a março", "Prefeitura de Rolim de Moura", "Lei nº 1.885/2010; não traz a lista das linhas", "11/10/2010", "http://sapl.rolimdemoura.ro.leg.br/media/sapl/public/normajuridica/2010/3086/lei_no_1.885_2010.pdf"],
   ["mossoro", "Mossoró", "RN", "2408003", "Centro: acima de 4 t proibido seg a sex, 6h–18h, em 28 trechos; no sábado também há restrição", "Prefeitura de Mossoró", "Lei nº 2.781/2011, em aviso da Prefeitura; falta o horário certo do sábado", "03/02/2017", "https://prefeiturademossoro.com.br/noticias/prefeitura-disciplinara-horarios-de-carga-e-descarga-no-centro-de-mossoro/3329"],
-  ["macaiba", "Macaíba", "RN", "2407104", "vias do Centro: circulação restrita para caminhão pesado", "Prefeitura de Macaíba", "Notícia da Prefeitura; falta ler o decreto", "2026", "https://macaiba.rn.gov.br/transito-de-macaiba-restringe-circulacao-para-caminhoes-pesados-nas-vias-do-centro/"],
+  ["macaiba", "Macaíba", "RN", "2407104", "Centro: caminhão com 3 eixos ou mais não pode circular de segunda a sábado, das 6h às 20h", "Prefeitura de Macaíba", "Decreto nº 2.286/2026 (Lei nº 2.550/2025), em notícia da Prefeitura; falta a lista de ruas", "20/05/2026", "https://macaiba.rn.gov.br/transito-de-macaiba-restringe-circulacao-para-caminhoes-pesados-nas-vias-do-centro/"],
   ["paulino-neves", "Paulino Neves", "MA", "2108058", "MA-315, entre Barreirinhas e Paulino Neves: caminhão com mais de 2 eixos proibido, conforme placa na entrada", "Polícia Militar Rodoviária do Maranhão", "Notícia da PM; falta confirmar se continua igual", "14/12/2021", "https://pm.ssp.ma.gov.br/2021/12/batalhao-de-policia-militar-rodoviaria-realiza-operacoes-em-paulino-neves-e-codo/"],
   ["codo", "Codó", "MA", "2103307", "MA-026: veículo pesado com mais de 2 eixos proibido", "Polícia Militar Rodoviária do Maranhão", "Decreto nº 35.919/2020, citado pela PM; texto não encontrado", "12/2021", "https://pm.ssp.ma.gov.br/2021/12/em-codo-na-ma-026-a-presenca-do-bprv-e-garantia-de-rodovia-segura/"],
   ["ponta-pora", "Ponta Porã", "MS", "5006606", "R. Antônio João, entre a R. Guia Lopes e a R. Baltazar Saldanha: caminhão proibido das 6h às 18h, todos os dias", "Prefeitura de Ponta Porã", "Notícia da Prefeitura; falta a data de início", "30/10/2025", "https://pontapora.ms.gov.br/v2/trafego-de-caminhoes-sera-proibido-na-rua-antonio-joao/"],
@@ -326,6 +324,8 @@ const ROTA_SOL = trecho => {
   }
   return H.concat(j);
 };
+// Pontos por onde passa o desvio, usados pelo app quando a TomTom não acha saída sozinha: [lat, lon]
+const POR_BR101 = [{ por: [-28.00032, -48.69256] }], POR_CHAPADA = [{ ate: 48, por: [-15.184, -55.814] }];
 const RS_LIVRE = { peso: 23, comprimento: 15, eixos: 3 }, RS_MAX = { peso: 57, comprimento: 19.8, eixos: 7 };
 NOVAS.push(
   { id: "rod-jequitinhonha", novo: ROD5("BR-101 (BA) – ponte do Rio Jequitinhonha", "BA"), conferido: DIA2,
@@ -335,13 +335,13 @@ NOVAS.push(
   { id: "rod-corvo-branco", novo: ROD5("SC-370 (SC) – Serra do Corvo Branco", "SC"), conferido: DIA2,
     fonte: { orgao: "Polícia Militar Rodoviária de Santa Catarina", doc: "Aviso de restrição permanente", data: "22/12/2026", link: "https://www.pm.sc.gov.br/rodoviaria/noticias/veiculos-com-mais-de-10-metros-ou-pbt-superior-a-16-toneladas-estao-proibidos-de-transitar-pela-serra-do-corvo-branco" },
     veiculos: "Proibido acima de 10 m de comprimento, 4 m de altura ou 16 t de peso bruto total. O app desvia pelo comprimento e pelo peso; confira a altura. Com neblina ou chuva forte a serra pode fechar.",
-    regra: { id: "serra", nome: "SC-370, Serra do Corvo Branco (Grão-Pará–Urubici)", curto: "Serra do Corvo Branco (SC-370)", tipo: "via", hora: "Acima de 10 m ou 16 t: sempre", horarios: SEMPRE, livreAte: { peso: 16, comprimento: 10 }, semRuaLateral: true }, vias: "sc370-corvo-branco-vias" },
+    regra: { id: "serra", nome: "SC-370, Serra do Corvo Branco (Grão-Pará–Urubici)", curto: "Serra do Corvo Branco (SC-370)", tipo: "via", hora: "Acima de 10 m ou 16 t: sempre", horarios: SEMPRE, livreAte: { peso: 16, comprimento: 10 }, desvios: POR_BR101, semRuaLateral: true }, vias: "sc370-corvo-branco-vias" },
   { id: "rod-rio-do-rastro", novo: ROD5("SC-390 (SC) – Serra do Rio do Rastro", "SC"), conferido: DIA2,
     fonte: { orgao: "Polícia Militar Rodoviária de Santa Catarina", doc: "Aviso com os limites da serra", data: "05/09/2025", link: "https://www.pm.sc.gov.br/noticias/caminhoes-com-dimensoes-superiores-aos-limites-da-via-sao-flagrados-tentando-cruzar-a-serra-do-rio-do-rastro" },
     veiculos: "Só passa caminhão com até 14 m de comprimento, 2,60 m de largura e 23 t de peso bruto total. Sábado, domingo e feriado, das 8h às 18h, o limite cai para 10 t.",
     regras: [
-      { id: "serra", nome: "SC-390, Serra do Rio do Rastro (Lauro Müller–Bom Jardim da Serra)", curto: "Serra do Rio do Rastro (SC-390)", tipo: "via", hora: "Acima de 23 t, 14 m ou 2,60 m de largura: sempre", horarios: SEMPRE, livreAte: { peso: 23, comprimento: 14, largura: 2.6 }, semRuaLateral: true, vias: "sc390-rio-do-rastro-vias" },
-      { id: "fds", nome: "SC-390, Serra do Rio do Rastro, fim de semana e feriado", curto: "Serra do Rio do Rastro, fim de semana (SC-390)", tipo: "via", hora: "Acima de 10 t: sáb, dom e feriado 8h–18h", horarios: [{ dias: [0, 6], de: 8, ate: 18 }, { feriado: true, de: 8, ate: 18 }], livreAte: { peso: 10 }, semRuaLateral: true, vias: "sc390-rio-do-rastro-vias" }
+      { id: "serra", nome: "SC-390, Serra do Rio do Rastro (Lauro Müller–Bom Jardim da Serra)", curto: "Serra do Rio do Rastro (SC-390)", tipo: "via", hora: "Acima de 23 t, 14 m ou 2,60 m de largura: sempre", horarios: SEMPRE, livreAte: { peso: 23, comprimento: 14, largura: 2.6 }, desvios: POR_BR101, semRuaLateral: true, vias: "sc390-rio-do-rastro-vias" },
+      { id: "fds", nome: "SC-390, Serra do Rio do Rastro, fim de semana e feriado", curto: "Serra do Rio do Rastro, fim de semana (SC-390)", tipo: "via", hora: "Acima de 10 t: sáb, dom e feriado 8h–18h", horarios: [{ dias: [0, 6], de: 8, ate: 18 }, { feriado: true, de: 8, ate: 18 }], livreAte: { peso: 10 }, desvios: POR_BR101, semRuaLateral: true, vias: "sc390-rio-do-rastro-vias" }
     ] },
   { id: "rod-graciosa", novo: ROD5("PR-410 (PR) – Estrada da Graciosa", "PR"), conferido: DIA2,
     fonte: { orgao: "DER-PR", doc: "Portaria nº 075/2023", data: "24/03/2023", link: "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=289060" },
@@ -408,6 +408,75 @@ const AMARELAS7 = [
   // TIRAR depois de 3/1/2027
   ["balneario-camboriu", "Balneário Camboriú", "SC", "4202008", "até 3/1/2027, caminhão de concreto e de material de construção não pode circular na região central", "Prefeitura de Balneário Camboriú", "Decreto nº 13.779/2026, em notícia da Prefeitura", "08/12/2026", "https://www.bc.sc.gov.br/noticia/45183"]
 ];
+// Centro-Oeste (26/12/2026): MT-251. Regra "por tempo indeterminado"; em 22/10/2026 a Sinfra relançou a licitação do túnel, então o Portão do Inferno segue restrito
+NOVAS.push(
+  { id: "chapada-dos-guimaraes", novo: { ...L7("Chapada dos Guimarães", "MT", "5103007"), grupo: "Centro-Oeste" }, conferido: DIA2,
+    fonte: { orgao: "SINFRA-MT", doc: "Portaria nº 058/2024, alterada pela Portaria nº 41/2025", data: "02/07/2025", link: "https://www.legisweb.com.br/legislacao/?id=470403" },
+    veiculos: "No Portão do Inferno só passa veículo de até 3.850 kg de peso bruto total, sem reboque. No resto da serra, até 14 m, 29 t e 4 eixos. Desvios: até 48 t, pela MT-246 (Água Fria) e MT-351, que pode fechar em dia de chuva; acima disso, por Campo Verde (BR-163/070 e MT-140). Do trevo da MT-020 ao mirante, por Chapada, passa até 48 t.",
+    regras: [
+      { id: "portao", nome: "MT-251, km 42,5 ao 52 – Portão do Inferno (Salgadeira–Buriti)", curto: "Portão do Inferno (MT-251)", tipo: "via", hora: "Acima de 3.850 kg: sempre", horarios: SEMPRE, livreAte: { peso: 3.85 }, desvios: POR_CHAPADA, semRuaLateral: true, vias: "mt251-portao-inferno-vias" },
+      { id: "oeste", nome: "MT-251, km 16,6 ao 42,5 (Trevo do Manso–Salgadeira)", curto: "MT-251, Manso a Salgadeira", tipo: "via", hora: "Acima de 14 m, 29 t ou 4 eixos: sempre", horarios: SEMPRE, livreAte: { peso: 29, comprimento: 14, eixos: 4 }, desvios: POR_CHAPADA, semRuaLateral: true, vias: "mt251-manso-salgadeira-vias" },
+      { id: "leste", nome: "MT-251, km 52 ao trevo da MT-020 (Buriti–Chapada)", curto: "MT-251, Buriti a Chapada", tipo: "via", hora: "Acima de 14 m, 29 t ou 4 eixos: sempre", horarios: SEMPRE, livreAte: { peso: 29, comprimento: 14, eixos: 4 }, desvios: POR_CHAPADA, semRuaLateral: true, vias: "mt251-buriti-chapada-vias" }
+    ] }
+);
+// ===== Lote 8 (26/12/2026): fecha a pesquisa de todas as regiões. Textos em pesquisa2-*.md e textos-oficiais/ =====
+const L8 = (nome, uf, ibge) => ({ nome, uf, ibge, grupo: "Lote 8 – todas as regiões", rodada: 8 });
+const POR_FEIRA = [{ por: [-12.258, -38.98959] }, { por: [-12.25039, -38.93339] }];   // Anel de Contorno, lado oeste e lado leste
+const FEIRA_H = [{ dias: [1, 2, 3, 4, 5], de: 7, ate: 19 }, { dias: [6], de: 7, ate: 13 }];
+NOVAS.push(
+  { id: "rod-terceira-ponte", novo: { nome: "Terceira Ponte (Vitória–Vila Velha)", uf: "ES", tipo: "rodovia", grupo: "Rodovias – outros estados", rodada: 8 }, conferido: DIA2,
+    fonte: { orgao: "DER-ES", doc: "Instrução de Serviço nº 021-N/2004 e Lei Estadual nº 9.602/2010", data: "23/12/2010", link: "https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI96022010.html" },
+    veiculos: "Com 3 eixos ou mais, ou acima de 15 t, é proibido sempre. Caminhão de 2 eixos com rodagem dupla: até 10 t, proibido das 6h às 10h e das 16h às 22h; de 10 a 15 t, das 6h às 22h. Produto perigoso é proibido sempre. Desvio oficial: Segunda Ponte, Rodovia Darly Santos e Av. Carlos Lindemberg.",
+    regras: [
+      { id: "pesado", nome: "Terceira Ponte – 3 eixos ou mais, ou acima de 15 t", curto: "Terceira Ponte (pesado)", tipo: "via", hora: "3 eixos ou mais, ou acima de 15 t: sempre", horarios: SEMPRE, livreAte: { peso: 15, eixos: 2 }, vias: "terceira-ponte-vias" },
+      { id: "medio", nome: "Terceira Ponte – acima de 10 t", curto: "Terceira Ponte (acima de 10 t)", tipo: "via", hora: "Acima de 10 t: 6h–22h", horarios: [{ dias: TODOS, de: 6, ate: 22 }], livreAte: { peso: 10 }, vias: "terceira-ponte-vias" },
+      { id: "leve", nome: "Terceira Ponte – 2 eixos até 10 t", curto: "Terceira Ponte (2 eixos)", tipo: "via", hora: "2 eixos até 10 t: 6h–10h e 16h–22h", horarios: [{ dias: TODOS, de: 6, ate: 10 }, { dias: TODOS, de: 16, ate: 22 }], livreAte: { peso: 3.5 }, vias: "terceira-ponte-vias" }
+    ] },
+  { id: "porto-seguro", novo: L8("Porto Seguro", "BA", "2925303"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Porto Seguro", doc: "Decreto nº 16.578/2024", data: "18/12/2024", link: "https://doem.org.br/ba/portoseguro/diarios/previsualizar/OjeYLzjB" },
+    veiculos: "Vale para caminhão e carreta de qualquer tamanho, todos os dias. Balsas do Rio Buranhém: proibido das 8h às 22h. Distrito de Arraial d'Ajuda: das 9h à meia-noite. Distrito de Trancoso: das 10h à meia-noite. Carga e descarga: da meia-noite às 7h em Arraial e às 9h em Trancoso.",
+    regras: [
+      { id: "balsa", nome: "Balsas do Rio Buranhém (Porto Seguro–Arraial d'Ajuda)", curto: "Balsa de Porto Seguro", tipo: "area", hora: "Caminhão: 8h–22h, todo dia", horarios: [{ dias: TODOS, de: 8, ate: 22 }], vucLivre: false, area: "porto-seguro-balsa" },
+      { id: "arraial", nome: "Distrito de Arraial d'Ajuda", curto: "Arraial d'Ajuda", tipo: "area", hora: "Caminhão: 9h–24h, todo dia", horarios: [{ dias: TODOS, de: 9, ate: 24 }], vucLivre: false, area: "porto-seguro-arraial" },
+      { id: "trancoso", nome: "Distrito de Trancoso", curto: "Trancoso", tipo: "area", hora: "Caminhão: 10h–24h, todo dia", horarios: [{ dias: TODOS, de: 10, ate: 24 }], vucLivre: false, area: "porto-seguro-trancoso" }
+    ] },
+  { id: "feira-de-santana", novo: L8("Feira de Santana", "BA", "2910800"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Feira de Santana – SMT", doc: "Lei nº 3.527/2015, alterada pelas Leis nº 4.257/2024 e 4.359/2025; horários conforme notícia oficial da SMT", data: "20/10/2026", link: "https://diariooficial.feiradesantana.ba.gov.br/atos/legislativo/2MGNJ5FE311220241947.pdf" },
+    veiculos: "Veículo com mais de 6,50 m não pode circular no Centro nem nas vias restritas de segunda a sexta das 7h às 19h e sábado das 7h às 13h. Veículo articulado é proibido nesses lugares em qualquer dia e hora. Av. Presidente Dutra, Av. Rio de Janeiro e Av. Nóide Cerqueira aceitam até 7,90 m de comprimento e 2,20 m de largura. Também é proibido estacionar veículo pesado na rua da meia-noite às 6h.",
+    regras: [
+      { id: "centro", nome: "Centro de Feira de Santana", curto: "Centro (Feira de Santana)", tipo: "area", hora: "Mais de 6,50 m: seg a sex 7h–19h, sáb 7h–13h", horarios: FEIRA_H, livreAte: { comprimento: 6.5 }, desvios: POR_FEIRA, area: "feira-centro" },
+      { id: "vias", nome: "Vias restritas de Feira de Santana", curto: "Vias restritas (Feira de Santana)", tipo: "via", hora: "Mais de 6,50 m: seg a sex 7h–19h, sáb 7h–13h", horarios: FEIRA_H, livreAte: { comprimento: 6.5 }, desvios: POR_FEIRA, vias: "feira-vias" },
+      { id: "centro_art", nome: "Centro de Feira de Santana – articulado", curto: "Centro (Feira, articulado)", tipo: "area", hora: "Articulado: sempre", horarios: SEMPRE, soArticulado: true, desvios: POR_FEIRA, area: "feira-centro" },
+      { id: "vias_art", nome: "Vias restritas de Feira de Santana – articulado", curto: "Vias restritas (Feira, articulado)", tipo: "via", hora: "Articulado: sempre", horarios: SEMPRE, soArticulado: true, desvios: POR_FEIRA, vias: "feira-vias" }
+    ] },
+  // A ponte tem 19 m; a linha vai uns 45 m além de cada lado porque o app só avisa trecho de 120 m ou mais. Quem não cruza a ponte não é avisado.
+  { id: "lages", novo: L8("Lages", "SC", "4209300"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Lages", doc: "Notícia oficial da Prefeitura (restrição permanente); o número do ato não foi informado", data: "22/07/2026", link: "https://www.lages.sc.gov.br/noticia-descricao/10473/ponte-do-bairro-habitacao-e-liberada-para-trafego-apos-obras-de-recuperacao-com-restricao-permanente-para-veiculos-acima-de-15-toneladas" },
+    veiculos: "Ponte do bairro Habitação, na Rua Álvaro Neri dos Santos com a Av. Belisário Ramos: proibida para veículo acima de 15 t, sempre.",
+    regra: { id: "ponte", nome: "Ponte do bairro Habitação (Rua Álvaro Neri dos Santos)", curto: "Ponte do Habitação (Lages)", tipo: "via", hora: "Acima de 15 t: sempre", horarios: SEMPRE, livreAte: { peso: 15 } }, vias: "lages-ponte-vias" },
+  { id: "pedro-afonso", novo: { nome: "BR-235, ponte Pedro Afonso–Tupirama", uf: "TO", ibge: "1716505", grupo: "Lote 8 – todas as regiões", rodada: 8 }, conferido: DIA2,
+    fonte: { orgao: "DNIT", doc: "Notícia oficial do DNIT (tráfego totalmente restrito) e tabela de restrições de dezembro/2026", data: "17/07/2026", link: "https://www.gov.br/dnit/pt-br/assuntos/noticias-periodo-eleitoral/dnit-restringe-totalmente-o-trafego-na-ponte-sobre-o-rio-tocantins-br-235-to" },
+    veiculos: "Caminhão não passa na ponte sobre o Rio Tocantins; ela será reconstruída. Desvio oficial: BR-153 até Guaraí, TO-239 até Tupiratins, balsa para Itapiratins, TO-239, BR-010 e TO-010 até Pedro Afonso.",
+    regra: { id: "ponte", nome: "BR-235, ponte Pedro Afonso–Tupirama", curto: "Ponte de Pedro Afonso (BR-235)", tipo: "via", hora: "Caminhão: sempre", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "br235-pedro-afonso-vias" }
+);
+const AMARELAS8 = [
+  ["boa-vista", "Boa Vista", "RR", "1400100", "nas ruas de comércio, veículo de carga tem horário para circular e descarregar; nas avenidas de maior comércio, só até 6 m de comprimento e 2,20 m de largura", "Prefeitura de Boa Vista", "Lei nº 2.053/2019; não traz a lista de ruas", "25/11/2019", "https://www.normasbrasil.com.br/norma/lei-2053-2019-boa-vista_386666.html"],
+  ["rorainopolis", "BR-174, Terra Waimiri-Atroari (Rorainópolis)", "RR", "1400472", "BR-174 entre Roraima e Amazonas: o trecho da Terra Indígena Waimiri-Atroari fecha à noite, por volta das 18h às 6h. Não há outro caminho: programe a passagem para o dia", "Senado Federal", "Requerimentos nº 264 a 266/2026 sobre a restrição na BR-174; ato com o horário atual não encontrado", "2026", "https://www25.senado.leg.br/web/atividade/materias/-/materia/173466"],
+  ["paranagua", "Paranaguá", "PR", "4118204", "Centro Histórico: proibido acima de 6 t; em bairros e conjuntos habitacionais, acima de 12 t. Siga pela BR-277, Av. Bento Rocha e Av. Ayrton Senna para o porto", "Prefeitura de Paranaguá", "Lei nº 1.913/1995, resumida no Plano de Mobilidade; falta a lista de ruas", "2023", "https://www.paranagua.pr.gov.br/imgbank2/file/semur/pmtc/Produto%203.2%20%E2%80%93%20Propostas%20V4.pdf"],
+  ["passo-fundo", "Passo Fundo", "RS", "4314100", "Av. Brasil e outros pontos do Centro: proibido caminhão com carga acima de 7 t", "Prefeitura de Passo Fundo", "Decreto nº 78/2021, em notícia da Prefeitura; faltam ruas e horários", "21/06/2021", "https://www.pmpf.rs.gov.br/secretaria-de-seguranca-publica/2021/06/21/circulacao-de-caminhoes-no-centro-e-restringida-14921/"],
+  ["joinville", "Joinville", "SC", "4209102", "perímetro central: proibido veículo com capacidade de carga acima de 5 t", "Prefeitura de Joinville", "Joinville Cidade em Dados 2016; faltam ruas, horários e confirmar se ainda vale", "2016", "https://www.joinville.sc.gov.br/wp-content/uploads/2016/01/Joinville-Cidade-em-Dados-2016.pdf"],
+  // CONFERIR toda semana: pontes temporárias
+  ["tubarao", "Tubarão", "SC", "4218707", "pontes com restrição a veículo pesado: a da divisa com Treze de Maio (São Cristóvão) e a da Praia Redonda (R. Andrino Sales Borges)", "Prefeitura de Tubarão", "Notícias da Prefeitura; restrição temporária, sem prazo", "12/2026", "https://tubarao.sc.gov.br/ponte-que-divide-tubarao-e-treze-de-maio-e-parcialmente-interditada/"],
+  ["teofilo-otoni", "Teófilo Otoni", "MG", "3168606", "Centro (Av. Getúlio Vargas, R. Epaminondas Otoni, Praça Tiradentes e outras 16 vias): caminhão acima de 7 t e carreta, seg a sex 6h–20h e sáb 8h–14h", "Prefeitura de Teófilo Otoni", "Lei nº 7.942/2026; falta o decreto que regulamenta", "11/02/2026", "https://sapl.teofilootoni.mg.leg.br/media/sapl/public/normajuridica/2026/9725/lei_7942.pdf"],
+  ["pocos-de-caldas", "Poços de Caldas", "MG", "3151800", "Área de Restrição do Centro: acima de 7 t, proibido das 8h31 às 19h59 sem autorização", "Prefeitura de Poços de Caldas", "Ofício nº 598/2021 e Decretos nº 8.984/2007, 9.186/2008 e 10.501/2012; faltam os dias da semana", "2021", "https://siave.pocosdecaldas.mg.leg.br/arquivo?Id=135292"],
+  ["nova-lima", "Nova Lima", "MG", "3144805", "MG-030, trecho da cidade: veículo de 25 t ou mais só passa em alguns horários e com cadastro na Prefeitura; o Centro também tem regra própria", "Prefeitura de Nova Lima", "Lei nº 2.815/2020, na página de autorização da Prefeitura; faltam os quilômetros e os dias", "29/12/2020", "https://www.novalima.mg.gov.br/inicio/portal-servicos/servico/autorizacao_especial_de_circulacao_na_mg_030_rotineira"],
+  ["sao-joao-del-rei", "São João del-Rei", "MG", "3162500", "Centro Histórico: a circulação de veículo pesado é restrita desde 20/11/2022", "Prefeitura de São João del-Rei", "Lei de trânsito de veículos pesados, citada pela Prefeitura; texto não encontrado", "20/11/2022", "https://saojoaodelrei.mg.gov.br/"],
+  ["corumba", "Corumbá", "MS", "5003207", "área do Patrimônio Histórico e entorno: caminhão com capacidade acima de 8,5 t não tem circulação livre", "Prefeitura de Corumbá – AGETRAT", "Resolução AGETRAT nº 1/2015; falta o mapa da área", "21/05/2015", "https://do.corumba.ms.gov.br/legislacao/corumba/download/56092"],
+  // CONFERIR toda semana: obra prevista até janeiro de 2027
+  ["bonito-ms", "Bonito", "MS", "5002209", "MS-345, ponte do Rio Miranda (Águas do Miranda): só até 10 t, um veículo por vez", "Prefeitura de Bonito", "Notícia da Prefeitura; confirmar se a obra já terminou", "23/07/2026", "https://www.bonito.ms.gov.br/2026/07/23/trafego-na-ponte-da-ms-345-sobre-o-rio-miranda-sera-interditado-no-dia-28-de-julho/"],
+  // TIRAR depois de 3/1/2027
+  ...[["caldas-novas", "Caldas Novas", "5204508"], ["pirenopolis", "Pirenópolis", "5217302"]].map(([id, nome, ibge]) => [id, nome, "GO", ibge, "rodovias estaduais (GO) de pista simples: veículo com mais de 3 eixos não pode rodar em 27/12, 31/12, 1/1 e 3/1/2027, das 7h às 20h", "GOINFRA", "Portaria nº 20/2026", "03/02/2026", "https://goias.gov.br/goinfra/wp-content/uploads/sites/77/2026/08/Portaria_020_2026_PR.pdf"])
+];
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
 // Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
@@ -420,7 +489,7 @@ for (const n of NOVAS) {
   if (!c || !s) throw new Error("cidade não achada: " + n.id);
   // uma regra só (regra + vias/area na cidade) ou várias (regras, cada uma com as suas vias/area)
   const lista = n.regras || [{ ...n.regra, vias: n.vias, area: n.area }];
-  delete c.detalhe;
+  delete c.detalhe; delete s.detalhe;
   const regras = lista.map(({ vias, area, ...r }) => ({ ...r, tipoMapa: "c_" + n.id + "_" + r.id }));
   Object.assign(c, { status: "confirmada", conferido: n.conferido, fonte: n.fonte, veiculos: n.veiculos, regras });
   if (n.avisoCidade) c.avisoCidade = n.avisoCidade; else delete c.avisoCidade;
@@ -498,12 +567,12 @@ for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(A
   const c = l.cidades.find(c => c.id === id);
   Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
-for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7]) {
-  criar(id, AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
+for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7, ...AMARELAS8]) {
+  criar(id, AMARELAS8.some(a => a[0] === id) ? L8(nome, uf, ibge) : AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
   for (const l of [d, resumo]) Object.assign(l.cidades.find(c => c.id === id), { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } });
 }
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
-for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5") })) {
+for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5"), ...ler("limites-ibge-lote8") })) {
   d.limites.features = d.limites.features.filter(f => f.properties.cidade !== cidade);
   d.limites.features.push({ type: "Feature", properties: { cidade }, geometry });
 }
@@ -518,6 +587,17 @@ for (const l of [d, resumo]) for (const [id, ibge] of [["poa", "3539806"], ["pir
 resumo.cidades = resumo.cidades.filter(c => c.id !== "tri-poa");   // Poá estava duas vezes
 if (!resumo.cidades.some(c => c.ibge === "3539509")) resumo.cidades.push({ id: "tri-pitangueiras", nome: "Pitangueiras", uf: "SP", ibge: "3539509", rodada: 2, status: "sem_restricao", conferido: "2026-12-26", triagem: true, nRegras: 0,
   fonte: { orgao: "Triagem", doc: "SEM RESTRIÇÃO ENCONTRADA (triagem de 26/12/2026)", data: "", link: "" } });
+// Maceió, orla (26/12/2026): soma às duas regras que já existem
+{
+  const c = d.cidades.find(c => c.id === "maceio"), tipo = "c_maceio_orla";
+  c.regras = c.regras.filter(r => r.id !== "orla").concat({ id: "orla", nome: "Maceió – orla de Pajuçara, Ponta Verde e Jatiúca", curto: "Orla (Maceió)", tipo: "via", hora: "Acima de 5 t: sempre", horarios: SEMPRE, livreAte: { peso: 5 }, tipoMapa: tipo });
+  const extra = " Na orla (Av. Dr. Antônio Gouveia desde a Rua João Camerino, Av. Sílvio Carlos Viana e Av. Álvaro Otacílio até a Av. Álvaro Calheiros), veículo acima de 5 t não pode circular, conforme notícia oficial de 26/04/2023; o app considera o dia todo.";
+  if (!c.veiculos.includes(extra)) c.veiculos += extra;
+  d.feicoes.features = d.feicoes.features.filter(f => f.properties.tipo !== tipo);
+  ler("maceio-orla-vias").forEach(v => d.feicoes.features.push({ type: "Feature", properties: { tipo, nome: v.nome }, geometry: { type: "LineString", coordinates: v.coords } }));
+  const s = resumo.cidades.find(c => c.id === "maceio");
+  c.conferido = s.conferido = DIA2; s.nRegras = c.regras.length;
+}
 d.versao = resumo.versao = VERSAO;
 fs.writeFileSync(ARQ, txt.slice(0, corte) + "window.RESTRICOES_CIDADES = " + JSON.stringify(d) + ";\n");
 fs.writeFileSync(RES, JSON.stringify(resumo, null, 1));
