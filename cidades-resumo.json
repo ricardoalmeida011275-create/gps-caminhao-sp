@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-25-r4",
+ "versao": "2026-12-26-r2",
  "cidades": [
   {
    "id": "guarulhos",
@@ -138,14 +138,15 @@
    "ibge": "3548708",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de São Bernardo do Campo",
-    "doc": "sem decreto com vias e horários localizado",
+    "doc": "Lista da Prefeitura de detectores de altura (restrição de caminhões e ônibus); ato não encontrado",
     "data": "",
-    "link": ""
+    "link": "https://www.saobernardo.sp.gov.br/en/radares"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "R. Marechal Deodoro (Centro): seg a sáb 6h–22h; há detector de altura para caminhão em mais 8 vias"
   },
   {
    "id": "santo-andre",
@@ -154,14 +155,15 @@
    "ibge": "3547809",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Santo André",
-    "doc": "só notícia não oficial (alça do Viaduto Adib Chammas)",
-    "data": "",
-    "link": ""
+    "doc": "Lista da Prefeitura de fiscalização eletrônica; ato não encontrado",
+    "data": "09/2026",
+    "link": "https://portais.santoandre.sp.gov.br/observatoriomob/wp-content/uploads/sites/14/2026/09/Portal-do-Transito-Equipamentos-de-Fiscalizacao-Eletronica.pdf"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "câmera de restrição a caminhão na Av. Olavo Alaysio de Lima (44), R. Adelino Fontoura x Queirós Filho e R. Guapira (68)"
   },
   {
    "id": "osasco",
@@ -169,15 +171,15 @@
    "uf": "SP",
    "ibge": "3534401",
    "rodada": 1,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Osasco",
-    "doc": "Decreto nº 10.676/2012 citado; texto oficial não está on-line",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 10.676/2012 (Imprensa Oficial nº 840), alterado pelo Decreto nº 13.704/2023",
+    "data": "07/03/2012",
+    "link": "https://web.archive.org/web/20120323221459/http://www.iomo.osasco.sp.gov.br:80/2012/ed840.pdf"
    },
-   "nRegras": 0
+   "nRegras": 3
   },
   {
    "id": "mogi",
@@ -186,14 +188,15 @@
    "ibge": "3530607",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Mogi das Cruzes",
-    "doc": "site oficial em manutenção na consulta",
-    "data": "",
-    "link": ""
+    "doc": "Notícia da Prefeitura e lista de radares; ato não encontrado",
+    "data": "2026",
+    "link": "https://mobilidadeservicos.mogidascruzes.sp.gov.br/site/radares"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "Av. Narciso Yague Guimarães: mais de 10 m, proibido das 6h às 22h; há radar de +10 m também na Rodrigues Filho, Y. Onishi e Pedro Eroles"
   },
   {
    "id": "maua",
@@ -202,14 +205,15 @@
    "ibge": "3529401",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Mauá",
-    "doc": "câmeras de restrição de caminhão listadas; decreto com horários não achado",
+    "doc": "Lista da Prefeitura de fiscalização eletrônica; ato não encontrado",
     "data": "",
-    "link": ""
+    "link": "https://www.maua.sp.gov.br/public/docs/locais/2567c20a9d4d6b4110e1581e2a185c21.pdf"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "câmera de restrição a caminhão no Viad. Mário Covas x Av. Capitão João, R. Onze de Junho (166) e R. Aquidabam (383)"
   },
   {
    "id": "itaquaquecetuba",
@@ -218,14 +222,15 @@
    "ibge": "3523107",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Itaquaquecetuba",
-    "doc": "só notícias; decreto não achado",
-    "data": "",
-    "link": ""
+    "doc": "Notícia da Prefeitura; ato não encontrado",
+    "data": "22/12/2025",
+    "link": "https://www.itaquaquecetuba.sp.gov.br/portal/noticias/ver.php?slug=itaqua-lanca-operacao-transito-livre-com-ampla-reestruturacao-viaria-para-melhorar-fluidez-e-seguranca"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "viaduto da Emancipação: a Prefeitura anunciou proibição para caminhão com mais de 11 m"
   },
   {
    "id": "barueri",
@@ -282,14 +287,15 @@
    "ibge": "3513009",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Cotia",
-    "doc": "R. Adib Auada (Granja Viana) anunciada; sem decreto",
-    "data": "",
-    "link": ""
+    "doc": "Notícia e lista de fiscalização da Prefeitura; ato não encontrado",
+    "data": "21/08/2023",
+    "link": "https://cotia.sp.gov.br/informacoes-dos-equipamentos-de-fiscalizacao-eletronica-instalados-no-municipio/"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "Estrada Velha de Cotia, perto do nº 692: proibido caminhão com mais de 2 eixos"
   },
   {
    "id": "sao-caetano",
@@ -298,14 +304,15 @@
    "ibge": "3548807",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de São Caetano do Sul",
-    "doc": "só fontes não oficiais",
-    "data": "",
-    "link": ""
+    "doc": "Notícia da Prefeitura; ato não encontrado",
+    "data": "04/04/2026",
+    "link": "https://www.saocaetanodosul.sp.gov.br/noticia/6454"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "R. Santa Catarina (Centro): caminhão proibido no trecho reaberto; horário não informado"
   },
   {
    "id": "embu",
@@ -314,14 +321,15 @@
    "ibge": "3515004",
    "rodada": 1,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Embu das Artes",
-    "doc": "Decreto nº 2.990/2024 citado; site com verificação anti-robô (pulado)",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 2.990/2024 (página oficial; texto do decreto não encontrado)",
+    "data": "02/07/2024",
+    "link": "https://cidadeembudasartes.sp.gov.br/autorizacao-especial-para-trafego-de-caminhao/"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "o trânsito de caminhões tem regra própria e pode exigir autorização da Prefeitura (AET)"
   },
   {
    "id": "santana-parnaiba",
@@ -504,7 +512,7 @@
    "id": "poa",
    "nome": "Poá",
    "uf": "SP",
-   "ibge": "3539103",
+   "ibge": "3539806",
    "rodada": 1,
    "status": "sem_restricao",
    "conferido": "2026-12-22",
@@ -616,7 +624,7 @@
    "id": "pirapora",
    "nome": "Pirapora do Bom Jesus",
    "uf": "SP",
-   "ibge": "3539509",
+   "ibge": "3539103",
    "rodada": 1,
    "status": "sem_restricao",
    "conferido": "2026-12-22",
@@ -803,15 +811,16 @@
    "ibge": "3554003",
    "rodada": 2,
    "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Tatuí",
-    "doc": "Decreto nº 9.449/2009 cria Zonas com Restrição (ZRC); PDF oficial não abre",
-    "data": "",
-    "link": ""
+    "doc": "Notícia da Prefeitura (regra desde 15/12/2025); ato não encontrado",
+    "data": "2025",
+    "link": "https://portal.tatui.sp.gov.br/noticias/obras-e-infraestrutura/tatui-implanta-nova-regulamentacao-de-trafego-para-caminhoes-a-partir-de-15-de-dezembro"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "Av. Dr. Sales Gomes, Av. Pompeo Reali e R. Alberto Seabra, São Bento, Santa Cruz e São Paulo: caminhão proibido; horário não informado"
   },
   {
    "id": "sao-jose-rio-preto",
@@ -1712,15 +1721,15 @@
    "uf": "SP",
    "ibge": "3550605",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de São Roque",
-    "doc": "notícia oficial (sem número do decreto): caminhão proibido em 21 ruas do centro 10h–19h",
-    "data": "",
-    "link": "https://www.saoroque.sp.gov.br/portal/noticias/0/3/222/para-melhorar-o-trafego-prefeitura-proibe-caminhoes-na-area-central"
+    "doc": "Decreto nº 6.800/2009, em vigor desde 01/11/2009 (Decreto nº 6.807/2009)",
+    "data": "21/09/2009",
+    "link": "https://www.camarasaoroque.sp.gov.br/leis/decreto_municipal/2009/6800.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP triagem"
   },
   {
@@ -9775,23 +9784,6 @@
    }
   },
   {
-   "id": "tri-poa",
-   "nome": "Poá",
-   "uf": "SP",
-   "ibge": "3539806",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
-   "nRegras": 0,
-   "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
-  },
-  {
    "id": "tri-poloni",
    "nome": "Poloni",
    "uf": "SP",
@@ -12524,6 +12516,23 @@
    "fonte": {
     "orgao": "Triagem",
     "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
+    "data": "",
+    "link": ""
+   }
+  },
+  {
+   "id": "tri-pitangueiras",
+   "nome": "Pitangueiras",
+   "uf": "SP",
+   "ibge": "3539509",
+   "rodada": 2,
+   "status": "sem_restricao",
+   "conferido": "2026-12-26",
+   "triagem": true,
+   "nRegras": 0,
+   "fonte": {
+    "orgao": "Triagem",
+    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 26/12/2026)",
     "data": "",
     "link": ""
    }

@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", VERSAO = "2026-12-25-r4";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r2";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -115,7 +115,23 @@ const NOVAS = [
         horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { peso: 7.99, comprimento: 7.2, eixos: 2 }, area: "pindamonhangaba-area" },
       { id: "controle", nome: "Pindamonhangaba – rotas de controle 03.1 e 04 (só com AETC)", curto: "Rota de controle (Pindamonhangaba)", tipo: "via", hora: "Todo caminhão, inclusive leve: todos os dias, o dia todo",
         horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false, vias: "pindamonhangaba-vias" }
-    ] }
+    ] },
+  { id: "osasco", conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Osasco", doc: "Decreto nº 10.676/2012 (Imprensa Oficial nº 840), alterado pelo Decreto nº 13.704/2023", data: "07/03/2012", link: "https://web.archive.org/web/20120323221459/http://www.iomo.osasco.sp.gov.br:80/2012/ed840.pdf" },
+    veiculos: "Proibido para caminhão. Livres: até 7,20 m de comprimento e 2,30 m de largura, serviços essenciais e de emergência, guincho, imprensa e Correios. Mudança e feira livre podem entrar no Centro com cadastro na SETRAN, fora dos horários de pico.",
+    regras: [
+      { id: "zmrc", nome: "Osasco – Centro (Zona de Máxima Restrição de Circulação)", curto: "ZMRC Centro (Osasco)", tipo: "area", hora: "Seg a sex 5h–21h · sáb 10h–14h",
+        horarios: [{ dias: SEG_SEX, de: 5, ate: 21 }, { dias: SAB, de: 10, ate: 14 }], livreAte: { largura: 2.3, comprimento: 7.2 }, area: "osasco-zmrc" },
+      { id: "zmrc_vias", nome: "Osasco – ruas do contorno da ZMRC (Narciso e Alfredo Sturlini, Caetano Poli, Santo Antônio e Ângelo Broski Siqueira)", curto: "Contorno da ZMRC (Osasco)", tipo: "via", hora: "Seg a sex 5h–21h · sáb 10h–14h",
+        horarios: [{ dias: SEG_SEX, de: 5, ate: 21 }, { dias: SAB, de: 10, ate: 14 }], livreAte: { largura: 2.3, comprimento: 7.2 }, vias: "osasco-zmrc-vias" },
+      { id: "ver", nome: "Osasco – Vias Estruturais Restritas (VER)", curto: "VER (Osasco)", tipo: "via", hora: "Seg a sex 7h–9h e 17h–19h (feriado livre)",
+        horarios: [{ dias: SEG_SEX, de: 7, ate: 9 }, { dias: SEG_SEX, de: 17, ate: 19 }], feriadoLivre: true, livreAte: { largura: 2.3, comprimento: 7.2 }, vias: "osasco-ver-vias" }
+    ] },
+  { id: "sao-roque", conferido: DIA2,
+    fonte: { orgao: "Prefeitura de São Roque", doc: "Decreto nº 6.800/2009, em vigor desde 01/11/2009 (Decreto nº 6.807/2009)", data: "21/09/2009", link: "https://www.camarasaoroque.sp.gov.br/leis/decreto_municipal/2009/6800.pdf" },
+    veiculos: "Proibido para caminhão, inclusive para carga e descarga, sem limite de peso ou tamanho no decreto. Livre: veículo em serviço público. O decreto não fala de VUC nem de feriado: confira a sinalização.",
+    regra: { id: "centro", nome: "São Roque – ruas do Centro", curto: "Centro (São Roque)", tipo: "via", hora: "Seg a sex 10h–19h",
+      horarios: [{ dias: SEG_SEX, de: 10, ate: 19 }], vucLivre: false }, vias: "sao-roque-centro-vias" }
 ];
 
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
@@ -177,9 +193,7 @@ ler("sao-sebastiao-carrijo-vias").forEach(v => d.feicoes.features.push({ type: "
 d.cidades.find(c => c.id === "sao-sebastiao").conferido = resumo.cidades.find(c => c.id === "sao-sebastiao").conferido = DIA;
 // Continuam amarelas (falta parte do texto oficial), mas com o aviso do que a prefeitura já afirma
 const AVISOS = {
-  mogi: "Av. Ver. Narciso Yague Guimarães: a Prefeitura informa que caminhão com mais de 10 m está proibido das 6h às 22h",
-  "rio-grande-serra": "caminhão de terra, entulho ou caçamba: proibido sábado e domingo, e de segunda a sexta das 17h às 8h (Lei 2.522/2023)",
-  cotia: "Estrada Velha de Cotia: placa e fiscalização para caminhão com mais de 2 eixos"
+  "rio-grande-serra": "caminhão de terra, entulho ou caçamba: proibido sábado e domingo, e de segunda a sexta das 17h às 8h (Lei 2.522/2023)"
 };
 for (const [id, detalhe] of Object.entries(AVISOS)) for (const l of [d, resumo]) { const c = l.cidades.find(c => c.id === id); if (l === d || "detalhe" in c) c.detalhe = detalhe; }
 // Estavam "sem restrição", mas há indício oficial de proibição sem o texto completo: viram amarelas (só o aviso, sem desviar)
@@ -193,11 +207,21 @@ const AMARELAS = {
   cubatao: ["R. Faixa do Oleoduto e Av. Joaquim Jorge Peralta: radar para caminhão com mais de 2 ou 3 eixos", "Lei nº 2.978/2005 e Decreto nº 11.682/2022; textos não encontrados", "2022", "https://cubatao.sp.gov.br/cmt-implanta-radares-em-dois-pontos-do-municipio/"],
   santos: ["R. João Pessoa e Av. Martins Fontes: só veículo de até 2 eixos", "Aviso da Prefeitura; ato da CET-Santos não encontrado", "29/07/2022", "https://www.santos.sp.gov.br/?q=noticia/centro-de-santos-tera-monitoramento-reforcado-durante-desvio-no-transito-na-regiao-portuaria"],
   jundiai: ["radares fiscalizam o trânsito de veículos pesados 24 horas; ruas não informadas", "Notícia da Prefeitura; ato não encontrado", "07/05/2021", "https://jundiai.sp.gov.br/noticias/2021/05/07/por-seguranca-fiscalizacoes-de-avanco-de-sinal-vermelho-e-parada-sobre-faixa-sao-suspensas-das-23h-as-5h/"],
+  // Lote de 26/12/2026: aviso melhor, com o que a própria prefeitura publica (5º item = dia da conferência)
+  mogi: ["Av. Narciso Yague Guimarães: mais de 10 m, proibido das 6h às 22h; há radar de +10 m também na Rodrigues Filho, Y. Onishi e Pedro Eroles", "Notícia da Prefeitura e lista de radares; ato não encontrado", "2026", "https://mobilidadeservicos.mogidascruzes.sp.gov.br/site/radares", DIA2],
+  "sao-bernardo": ["R. Marechal Deodoro (Centro): seg a sáb 6h–22h; há detector de altura para caminhão em mais 8 vias", "Lista da Prefeitura de detectores de altura (restrição de caminhões e ônibus); ato não encontrado", "", "https://www.saobernardo.sp.gov.br/en/radares", DIA2],
+  "santo-andre": ["câmera de restrição a caminhão na Av. Olavo Alaysio de Lima (44), R. Adelino Fontoura x Queirós Filho e R. Guapira (68)", "Lista da Prefeitura de fiscalização eletrônica; ato não encontrado", "09/2026", "https://portais.santoandre.sp.gov.br/observatoriomob/wp-content/uploads/sites/14/2026/09/Portal-do-Transito-Equipamentos-de-Fiscalizacao-Eletronica.pdf", DIA2],
+  maua: ["câmera de restrição a caminhão no Viad. Mário Covas x Av. Capitão João, R. Onze de Junho (166) e R. Aquidabam (383)", "Lista da Prefeitura de fiscalização eletrônica; ato não encontrado", "", "https://www.maua.sp.gov.br/public/docs/locais/2567c20a9d4d6b4110e1581e2a185c21.pdf", DIA2],
+  "sao-caetano": ["R. Santa Catarina (Centro): caminhão proibido no trecho reaberto; horário não informado", "Notícia da Prefeitura; ato não encontrado", "04/04/2026", "https://www.saocaetanodosul.sp.gov.br/noticia/6454", DIA2],
+  itaquaquecetuba: ["viaduto da Emancipação: a Prefeitura anunciou proibição para caminhão com mais de 11 m", "Notícia da Prefeitura; ato não encontrado", "22/12/2025", "https://www.itaquaquecetuba.sp.gov.br/portal/noticias/ver.php?slug=itaqua-lanca-operacao-transito-livre-com-ampla-reestruturacao-viaria-para-melhorar-fluidez-e-seguranca", DIA2],
+  tatui: ["Av. Dr. Sales Gomes, Av. Pompeo Reali e R. Alberto Seabra, São Bento, Santa Cruz e São Paulo: caminhão proibido; horário não informado", "Notícia da Prefeitura (regra desde 15/12/2025); ato não encontrado", "2025", "https://portal.tatui.sp.gov.br/noticias/obras-e-infraestrutura/tatui-implanta-nova-regulamentacao-de-trafego-para-caminhoes-a-partir-de-15-de-dezembro", DIA2],
+  cotia: ["Estrada Velha de Cotia, perto do nº 692: proibido caminhão com mais de 2 eixos", "Notícia e lista de fiscalização da Prefeitura; ato não encontrado", "21/08/2023", "https://cotia.sp.gov.br/informacoes-dos-equipamentos-de-fiscalizacao-eletronica-instalados-no-municipio/", DIA2],
+  embu: ["o trânsito de caminhões tem regra própria e pode exigir autorização da Prefeitura (AET)", "Decreto nº 2.990/2024 (página oficial; texto do decreto não encontrado)", "02/07/2024", "https://cidadeembudasartes.sp.gov.br/autorizacao-especial-para-trafego-de-caminhao/", DIA2],
   atibaia: ["a Prefeitura exige autorização onde há restrição; locais não informados", "Carta de Serviços da Prefeitura; ato não encontrado", "", "https://cartadeservicos.atibaia.sp.gov.br/externa/servicos/126"]
 };
-for (const [id, [detalhe, doc, data, link]] of Object.entries(AMARELAS)) for (const l of [d, resumo]) {
+for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(AMARELAS)) for (const l of [d, resumo]) {
   const c = l.cidades.find(c => c.id === id);
-  Object.assign(c, { status: "a_confirmar", conferido: DIA, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
+  Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
 for (const [cidade, geometry] of Object.entries(ler("limites-ibge-sp2"))) {
@@ -210,6 +234,11 @@ for (const l of [d, resumo]) {
   Object.assign(c, { status: "sem_restricao", conferido: DIA, fonte: { orgao: "DER-SP", doc: "Portaria SUP/DER-001-29/01/2024 (revoga as portarias 061/2015 e 133/2021, que proibiam veículos de carga na SP-099)", data: "31/01/2024", link: "https://www.doe.sp.gov.br/executivo/secretaria-de-meio-ambiente-infraestrutura-e-logistica/portaria-sup-der-001-29-01-2024-2024013111301911109201" } });
   delete c.detalhe; delete c.operacoes;
 }
+// Códigos do IBGE que estavam trocados (conferidos em servicodados.ibge.gov.br em 26/12/2026). Pitangueiras não aparecia porque o código dela estava em Pirapora
+for (const l of [d, resumo]) for (const [id, ibge] of [["poa", "3539806"], ["pirapora", "3539103"]]) l.cidades.find(c => c.id === id).ibge = ibge;
+resumo.cidades = resumo.cidades.filter(c => c.id !== "tri-poa");   // Poá estava duas vezes
+if (!resumo.cidades.some(c => c.ibge === "3539509")) resumo.cidades.push({ id: "tri-pitangueiras", nome: "Pitangueiras", uf: "SP", ibge: "3539509", rodada: 2, status: "sem_restricao", conferido: "2026-12-26", triagem: true, nRegras: 0,
+  fonte: { orgao: "Triagem", doc: "SEM RESTRIÇÃO ENCONTRADA (triagem de 26/12/2026)", data: "", link: "" } });
 d.versao = resumo.versao = VERSAO;
 fs.writeFileSync(ARQ, txt.slice(0, corte) + "window.RESTRICOES_CIDADES = " + JSON.stringify(d) + ";\n");
 fs.writeFileSync(RES, JSON.stringify(resumo, null, 1));
