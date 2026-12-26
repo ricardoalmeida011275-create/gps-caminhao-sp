@@ -7,7 +7,7 @@
   var TITULOS = [
     { id: "parceiro", nome: "Parceiro", icone: "🚚", de: 1, ate: 300, app: "Paga a mensalidade do app", pct: "20% a 30%", cor: "#ffd400" },
     { id: "embaixador", nome: "Embaixador", icone: "⭐", de: 301, ate: 500, app: "App grátis", pct: "35% e 40%", cor: "#7fb2ff" },
-    { id: "diamante", nome: "Diamante", icone: "💎", de: 501, ate: 0, app: "App grátis", pct: "40% nos primeiros 500, depois 50% e 55%", cor: "#7fe3e0" }];
+    { id: "diamante", nome: "Fundador Diamante", icone: "💎", de: 501, ate: 0, app: "App grátis", pct: "40% nos primeiros 500, depois 50% e 55%", cor: "#7fe3e0" }];
   var METAS = [10, 25, 50, 100, 150, 200, 301, 501];
   function tituloDe(n) { return n >= 501 ? TITULOS[2] : n >= 301 ? TITULOS[1] : TITULOS[0]; }
   function faixas(n, diamante) {
