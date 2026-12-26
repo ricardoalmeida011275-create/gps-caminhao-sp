@@ -4860,10 +4860,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       '<button class="btn-rota btn-navegar" type="button" id="btnNavegar">Iniciar navegação</button>';
     var rodape = res.longa
       ? '<p class="nota" style="margin:0">' + (estado.veiculo === "carro" ? "Rota da TomTom" : "Rota de caminhão da TomTom (com as medidas do seu caminhão)") +
-        (res.foraCobertura ? ". As restrições da CET valem só no trecho da cidade de São Paulo; no resto do caminho, siga a sinalização da via." : ", conferida com as restrições da CET no horário de saída. Siga sempre as placas.") + '</p>'
+        (res.foraCobertura ? ". Conferimos só os trechos em que o app tem as restrições para caminhão; no resto do caminho, siga a sinalização da via." : ", conferida com as restrições para caminhão no horário de saída. Siga sempre as placas.") + '</p>'
       : res.preferencia === "tomtom"
-      ? '<p class="nota" style="margin:0">Rota de caminhão da TomTom (com as medidas do seu caminhão), conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>'
-      : '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições da CET no horário de saída. Siga sempre as placas.</p>';
+      ? '<p class="nota" style="margin:0">Rota de caminhão da TomTom (com as medidas do seu caminhão), conferida com as restrições para caminhão no horário de saída. Siga sempre as placas.</p>'
+      : '<p class="nota" style="margin:0">Rota do OpenRouteService com mapas do OpenStreetMap, conferida com as restrições para caminhão no horário de saída. Siga sempre as placas.</p>';
     // Lista de opções (quando há mais de uma rota que respeita as restrições)
     var ops = estado.opcoes || [];
     var fixo = tipoFixo();
@@ -9105,6 +9105,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (lon < CAIXA_LIMITE[0] || lon > CAIXA_LIMITE[2] || lat < CAIXA_LIMITE[1] || lat > CAIXA_LIMITE[3]) return false;
     return turf.booleanPointInPolygon(turf.point([lon, lat]), LIMITE_SP);
   }
+  var TEXTO_NAO_CONFERIU = "Não consegui conferir agora todas as restrições deste caminho. Siga as placas.";
   var TEXTO_SEM_RESTRICOES = "Nesta região ainda não temos as restrições para caminhão. Siga a sinalização da via.";
   function kmDoCentroSP(p) { var dx = (p.lon + 46.63) * 101.8, dy = (p.lat + 23.55) * 111; return Math.sqrt(dx * dx + dy * dy); }
   function viagemBrasil(orig, dest) { return !!(orig && dest) && (kmDoCentroSP(orig) > 60 || kmDoCentroSP(dest) > 60); }
@@ -9415,7 +9416,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
               var p = pedacoTomTom(tt, z[0], z[1], primeiro, ultimo);
               var ign = { rodizio: dentroDe("rodizio", orig.lon, orig.lat) || dentroDe("rodizio", dest.lon, dest.lat), zmrc: dentroDe("zmrc", orig.lon, orig.lat) || dentroDe("zmrc", dest.lon, dest.lat) };
               problemas = problemas.concat(conferir(p.coords, m, ign));
-              avisos.push("Não consegui conferir agora o trecho de São Paulo com as restrições. Siga as placas.");
+              if (avisos.indexOf(TEXTO_NAO_CONFERIU) < 0) avisos.push(TEXTO_NAO_CONFERIU);
               partes.push(p);
             } else {
               if (primeiro && r.saida && !r.completa) { partes = null; extrasSP.soSaida = r; return; }   // só deu a saída da zona: a navegação recalcula depois
