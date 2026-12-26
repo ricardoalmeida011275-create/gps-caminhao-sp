@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r5";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r6";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -264,6 +264,49 @@ const AMARELAS4 = [
 ];
 
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
+// Lote 5 (26/12/2026): RO, TO, PA, RR, MS, MA, PI, RN e PB
+const L5 = (nome, uf, ibge) => ({ nome, uf, ibge, grupo: "Lote 5 – Norte, Nordeste e MS", rodada: 5 });
+const ROD5 = (nome, uf) => ({ nome, uf, tipo: "rodovia", grupo: "Rodovias – outros estados", rodada: 5 });
+NOVAS.push(
+  { id: "rod-br402", novo: ROD5("BR-402 (MA) – Humberto de Campos a Barreirinhas", "MA"), conferido: DIA2,
+    fonte: { orgao: "DNIT e PRF", doc: "Alerta de restrição de carga em quatro pontes, km 106, 112, 134 e 175", data: "24/03/2026", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-carga-em-pontes-na-br-402-ma" },
+    veiculos: "Só passa caminhão com até 32 t e até 3 eixos, enquanto durar a obra das pontes. Desvio oficial para Barreirinhas: BR-222 (Itapecuru-Mirim e Vargem Grande) e MA-225 até Urbano Santos.",
+    regra: { id: "pontes", nome: "BR-402, pontes dos km 106, 112, 134 e 175 (Humberto de Campos–Barreirinhas)", curto: "Pontes da BR-402 (MA)", tipo: "via", hora: "Acima de 32 t ou 3 eixos: sempre", horarios: SEMPRE, livreAte: { peso: 32, eixos: 3 }, semRuaLateral: true }, vias: "br402-pontes-vias" },
+  { id: "rod-pa287", novo: ROD5("PA-287 (PA) – ponte do Rio Arraia", "PA"), conferido: DIA2,
+    fonte: { orgao: "Governo do Pará (Seinfra)", doc: "Aviso de interdição total da ponte, km 36,5", data: "17/12/2026", link: "https://agenciapara.com.br/noticia/81183/rotas-alternativas-garantem-trafego-apos-a-interdicao-da-ponte-sobre-o-rio-arraia-na-pa-287" },
+    veiculos: "Ponte fechada para todos os veículos, sem data para abrir. Desvio sul: 179 km pela PA-327 e estradas de terra. Desvio norte: 207 km pela PA-449, Floresta do Araguaia, Vicinal do Bambu e BR-155. Respeite o limite de peso das pontes do desvio.",
+    regra: { id: "ponte", nome: "PA-287, km 36,5 – ponte do Rio Arraia (Conceição do Araguaia–Redenção)", curto: "Ponte do Rio Arraia (PA-287)", tipo: "via", hora: "Fechada para todos, o dia todo", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "pa287-ponte-vias" },
+  { id: "rod-br361", novo: ROD5("BR-361 (PB) – ponte do rio Piancó", "PB"), conferido: DIA2,
+    fonte: { orgao: "DNIT", doc: "Alerta de restrição de tráfego na ponte sobre o rio Piancó", data: "28/11/2025", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-trafego-na-ponte-sobre-o-rio-pianco-na-br-361-pb" },
+    veiculos: "Acima de 12 t de peso bruto total não passa em nenhum horário. Até 12 t passa das 6h à meia-noite; de madrugada a ponte fecha para todos. Desvio oficial: PB-356 até a BR-426, em Nova Olinda, ou BR-426 até a BR-230, em São Bentinho.",
+    regras: [
+      { id: "peso", nome: "BR-361, ponte do rio Piancó, acima de 12 t", curto: "Ponte de Piancó (BR-361)", tipo: "via", hora: "Acima de 12 t: sempre", horarios: SEMPRE, livreAte: { peso: 12 }, semRuaLateral: true, vias: "br361-pianco-vias" },
+      { id: "noite", nome: "BR-361, ponte do rio Piancó, de madrugada", curto: "Ponte de Piancó, madrugada (BR-361)", tipo: "via", hora: "Todos os veículos: 0h–6h", horarios: [{ dias: TODOS, de: 0, ate: 6 }, { feriado: true, de: 0, ate: 6 }], vucLivre: false, semRuaLateral: true, vias: "br361-pianco-vias" }
+    ] },
+  { id: "dourados", novo: L5("Dourados", "MS", "5003702"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Dourados (Agetran)", doc: "Decreto nº 472/2011", data: "28/11/2011", link: "https://portal.dourados.ms.gov.br/index.php/decreto-no-472-2011-disciplina-o-trafego-de-caminhoes-e-o-servico-de-carga-e-descarga-e-no-perimetro-urbano/" },
+    avisoCidade: "Dourados: no resto da cidade, caminhão acima de 18 t de carga ou de 4,40 m de altura só pode rodar das 20h às 10h.",
+    veiculos: "O decreto fala em peso da carga; o app usa o peso que você cadastrou. Caminhão com mais de 18 t de carga ou 4,40 m de altura, mesmo sem reboque, segue a regra da carreta. Bebidas até 12 t e caçambas têm horário um pouco maior. Livres: combustível, oxigênio, guincho, limpa-fossa e quem tem autorização da Agetran.",
+    regras: [
+      { id: "a1", nome: "Dourados – Área A (entre R. Melvin Jones, Av. Weimar Torres, R. Aquidauana e Av. Joaquim Teixeira Alves)", curto: "Área A (Dourados)", tipo: "area", hora: "Acima de 2 t: seg a sex 10h–20h · sáb até 14h", horarios: [{ dias: SEG_SEX, de: 10, ate: 20 }, { dias: SAB, de: 0, ate: 14 }], feriadoLivre: true, livreAte: { peso: 2 }, area: "dourados-a" },
+      { id: "a2", nome: "Dourados – Área A, acima de 4 t", curto: "Área A, acima de 4 t (Dourados)", tipo: "area", hora: "Acima de 4 t: seg a sex 7h–20h", horarios: [{ dias: SEG_SEX, de: 7, ate: 20 }], feriadoLivre: true, livreAte: { peso: 4 }, area: "dourados-a" },
+      { id: "a3", nome: "Dourados – Área A, acima de 12,5 t", curto: "Área A, acima de 12,5 t (Dourados)", tipo: "area", hora: "Acima de 12,5 t: seg a sex 6h–20h", horarios: [{ dias: SEG_SEX, de: 6, ate: 20 }], feriadoLivre: true, livreAte: { peso: 12.5 }, area: "dourados-a" },
+      { id: "a4", nome: "Dourados – Área A, carretas", curto: "Área A, carretas (Dourados)", tipo: "area", hora: "Carretas e articulados: sempre", horarios: SEMPRE, soArticulado: true, area: "dourados-a" },
+      { id: "b1", nome: "Dourados – Área B (entre Av. Cel. Ponciano, R. Monte Alegre, R. Eulália Pires e R. Cuiabá)", curto: "Área B (Dourados)", tipo: "area", hora: "Acima de 4 t: seg a sex 10h–20h · sáb até 14h", horarios: [{ dias: SEG_SEX, de: 10, ate: 20 }, { dias: SAB, de: 0, ate: 14 }], feriadoLivre: true, livreAte: { peso: 4 }, area: "dourados-b" },
+      { id: "b2", nome: "Dourados – Área B, acima de 12,5 t", curto: "Área B, acima de 12,5 t (Dourados)", tipo: "area", hora: "Acima de 12,5 t: seg a sex 8h–20h", horarios: [{ dias: SEG_SEX, de: 8, ate: 20 }], feriadoLivre: true, livreAte: { peso: 12.5 }, area: "dourados-b" },
+      { id: "b3", nome: "Dourados – Área B, carretas", curto: "Área B, carretas (Dourados)", tipo: "area", hora: "Carretas e articulados: seg a sáb, o dia todo", horarios: [{ dias: [1, 2, 3, 4, 5, 6], de: 0, ate: 24 }], feriadoLivre: true, soArticulado: true, area: "dourados-b" }
+    ] }
+);
+const AMARELAS5 = [
+  ["vilhena", "Vilhena", "RO", "1100304", "dentro da cidade, acima de 27 t: proibido 6h30–8h, 11h–14h e 17h–19h30, todos os dias. Livres: rodovias federais, Setor Industrial, Av. Celso Mazutti e Av. Marechal Rondon", "Prefeitura de Vilhena", "Leis nº 4.857/2018 e 5.361/2020; falta o mapa do perímetro urbano", "07/10/2020", "https://sapl.vilhena.ro.leg.br/media/sapl/public/normajuridica/2020/38/lei_no_5.361-2020.pdf"],
+  ["rolim-de-moura", "Rolim de Moura", "RO", "1100288", "linhas vicinais (zona rural): caminhão com carga acima de 15 t proibido de novembro a março", "Prefeitura de Rolim de Moura", "Lei nº 1.885/2010; não traz a lista das linhas", "11/10/2010", "http://sapl.rolimdemoura.ro.leg.br/media/sapl/public/normajuridica/2010/3086/lei_no_1.885_2010.pdf"],
+  ["mossoro", "Mossoró", "RN", "2408003", "Centro: acima de 4 t proibido seg a sex, 6h–18h, em 28 trechos; no sábado também há restrição", "Prefeitura de Mossoró", "Lei nº 2.781/2011, em aviso da Prefeitura; falta o horário certo do sábado", "03/02/2017", "https://prefeiturademossoro.com.br/noticias/prefeitura-disciplinara-horarios-de-carga-e-descarga-no-centro-de-mossoro/3329"],
+  ["macaiba", "Macaíba", "RN", "2407104", "vias do Centro: circulação restrita para caminhão pesado", "Prefeitura de Macaíba", "Notícia da Prefeitura; falta ler o decreto", "2026", "https://macaiba.rn.gov.br/transito-de-macaiba-restringe-circulacao-para-caminhoes-pesados-nas-vias-do-centro/"],
+  ["paulino-neves", "Paulino Neves", "MA", "2108058", "MA-315, entre Barreirinhas e Paulino Neves: caminhão com mais de 2 eixos proibido, conforme placa na entrada", "Polícia Militar Rodoviária do Maranhão", "Notícia da PM; falta confirmar se continua igual", "14/12/2021", "https://pm.ssp.ma.gov.br/2021/12/batalhao-de-policia-militar-rodoviaria-realiza-operacoes-em-paulino-neves-e-codo/"],
+  ["codo", "Codó", "MA", "2103307", "MA-026: veículo pesado com mais de 2 eixos proibido", "Polícia Militar Rodoviária do Maranhão", "Decreto nº 35.919/2020, citado pela PM; texto não encontrado", "12/2021", "https://pm.ssp.ma.gov.br/2021/12/em-codo-na-ma-026-a-presenca-do-bprv-e-garantia-de-rodovia-segura/"],
+  ["ponta-pora", "Ponta Porã", "MS", "5006606", "R. Antônio João, entre a R. Guia Lopes e a R. Baltazar Saldanha: caminhão proibido das 6h às 18h, todos os dias", "Prefeitura de Ponta Porã", "Notícia da Prefeitura; falta a data de início", "30/10/2025", "https://pontapora.ms.gov.br/v2/trafego-de-caminhoes-sera-proibido-na-rua-antonio-joao/"],
+  ["porto-murtinho", "Porto Murtinho", "MS", "5006903", "BR-267, km 624,5: pista rompida, com pare e siga e desvio no local. Confirme o limite de peso antes de ir", "Governo de Mato Grosso do Sul", "Boletim de rodovias de 26/12/2026; situação muda dia a dia", "26/12/2026", "https://alertas.mapas.ms.gov.br/"]
+];
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
 // Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
@@ -354,12 +397,12 @@ for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(A
   const c = l.cidades.find(c => c.id === id);
   Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
-for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of AMARELAS4) {
-  criar(id, { nome, uf, ibge, grupo: "Lote 4 – MG, RJ, PR e PA", rodada: 4 });
+for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5]) {
+  criar(id, AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
   for (const l of [d, resumo]) Object.assign(l.cidades.find(c => c.id === id), { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } });
 }
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
-for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4") })) {
+for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5") })) {
   d.limites.features = d.limites.features.filter(f => f.properties.cidade !== cidade);
   d.limites.features.push({ type: "Feature", properties: { cidade }, geometry });
 }

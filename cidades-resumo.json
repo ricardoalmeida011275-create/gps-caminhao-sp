@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r5",
+ "versao": "2026-12-26-r6",
  "cidades": [
   {
    "id": "guarulhos",
@@ -12862,6 +12862,210 @@
     "doc": "Portaria nº 058/2024; falta confirmar se continua igual em 2026",
     "data": "13/12/2024",
     "link": "https://www.legisweb.com.br/legislacao/?id=470403"
+   }
+  },
+  {
+   "id": "rod-br402",
+   "nome": "BR-402 (MA) – Humberto de Campos a Barreirinhas",
+   "uf": "MA",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT e PRF",
+    "doc": "Alerta de restrição de carga em quatro pontes, km 106, 112, 134 e 175",
+    "data": "24/03/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-carga-em-pontes-na-br-402-ma"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-pa287",
+   "nome": "PA-287 (PA) – ponte do Rio Arraia",
+   "uf": "PA",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Governo do Pará (Seinfra)",
+    "doc": "Aviso de interdição total da ponte, km 36,5",
+    "data": "17/12/2026",
+    "link": "https://agenciapara.com.br/noticia/81183/rotas-alternativas-garantem-trafego-apos-a-interdicao-da-ponte-sobre-o-rio-arraia-na-pa-287"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-br361",
+   "nome": "BR-361 (PB) – ponte do rio Piancó",
+   "uf": "PB",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Alerta de restrição de tráfego na ponte sobre o rio Piancó",
+    "data": "28/11/2025",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-trafego-na-ponte-sobre-o-rio-pianco-na-br-361-pb"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "dourados",
+   "nome": "Dourados",
+   "uf": "MS",
+   "ibge": "5003702",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Dourados (Agetran)",
+    "doc": "Decreto nº 472/2011",
+    "data": "28/11/2011",
+    "link": "https://portal.dourados.ms.gov.br/index.php/decreto-no-472-2011-disciplina-o-trafego-de-caminhoes-e-o-servico-de-carga-e-descarga-e-no-perimetro-urbano/"
+   },
+   "nRegras": 7
+  },
+  {
+   "id": "vilhena",
+   "nome": "Vilhena",
+   "uf": "RO",
+   "ibge": "1100304",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "dentro da cidade, acima de 27 t: proibido 6h30–8h, 11h–14h e 17h–19h30, todos os dias. Livres: rodovias federais, Setor Industrial, Av. Celso Mazutti e Av. Marechal Rondon",
+   "fonte": {
+    "orgao": "Prefeitura de Vilhena",
+    "doc": "Leis nº 4.857/2018 e 5.361/2020; falta o mapa do perímetro urbano",
+    "data": "07/10/2020",
+    "link": "https://sapl.vilhena.ro.leg.br/media/sapl/public/normajuridica/2020/38/lei_no_5.361-2020.pdf"
+   }
+  },
+  {
+   "id": "rolim-de-moura",
+   "nome": "Rolim de Moura",
+   "uf": "RO",
+   "ibge": "1100288",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "linhas vicinais (zona rural): caminhão com carga acima de 15 t proibido de novembro a março",
+   "fonte": {
+    "orgao": "Prefeitura de Rolim de Moura",
+    "doc": "Lei nº 1.885/2010; não traz a lista das linhas",
+    "data": "11/10/2010",
+    "link": "http://sapl.rolimdemoura.ro.leg.br/media/sapl/public/normajuridica/2010/3086/lei_no_1.885_2010.pdf"
+   }
+  },
+  {
+   "id": "mossoro",
+   "nome": "Mossoró",
+   "uf": "RN",
+   "ibge": "2408003",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: acima de 4 t proibido seg a sex, 6h–18h, em 28 trechos; no sábado também há restrição",
+   "fonte": {
+    "orgao": "Prefeitura de Mossoró",
+    "doc": "Lei nº 2.781/2011, em aviso da Prefeitura; falta o horário certo do sábado",
+    "data": "03/02/2017",
+    "link": "https://prefeiturademossoro.com.br/noticias/prefeitura-disciplinara-horarios-de-carga-e-descarga-no-centro-de-mossoro/3329"
+   }
+  },
+  {
+   "id": "macaiba",
+   "nome": "Macaíba",
+   "uf": "RN",
+   "ibge": "2407104",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "vias do Centro: circulação restrita para caminhão pesado",
+   "fonte": {
+    "orgao": "Prefeitura de Macaíba",
+    "doc": "Notícia da Prefeitura; falta ler o decreto",
+    "data": "2026",
+    "link": "https://macaiba.rn.gov.br/transito-de-macaiba-restringe-circulacao-para-caminhoes-pesados-nas-vias-do-centro/"
+   }
+  },
+  {
+   "id": "paulino-neves",
+   "nome": "Paulino Neves",
+   "uf": "MA",
+   "ibge": "2108058",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "MA-315, entre Barreirinhas e Paulino Neves: caminhão com mais de 2 eixos proibido, conforme placa na entrada",
+   "fonte": {
+    "orgao": "Polícia Militar Rodoviária do Maranhão",
+    "doc": "Notícia da PM; falta confirmar se continua igual",
+    "data": "14/12/2021",
+    "link": "https://pm.ssp.ma.gov.br/2021/12/batalhao-de-policia-militar-rodoviaria-realiza-operacoes-em-paulino-neves-e-codo/"
+   }
+  },
+  {
+   "id": "codo",
+   "nome": "Codó",
+   "uf": "MA",
+   "ibge": "2103307",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "MA-026: veículo pesado com mais de 2 eixos proibido",
+   "fonte": {
+    "orgao": "Polícia Militar Rodoviária do Maranhão",
+    "doc": "Decreto nº 35.919/2020, citado pela PM; texto não encontrado",
+    "data": "12/2021",
+    "link": "https://pm.ssp.ma.gov.br/2021/12/em-codo-na-ma-026-a-presenca-do-bprv-e-garantia-de-rodovia-segura/"
+   }
+  },
+  {
+   "id": "ponta-pora",
+   "nome": "Ponta Porã",
+   "uf": "MS",
+   "ibge": "5006606",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "R. Antônio João, entre a R. Guia Lopes e a R. Baltazar Saldanha: caminhão proibido das 6h às 18h, todos os dias",
+   "fonte": {
+    "orgao": "Prefeitura de Ponta Porã",
+    "doc": "Notícia da Prefeitura; falta a data de início",
+    "data": "30/10/2025",
+    "link": "https://pontapora.ms.gov.br/v2/trafego-de-caminhoes-sera-proibido-na-rua-antonio-joao/"
+   }
+  },
+  {
+   "id": "porto-murtinho",
+   "nome": "Porto Murtinho",
+   "uf": "MS",
+   "ibge": "5006903",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "BR-267, km 624,5: pista rompida, com pare e siga e desvio no local. Confirme o limite de peso antes de ir",
+   "fonte": {
+    "orgao": "Governo de Mato Grosso do Sul",
+    "doc": "Boletim de rodovias de 26/12/2026; situação muda dia a dia",
+    "data": "26/12/2026",
+    "link": "https://alertas.mapas.ms.gov.br/"
    }
   }
  ]
