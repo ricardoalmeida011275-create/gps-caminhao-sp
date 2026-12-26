@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r9";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r10";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -477,6 +477,22 @@ const AMARELAS8 = [
   // TIRAR depois de 3/1/2027
   ...[["caldas-novas", "Caldas Novas", "5204508"], ["pirenopolis", "Pirenópolis", "5217302"]].map(([id, nome, ibge]) => [id, nome, "GO", ibge, "rodovias estaduais (GO) de pista simples: veículo com mais de 3 eixos não pode rodar em 27/12, 31/12, 1/1 e 3/1/2027, das 7h às 20h", "GOINFRA", "Portaria nº 20/2026", "03/02/2026", "https://goias.gov.br/goinfra/wp-content/uploads/sites/77/2026/08/Portaria_020_2026_PR.pdf"])
 ];
+// ===== Lote 9 (26/12/2026): cidades com mais de 100 mil habitantes que faltavam. Textos em pesquisa3-*.md =====
+const L9 = (nome, uf, ibge) => ({ nome, uf, ibge, grupo: "Lote 9 – cidades grandes", rodada: 9 });
+NOVAS.push(
+  { id: "erechim", novo: L9("Erechim", "RS", "4307005"), conferido: DIA2,
+    fonte: { orgao: "Prefeitura de Erechim", doc: "Lei Complementar nº 009/2019, art. 13", data: "08/11/2019", link: "https://pmerechim.rs.gov.br/uploads/paginas/27fb4337860ce1cb185f240159467799.pdf" },
+    veiculos: "Av. Maurício Cardoso e Av. Sete de Setembro, inteiras: só caminhão com peso bruto total de até 10 t, em qualquer dia e hora. A mesma regra vale nas ruas da zona UM1, que o app não tem desenhada.",
+    avisoCidade: "Erechim: outras ruas do Centro (zona UM1) também só aceitam caminhão de até 10 t (Lei Complementar 009/2019). O app desvia das avenidas Maurício Cardoso e Sete de Setembro, mas não conhece o limite dessa zona: confira a sinalização.",
+    regra: { id: "avenidas", nome: "Avenidas Maurício Cardoso e Sete de Setembro (Erechim)", curto: "Avenidas do Centro (Erechim)", tipo: "via", hora: "Acima de 10 t: sempre", horarios: SEMPRE, livreAte: { peso: 10 } }, vias: "erechim-vias" }
+);
+const PONTE_TORRES = ["ponte do Rio Mampituba, entre Torres (RS) e Passo de Torres (SC): a Justiça proibiu veículo de carga acima de 10 t", "Ministério Público do RS", "Notícia oficial sobre a decisão da Justiça de abril/2024; falta confirmar se ainda vale", "12/11/2024", "https://www.mprs.mp.br/noticias/61228/"];
+const AMARELAS9 = [
+  ["crato", "Crato", "CE", "2304202", "Centro e outras ruas com placa: proibido caminhão que pesa mais de 4 t vazio (tara)", "Prefeitura do Crato", "Decreto nº 2204001/2014; faltam horários, trechos e confirmar se ainda vale", "24/04/2014", "https://mail.crato.ce.gov.br/site/conteudo/2/2958.pdf"],
+  ["senador-canedo", "Senador Canedo", "GO", "5220454", "área urbana: proibido veículo de carga perigosa, limpa-fossa e máquina pesada, salvo carga e descarga; não vale para caminhão comum", "Prefeitura de Senador Canedo", "Lei nº 1.587/2011, art. 116; falta a lista de vias para carga perigosa", "02/09/2011", "https://senadorcanedo.go.gov.br/wp-content/uploads/2025/06/Lei-Ordinaria-municipal-1-587-2011.pdf"],
+  ["torres", "Torres", "RS", "4321501", ...PONTE_TORRES],
+  ["passo-de-torres", "Passo de Torres", "SC", "4212254", ...PONTE_TORRES]
+];
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
 // Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
@@ -567,12 +583,12 @@ for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(A
   const c = l.cidades.find(c => c.id === id);
   Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
-for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7, ...AMARELAS8]) {
-  criar(id, AMARELAS8.some(a => a[0] === id) ? L8(nome, uf, ibge) : AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
+for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7, ...AMARELAS8, ...AMARELAS9]) {
+  criar(id, AMARELAS9.some(a => a[0] === id) ? L9(nome, uf, ibge) : AMARELAS8.some(a => a[0] === id) ? L8(nome, uf, ibge) : AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
   for (const l of [d, resumo]) Object.assign(l.cidades.find(c => c.id === id), { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } });
 }
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
-for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5"), ...ler("limites-ibge-lote8") })) {
+for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5"), ...ler("limites-ibge-lote8"), ...ler("limites-ibge-lote9") })) {
   d.limites.features = d.limites.features.filter(f => f.properties.cidade !== cidade);
   d.limites.features.push({ type: "Feature", properties: { cidade }, geometry });
 }
