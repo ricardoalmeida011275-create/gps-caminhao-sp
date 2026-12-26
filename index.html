@@ -9384,11 +9384,40 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           var mais = vez < 2 ? caixasDeRisco(nova.coords, rn, orig, dest).filter(function (c) { return !caixas.some(function (x) { return String(x) === String(c); }); }) : [];
           return mais.length && caixas.length < 10 ? tentar(caixas.concat(mais).slice(0, 10), vez + 1) : fica("igual");
         }
-        l2.forEach(function (r) { r.riscoEvitado = { km: Math.max(0, r.distancia - base.distancia) }; r.risco = riscoNaRota(r.coords, orig, dest); });
+        l2.forEach(function (r) { r.riscoEvitado = { km: Math.max(0, r.distancia - base.distancia) }; r.caixasUsadas = caixas; r.risco = riscoNaRota(r.coords, orig, dest); });
         return l2;
       }, function () { return fica("semCaminho"); });
     }
     return tentar(caixasDeRisco(base.coords, rr, orig, dest), 1);
+  }
+  // Fora de SP: passagem mais baixa que o caminhão (alturas-estados.js). Pede à TomTom outro caminho com a passagem fechada (26/12/2026).
+  // Só troca se sair livre dela sem piorar as restrições; senão fica a rota, com o aviso de altura.
+  function desviarAlturaBrasil(lista, orig, dest, m, opcoes) {
+    function travas(r) { try { return (r && r.coords && RL.ganchos.travasDeAltura && RL.ganchos.travasDeAltura(r.coords)) || []; } catch (e) { return []; } }
+    var base = lista && lista[0], ach = travas(base);
+    if (!ach.length || !base.restrito) return lista;
+    function fica() { lista.forEach(function (r) { r.viadutoNaoEvitado = true; }); return lista; }
+    var livre = lista.filter(function (r) { return !travas(r).length && r.restrito && r.restrito.metros <= base.restrito.metros + 50; });
+    if (livre.length) return livre;
+    function tentar(achados, ja, vez) {
+      ja = ja.concat(achados.filter(function (a) { return !ja.some(function (x) { return x.id === a.id; }); }));
+      // Já desviando de alto risco: mantém esse desvio junto (a TomTom aceita até 10 caixas)
+      var risco = base.riscoEvitado ? (base.caixasUsadas || []) : [];
+      return rotaBrasil(orig, dest, m, null, Object.assign({}, opcoes || {}, { caixasRisco: ja.map(function (a) { return a.caixa; }).concat(risco).slice(0, 10) })).then(function (l2) {
+        var nova = l2 && l2[0];
+        if (!nova || nova.saida || !nova.restrito) return fica();
+        var resto = travas(nova);
+        if (resto.length) return vez < 2 && resto.some(function (a) { return !ja.some(function (x) { return x.id === a.id; }); }) ? tentar(resto, ja, vez + 1) : fica();
+        if (nova.restrito.metros > base.restrito.metros + 50 || (nova.problemas || []).length > (base.problemas || []).length) return fica();
+        l2 = l2.filter(function (r) { return !travas(r).length; });
+        l2.forEach(function (r) {
+          r.viadutoEvitado = { nomes: ja.map(function (a) { return a.nome; }), km: Math.max(0, r.distancia - base.distancia) };
+          if (base.riscoEvitado) { r.riscoEvitado = base.riscoEvitado; r.risco = riscoNaRota(r.coords, orig, dest); }
+        });
+        return l2;
+      }, fica);
+    }
+    return tentar(ach, [], 1);
   }
   function montarBrasil(tt, orig, dest, m, opcoes) {
     {
@@ -9480,7 +9509,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   calcularRota = function (orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (opcoes.soSP) return calcularRotaSP(orig, dest, m, aoTentar, opcoes);
-    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); });
+    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarAlturaBrasil(l, orig, dest, m, opcoes); });
     return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
   };
 
@@ -9668,6 +9697,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="radares-cidades-sp.js"></script>
 <script src="alturas-sp.js"></script>
 <script src="alturas-estado-sp.js"></script>
+<script src="alturas-estados.js"></script>
 <script src="radares.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->

@@ -17,7 +17,7 @@
   "use strict";
   if (!window.RL || !window.RLExtras) return;
   var X = window.RLExtras, el = RL.el, nav = RL.nav, estado = RL.estado, esc = RL.escapar, mapa = RL.mapa;
-  var RD = window.RADARES_SP || { lista: [] }, AL = window.ALTURAS_SP || { lista: [] }, AE = window.ALTURAS_ESTADO_SP || { lista: [] }, DR = window.RADARES_DER_SP || { lista: [] }, PR = window.RADARES_PRF_SP || { lista: [] }, PB = window.RADARES_PRF_BR || { ufs: {} }, DN = window.RADARES_DNIT || { ufs: {} }, CD = window.RADARES_CIDADES_SP || { cidades: [] }, ES = window.RADARES_ESTADOS || { cidades: [] };
+  var RD = window.RADARES_SP || { lista: [] }, AL = window.ALTURAS_SP || { lista: [] }, AE = window.ALTURAS_ESTADO_SP || { lista: [] }, AB = window.ALTURAS_ESTADOS || { lista: [] }, DR = window.RADARES_DER_SP || { lista: [] }, PR = window.RADARES_PRF_SP || { lista: [] }, PB = window.RADARES_PRF_BR || { ufs: {} }, DN = window.RADARES_DNIT || { ufs: {} }, CD = window.RADARES_CIDADES_SP || { cidades: [] }, ES = window.RADARES_ESTADOS || { cidades: [] };
   if (!RD.lista.length && !AL.lista.length && !DR.lista.length && !PR.lista.length && !CD.cidades.length) return;
   var CHAVE = "rotaCaminhaoSP.radares", cfg = Object.assign({ mapaRadar: true, mapaRodovia: true, mapaCidades: true, mapaAltura: true, avisoRadar: true, avisoAltura: true }, X.J(CHAVE, {}) || {});
   function guardar() { X.G(CHAVE, cfg); }
@@ -57,12 +57,14 @@
     return { tipo: "altura", id: "a" + i, lon: a[0], lat: a[1], rumo: a[2], h: a[3], lado: a[4], obra: a[5], via: a[6], sentido: a[7], placas: a[8], vistoria: a[9], duvida: !!a[10], folga: 15, p: RL.xy(a[0], a[1]) };
   }).concat(AE.lista.map(function (a, i) {   // cad: altura do cadastro da ARTESP, não a da placa
     return { tipo: "altura", id: "e" + i, lon: a[0], lat: a[1], rumo: a[2], dois: !!a[3], h: a[4], lado: 0, obra: a[5], via: a[6], cidade: a[7], cad: true, folga: 15, p: RL.xy(a[0], a[1]) };
+  })).concat(AB.lista.map(function (a) {   // lim: limite oficial de outro estado, com a trava já escolhida
+    return Object.assign({ tipo: "altura", lado: 0, lim: true, p: RL.xy(a.lon, a.lat) }, a, { id: "o" + a.id });
   }));
   // A placa pode ser até 0,5 m menor que o cadastro: nessa faixa o app pede para conferir a placa; acima do cadastro, não passa.
   var FOLGA_CAD = 0.5;
   function baixo(a, c) { return !!a.h && a.h - (a.cad ? FOLGA_CAD : 0) < c; }
   function emDuvida(a, c) { return a.cad ? c <= a.h : a.duvida; }
-  function medida(a) { return a.cad ? "altura no cadastro" : "placa"; }
+  function medida(a) { return a.cad ? "altura no cadastro" : a.lim ? "limite" : "placa"; }
   function alturaCaminhao() {
     var c = estado.caminhao;
     return c && c.tipo !== "carro" && estado.veiculo !== "carro" && c.altura > 0 ? +c.altura : 0;
@@ -105,9 +107,11 @@
       var nao = c && (a.h ? baixo(a, c) : a.lado < c);
       if (a.cad) return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + ", " + esc(a.cidade) + "<br>Altura no cadastro: " + numM(a.h) + "<br>A placa pode ser até 0,5 m menor: vale a placa." +
         (nao ? "<br><b class=\"n3\">Seu caminhão tem " + numM(c, 2) + ": " + (emDuvida(a, c) ? "confira a placa antes de passar." : "não passa.") + "</b>" : "");
+      if (a.lim) return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + ", " + esc(a.cidade) + "<br>Sentido: " + esc(a.sentido) + "<br>Altura máxima: " + numM(a.h) + ", com fiscalização eletrônica" +
+        (nao ? "<br><b class=\"n3\">Seu caminhão tem " + numM(c, 2) + ": não passa.</b>" : "");
       return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + "<br>Sentido: " + esc(a.sentido) + "<br>Altura máxima: " + esc(a.placas) +
         (nao ? "<br><b class=\"n3\">Seu caminhão tem " + numM(c, 2) + ": " + (!a.h ? "não passa no acesso ou retorno." : a.duvida ? "confira a placa da sua pista." : "não passa.") + "</b>" : "") + "<br>Última vistoria: " + esc(a.vistoria);
-    }).join("<hr>") + '<br><span class="nota">Fonte: ' + (l[0].cad ? "ARTESP, cadastro de " + esc(AE.ate) : "CET-SP, dezembro de 2026") + '. Recapeamento pode mudar a altura: vale a placa da rua.</span></div>';
+    }).join("<hr>") + '<br><span class="nota">Fonte: ' + (l[0].lim ? '<a href="' + esc(l[0].url) + '" target="_blank" rel="noopener">' + esc(l[0].fonte) + "</a>" : l[0].cad ? "ARTESP, cadastro de " + esc(AE.ate) : "CET-SP, dezembro de 2026") + '. Recapeamento pode mudar a altura: vale a placa da rua.</span></div>';
   }
 
   /* ---------- Ícones no mapa (só os que estão na tela, com o mapa perto) ---------- */
@@ -195,17 +199,28 @@
     }
     return coords[coords.length - 1];
   }
-  function barreira(p) {
-    var fy = 7 / 110574, fx = 7 / (111320 * Math.cos(p[1] * Math.PI / 180)), b = [p[0] - fx, p[1] - fy, p[0] + fx, p[1] + fy];
+  function barreira(p, m) {
+    m = m || 7;
+    var fy = m / 110574, fx = m / (111320 * Math.cos(p[1] * Math.PI / 180)), b = [p[0] - fx, p[1] - fy, p[0] + fx, p[1] + fy];
     return { centro: p, caixa: b, poli: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] } } };
   }
   RL.ganchos.viadutosNaRota = function (coords) {
     var c = alturaCaminhao(), vistos = {};
     if (!c || !coords || coords.length < 2) return [];
     return noCaminho(coords, gAltura, 15).filter(function (x) { return baixo(x.o, c) && !emDuvida(x.o, c); }).map(function (x) {
-      var antes = barreira(pontoEm(coords, Math.max(0, x.s - 25))), nele = barreira(pontoEm(coords, x.s));
+      var antes = x.o.lim ? barreira(x.o.trava, 4) : barreira(pontoEm(coords, Math.max(0, x.s - 25))), nele = barreira(pontoEm(coords, x.s));
       return { id: x.o.id, noViaduto: nele, nome: x.o.obra + ", " + x.o.via, h: x.o.h, centro: antes.centro, caixa: antes.caixa, poli: antes.poli };
     }).filter(function (a) { var k = a.id + "|" + a.centro[0].toFixed(4) + a.centro[1].toFixed(4); if (vistos[k]) return false; vistos[k] = 1; return true; });
+  };
+
+  // Fora de SP: a caixa que a TomTom deve evitar, com 7 m para cada lado da trava (com 4 m ela ignora; testado em 26/12/2026)
+  RL.ganchos.travasDeAltura = function (coords) {
+    var c = alturaCaminhao();
+    if (!c || !coords || coords.length < 2) return [];
+    return noCaminho(coords, gAltura, 15).filter(function (x) { return x.o.lim && baixo(x.o, c); }).map(function (x) {
+      var t = x.o.trava, fy = 7 / 110574, fx = 7 / (111320 * Math.cos(t[1] * Math.PI / 180));
+      return { id: x.o.id, nome: x.o.obra + ", " + x.o.via, caixa: x.o.caixa || [t[0] - fx, t[1] - fy, t[0] + fx, t[1] + fy] };
+    });
   };
 
   /* ---------- Antes de sair: aviso na tela da rota ---------- */
@@ -220,7 +235,7 @@
     if (ev && antes && !l.some(function (x) { return !emDuvida(x.o, x.c); })) {
       var un = ev.nomes.filter(function (n, i, t) { return t.indexOf(n) === i; });
       antes.insertAdjacentHTML("beforebegin", '<p class="risco-caixa ok" id="caixaDesvioAltura">↕️ Rota desviando de viaduto mais baixo que o seu caminhão: ' + esc(un.slice(0, 3).join("; ")) + (un.length > 3 ? " e mais " + (un.length - 3) : "") +
-        (ev.km >= 100 ? " (" + RL.km(ev.km) + " a mais)" : "") + ". Fonte: CET-SP e ARTESP.</p>");
+        (ev.km >= 100 ? " (" + RL.km(ev.km) + " a mais)" : "") + ". Fonte: listas oficiais de altura.</p>");
     }
     if (!l.length || !antes) return;
     antes.insertAdjacentHTML("beforebegin", '<p class="risco-caixa" id="caixaAlturas">↕️ <b>Altura:</b> ' + (l.every(function (x) { return x.o.cad; }) ? "pelo cadastro da ARTESP, esta rota passa por baixo de viaduto que pode ser baixo para o" : "pela lista oficial, esta rota passa por viaduto mais baixo que o") + " seu caminhão (" + numM(l[0].c, 2) + "): " +
@@ -292,7 +307,7 @@
     if (agora - perigo.som >= 3000) { perigo.som = agora; sirene(); RL.vibrar([500, 150, 500, 150, 500]); }
     if (agora - perigo.voz >= 9000) {
       perigo.voz = agora; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}   // passa na frente de qualquer outra fala
-      RL.falar((duv ? "Atenção! Viaduto baixo à frente" : "Perigo! Perigo de colisão à frente") + (x.d > 40 ? ", a " + m + " metros. " : ". ") + (x.o.cad ? "Altura de " : "Placa de ") + vozM(x.o.h) + ". Seu caminhão tem " + vozM(x.c) + ". " + (duv ? "Confira a placa da sua pista." : "Não passe."), "manobra");
+      RL.falar((duv ? "Atenção! Viaduto baixo à frente" : "Perigo! Perigo de colisão à frente") + (x.d > 40 ? ", a " + m + " metros. " : ". ") + (x.o.cad ? "Altura de " : x.o.lim ? "Limite de " : "Placa de ") + vozM(x.o.h) + ". Seu caminhão tem " + vozM(x.c) + ". " + (duv ? "Confira a placa da sua pista." : "Não passe."), "manobra");
     }
     return true;
   }
@@ -314,7 +329,7 @@
       var fase = fa <= 200 ? "2" : "1";
       if (!est.voz[ka + fase] && (!falando() || fa <= 150)) {
         est.voz[ka + fase] = true; if (fase === "2") est.voz[ka + "1"] = true;
-        RL.falar("Atenção, altura. " + (fa > 60 ? "Em " + arred(fa) + " metros, " : "") + onde + (a.o.cad ? ", altura de " : ", placa de ") + vozM(a.h) + ". Seu caminhão tem " + vozM(a.c) + ". " + manda, "manobra");
+        RL.falar("Atenção, altura. " + (fa > 60 ? "Em " + arred(fa) + " metros, " : "") + onde + (a.o.cad ? ", altura de " : a.o.lim ? ", limite de " : ", placa de ") + vozM(a.h) + ". Seu caminhão tem " + vozM(a.c) + ". " + manda, "manobra");
         RL.vibrar([300, 150, 300]);
       }
     } else RL.definirAviso("altura", null);
@@ -404,7 +419,7 @@
       '<span class="x-rot">Radar na viagem</span>' + par("avisoRadar") + '<span class="x-rot">Viaduto mais baixo que o caminhão</span>' + par("avisoAltura") +
       '<p class="off-txt" style="font-size:14px">Radares: <b>cidade de São Paulo, rodovias estaduais de SP, rodovias federais com concessionária em SP' + (Object.keys(PB.ufs).length ? ", " + Object.keys(PB.ufs).join(", ") : "") + (Object.keys(DN.ufs).length ? ", rodovias do DNIT em " + Object.keys(DN.ufs).join(" e ") + " (em parte)" : "") + (CD.cidades.length ? " e parte dos radares de " + esc(CD.cidades.map(function (c) { return c.nome; }).join(", ")) : "") + (ES.cidades.length ? ". Outros estados, em parte: " + esc(ES.cidades.map(function (c) { return c.rod ? c.nome.toLowerCase() + " (" + c.uf + ")" : c.nome; }).join(", ")) : "") + '</b>. Altura: <b>cidade de São Paulo' + (AE.locais ? " e " + AE.locais + " passagens por baixo de rodovias estaduais com concessionária" : "") + '</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
       (c ? "Seu caminhão cadastrado tem <b>" + numM(c, 2) + "</b> de altura." : "<b>Cadastre o seu caminhão</b> para receber o aviso de altura.") +
-      "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), " + (AE.ate ? "ARTESP (alturas fora da capital, " + esc(AE.ate) + "), " : "") + "DER-SP (rodovias estaduais, " + esc(DR.ate) + "), PRF (rodovias federais, " + esc(PR.ate) + "), DNIT, órgãos estaduais e prefeituras.</p>");
+      (AB.lista.length ? " Em Manaus, " + AB.lista.length + " limites de altura da Prefeitura." : "") + "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), " + (AE.ate ? "ARTESP (alturas fora da capital, " + esc(AE.ate) + "), " : "") + "DER-SP (rodovias estaduais, " + esc(DR.ate) + "), PRF (rodovias federais, " + esc(PR.ate) + "), DNIT, órgãos estaduais e prefeituras.</p>");
     [].forEach.call(t.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { cfg[b.getAttribute("data-c")] = b.getAttribute("data-v") === "1"; guardar(); atualizarMenu(); tela(); }; });
   }
   desenhar();
