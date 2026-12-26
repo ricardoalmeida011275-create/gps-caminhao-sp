@@ -9317,6 +9317,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           return tentar(res, 1, true).then(function (r3) { return r3 && (!r2 || pesoRestr(r3) < pesoRestr(r2) - 50 || (r3.distancia < r2.distancia && pesoRestr(r3) <= pesoRestr(r2) + 50)) ? r3 : r2; });
         }).then(function (r2) {
           if (!r2 || pesoRestr(r2) >= pesoRestr(res)) return [res];   // não há caminho melhor: fica a única que existe
+          // Não troca uma rodovia proibida por outra: fugindo da Serra do Rio do Rastro, a carreta ia para a do Corvo Branco (26/12/2026)
+          var jaTinha = res.restrito.itens.map(function (o) { return o.tipo; });
+          if (r2.restrito.itens.some(function (o) { return rodoviaInteira(o.tipo) && jaTinha.indexOf(o.tipo) < 0; })) return [res];
           r2.preferencia = "desvia"; res.preferencia = "passa"; r2.numero = 0; res.numero = 1;
           return [r2, res];
         });

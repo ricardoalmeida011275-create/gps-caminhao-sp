@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r6",
+ "versao": "2026-12-26-r7",
  "cidades": [
   {
    "id": "guarulhos",
@@ -13066,6 +13066,126 @@
     "doc": "Boletim de rodovias de 26/12/2026; situação muda dia a dia",
     "data": "26/12/2026",
     "link": "https://alertas.mapas.ms.gov.br/"
+   }
+  },
+  {
+   "id": "rod-jequitinhonha",
+   "nome": "BR-101 (BA) – ponte do Rio Jequitinhonha",
+   "uf": "BA",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Alerta de restrição da ponte, km 661",
+    "data": "13/04/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-veiculos-pesados-na-ponte-sobre-o-rio-jequitinhonha-na-br-101-ba-a-partir-desta-terca-14"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-corvo-branco",
+   "nome": "SC-370 (SC) – Serra do Corvo Branco",
+   "uf": "SC",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Polícia Militar Rodoviária de Santa Catarina",
+    "doc": "Aviso de restrição permanente",
+    "data": "22/12/2026",
+    "link": "https://www.pm.sc.gov.br/rodoviaria/noticias/veiculos-com-mais-de-10-metros-ou-pbt-superior-a-16-toneladas-estao-proibidos-de-transitar-pela-serra-do-corvo-branco"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-rio-do-rastro",
+   "nome": "SC-390 (SC) – Serra do Rio do Rastro",
+   "uf": "SC",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Polícia Militar Rodoviária de Santa Catarina",
+    "doc": "Aviso com os limites da serra",
+    "data": "05/09/2025",
+    "link": "https://www.pm.sc.gov.br/noticias/caminhoes-com-dimensoes-superiores-aos-limites-da-via-sao-flagrados-tentando-cruzar-a-serra-do-rio-do-rastro"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "rod-graciosa",
+   "nome": "PR-410 (PR) – Estrada da Graciosa",
+   "uf": "PR",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-PR",
+    "doc": "Portaria nº 075/2023",
+    "data": "24/03/2023",
+    "link": "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=289060"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-estrada-do-mar",
+   "nome": "ERS-389 (RS) – Estrada do Mar",
+   "uf": "RS",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DAER-RS",
+    "doc": "Decisão Normativa nº 152/2023",
+    "data": "18/04/2023",
+    "link": "https://www.daer.rs.gov.br/upload/arquivos/202305/16091724-dn-152-2023-estrada-do-mar-doe.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-rota-do-sol",
+   "nome": "Rota do Sol (RSC-453 e ERS-486)",
+   "uf": "RS",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 5,
+   "fimVigencia": "2027-12-31",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DAER-RS",
+    "doc": "Decisão Normativa nº 135/2021",
+    "data": "2021",
+    "link": "https://www.daer.rs.gov.br/upload/arquivos/202108/18172748-dn-135-21-rota-do-sol-alta-e-baixa-temporadas.pdf"
+   },
+   "nRegras": 5
+  },
+  {
+   "id": "itapoa",
+   "nome": "Itapoá",
+   "uf": "SC",
+   "ibge": "4208450",
+   "grupo": "Lote 5 – Norte, Nordeste e MS",
+   "rodada": 5,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "até 5/1/2027, caminhão acima de 16 t e carreta não podem usar 27 ruas da cidade, como as avenidas Brasil, Celso Ramos e Beira Mar. Use a SC-416 e a Estrada José Alves",
+   "fonte": {
+    "orgao": "Prefeitura de Itapoá",
+    "doc": "Decreto nº 8.401/2026",
+    "data": "23/12/2026",
+    "link": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/1798041326_6d0c1d47fff1_decreto_8.401_2026_restricao_de_veiculos_de_grande_porte_ass_jfc.pdf"
    }
   }
  ]

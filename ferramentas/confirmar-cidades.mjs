@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r6";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r7";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -298,6 +298,8 @@ NOVAS.push(
     ] }
 );
 const AMARELAS5 = [
+  // Só aviso, de propósito: no teste, o desvio mandava o caminhão para a beira-mar. TIRAR depois de 5/1/2027
+  ["itapoa", "Itapoá", "SC", "4208450", "até 5/1/2027, caminhão acima de 16 t e carreta não podem usar 27 ruas da cidade, como as avenidas Brasil, Celso Ramos e Beira Mar. Use a SC-416 e a Estrada José Alves", "Prefeitura de Itapoá", "Decreto nº 8.401/2026", "23/12/2026", "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/1798041326_6d0c1d47fff1_decreto_8.401_2026_restricao_de_veiculos_de_grande_porte_ass_jfc.pdf"],
   ["vilhena", "Vilhena", "RO", "1100304", "dentro da cidade, acima de 27 t: proibido 6h30–8h, 11h–14h e 17h–19h30, todos os dias. Livres: rodovias federais, Setor Industrial, Av. Celso Mazutti e Av. Marechal Rondon", "Prefeitura de Vilhena", "Leis nº 4.857/2018 e 5.361/2020; falta o mapa do perímetro urbano", "07/10/2020", "https://sapl.vilhena.ro.leg.br/media/sapl/public/normajuridica/2020/38/lei_no_5.361-2020.pdf"],
   ["rolim-de-moura", "Rolim de Moura", "RO", "1100288", "linhas vicinais (zona rural): caminhão com carga acima de 15 t proibido de novembro a março", "Prefeitura de Rolim de Moura", "Lei nº 1.885/2010; não traz a lista das linhas", "11/10/2010", "http://sapl.rolimdemoura.ro.leg.br/media/sapl/public/normajuridica/2010/3086/lei_no_1.885_2010.pdf"],
   ["mossoro", "Mossoró", "RN", "2408003", "Centro: acima de 4 t proibido seg a sex, 6h–18h, em 28 trechos; no sábado também há restrição", "Prefeitura de Mossoró", "Lei nº 2.781/2011, em aviso da Prefeitura; falta o horário certo do sábado", "03/02/2017", "https://prefeiturademossoro.com.br/noticias/prefeitura-disciplinara-horarios-de-carga-e-descarga-no-centro-de-mossoro/3329"],
@@ -307,6 +309,60 @@ const AMARELAS5 = [
   ["ponta-pora", "Ponta Porã", "MS", "5006606", "R. Antônio João, entre a R. Guia Lopes e a R. Baltazar Saldanha: caminhão proibido das 6h às 18h, todos os dias", "Prefeitura de Ponta Porã", "Notícia da Prefeitura; falta a data de início", "30/10/2025", "https://pontapora.ms.gov.br/v2/trafego-de-caminhoes-sera-proibido-na-rua-antonio-joao/"],
   ["porto-murtinho", "Porto Murtinho", "MS", "5006903", "BR-267, km 624,5: pista rompida, com pare e siga e desvio no local. Confirme o limite de peso antes de ir", "Governo de Mato Grosso do Sul", "Boletim de rodovias de 26/12/2026; situação muda dia a dia", "26/12/2026", "https://alertas.mapas.ms.gov.br/"]
 ];
+// Lote 6 (26/12/2026): pontes, serras e estradas da BA, SC, PR e RS
+// Rota do Sol: horários mudam na alta (1/12 a 31/3) e na baixa temporada, mais feriados; vira lista de janelas até o fim de 2027
+const ROTA_SOL = trecho => {
+  const j = [], dia = t => new Date(t).toISOString().slice(0, 10), H = [["2026-12-31 14:00", "2027-01-02 00:00"], ["2027-02-05 00:00", "2027-02-10 10:00"], ["2027-03-25 00:00", "2027-03-29 10:00"], ["2027-09-19 14:00", "2027-09-21 00:00"], ["2027-11-14 14:00", "2027-11-16 00:00"]];
+  for (const f of ["2027-04-21", "2027-05-01", "2027-05-27", "2027-09-07", "2027-10-12", "2027-11-02", "2027-12-25"]) H.push([f + " 00:00", dia(Date.parse(f) + 864e5) + " 00:00"]);
+  for (let t = Date.UTC(2026, 11, 26); t <= Date.UTC(2027, 11, 31); t += 864e5) {
+    const d = dia(t), s = new Date(t).getUTCDay(), m = +d.slice(5, 7), alta = m === 12 || m <= 3, p = (a, b) => j.push([d + " " + a, d + " " + b]);
+    if (alta) {
+      if (s === 1 && trecho > 1) p("07:00", "10:00");
+      if (s === 5 || s === 0) p("14:00", "22:00");
+      if (s === 6) p("07:00", "12:00");
+      if (trecho === 3 && s >= 1 && s <= 4) j.push([d + " 18:00", dia(t + 864e5) + " 07:00"]);
+    } else if (s === 0 || (s === 5 && trecho > 1)) p("14:00", "22:00");
+    else if (s === 5) p("16:00", "19:00");
+  }
+  return H.concat(j);
+};
+const RS_LIVRE = { peso: 23, comprimento: 15, eixos: 3 }, RS_MAX = { peso: 57, comprimento: 19.8, eixos: 7 };
+NOVAS.push(
+  { id: "rod-jequitinhonha", novo: ROD5("BR-101 (BA) – ponte do Rio Jequitinhonha", "BA"), conferido: DIA2,
+    fonte: { orgao: "DNIT", doc: "Alerta de restrição da ponte, km 661", data: "13/04/2026", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-veiculos-pesados-na-ponte-sobre-o-rio-jequitinhonha-na-br-101-ba-a-partir-desta-terca-14" },
+    veiculos: "Proibido para caminhão e carreta de qualquer tamanho, até a ponte nova ficar pronta. Desvio oficial: BR-116 ou desvio da Veracel (BA-274, BA-982, BA-658, BA-275 e BA-687).",
+    regra: { id: "ponte", nome: "BR-101, km 661 – ponte do Rio Jequitinhonha (Itapebi)", curto: "Ponte do Rio Jequitinhonha (BR-101)", tipo: "via", hora: "Todos os dias, o dia todo", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "br101-jequitinhonha-vias" },
+  { id: "rod-corvo-branco", novo: ROD5("SC-370 (SC) – Serra do Corvo Branco", "SC"), conferido: DIA2,
+    fonte: { orgao: "Polícia Militar Rodoviária de Santa Catarina", doc: "Aviso de restrição permanente", data: "22/12/2026", link: "https://www.pm.sc.gov.br/rodoviaria/noticias/veiculos-com-mais-de-10-metros-ou-pbt-superior-a-16-toneladas-estao-proibidos-de-transitar-pela-serra-do-corvo-branco" },
+    veiculos: "Proibido acima de 10 m de comprimento, 4 m de altura ou 16 t de peso bruto total. O app desvia pelo comprimento e pelo peso; confira a altura. Com neblina ou chuva forte a serra pode fechar.",
+    regra: { id: "serra", nome: "SC-370, Serra do Corvo Branco (Grão-Pará–Urubici)", curto: "Serra do Corvo Branco (SC-370)", tipo: "via", hora: "Acima de 10 m ou 16 t: sempre", horarios: SEMPRE, livreAte: { peso: 16, comprimento: 10 }, semRuaLateral: true }, vias: "sc370-corvo-branco-vias" },
+  { id: "rod-rio-do-rastro", novo: ROD5("SC-390 (SC) – Serra do Rio do Rastro", "SC"), conferido: DIA2,
+    fonte: { orgao: "Polícia Militar Rodoviária de Santa Catarina", doc: "Aviso com os limites da serra", data: "05/09/2025", link: "https://www.pm.sc.gov.br/noticias/caminhoes-com-dimensoes-superiores-aos-limites-da-via-sao-flagrados-tentando-cruzar-a-serra-do-rio-do-rastro" },
+    veiculos: "Só passa caminhão com até 14 m de comprimento, 2,60 m de largura e 23 t de peso bruto total. Sábado, domingo e feriado, das 8h às 18h, o limite cai para 10 t.",
+    regras: [
+      { id: "serra", nome: "SC-390, Serra do Rio do Rastro (Lauro Müller–Bom Jardim da Serra)", curto: "Serra do Rio do Rastro (SC-390)", tipo: "via", hora: "Acima de 23 t, 14 m ou 2,60 m de largura: sempre", horarios: SEMPRE, livreAte: { peso: 23, comprimento: 14, largura: 2.6 }, semRuaLateral: true, vias: "sc390-rio-do-rastro-vias" },
+      { id: "fds", nome: "SC-390, Serra do Rio do Rastro, fim de semana e feriado", curto: "Serra do Rio do Rastro, fim de semana (SC-390)", tipo: "via", hora: "Acima de 10 t: sáb, dom e feriado 8h–18h", horarios: [{ dias: [0, 6], de: 8, ate: 18 }, { feriado: true, de: 8, ate: 18 }], livreAte: { peso: 10 }, semRuaLateral: true, vias: "sc390-rio-do-rastro-vias" }
+    ] },
+  { id: "rod-graciosa", novo: ROD5("PR-410 (PR) – Estrada da Graciosa", "PR"), conferido: DIA2,
+    fonte: { orgao: "DER-PR", doc: "Portaria nº 075/2023", data: "24/03/2023", link: "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=289060" },
+    veiculos: "Do km 3 ao km 19,2 só passam carros de passeio, vans e ônibus pequenos. Caminhão deve usar a BR-277.",
+    regra: { id: "serra", nome: "PR-410, Estrada da Graciosa, km 3 ao 19,2", curto: "Estrada da Graciosa (PR-410)", tipo: "via", hora: "Todos os dias, o dia todo", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "pr410-graciosa-vias" },
+  // Sem semRuaLateral: a BR-101 corre colada nela e o app a trataria como fuga por rua do lado
+  { id: "rod-estrada-do-mar", novo: ROD5("ERS-389 (RS) – Estrada do Mar", "RS"), conferido: DIA2,
+    fonte: { orgao: "DAER-RS", doc: "Decisão Normativa nº 152/2023", data: "18/04/2023", link: "https://www.daer.rs.gov.br/upload/arquivos/202305/16091724-dn-152-2023-estrada-do-mar-doe.pdf" },
+    veiculos: "Livre até 12 t de peso bruto total. De 12 a 23 t, até 3 eixos e 16 m, só com autorização do DAER e em dias e horários certos. Acima disso, proibido. Use a BR-101.",
+    regra: { id: "mar", nome: "ERS-389, Estrada do Mar (Osório–Torres)", curto: "Estrada do Mar (ERS-389)", tipo: "via", hora: "Acima de 12 t: sempre, salvo com autorização do DAER", horarios: SEMPRE, livreAte: { peso: 12 } }, vias: "rs389-vias" },
+  { id: "rod-rota-do-sol", novo: { ...ROD5("Rota do Sol (RSC-453 e ERS-486)", "RS"), fimVigencia: "2027-12-31" }, conferido: DIA2,
+    fonte: { orgao: "DAER-RS", doc: "Decisão Normativa nº 135/2021", data: "2021", link: "https://www.daer.rs.gov.br/upload/arquivos/202108/18172748-dn-135-21-rota-do-sol-alta-e-baixa-temporadas.pdf" },
+    veiculos: "Livre até 23 t, 3 eixos e 15 m. Acima disso há horários proibidos, que mudam no verão (1/12 a 31/3), e não pode em feriado. Da BR-116 à BR-101, acima de 57 t, 19,80 m ou 7 eixos é sempre proibido.",
+    regras: [
+      { id: "t1", nome: "Rota do Sol – Caxias do Sul (ERS-122 à BR-116)", curto: "Rota do Sol, Caxias do Sul", tipo: "via", hora: "Verão: sex e dom 14h–22h, sáb 7h–12h · resto do ano: sex 16h–19h, dom 14h–22h", horarios: [], janelas: ROTA_SOL(1), livreAte: RS_LIVRE, semRuaLateral: true, vias: "rota-sol-1-vias" },
+      { id: "t2", nome: "Rota do Sol – BR-116 ao acesso a Cambará do Sul", curto: "Rota do Sol, BR-116 a Cambará", tipo: "via", hora: "Verão: seg 7h–10h, sex e dom 14h–22h, sáb 7h–12h · resto do ano: sex e dom 14h–22h", horarios: [], janelas: ROTA_SOL(2), livreAte: RS_LIVRE, semRuaLateral: true, vias: "rota-sol-2-vias" },
+      { id: "t3", nome: "Rota do Sol – Cambará do Sul a Terra de Areia", curto: "Rota do Sol, serra", tipo: "via", hora: "Verão: seg a qui 18h–7h, seg 7h–10h, sex e dom 14h–22h, sáb 7h–12h · resto do ano: sex e dom 14h–22h", horarios: [], janelas: ROTA_SOL(3), livreAte: RS_LIVRE, semRuaLateral: true, vias: "rota-sol-3-vias" },
+      { id: "g2", nome: "Rota do Sol – BR-116 a Cambará, acima de 57 t", curto: "Rota do Sol, acima de 57 t", tipo: "via", hora: "Acima de 57 t, 19,80 m ou 7 eixos: sempre", horarios: SEMPRE, livreAte: RS_MAX, semRuaLateral: true, vias: "rota-sol-2-vias" },
+      { id: "g3", nome: "Rota do Sol – serra, acima de 57 t", curto: "Rota do Sol, serra, acima de 57 t", tipo: "via", hora: "Acima de 57 t, 19,80 m ou 7 eixos: sempre", horarios: SEMPRE, livreAte: RS_MAX, semRuaLateral: true, vias: "rota-sol-3-vias" }
+    ] }
+);
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
 // Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
