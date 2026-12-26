@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r10";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", DIA2 = "2026-12-26", VERSAO = "2026-12-26-r11";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -493,6 +493,149 @@ const AMARELAS9 = [
   ["torres", "Torres", "RS", "4321501", ...PONTE_TORRES],
   ["passo-de-torres", "Passo de Torres", "SC", "4212254", ...PONTE_TORRES]
 ];
+// ===== Lote 10 (26/12/2026) – pente fino: rodovias com limite de peso no PR e na BA, pontes, túnel e leis achadas nas Câmaras =====
+const DIA10 = "2026-12-26", L10 = (nome, uf, ibge) => ({ nome, uf, ibge, grupo: "Lote 10 – pente fino", rodada: 10 }), ROD10 = (nome, uf) => ({ nome, uf, tipo: "rodovia", grupo: "Rodovias – outros estados", rodada: 10 });
+const DERPR = "https://www.der.pr.gov.br/Pagina/Restricao-de-Trafego", BAHIA = "https://www.ba.gov.br/infraestrutura/12053/aet-autorizacao-especial-de-transito";
+const limite = l => (l.comprimento ? "Acima de " + l.peso + " t ou " + String(l.comprimento).replace(".", ",") + " m" : "Acima de " + String(l.peso).replace(".", ",") + " t") + ": sempre";
+const via = (id, nome, livreAte, vias) => ({ id, nome, curto: nome, tipo: "via", hora: limite(livreAte), horarios: SEMPRE, livreAte, semRuaLateral: true, vias });
+NOVAS.push(
+  { id: "rod-der-pr", novo: ROD10("Rodovias do Paraná com limite de peso (DER-PR)", "PR"), conferido: DIA10,
+    fonte: { orgao: "DER-PR", doc: "Portarias de restrição em vigor (página Restrição de Tráfego, conferida em 26/12/2026)", data: "", link: DERPR },
+    veiculos: "Cada rodovia tem o seu limite de peso bruto total e, em algumas, de comprimento. Portarias do DER-PR: 481/2005, 421/2005, 318/2009, 010, 095, 158 e 319/2010, 284/2011, 299, 356, 518 e 519/2012, 094/2013, 095/2016, 280/2020, 365 e 501/2022 e 451/2026.",
+    regras: [
+      via("pr476", "PRC-476, Ponte Manoel Ribas (União da Vitória)", { peso: 25 }, "pr476-manoel-ribas-vias"),
+      via("pr691", "PR-691, Porto Rico–Porto São José", { peso: 16 }, "pr691-vias"),
+      via("pr586", "PR-586, da BR-163 à BR-277", { peso: 25 }, "pr586-vias"),
+      via("pr160", "PR-160, Paranagi–PR-323", { peso: 25, comprimento: 14 }, "pr160-vias"),
+      via("pr534", "PR-534, Centenário do Sul–Miraselva", { peso: 25 }, "pr534-vias"),
+      via("prc466", "PRC-466 e PRC-272, Cruzmaltina–Lidianópolis", { peso: 36 }, "prc466-272-vias"),
+      via("pr408", "PR-408, da BR-277 à PR-804 (Morretes)", { peso: 26 }, "pr408-vias"),
+      via("pr281", "PR-281, da BR-476 a Mallet", { peso: 45, comprimento: 16 }, "pr281-vias"),
+      via("pr433", "PR-433, da PR-427 à BR-476 (Água Azul)", { peso: 45, comprimento: 16 }, "pr433-vias"),
+      via("pr092", "PR-092, Rio Branco do Sul–Cerro Azul", { peso: 45, comprimento: 17.5 }, "pr092-vias"),
+      via("pr151", "PR-151, de Ribeirão Claro à divisa com SP", { peso: 45, comprimento: 16 }, "pr151-vias"),
+      via("pr447", "PR-447, União da Vitória–Cruz Machado", { peso: 45 }, "pr447-vias"),
+      via("pr518", "PR-518, da BR-369 à divisa com SP", { peso: 45 }, "pr518-vias"),
+      via("pr482", "PR-482, Cidade Gaúcha–Tapira", { peso: 45 }, "pr482-vias"),
+      via("pr561", "PR-561, Nova Aliança do Ivaí–Paranavaí", { peso: 45 }, "pr561-vias"),
+      via("pr364", "PR-364, da BR-277 a Goioxim", { peso: 45 }, "pr364-vias"),
+      via("pr825", "PR-825, da PR-364 a Campina do Simão", { peso: 45 }, "pr825-vias"),
+      via("pr680", "PR-680, Maria Helena–Vila Formosa", { peso: 45 }, "pr680-vias"),
+      via("camargo", "PR-489, 485 e 182, Porto Camargo–Umuarama", { peso: 45 }, "pr-porto-camargo-vias")
+    ] },
+  { id: "rod-ba", novo: ROD10("Rodovias da Bahia com limite de peso (SEINFRA)", "BA"), conferido: DIA10,
+    fonte: { orgao: "SEINFRA – Governo da Bahia", doc: "Portarias restritivas 142/2015, 135/2017, 024 e 025/2019 e 030/2019 (prazo indeterminado)", data: "2015 a 2019", link: BAHIA },
+    veiculos: "Só passa acima do limite quem tem autorização especial. Na BA-099 (Estrada do Coco e Linha Verde), do Rio Joanes à divisa com Sergipe: acima de 24,65 t nunca; acima de 6 t, também não das 19h de sexta às 22h de domingo e nos feriados. No Carnaval e em festas pode haver proibição extra. A BA-130 está marcada até Rui Barbosa.",
+    regras: [
+      via("ba099", "BA-099, Estrada do Coco e Linha Verde", { peso: 24.65 }, "ba099-vias"),
+      { id: "ba099fds", nome: "BA-099, Estrada do Coco e Linha Verde (fim de semana)", curto: "Estrada do Coco/Linha Verde (BA-099)", tipo: "via", hora: "Acima de 6 t: sexta 19h a domingo 22h e feriados",
+        horarios: [{ dias: [5], de: 19, ate: 24 }, { dias: SAB, de: 0, ate: 24 }, { dias: [0], de: 0, ate: 22 }, { feriado: true, de: 0, ate: 24 }], livreAte: { peso: 6 }, semRuaLateral: true, vias: "ba099-vias" },
+      via("ba130", "BA-130, Capim Grosso–Rui Barbosa", { peso: 23 }, "ba130-vias"),
+      via("ba131", "BA-131, Senhor do Bonfim–BR-324", { peso: 29 }, "ba131-vias"),
+      via("ba680", "BA-680, da BA-270 à BR-101", { peso: 29 }, "ba680-vias"),
+      via("br242", "BR-242, Castro Alves–Sapeaçu", { peso: 29 }, "ba-br242-vias")
+    ] },
+  { id: "rod-ers030", novo: ROD10("ERS-030 (RS) – Santo Antônio da Patrulha a Osório", "RS"), conferido: DIA10,
+    fonte: { orgao: "DAER-RS", doc: "Decisão Normativa nº 59/2007", data: "28/06/2007", link: "https://www.daer.rs.gov.br/upload/arquivos/201607/26134642-decisao-normativa-n-59-07-restricao-para-veiculos-com-mais-de-3-eixos-em-trecho-da-ers-030.pdf" },
+    veiculos: "Proibido veículo de carga com mais de 3 eixos. Pode passar: veículo licenciado em um dos dois municípios, carga com nota de origem ou destino no trecho e motorista que mora no trecho.",
+    regra: { id: "trecho", nome: "ERS-030, Santo Antônio da Patrulha–Osório", curto: "ERS-030 (Santo Antônio–Osório)", tipo: "via", hora: "Mais de 3 eixos: sempre", horarios: SEMPRE, livreAte: { eixos: 3 }, semRuaLateral: true }, vias: "rs030-vias" },
+  { id: "rod-ers330", novo: ROD10("ERS-330 (RS) – ponte do Rio Guarita", "RS"), conferido: DIA10,
+    fonte: { orgao: "DAER-RS", doc: "Aviso de interdição da ponte, km 60,27", data: "19/11/2026", link: "https://www.daer.rs.gov.br/ponte-sobre-o-rio-guarita-esta-interditada-na-ers-330" },
+    veiculos: "Ponte interditada para todos os veículos, entre Redentora e Dois Irmãos das Missões. Desvio oficial: ERS-317 e BR-468, ou BR-158 e BR-472.",
+    regra: { id: "ponte", nome: "ERS-330, km 60,27 – ponte do Rio Guarita", curto: "Ponte do Rio Guarita (ERS-330)", tipo: "via", hora: "Interditada: todos os dias, o dia todo", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "ers330-guarita-vias" },
+  { id: "rod-rj154", novo: ROD10("RJ-154 (RJ) – da BR-116 à BR-393", "RJ"), conferido: DIA10,
+    fonte: { orgao: "DER-RJ", doc: "Portaria nº 139 (texto no LegisWeb)", data: "18/03/2026", link: "https://www.legisweb.com.br/legislacao/?id=492830" },
+    veiculos: "Proibido caminhão acima de 23 t ou mais alto que 4,5 m, e também cavalo mecânico (caminhão-trator). O app desvia pelo peso; confira a altura.",
+    regra: { id: "trecho", nome: "RJ-154, da BR-116 à BR-393", curto: "RJ-154", tipo: "via", hora: "Acima de 23 t: sempre", horarios: SEMPRE, livreAte: { peso: 23 }, semRuaLateral: true }, vias: "rj154-vias" },
+  { id: "rod-tunel-rei-pele", novo: ROD10("Túnel Rei Pelé (Taguatinga, DF)", "DF"), conferido: DIA10,
+    fonte: { orgao: "DER-DF", doc: "Aviso sobre a proibição de caminhões no túnel", data: "23/12/2026", link: "https://www.agenciabrasilia.df.gov.br/w/der-reforca-sinalizacao-para-proibicao-de-caminhoes-e-onibus-no-tunel-rei-pele" },
+    veiculos: "Proibido para todo caminhão, ônibus e veículo com inflamável, nos dois sentidos.",
+    regra: { id: "tunel", nome: "Túnel Rei Pelé (Taguatinga)", curto: "Túnel Rei Pelé", tipo: "via", hora: "Todos os dias, o dia todo", horarios: SEMPRE, vucLivre: false }, vias: "tunel-rei-pele-vias" },
+  { id: "rod-br463", novo: ROD10("BR-463 (MS) – ponte do Rio Dourados", "MS"), conferido: DIA10,
+    fonte: { orgao: "DNIT", doc: "Aviso de liberação só para veículos pequenos, km 28", data: "24/12/2026", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-libera-transito-de-veiculos-pequenos-e-vans-na-ponte-sobre-o-rio-dourados-na-br-463-ms" },
+    veiculos: "Temporário: veículo de carga e ônibus não passam na ponte até o DNIT liberar.",
+    regra: { id: "ponte", nome: "BR-463, km 28 – ponte do Rio Dourados", curto: "Ponte do Rio Dourados (BR-463)", tipo: "via", hora: "Todos os dias, o dia todo (temporário)", horarios: SEMPRE, vucLivre: false, desvios: [{ por: [-22.545, -55.15] }], semRuaLateral: true }, vias: "br463-dourados-vias" },
+  { id: "rod-br487", novo: ROD10("BR-487 (MS) – ponte do Rio Amambaí", "MS"), conferido: DIA10,
+    fonte: { orgao: "DNIT", doc: "Aviso de interdição total da ponte, perto do km 6", data: "15/12/2026", link: "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-interdita-ponte-sobre-o-rio-amambai-na-br-487-em-mato-grosso-do-sul-1" },
+    veiculos: "Temporário: ponte interditada para todos os veículos, nos dois sentidos, até o DNIT liberar.",
+    regra: { id: "ponte", nome: "BR-487, km 6 – ponte do Rio Amambaí", curto: "Ponte do Rio Amambaí (BR-487)", tipo: "via", hora: "Interditada: todos os dias, o dia todo (temporário)", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "br487-amambai-vias" },
+  { id: "rod-mgc383", novo: ROD10("MGC-383 (MG) – Itajubá a Maria da Fé", "MG"), conferido: DIA10,
+    fonte: { orgao: "DER-MG", doc: "Aviso de obra no km 368", data: "20/08/2026", link: "https://www.agenciaminas.mg.gov.br/noticia/rodovia-mgc-383-e-interditada-para-obra-de-contencao-de-encosta" },
+    veiculos: "Temporário: fechada para veículo pesado até o fim da obra, previsto para fevereiro de 2027. O aviso não diz o peso; o app considera todo caminhão. Desvio oficial: Cristina, MG-347 (Pedralva) e BR-459.",
+    regra: { id: "obra", nome: "MGC-383, km 368 – entre Itajubá e Maria da Fé", curto: "Obra na MGC-383 (Itajubá–Maria da Fé)", tipo: "via", hora: "Todos os dias, o dia todo (até fev/2027)", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "mgc383-itajuba-vias" },
+  { id: "manhuacu", novo: L10("Manhuaçu", "MG", "3139409"), conferido: DIA10,
+    fonte: { orgao: "Prefeitura de Manhuaçu", doc: "Lei nº 3.252/2012 (alterada em 2019 e 2023)", data: "05/12/2012", link: "https://sapl.manhuacu.mg.leg.br/media/sapl/public/normajuridica/2012/1431/lei_3.252_transito_de_veiculos_pesados_em_vias_publi_xQJNNdR.pdf" },
+    veiculos: "Caminhão com capacidade de carga de 6 t ou mais (o app usa o peso que você cadastrou). Não entram: concreto para obra no centro, mudança e transporte de dinheiro.",
+    regra: { id: "centro", nome: "Ruas do Centro (Manhuaçu)", curto: "Centro (Manhuaçu)", tipo: "via", hora: "Seg a sex 8h–19h · sáb 8h–12h", horarios: [{ dias: SEG_SEX, de: 8, ate: 19 }, { dias: SAB, de: 8, ate: 12 }], feriadoLivre: true, livreAte: { peso: 6 } }, vias: "manhuacu-vias" },
+  { id: "medianeira", novo: L10("Medianeira", "PR", "4115804"), conferido: DIA10,
+    fonte: { orgao: "Prefeitura de Medianeira", doc: "Lei nº 1.259/2024, art. 46", data: "03/05/2024", link: "https://legacy.medianeira.pr.gov.br/arquivos/administracao/pmu/documentos/LEI%201259.2024%20-%20Hierarquiza%C3%A7%C3%A3o%20do%20Sistema%20Vi%C3%A1rio.pdf" },
+    veiculos: "No Centro: acima de 14 m ou 14 t, nunca. Acima de 7 m ou 7 t, não pode em dia útil das 7h às 10h e das 16h às 20h, e sábado das 7h às 10h.",
+    regras: [
+      { id: "grande", nome: "Centro (Medianeira) – acima de 14 m ou 14 t", curto: "Centro (Medianeira)", tipo: "area", hora: "Acima de 14 m ou 14 t: sempre", horarios: SEMPRE, livreAte: { peso: 14, comprimento: 14 }, area: "medianeira-centro" },
+      { id: "medio", nome: "Centro (Medianeira) – acima de 7 m ou 7 t", curto: "Centro (Medianeira)", tipo: "area", hora: "Seg a sex 7h–10h e 16h–20h · sáb 7h–10h", horarios: [{ dias: SEG_SEX, de: 7, ate: 10 }, { dias: SEG_SEX, de: 16, ate: 20 }, { dias: SAB, de: 7, ate: 10 }], feriadoLivre: true, livreAte: { peso: 7, comprimento: 7 }, area: "medianeira-centro" }
+    ] },
+  { id: "bertioga", conferido: DIA10,
+    fonte: { orgao: "Prefeitura de Bertioga", doc: "Decreto nº 2.071/2013", data: "22/11/2013", link: "https://sapl.bertioga.sp.leg.br/media/sapl/public/normajuridica/2013/3493/3493_texto_integral.pdf" },
+    veiculos: "Caminhão acima de 10 t. Não entram: alimento perecível, feira livre, socorro mecânico, coleta de lixo, obra de emergência e quem vai guardar o caminhão em garagem própria. O decreto vale também para outras ruas com placa.",
+    regra: { id: "vias", nome: "Avenida 19 de Maio e Rua Manoel Gajo (Bertioga)", curto: "Av. 19 de Maio e R. Manoel Gajo (Bertioga)", tipo: "via", hora: "Acima de 10 t: sempre", horarios: SEMPRE, livreAte: { peso: 10 } }, vias: "bertioga-vias" },
+  { id: "pirai", novo: L10("Piraí", "RJ", "3304003"), conferido: DIA10,
+    fonte: { orgao: "Prefeitura de Piraí", doc: "Lei nº 704/2003", data: "24/10/2003", link: "https://sapl.pirai.rj.leg.br/media/sapl/public/normajuridica/2003/1202/1202_texto_integral.pdf" },
+    veiculos: "Proibido para carreta e caminhão trucado (o app considera 3 eixos ou mais).",
+    regra: { id: "centro", nome: "Ruas Barão do Piraí e Manoel Teixeira Campos Júnior e Av. Beira Rio (Piraí)", curto: "Centro (Piraí)", tipo: "via", hora: "3 eixos ou mais: sempre", horarios: SEMPRE, livreAte: { eixos: 2 } }, vias: "pirai-vias" },
+  { id: "rio-branco-do-sul", novo: L10("Rio Branco do Sul", "PR", "4122206"), conferido: DIA10,
+    fonte: { orgao: "Prefeitura de Rio Branco do Sul", doc: "Lei nº 1.097/2015", data: "05/06/2015", link: "http://sapl.riobrancodosul.pr.leg.br/media/sapl/public/normajuridica/2015/85/85_texto_integral.pdf" }, // riobrancodosul
+    veiculos: "Ruas do Centro: acima de 8 t, 10 m ou 2 eixos (há horários para obra, mudança, alimento perecível e produto perigoso de consumo local). Avenidas de passagem: acima de 57 t, 19,80 m ou com 8 eixos ou mais.",
+    regras: [
+      { id: "centro", nome: "Ruas do Centro (Rio Branco do Sul)", curto: "Centro (Rio Branco do Sul)", tipo: "via", hora: "Acima de 8 t, 10 m ou 2 eixos: sempre", horarios: SEMPRE, livreAte: { peso: 8, comprimento: 10, eixos: 2 }, vias: "rio-branco-do-sul-centro-vias" },
+      { id: "pesados", nome: "Avenidas de passagem (Rio Branco do Sul)", curto: "Avenidas (Rio Branco do Sul)", tipo: "via", hora: "Acima de 57 t, 19,80 m ou 8 eixos ou mais: sempre", horarios: SEMPRE, livreAte: { peso: 57, comprimento: 19.8, eixos: 7 }, vias: "rio-branco-do-sul-pesados-vias" }
+    ] },
+  { id: "luziania", novo: L10("Luziânia", "GO", "5212501"), conferido: DIA10,
+    fonte: { orgao: "Prefeitura de Luziânia", doc: "Lei nº 3.073/2007", data: "12/09/2007", link: "http://sapl.luziania.go.leg.br/media/sapl/public/normajuridica/2007/2847/3073.pdf" },
+    veiculos: "Todo caminhão e carreta; carga e descarga só das 20h às 22h. A Lei 1.579/1993 também deixa só para carga e descarga as ruas do Comércio, Coronel Antônio Carneiro e Santíssimo Sacramento: confira a sinalização.",
+    regra: { id: "rosario", nome: "Ruas do Rosário, São Benedito e Bate Couro (Luziânia)", curto: "Bairro Rosário (Luziânia)", tipo: "via", hora: "O dia todo, menos das 20h às 22h", horarios: [{ dias: TODOS, de: 0, ate: 20 }, { dias: TODOS, de: 22, ate: 24 }], vucLivre: false }, vias: "luziania-vias" },
+  { id: "sao-sebastiao-do-cai", novo: L10("São Sebastião do Caí", "RS", "4319505"), conferido: DIA10,
+    fonte: { orgao: "Prefeitura de São Sebastião do Caí", doc: "Lei nº 3.232/2010, alterada pela Lei nº 4.378/2021", data: "08/12/2021", link: "http://sapl.saosebastiaodocai.rs.leg.br/media/sapl/public/normajuridica/2021/4931/lei_4.378_-_2021.pm102.cm380.dig..pdf" },
+    veiculos: "Caminhão com mais de 4 eixos. Quem vai carregar ou descarregar no comércio do Centro pode entrar com a nota fiscal.",
+    regra: { id: "centro", nome: "Centro (São Sebastião do Caí)", curto: "Centro (São Sebastião do Caí)", tipo: "area", hora: "Mais de 4 eixos: sempre", horarios: SEMPRE, livreAte: { eixos: 4 } }, area: "sao-sebastiao-do-cai-centro" }
+);
+const AMARELAS10 = [
+  ["caceres", "Cáceres", "MT", "5102504", "Centro: de 16 a 24 t só 6h–8h e 18h–21h (sáb também 12h–18h); acima de 24 t só 20h–6h", "Prefeitura de Cáceres", "Lei nº 3.224/2023; falta o mapa da área central", "08/11/2023", "https://sapl.caceres.mt.leg.br/media/sapl/public/normajuridica/2023/956/lei_no_3.224_de_08_de_novembro_de_2023.pdf"],
+  ["itabirito", "Itabirito", "MG", "3131901", "ruas com placa de restrição: proibido acima de 23 t, 11 m ou 3 eixos, o dia todo", "Prefeitura de Itabirito", "Leis nº 3.073/2015 e 3.288/2018; falta o decreto com as ruas", "28/12/2018", "https://sapl.itabirito.mg.leg.br/media/sapl/public/normajuridica/2018/1785/lei_3288_2018.pdf"],
+  ["unai", "Unaí", "MG", "3170404", "Av. Governador Valadares, da R. Rio Preto à Pç. São Cristóvão: caminhão proibido; carga e descarga 7h–9h e 15h30–17h30", "Prefeitura de Unaí", "Lei nº 1.452/1993; falta confirmar se ainda é aplicada", "03/03/1993", "https://sapl.unai.mg.leg.br/media/sapl/public/normajuridica/1993/858/858_texto_integral.pdf"],
+  ["formiga", "Formiga", "MG", "3126109", "acima de 20 t (com o peso do caminhão) só circula na cidade com autorização da Prefeitura", "Prefeitura de Formiga", "Lei nº 3.528/2003; não diz ruas nem horários", "16/12/2003", "https://sapl.formiga.mg.leg.br/media/sapl/public/normajuridica/2003/303/lei_municipal_no_3528.2003.pdf"],
+  ["santana-do-livramento", "Sant'Ana do Livramento", "RS", "4317103", "Centro: caminhão de 8 t ou mais proibido das 8h às 19h", "Prefeitura de Sant'Ana do Livramento", "Notícia da Prefeitura sobre lei de 1996; faltam as ruas e confirmar se ainda vale", "2011", "https://santanadolivramento.rs.gov.br/noticia/impressao?id=436"],
+  ["baixo-guandu", "Baixo Guandu", "ES", "3200805", "ES-164, ponte do Rio Mutum Preto: proibido acima de 12 t", "DER-ES", "Aviso oficial, por prazo indeterminado; não informa o km da ponte", "17/04/2025", "https://der.es.gov.br/Not%C3%ADcia/es-164-der-proibe-cargas-acima-de-12-toneladas-na-ponte-sobre-o-rio-mutum-preto-em-baixo-guandu"],
+  ["vila-bela", "Vila Bela da Santíssima Trindade", "MT", "5105507", "BR-174, km 80,3, ponte Milton Guilherme: acima de 30 t passa por balsa ou ponte provisória", "DNIT", "Aviso oficial de 19/09/2025; falta confirmar se ainda vale", "19/09/2025", "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-inicia-operacao-de-recuperacao-de-ponte-e-restricao-de-trafego-na-br-174-mt-1"],
+  ["pilar-al", "Pilar", "AL", "2706901", "BR-316, km 273 a 275 (ladeira do Catolé), sentido Maceió: veículo de carga proibido; desvio pela AL-404 e BR-104", "DNIT", "Aviso oficial de 30/05/2025; falta confirmar se ainda vale", "30/05/2025", "https://www.gov.br/dnit/pt-br/dnit-alerta-para-interdicao-da-br-316-al-para-veiculos-pesados-em-maceio"],
+  ["chorozinho", "Chorozinho", "CE", "2303956", "BR-116, km 2,16 (Braço do Rio Choró): proibido acima de 6 t; no km 1,29 a ponte de acesso à cidade está fechada", "DNIT", "Aviso oficial de 24/03/2026; falta confirmar se ainda vale", "24/03/2026", "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-interdicao-de-duas-pontes-localizadas-na-br-116-ce"],
+  ["brasilandia-de-minas", "Brasilândia de Minas", "MG", "3108552", "MG-181, km 126,3, ponte do Rio Paracatu: proibido acima de 16 t; desvio pela BR-040, MG-188 e MG-251", "DER-MG", "Aviso oficial de 15/05/2025; falta confirmar se ainda vale", "15/05/2025", "https://www.der.mg.gov.br/noticias/4026-atencao-motorista-restricao-de-trafego-em-ponte-na-mg-181-no-noroeste-de-minas"],
+  ["terra-roxa", "Terra Roxa", "PR", "4127403", "BR-272, ponte do Rio Piquiri (para Francisco Alves) fechada para obra; travessia por balsa gratuita, 24 horas", "DNIT", "Aviso oficial de 14/04/2026; falta confirmar se a ponte já abriu", "14/04/2026", "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-atua-na-execucao-de-servicos-de-recuperacao-da-ponte-sobre-o-rio-piquiri-na-br-272-pr"],
+  ["sao-goncalo-do-sapucai", "São Gonçalo do Sapucaí", "MG", "3162005", "área urbana: proibido veículo de carga com mais de 4 m de altura; entrega na cidade só com autorização", "Prefeitura de São Gonçalo do Sapucaí", "Lei nº 3.776/2026; ruas liberadas por decreto não encontradas", "2026", "https://sapl.saogoncalodosapucai.mg.leg.br/media/sapl/public/normajuridica/2026/24/lei_no_3776-2026.pdf"],
+  ["bom-jesus-do-amparo", "Bom Jesus do Amparo", "MG", "3107703", "Centro: caminhão acima de 15 t proibido, carregado ou vazio", "Prefeitura de Bom Jesus do Amparo", "Lei nº 1.567/2024; não diz as ruas do Centro", "16/07/2024", "https://sapl.bomjesusdoamparo.mg.leg.br/media/sapl/public/normajuridica/2024/183/lei_1567_2024.pdf"],
+  ["bom-jardim-de-minas", "Bom Jardim de Minas", "MG", "3107505", "Centro: proibido acima de 16 t, 14 m de comprimento ou 2,60 m de largura", "Prefeitura de Bom Jardim de Minas", "Lei nº 1.529/2019; não diz as ruas do Centro", "2019", "https://sapl.bomjardimdeminas.mg.leg.br/media/sapl/public/normajuridica/2019/218/lei1529-2019.pdf"],
+  ["mangaratiba", "Mangaratiba", "RJ", "3302601", "área urbana: acima de 12 m proibido; de 6,30 a 12 m só 7h–9h e 18h–20h", "Prefeitura de Mangaratiba", "Lei nº 999/2016; falta o decreto com as ruas", "07/04/2016", "https://sapl.mangaratiba.rj.leg.br/media/sapl/public/normajuridica/2016/362/362_texto_integral.pdf"],
+  ["itabaiana-pb", "Itabaiana", "PB", "2506905", "ruas do Centro: proibido caminhão acima de 20 t; há exceção para ração, produto agrícola e carga viva", "Prefeitura de Itabaiana", "Lei nº 856/2022; não fica claro se vale só para carga de areia", "2022", "https://sapl.itabaiana.pb.leg.br/media/sapl/public/normajuridica/2022/558/lei_no_856_-_restricao_de_veiculos.pdf"],
+  ["pimenta-bueno", "Pimenta Bueno", "RO", "1100189", "ruas asfaltadas da cidade: caminhão com mais de 2 eixos só para carga e descarga", "Prefeitura de Pimenta Bueno", "Lei nº 1.503/2008; falta o regulamento", "22/12/2008", "https://sapl.pimentabueno.ro.leg.br/media/sapl/public/normajuridica/2008/1390/lei_1503-2008.pdf"],
+  ["lagoa-da-confusao", "Lagoa da Confusão", "TO", "1711902", "ruas e avenidas da cidade: caminhão só para carga e descarga ou se o motorista mora na rua", "Prefeitura de Lagoa da Confusão", "Lei nº 581/2012; não diz quais vias são a passagem livre", "12/11/2012", "https://sapl.lagoadaconfusao.to.leg.br/media/sapl/public/normajuridica/2012/733/733_texto_integral.pdf"],
+  ["arapongas", "Arapongas", "PR", "4101507", "ruas da cidade: caminhão só de passagem é proibido, menos na Av. Maracanã", "Prefeitura de Arapongas", "Lei nº 1.296/1980; falta confirmar se ainda é aplicada", "06/05/1980", "https://sapl.arapongas.pr.leg.br/media/sapl/public/normajuridica/1980/1160/1160_texto_integral.pdf"],
+  ["tri-serrana", "Serrana", "SP", "3551504", "área central: proibido acima de 10 t; entrega só com nota fiscal, em horário definido pela Prefeitura", "Prefeitura de Serrana", "Lei nº 1.919/2019; falta o decreto com ruas e horários", "29/05/2019", "https://sapl.serrana.sp.leg.br/media/sapl/public/normajuridica/2019/9/lei_1919_-_normas_trafego_veiculos_pesados.pdf"],
+  ["tri-guariba", "Guariba", "SP", "3518602", "área urbana: caminhão só de passagem é proibido; desvie pela SP-326, SPI-328/326 e SP-253. Entrega com nota fiscal pode", "Prefeitura de Guariba", "Lei nº 3.052/2017; falta o limite exato da área urbana", "21/06/2017", "https://sapl.guariba.sp.leg.br/media/sapl/public/normajuridica/2017/3508/3508_texto_integral.pdf"],
+  ["tri-igarapava", "Igarapava", "SP", "3520103", "ruas da cidade: carreta e treminhão proibidos, mesmo vazios", "Prefeitura de Igarapava", "Lei nº 202/2005; falta confirmar se ainda é aplicada", "20/05/2005", "https://sapl.igarapava.sp.leg.br/media/sapl/public/normajuridica/2005/947/lei_202.2005.pdf"],
+  ["tri-guatapara", "Guatapará", "SP", "3518859", "caminhão carregado só pela Av. Jacarandás e Alameda Campinas (a lei fala em caminhão de até 3 eixos)", "Prefeitura de Guatapará", "Lei nº 977/2021; o texto não é claro sobre os eixos", "11/05/2021", "https://sapl.guatapara.sp.leg.br/media/sapl/public/normajuridica/2021/275/lei_ordinaria_n__977.pdf"],
+  ["tri-meridiano", "Meridiano", "SP", "3529609", "área urbana: proibido com 5 eixos ou mais; entrega só com autorização", "Prefeitura de Meridiano", "Lei nº 1.567/2024; falta o limite exato da área urbana", "22/03/2024", "https://sapl.meridiano.sp.leg.br/media/sapl/public/normajuridica/2024/738/lei_1567.pdf"],
+  ["tri-planalto", "Planalto", "SP", "3539608", "caminhão só passa pela Av. Marginal José Lopes Marques e R. Ângelo de Souza; nas outras ruas, só carga e descarga de até 20 minutos", "Prefeitura de Planalto", "Decreto nº 14/2017; falta confirmar se ainda vale", "11/04/2017", "https://sapl.planalto.sp.leg.br/media/sapl/public/normajuridica/2017/512/decreto-executivo-014.2017.pdf"],
+  ["tri-buritama", "Buritama", "SP", "3508108", "ruas da cidade: proibido com 5 eixos ou mais; use o anel viário. Entrega só com autorização", "Prefeitura de Buritama", "Lei nº 4.704/2021; falta o traçado do anel viário", "06/10/2021", "https://sapl.buritama.sp.leg.br/media/sapl/public/normajuridica/2021/5379/l4704.doc"],
+  ["tri-artur-nogueira", "Artur Nogueira", "SP", "3503802", "ruas da cidade e Rodovia dos Agricultores: acima de 15 t só com destino em Artur Nogueira", "Prefeitura de Artur Nogueira", "Lei nº 2.563/2000; falta o decreto com as ruas de passagem", "17/02/2000", "https://sapl.arturnogueira.sp.leg.br/media/sapl/public/normajuridica/2000/2071/lei_no_2563.pdf"],
+  ["tri-cunha", "Cunha", "SP", "3513603", "Centro (R. Dom Lino, João Manoel Rodrigues, Dr. Casemiro da Rocha e Dr. José Maria Amato): sáb, dom e feriado, 18h à 1h", "Prefeitura de Cunha", "Lei nº 728/1995; falta confirmar se ainda vale", "06/03/1995", "https://sapl.cunha.sp.leg.br/media/sapl/public/normajuridica/1995/216/lei_728_1995_regulamentacao_horario_transito_caminhoes_tratores.pdf"],
+  ["telemaco-borba", "Telêmaco Borba", "PR", "4127106", "área urbana: carreta, romeu e julieta e trucado carregados proibidos; passe pela Rodovia do Papel (PR-160). Entrega tem horário", "Prefeitura de Telêmaco Borba", "Lei nº 1.623/2007; falta o limite exato da área urbana", "05/09/2007", "http://sapl.telemacoborba.pr.leg.br/media/sapl/public/normajuridica/2007/847/847_texto_integral.pdf"],
+  ["canoinhas", "Canoinhas", "SC", "4203808", "Centro: acima de 10 t de carga, dia útil 8h30–18h e sáb 8h30–12h30", "Prefeitura de Canoinhas", "Leis nº 4.484/2009 e 4.536/2010; falta o decreto com as ruas", "12/05/2010", "http://sapl.canoinhas.sc.leg.br/media/sapl/public/normajuridica/2010/4308/4308_texto_integral.pdf"],
+  ["nova-bassano", "Nova Bassano", "RS", "4312906", "ruas e avenidas do Centro: proibido caminhão com mais de 2 eixos", "Câmara de Nova Bassano", "Lei nº 1.142/1997; não diz as ruas; falta confirmar se ainda vale", "11/07/1997", "http://sapl.novabassano.rs.leg.br/media/sapl/public/normajuridica/1997/1117/lei_1142-97.pdf"],
+  ["ribas-do-rio-pardo", "Ribas do Rio Pardo", "MS", "5007109", "caminhão e carreta de passagem: use o corredor Av. Júlio Viana, R. Delminda Coelho, Av. Nelson Lírio e Av. Sen. Filinto Müller, entre as duas pontas na BR-262", "Prefeitura de Ribas do Rio Pardo", "Decreto nº 62/2022; falta confirmar a sinalização", "25/04/2022", "http://sapl.ribasdoriopardo.ms.leg.br/media/sapl/public/normajuridica/2022/1294/c5b1896801b140a3fbdb0d1a5ff6d1c5-no_0279_-_26-04-2022.pdf"],
+  ["querencia", "Querência", "MT", "5107065", "área urbana: acima de 10 t só pela Av. Sul, Av. Norberto Schwantes, R. 2 de Novembro, R. Padre Roque Ripller e R. Juvino Gomes; nas outras, só carga e descarga", "Prefeitura de Querência", "Lei nº 950/2015; falta o limite exato da área urbana", "06/10/2015", "http://sapl.querencia.mt.leg.br/media/sapl/public/normajuridica/2015/1042/1042_texto_integral.pdf"],
+  ["colniza", "Colniza", "MT", "5103254", "ruas asfaltadas da cidade: acima de 24 t só das 19h às 7h (menos no Setor Industrial)", "Prefeitura de Colniza", "Lei nº 1.046/2022; falta o limite exato da área", "14/10/2022", "http://sapl.colniza.mt.leg.br/media/sapl/public/normajuridica/2022/1559/oficio_702_pmc_gab_2022.pdf"],
+  ["vera", "Vera", "MT", "5108501", "área urbana: acima de 4 t só pela Av. Otawa, R. Colômbia, R. Haiti, R. Havana e Av. Brasil (trecho sul); entrega no comércio pode", "Prefeitura de Vera", "Lei nº 1.574/2025; falta o limite exato da área urbana", "03/09/2025", "http://sapl.vera.mt.leg.br/media/sapl/public/normajuridica/2025/159/lei_1574-2025.pdf"],
+  ["nova-xavantina", "Nova Xavantina", "MT", "5106257", "Av. Beira Rio, no Setor Nova Brasília: caminhão proibido", "Prefeitura de Nova Xavantina", "Lei nº 2.936/2025; falta o texto completo com o trecho", "2025", "https://sapl.novaxavantina.mt.leg.br"]
+];
 const txt = fs.readFileSync(ARQ, "utf8"), corte = txt.indexOf("window.RESTRICOES_CIDADES");
 const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*$/, "")), resumo = JSON.parse(fs.readFileSync(RES, "utf8"));
 // Cria (uma vez só) a cidade ou rodovia nova nos dois arquivos
@@ -583,12 +726,12 @@ for (const [id, [detalhe, doc, data, link, conferido = DIA]] of Object.entries(A
   const c = l.cidades.find(c => c.id === id);
   Object.assign(c, { status: "a_confirmar", conferido, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
 }
-for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7, ...AMARELAS8, ...AMARELAS9]) {
-  criar(id, AMARELAS9.some(a => a[0] === id) ? L9(nome, uf, ibge) : AMARELAS8.some(a => a[0] === id) ? L8(nome, uf, ibge) : AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
-  for (const l of [d, resumo]) Object.assign(l.cidades.find(c => c.id === id), { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } });
+for (const [id, nome, uf, ibge, detalhe, orgao, doc, data, link] of [...AMARELAS4, ...AMARELAS5, ...AMARELAS7, ...AMARELAS8, ...AMARELAS9, ...AMARELAS10]) {
+  criar(id, AMARELAS10.some(a => a[0] === id) ? L10(nome, uf, ibge) : AMARELAS9.some(a => a[0] === id) ? L9(nome, uf, ibge) : AMARELAS8.some(a => a[0] === id) ? L8(nome, uf, ibge) : AMARELAS7.some(a => a[0] === id) ? L7(nome, uf, ibge) : AMARELAS5.some(a => a[0] === id) ? L5(nome, uf, ibge) : L4(nome, uf, ibge));
+  for (const l of [d, resumo]) { const c = l.cidades.find(c => c.id === id); delete c.triagem; Object.assign(c, { status: "a_confirmar", conferido: DIA2, detalhe, fonte: { orgao, doc, data, link } }); }
 }
 // Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
-for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5"), ...ler("limites-ibge-lote8"), ...ler("limites-ibge-lote9") })) {
+for (const [cidade, geometry] of Object.entries({ ...ler("limites-ibge-sp2"), ...ler("limites-ibge-lote4"), ...ler("limites-ibge-lote5"), ...ler("limites-ibge-lote8"), ...ler("limites-ibge-lote9"), ...ler("limites-ibge-lote10") })) {
   d.limites.features = d.limites.features.filter(f => f.properties.cidade !== cidade);
   d.limites.features.push({ type: "Feature", properties: { cidade }, geometry });
 }

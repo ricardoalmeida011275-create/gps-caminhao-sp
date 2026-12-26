@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-26-r10",
+ "versao": "2026-12-26-r11",
  "cidades": [
   {
    "id": "guarulhos",
@@ -1871,15 +1871,15 @@
    "uf": "SP",
    "ibge": "3506359",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-26",
    "fonte": {
     "orgao": "Prefeitura de Bertioga",
-    "doc": "nenhum decreto encontrado: nenhum ato achado (só ruas marcadas no mapa)",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 2.071/2013",
+    "data": "22/11/2013",
+    "link": "https://sapl.bertioga.sp.leg.br/media/sapl/public/normajuridica/2013/3493/3493_texto_integral.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP triagem"
   },
   {
@@ -4198,17 +4198,18 @@
    "nome": "Artur Nogueira",
    "uf": "SP",
    "ibge": "3503802",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026) – conferido também o site oficial da Prefeitura",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Artur Nogueira",
+    "doc": "Lei nº 2.563/2000; falta o decreto com as ruas de passagem",
+    "data": "17/02/2000",
+    "link": "https://sapl.arturnogueira.sp.leg.br/media/sapl/public/normajuridica/2000/2071/lei_no_2563.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "ruas da cidade e Rodovia dos Agricultores: acima de 15 t só com destino em Artur Nogueira"
   },
   {
    "id": "tri-aspasia",
@@ -4827,17 +4828,18 @@
    "nome": "Buritama",
    "uf": "SP",
    "ibge": "3508108",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Buritama",
+    "doc": "Lei nº 4.704/2021; falta o traçado do anel viário",
+    "data": "06/10/2021",
+    "link": "https://sapl.buritama.sp.leg.br/media/sapl/public/normajuridica/2021/5379/l4704.doc"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "ruas da cidade: proibido com 5 eixos ou mais; use o anel viário. Entrega só com autorização"
   },
   {
    "id": "tri-buritizal",
@@ -5660,17 +5662,18 @@
    "nome": "Cunha",
    "uf": "SP",
    "ibge": "3513603",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Cunha",
+    "doc": "Lei nº 728/1995; falta confirmar se ainda vale",
+    "data": "06/03/1995",
+    "link": "https://sapl.cunha.sp.leg.br/media/sapl/public/normajuridica/1995/216/lei_728_1995_regulamentacao_horario_transito_caminhoes_tratores.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "Centro (R. Dom Lino, João Manoel Rodrigues, Dr. Casemiro da Rocha e Dr. José Maria Amato): sáb, dom e feriado, 18h à 1h"
   },
   {
    "id": "tri-descalvado",
@@ -6527,34 +6530,36 @@
    "nome": "Guariba",
    "uf": "SP",
    "ibge": "3518602",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Guariba",
+    "doc": "Lei nº 3.052/2017; falta o limite exato da área urbana",
+    "data": "21/06/2017",
+    "link": "https://sapl.guariba.sp.leg.br/media/sapl/public/normajuridica/2017/3508/3508_texto_integral.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "área urbana: caminhão só de passagem é proibido; desvie pela SP-326, SPI-328/326 e SP-253. Entrega com nota fiscal pode"
   },
   {
    "id": "tri-guatapara",
    "nome": "Guatapará",
    "uf": "SP",
    "ibge": "3518859",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Guatapará",
+    "doc": "Lei nº 977/2021; o texto não é claro sobre os eixos",
+    "data": "11/05/2021",
+    "link": "https://sapl.guatapara.sp.leg.br/media/sapl/public/normajuridica/2021/275/lei_ordinaria_n__977.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "caminhão carregado só pela Av. Jacarandás e Alameda Campinas (a lei fala em caminhão de até 3 eixos)"
   },
   {
    "id": "tri-guzolandia",
@@ -6782,17 +6787,18 @@
    "nome": "Igarapava",
    "uf": "SP",
    "ibge": "3520103",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Igarapava",
+    "doc": "Lei nº 202/2005; falta confirmar se ainda é aplicada",
+    "data": "20/05/2005",
+    "link": "https://sapl.igarapava.sp.leg.br/media/sapl/public/normajuridica/2005/947/lei_202.2005.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "ruas da cidade: carreta e treminhão proibidos, mesmo vazios"
   },
   {
    "id": "tri-igarata",
@@ -8091,17 +8097,18 @@
    "nome": "Meridiano",
    "uf": "SP",
    "ibge": "3529609",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Meridiano",
+    "doc": "Lei nº 1.567/2024; falta o limite exato da área urbana",
+    "data": "22/03/2024",
+    "link": "https://sapl.meridiano.sp.leg.br/media/sapl/public/normajuridica/2024/738/lei_1567.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "área urbana: proibido com 5 eixos ou mais; entrega só com autorização"
   },
   {
    "id": "tri-mesopolis",
@@ -9757,17 +9764,18 @@
    "nome": "Planalto",
    "uf": "SP",
    "ibge": "3539608",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Planalto",
+    "doc": "Decreto nº 14/2017; falta confirmar se ainda vale",
+    "data": "11/04/2017",
+    "link": "https://sapl.planalto.sp.leg.br/media/sapl/public/normajuridica/2017/512/decreto-executivo-014.2017.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "caminhão só passa pela Av. Marginal José Lopes Marques e R. Ângelo de Souza; nas outras ruas, só carga e descarga de até 20 minutos"
   },
   {
    "id": "tri-platina",
@@ -11542,17 +11550,18 @@
    "nome": "Serrana",
    "uf": "SP",
    "ibge": "3551504",
-   "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
-   "triagem": true,
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
    "nRegras": 0,
    "fonte": {
-    "orgao": "Triagem",
-    "doc": "SEM RESTRIÇÃO ENCONTRADA (triagem de 22/12/2026)",
-    "data": "",
-    "link": ""
-   }
+    "orgao": "Prefeitura de Serrana",
+    "doc": "Lei nº 1.919/2019; falta o decreto com ruas e horários",
+    "data": "29/05/2019",
+    "link": "https://sapl.serrana.sp.leg.br/media/sapl/public/normajuridica/2019/9/lei_1919_-_normas_trafego_veiculos_pesados.pdf"
+   },
+   "grupo": "Lote 10 – pente fino",
+   "detalhe": "área central: proibido acima de 10 t; entrega só com nota fiscal, em horário definido pela Prefeitura"
   },
   {
    "id": "tri-serra-negra",
@@ -13713,6 +13722,720 @@
     "doc": "Notícia oficial sobre a decisão da Justiça de abril/2024; falta confirmar se ainda vale",
     "data": "12/11/2024",
     "link": "https://www.mprs.mp.br/noticias/61228/"
+   }
+  },
+  {
+   "id": "rod-der-pr",
+   "nome": "Rodovias do Paraná com limite de peso (DER-PR)",
+   "uf": "PR",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-PR",
+    "doc": "Portarias de restrição em vigor (página Restrição de Tráfego, conferida em 26/12/2026)",
+    "data": "",
+    "link": "https://www.der.pr.gov.br/Pagina/Restricao-de-Trafego"
+   },
+   "nRegras": 19
+  },
+  {
+   "id": "rod-ba",
+   "nome": "Rodovias da Bahia com limite de peso (SEINFRA)",
+   "uf": "BA",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "SEINFRA – Governo da Bahia",
+    "doc": "Portarias restritivas 142/2015, 135/2017, 024 e 025/2019 e 030/2019 (prazo indeterminado)",
+    "data": "2015 a 2019",
+    "link": "https://www.ba.gov.br/infraestrutura/12053/aet-autorizacao-especial-de-transito"
+   },
+   "nRegras": 6
+  },
+  {
+   "id": "rod-ers030",
+   "nome": "ERS-030 (RS) – Santo Antônio da Patrulha a Osório",
+   "uf": "RS",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DAER-RS",
+    "doc": "Decisão Normativa nº 59/2007",
+    "data": "28/06/2007",
+    "link": "https://www.daer.rs.gov.br/upload/arquivos/201607/26134642-decisao-normativa-n-59-07-restricao-para-veiculos-com-mais-de-3-eixos-em-trecho-da-ers-030.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-ers330",
+   "nome": "ERS-330 (RS) – ponte do Rio Guarita",
+   "uf": "RS",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DAER-RS",
+    "doc": "Aviso de interdição da ponte, km 60,27",
+    "data": "19/11/2026",
+    "link": "https://www.daer.rs.gov.br/ponte-sobre-o-rio-guarita-esta-interditada-na-ers-330"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-rj154",
+   "nome": "RJ-154 (RJ) – da BR-116 à BR-393",
+   "uf": "RJ",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-RJ",
+    "doc": "Portaria nº 139 (texto no LegisWeb)",
+    "data": "18/03/2026",
+    "link": "https://www.legisweb.com.br/legislacao/?id=492830"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-tunel-rei-pele",
+   "nome": "Túnel Rei Pelé (Taguatinga, DF)",
+   "uf": "DF",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-DF",
+    "doc": "Aviso sobre a proibição de caminhões no túnel",
+    "data": "23/12/2026",
+    "link": "https://www.agenciabrasilia.df.gov.br/w/der-reforca-sinalizacao-para-proibicao-de-caminhoes-e-onibus-no-tunel-rei-pele"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-br463",
+   "nome": "BR-463 (MS) – ponte do Rio Dourados",
+   "uf": "MS",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Aviso de liberação só para veículos pequenos, km 28",
+    "data": "24/12/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-libera-transito-de-veiculos-pequenos-e-vans-na-ponte-sobre-o-rio-dourados-na-br-463-ms"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-br487",
+   "nome": "BR-487 (MS) – ponte do Rio Amambaí",
+   "uf": "MS",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Aviso de interdição total da ponte, perto do km 6",
+    "data": "15/12/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-interdita-ponte-sobre-o-rio-amambai-na-br-487-em-mato-grosso-do-sul-1"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "rod-mgc383",
+   "nome": "MGC-383 (MG) – Itajubá a Maria da Fé",
+   "uf": "MG",
+   "tipo": "rodovia",
+   "grupo": "Rodovias – outros estados",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "DER-MG",
+    "doc": "Aviso de obra no km 368",
+    "data": "20/08/2026",
+    "link": "https://www.agenciaminas.mg.gov.br/noticia/rodovia-mgc-383-e-interditada-para-obra-de-contencao-de-encosta"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "manhuacu",
+   "nome": "Manhuaçu",
+   "uf": "MG",
+   "ibge": "3139409",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Manhuaçu",
+    "doc": "Lei nº 3.252/2012 (alterada em 2019 e 2023)",
+    "data": "05/12/2012",
+    "link": "https://sapl.manhuacu.mg.leg.br/media/sapl/public/normajuridica/2012/1431/lei_3.252_transito_de_veiculos_pesados_em_vias_publi_xQJNNdR.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "medianeira",
+   "nome": "Medianeira",
+   "uf": "PR",
+   "ibge": "4115804",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Medianeira",
+    "doc": "Lei nº 1.259/2024, art. 46",
+    "data": "03/05/2024",
+    "link": "https://legacy.medianeira.pr.gov.br/arquivos/administracao/pmu/documentos/LEI%201259.2024%20-%20Hierarquiza%C3%A7%C3%A3o%20do%20Sistema%20Vi%C3%A1rio.pdf"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "pirai",
+   "nome": "Piraí",
+   "uf": "RJ",
+   "ibge": "3304003",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Piraí",
+    "doc": "Lei nº 704/2003",
+    "data": "24/10/2003",
+    "link": "https://sapl.pirai.rj.leg.br/media/sapl/public/normajuridica/2003/1202/1202_texto_integral.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "caceres",
+   "nome": "Cáceres",
+   "uf": "MT",
+   "ibge": "5102504",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: de 16 a 24 t só 6h–8h e 18h–21h (sáb também 12h–18h); acima de 24 t só 20h–6h",
+   "fonte": {
+    "orgao": "Prefeitura de Cáceres",
+    "doc": "Lei nº 3.224/2023; falta o mapa da área central",
+    "data": "08/11/2023",
+    "link": "https://sapl.caceres.mt.leg.br/media/sapl/public/normajuridica/2023/956/lei_no_3.224_de_08_de_novembro_de_2023.pdf"
+   }
+  },
+  {
+   "id": "itabirito",
+   "nome": "Itabirito",
+   "uf": "MG",
+   "ibge": "3131901",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas com placa de restrição: proibido acima de 23 t, 11 m ou 3 eixos, o dia todo",
+   "fonte": {
+    "orgao": "Prefeitura de Itabirito",
+    "doc": "Leis nº 3.073/2015 e 3.288/2018; falta o decreto com as ruas",
+    "data": "28/12/2018",
+    "link": "https://sapl.itabirito.mg.leg.br/media/sapl/public/normajuridica/2018/1785/lei_3288_2018.pdf"
+   }
+  },
+  {
+   "id": "unai",
+   "nome": "Unaí",
+   "uf": "MG",
+   "ibge": "3170404",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Av. Governador Valadares, da R. Rio Preto à Pç. São Cristóvão: caminhão proibido; carga e descarga 7h–9h e 15h30–17h30",
+   "fonte": {
+    "orgao": "Prefeitura de Unaí",
+    "doc": "Lei nº 1.452/1993; falta confirmar se ainda é aplicada",
+    "data": "03/03/1993",
+    "link": "https://sapl.unai.mg.leg.br/media/sapl/public/normajuridica/1993/858/858_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "formiga",
+   "nome": "Formiga",
+   "uf": "MG",
+   "ibge": "3126109",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "acima de 20 t (com o peso do caminhão) só circula na cidade com autorização da Prefeitura",
+   "fonte": {
+    "orgao": "Prefeitura de Formiga",
+    "doc": "Lei nº 3.528/2003; não diz ruas nem horários",
+    "data": "16/12/2003",
+    "link": "https://sapl.formiga.mg.leg.br/media/sapl/public/normajuridica/2003/303/lei_municipal_no_3528.2003.pdf"
+   }
+  },
+  {
+   "id": "santana-do-livramento",
+   "nome": "Sant'Ana do Livramento",
+   "uf": "RS",
+   "ibge": "4317103",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: caminhão de 8 t ou mais proibido das 8h às 19h",
+   "fonte": {
+    "orgao": "Prefeitura de Sant'Ana do Livramento",
+    "doc": "Notícia da Prefeitura sobre lei de 1996; faltam as ruas e confirmar se ainda vale",
+    "data": "2011",
+    "link": "https://santanadolivramento.rs.gov.br/noticia/impressao?id=436"
+   }
+  },
+  {
+   "id": "baixo-guandu",
+   "nome": "Baixo Guandu",
+   "uf": "ES",
+   "ibge": "3200805",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ES-164, ponte do Rio Mutum Preto: proibido acima de 12 t",
+   "fonte": {
+    "orgao": "DER-ES",
+    "doc": "Aviso oficial, por prazo indeterminado; não informa o km da ponte",
+    "data": "17/04/2025",
+    "link": "https://der.es.gov.br/Not%C3%ADcia/es-164-der-proibe-cargas-acima-de-12-toneladas-na-ponte-sobre-o-rio-mutum-preto-em-baixo-guandu"
+   }
+  },
+  {
+   "id": "vila-bela",
+   "nome": "Vila Bela da Santíssima Trindade",
+   "uf": "MT",
+   "ibge": "5105507",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "BR-174, km 80,3, ponte Milton Guilherme: acima de 30 t passa por balsa ou ponte provisória",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Aviso oficial de 19/09/2025; falta confirmar se ainda vale",
+    "data": "19/09/2025",
+    "link": "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-inicia-operacao-de-recuperacao-de-ponte-e-restricao-de-trafego-na-br-174-mt-1"
+   }
+  },
+  {
+   "id": "pilar-al",
+   "nome": "Pilar",
+   "uf": "AL",
+   "ibge": "2706901",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "BR-316, km 273 a 275 (ladeira do Catolé), sentido Maceió: veículo de carga proibido; desvio pela AL-404 e BR-104",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Aviso oficial de 30/05/2025; falta confirmar se ainda vale",
+    "data": "30/05/2025",
+    "link": "https://www.gov.br/dnit/pt-br/dnit-alerta-para-interdicao-da-br-316-al-para-veiculos-pesados-em-maceio"
+   }
+  },
+  {
+   "id": "chorozinho",
+   "nome": "Chorozinho",
+   "uf": "CE",
+   "ibge": "2303956",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "BR-116, km 2,16 (Braço do Rio Choró): proibido acima de 6 t; no km 1,29 a ponte de acesso à cidade está fechada",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Aviso oficial de 24/03/2026; falta confirmar se ainda vale",
+    "data": "24/03/2026",
+    "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-interdicao-de-duas-pontes-localizadas-na-br-116-ce"
+   }
+  },
+  {
+   "id": "brasilandia-de-minas",
+   "nome": "Brasilândia de Minas",
+   "uf": "MG",
+   "ibge": "3108552",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "MG-181, km 126,3, ponte do Rio Paracatu: proibido acima de 16 t; desvio pela BR-040, MG-188 e MG-251",
+   "fonte": {
+    "orgao": "DER-MG",
+    "doc": "Aviso oficial de 15/05/2025; falta confirmar se ainda vale",
+    "data": "15/05/2025",
+    "link": "https://www.der.mg.gov.br/noticias/4026-atencao-motorista-restricao-de-trafego-em-ponte-na-mg-181-no-noroeste-de-minas"
+   }
+  },
+  {
+   "id": "terra-roxa",
+   "nome": "Terra Roxa",
+   "uf": "PR",
+   "ibge": "4127403",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "BR-272, ponte do Rio Piquiri (para Francisco Alves) fechada para obra; travessia por balsa gratuita, 24 horas",
+   "fonte": {
+    "orgao": "DNIT",
+    "doc": "Aviso oficial de 14/04/2026; falta confirmar se a ponte já abriu",
+    "data": "14/04/2026",
+    "link": "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-atua-na-execucao-de-servicos-de-recuperacao-da-ponte-sobre-o-rio-piquiri-na-br-272-pr"
+   }
+  },
+  {
+   "id": "sao-goncalo-do-sapucai",
+   "nome": "São Gonçalo do Sapucaí",
+   "uf": "MG",
+   "ibge": "3162005",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área urbana: proibido veículo de carga com mais de 4 m de altura; entrega na cidade só com autorização",
+   "fonte": {
+    "orgao": "Prefeitura de São Gonçalo do Sapucaí",
+    "doc": "Lei nº 3.776/2026; ruas liberadas por decreto não encontradas",
+    "data": "2026",
+    "link": "https://sapl.saogoncalodosapucai.mg.leg.br/media/sapl/public/normajuridica/2026/24/lei_no_3776-2026.pdf"
+   }
+  },
+  {
+   "id": "bom-jesus-do-amparo",
+   "nome": "Bom Jesus do Amparo",
+   "uf": "MG",
+   "ibge": "3107703",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: caminhão acima de 15 t proibido, carregado ou vazio",
+   "fonte": {
+    "orgao": "Prefeitura de Bom Jesus do Amparo",
+    "doc": "Lei nº 1.567/2024; não diz as ruas do Centro",
+    "data": "16/07/2024",
+    "link": "https://sapl.bomjesusdoamparo.mg.leg.br/media/sapl/public/normajuridica/2024/183/lei_1567_2024.pdf"
+   }
+  },
+  {
+   "id": "bom-jardim-de-minas",
+   "nome": "Bom Jardim de Minas",
+   "uf": "MG",
+   "ibge": "3107505",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: proibido acima de 16 t, 14 m de comprimento ou 2,60 m de largura",
+   "fonte": {
+    "orgao": "Prefeitura de Bom Jardim de Minas",
+    "doc": "Lei nº 1.529/2019; não diz as ruas do Centro",
+    "data": "2019",
+    "link": "https://sapl.bomjardimdeminas.mg.leg.br/media/sapl/public/normajuridica/2019/218/lei1529-2019.pdf"
+   }
+  },
+  {
+   "id": "mangaratiba",
+   "nome": "Mangaratiba",
+   "uf": "RJ",
+   "ibge": "3302601",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área urbana: acima de 12 m proibido; de 6,30 a 12 m só 7h–9h e 18h–20h",
+   "fonte": {
+    "orgao": "Prefeitura de Mangaratiba",
+    "doc": "Lei nº 999/2016; falta o decreto com as ruas",
+    "data": "07/04/2016",
+    "link": "https://sapl.mangaratiba.rj.leg.br/media/sapl/public/normajuridica/2016/362/362_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "itabaiana-pb",
+   "nome": "Itabaiana",
+   "uf": "PB",
+   "ibge": "2506905",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas do Centro: proibido caminhão acima de 20 t; há exceção para ração, produto agrícola e carga viva",
+   "fonte": {
+    "orgao": "Prefeitura de Itabaiana",
+    "doc": "Lei nº 856/2022; não fica claro se vale só para carga de areia",
+    "data": "2022",
+    "link": "https://sapl.itabaiana.pb.leg.br/media/sapl/public/normajuridica/2022/558/lei_no_856_-_restricao_de_veiculos.pdf"
+   }
+  },
+  {
+   "id": "pimenta-bueno",
+   "nome": "Pimenta Bueno",
+   "uf": "RO",
+   "ibge": "1100189",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas asfaltadas da cidade: caminhão com mais de 2 eixos só para carga e descarga",
+   "fonte": {
+    "orgao": "Prefeitura de Pimenta Bueno",
+    "doc": "Lei nº 1.503/2008; falta o regulamento",
+    "data": "22/12/2008",
+    "link": "https://sapl.pimentabueno.ro.leg.br/media/sapl/public/normajuridica/2008/1390/lei_1503-2008.pdf"
+   }
+  },
+  {
+   "id": "lagoa-da-confusao",
+   "nome": "Lagoa da Confusão",
+   "uf": "TO",
+   "ibge": "1711902",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas e avenidas da cidade: caminhão só para carga e descarga ou se o motorista mora na rua",
+   "fonte": {
+    "orgao": "Prefeitura de Lagoa da Confusão",
+    "doc": "Lei nº 581/2012; não diz quais vias são a passagem livre",
+    "data": "12/11/2012",
+    "link": "https://sapl.lagoadaconfusao.to.leg.br/media/sapl/public/normajuridica/2012/733/733_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "arapongas",
+   "nome": "Arapongas",
+   "uf": "PR",
+   "ibge": "4101507",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas da cidade: caminhão só de passagem é proibido, menos na Av. Maracanã",
+   "fonte": {
+    "orgao": "Prefeitura de Arapongas",
+    "doc": "Lei nº 1.296/1980; falta confirmar se ainda é aplicada",
+    "data": "06/05/1980",
+    "link": "https://sapl.arapongas.pr.leg.br/media/sapl/public/normajuridica/1980/1160/1160_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "rio-branco-do-sul",
+   "nome": "Rio Branco do Sul",
+   "uf": "PR",
+   "ibge": "4122206",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Rio Branco do Sul",
+    "doc": "Lei nº 1.097/2015",
+    "data": "05/06/2015",
+    "link": "http://sapl.riobrancodosul.pr.leg.br/media/sapl/public/normajuridica/2015/85/85_texto_integral.pdf"
+   },
+   "nRegras": 2
+  },
+  {
+   "id": "luziania",
+   "nome": "Luziânia",
+   "uf": "GO",
+   "ibge": "5212501",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de Luziânia",
+    "doc": "Lei nº 3.073/2007",
+    "data": "12/09/2007",
+    "link": "http://sapl.luziania.go.leg.br/media/sapl/public/normajuridica/2007/2847/3073.pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "sao-sebastiao-do-cai",
+   "nome": "São Sebastião do Caí",
+   "uf": "RS",
+   "ibge": "4319505",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "confirmada",
+   "conferido": "2026-12-26",
+   "fonte": {
+    "orgao": "Prefeitura de São Sebastião do Caí",
+    "doc": "Lei nº 3.232/2010, alterada pela Lei nº 4.378/2021",
+    "data": "08/12/2021",
+    "link": "http://sapl.saosebastiaodocai.rs.leg.br/media/sapl/public/normajuridica/2021/4931/lei_4.378_-_2021.pm102.cm380.dig..pdf"
+   },
+   "nRegras": 1
+  },
+  {
+   "id": "telemaco-borba",
+   "nome": "Telêmaco Borba",
+   "uf": "PR",
+   "ibge": "4127106",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área urbana: carreta, romeu e julieta e trucado carregados proibidos; passe pela Rodovia do Papel (PR-160). Entrega tem horário",
+   "fonte": {
+    "orgao": "Prefeitura de Telêmaco Borba",
+    "doc": "Lei nº 1.623/2007; falta o limite exato da área urbana",
+    "data": "05/09/2007",
+    "link": "http://sapl.telemacoborba.pr.leg.br/media/sapl/public/normajuridica/2007/847/847_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "canoinhas",
+   "nome": "Canoinhas",
+   "uf": "SC",
+   "ibge": "4203808",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Centro: acima de 10 t de carga, dia útil 8h30–18h e sáb 8h30–12h30",
+   "fonte": {
+    "orgao": "Prefeitura de Canoinhas",
+    "doc": "Leis nº 4.484/2009 e 4.536/2010; falta o decreto com as ruas",
+    "data": "12/05/2010",
+    "link": "http://sapl.canoinhas.sc.leg.br/media/sapl/public/normajuridica/2010/4308/4308_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "nova-bassano",
+   "nome": "Nova Bassano",
+   "uf": "RS",
+   "ibge": "4312906",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas e avenidas do Centro: proibido caminhão com mais de 2 eixos",
+   "fonte": {
+    "orgao": "Câmara de Nova Bassano",
+    "doc": "Lei nº 1.142/1997; não diz as ruas; falta confirmar se ainda vale",
+    "data": "11/07/1997",
+    "link": "http://sapl.novabassano.rs.leg.br/media/sapl/public/normajuridica/1997/1117/lei_1142-97.pdf"
+   }
+  },
+  {
+   "id": "ribas-do-rio-pardo",
+   "nome": "Ribas do Rio Pardo",
+   "uf": "MS",
+   "ibge": "5007109",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "caminhão e carreta de passagem: use o corredor Av. Júlio Viana, R. Delminda Coelho, Av. Nelson Lírio e Av. Sen. Filinto Müller, entre as duas pontas na BR-262",
+   "fonte": {
+    "orgao": "Prefeitura de Ribas do Rio Pardo",
+    "doc": "Decreto nº 62/2022; falta confirmar a sinalização",
+    "data": "25/04/2022",
+    "link": "http://sapl.ribasdoriopardo.ms.leg.br/media/sapl/public/normajuridica/2022/1294/c5b1896801b140a3fbdb0d1a5ff6d1c5-no_0279_-_26-04-2022.pdf"
+   }
+  },
+  {
+   "id": "querencia",
+   "nome": "Querência",
+   "uf": "MT",
+   "ibge": "5107065",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área urbana: acima de 10 t só pela Av. Sul, Av. Norberto Schwantes, R. 2 de Novembro, R. Padre Roque Ripller e R. Juvino Gomes; nas outras, só carga e descarga",
+   "fonte": {
+    "orgao": "Prefeitura de Querência",
+    "doc": "Lei nº 950/2015; falta o limite exato da área urbana",
+    "data": "06/10/2015",
+    "link": "http://sapl.querencia.mt.leg.br/media/sapl/public/normajuridica/2015/1042/1042_texto_integral.pdf"
+   }
+  },
+  {
+   "id": "colniza",
+   "nome": "Colniza",
+   "uf": "MT",
+   "ibge": "5103254",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "ruas asfaltadas da cidade: acima de 24 t só das 19h às 7h (menos no Setor Industrial)",
+   "fonte": {
+    "orgao": "Prefeitura de Colniza",
+    "doc": "Lei nº 1.046/2022; falta o limite exato da área",
+    "data": "14/10/2022",
+    "link": "http://sapl.colniza.mt.leg.br/media/sapl/public/normajuridica/2022/1559/oficio_702_pmc_gab_2022.pdf"
+   }
+  },
+  {
+   "id": "vera",
+   "nome": "Vera",
+   "uf": "MT",
+   "ibge": "5108501",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "área urbana: acima de 4 t só pela Av. Otawa, R. Colômbia, R. Haiti, R. Havana e Av. Brasil (trecho sul); entrega no comércio pode",
+   "fonte": {
+    "orgao": "Prefeitura de Vera",
+    "doc": "Lei nº 1.574/2025; falta o limite exato da área urbana",
+    "data": "03/09/2025",
+    "link": "http://sapl.vera.mt.leg.br/media/sapl/public/normajuridica/2025/159/lei_1574-2025.pdf"
+   }
+  },
+  {
+   "id": "nova-xavantina",
+   "nome": "Nova Xavantina",
+   "uf": "MT",
+   "ibge": "5106257",
+   "grupo": "Lote 10 – pente fino",
+   "rodada": 10,
+   "status": "a_confirmar",
+   "conferido": "2026-12-26",
+   "detalhe": "Av. Beira Rio, no Setor Nova Brasília: caminhão proibido",
+   "fonte": {
+    "orgao": "Prefeitura de Nova Xavantina",
+    "doc": "Lei nº 2.936/2025; falta o texto completo com o trecho",
+    "data": "2025",
+    "link": "https://sapl.novaxavantina.mt.leg.br"
    }
   }
  ]
