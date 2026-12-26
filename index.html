@@ -2049,6 +2049,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         minutos: parseInt(hm[0], 10) * 60 + parseInt(hm[1] || "0", 10),
         feriado: document.getElementById("selFeriado").checked, nomeFeriado: "", texto: ""
       };
+      base.ymd = dataDoMomento(base);   // a data não muda enquanto soma os minutos da viagem (regras com datas)
     }
     base.veiculo = estado.veiculo; base.placa = estado.placa;
     return base;
@@ -2108,7 +2109,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     zoomControl: true, preferCanvas: true, zoomSnap: 0.25,
     rotate: true, bearing: 0, touchRotate: false, shiftKeyRotate: false, rotateControl: false
   }).setView([-23.56, -46.64], 12);
-  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia, nav: nav, desvio: desvio, DESVIO: DESVIO, conferirTransitoNavegando: conferirTransitoNavegando, desvioRespeitaRestricoes: desvioRespeitaRestricoes, rotaIgualAosApps: rotaIgualAosApps }; }; } // só para testes no computador
+  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, caixasRestritas: caixasRestritas, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia, nav: nav, desvio: desvio, DESVIO: DESVIO, conferirTransitoNavegando: conferirTransitoNavegando, desvioRespeitaRestricoes: desvioRespeitaRestricoes, rotaIgualAosApps: rotaIgualAosApps }; }; } // só para testes no computador
   mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua (é obrigatório)
   var camadaOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -2397,7 +2398,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       return tomtomCaminhao(orig, dest, desviar.map(function (x) { return x.b; })).then(function (tt) {
         if (!tt || volta >= 2) return tt;
         var ign = { rodizio: dentroDe("rodizio", orig.lon, orig.lat) || dentroDe("rodizio", dest.lon, dest.lat), zmrc: dentroDe("zmrc", orig.lon, orig.lat) || dentroDe("zmrc", dest.lon, dest.lat) };
-        var pbs = conferir(tt.pts, m, ign).filter(function (pb) { return pb.tipo !== "zerc"; });
+        var pbs = conferir(tt.pts, m, ign).filter(function (pb) { return pb.tipo !== "zerc" && !pb.rodovia; });
         var baixos = viadutosBaixos(tt.pts).filter(function (a) { return distM(a.centro[0], a.centro[1], orig.lon, orig.lat) > 60 && distM(a.centro[0], a.centro[1], dest.lon, dest.lat) > 60 && !desviar.some(function (x) { return x.id === a.id; }); });
         if (!pbs.length && !baixos.length) return tt;
         // viaduto mais baixo que o caminhão vem primeiro (a TomTom aceita até 10 áreas)
@@ -2543,7 +2544,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       // Mais rápida: com o mesmo trecho em restrição, vem primeiro a que chega antes com o trânsito de agora
       if (preferencia === "fastest" && lista.some(function (r) { return r.transito; })) {
         lista.sort(function (x, y) {
-          return (Math.round(x.restrito.metros / 50) - Math.round(y.restrito.metros / 50)) || (x.duracao - y.duracao);
+          return (Math.round(pesoRestr(x) / 50) - Math.round(pesoRestr(y) / 50)) || (x.duracao - y.duracao);
         });
         lista.forEach(function (r, i) { r.numero = i; });
       }
@@ -3989,6 +3990,65 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* Confere a rota contra as restrições de um momento.
      Devolve trechos que andam POR CIMA de via proibida (não só cruzam) e trechos dentro de área proibida. */
+  /* Rodovia proibida em certas datas (SP-055): o app não foge dela pelas ruas dos bairros ao lado (25/12/2026).
+     Ou acha outro caminho que sai dela de vez, ou fica nela e avisa quando libera. */
+  function rodoviaInteira(t) { return !!(REGRA_CID[t] && REGRA_CID[t].r.semRuaLateral); }
+  function juntarRodovia(problemas) {
+    var out = [], por = {};
+    problemas.forEach(function (p) {
+      if (!rodoviaInteira(p.tipo)) { out.push(p); return; }
+      var o = por[p.tipo];
+      if (o) { o.metros += p.metros; o.pontos = o.pontos.concat(p.pontos || []); return; }
+      o = por[p.tipo] = { tipo: p.tipo, nome: CAMADAS[p.tipo].curto, metros: p.metros, pontos: (p.pontos || []).slice(), rodovia: true };
+      out.push(o);
+    });
+    return out;
+  }
+  // Para comparar rotas: usar um pedaço da rodovia proibida vale o mesmo que usar toda (senão ganha a que corta pelos bairros)
+  function pesoRestr(r) { var x = r.restrito; return x.peso === undefined ? x.metros : x.peso; }
+  // Fim da proibição com data que está valendo no momento m (junta as janelas que se encostam)
+  function fimDaProibicao(t, m) {
+    var js = (REGRA_CID[t] && REGRA_CID[t].r.janelas) || [], q = dataDoMomento(m) + " " + hhmm(m.minutos), fim = null, mudou = true;
+    while (mudou) {
+      mudou = false;
+      js.forEach(function (j) { if (q >= j[0] && q < j[1]) { q = fim = j[1]; mudou = true; } });
+    }
+    if (!fim) return "";
+    var d = fim.slice(0, 10).split("-");
+    return DIAS[new Date(Date.UTC(+d[0], +d[1] - 1, +d[2])).getUTCDay()].toLowerCase() + ", " + d[2] + "/" + d[1] + ", às " + fim.slice(11);
+  }
+  // Metros da rota por ruas ao lado da rodovia proibida (a até 3,5 km dela, no mesmo rumo, sem estar nela).
+  // Não conta perto da saída, do destino e das pontas do trecho proibido (ali o caminho é outro).
+  var AO_LADO = { faixa: 3500, naVia: 60, pontas: 3000, limite: 5000 };
+  function metrosAoLado(coords, m) {
+    var vs = vias.filter(function (v) { return rodoviaInteira(v.tipo) && situacao(v.tipo, m) === "proibido"; });
+    if (!vs.length || coords.length < 2) return 0;
+    var todos = [], ini = null, fim = null, maior = -1;
+    vs.forEach(function (v) { todos.push(v.coords[0], v.coords[v.coords.length - 1]); });
+    todos.forEach(function (a, i) { for (var k = i + 1; k < todos.length; k++) { var d = distM(a[0], a[1], todos[k][0], todos[k][1]); if (d > maior) { maior = d; ini = a; fim = todos[k]; } } });
+    var fora = [coords[0], coords[coords.length - 1], ini, fim], pts = amostrar(coords), desde = 0, soma = 0, ant = null;
+    pts.forEach(function (q) {
+      desde += q.passo;
+      if (desde < 150) return;
+      var d = desde, a = ant; desde = 0; ant = q;
+      if (!a) return;
+      var rx = q.p[0] - a.p[0], ry = q.p[1] - a.p[1], rn = Math.hypot(rx, ry) || 1;
+      if (fora.some(function (f) { return distM(q.lon, q.lat, f[0], f[1]) < AO_LADO.pontas; })) return;
+      var perto = Infinity, junto = false;
+      vs.forEach(function (v) {
+        var c = v.caixa, F = AO_LADO.faixa;
+        if (q.p[0] < c[0] - F || q.p[0] > c[2] + F || q.p[1] < c[1] - F || q.p[1] > c[3] + F) return;
+        for (var k = 0; k < v.pts.length - 1; k++) {
+          var g = distSeg(q.p, v.pts[k], v.pts[k + 1]);
+          if (g >= perto) continue;
+          var vx = v.pts[k + 1][0] - v.pts[k][0], vy = v.pts[k + 1][1] - v.pts[k][1];
+          perto = g; junto = Math.abs(rx * vx + ry * vy) > 0.75 * rn * (Math.hypot(vx, vy) || 1);   // mesmo rumo (até uns 40 graus)
+        }
+      });
+      if (junto && perto < AO_LADO.faixa && perto > AO_LADO.naVia) soma += d;
+    });
+    return soma;
+  }
   function conferir(coords, m, ignorarAreas) {
     var pts = amostrar(coords), problemas = [];
     var viasProibidas = vias.filter(function (v) { return situacao(v.tipo, m) === "proibido"; });
@@ -4035,7 +4095,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       }
       Object.keys(porBairro).forEach(function (k) { if (porBairro[k].metros >= 40) problemas.push(porBairro[k]); });
     }
-    return problemas;
+    return juntarRodovia(problemas);
   }
 
   /* ===== Regra principal do caminhão: o mínimo possível dentro de área ou via restrita =====
@@ -4052,7 +4112,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     pts.forEach(function (q) {
       var tipo = null, nome = null, v = null;
       for (var i = 0; i < vias.length && !v; i++) if (s >= vias[i].ini && s <= vias[i].fim) v = vias[i];
-      if (v) { tipo = v.tipo; nome = v.nome; }
+      if (v) { tipo = v.tipo; nome = rodoviaInteira(v.tipo) ? CAMADAS[v.tipo].curto : v.nome; }
       else {
         for (var a = 0; a < areasP.length && !tipo; a++) if (dentroDe(areasP[a], q.lon, q.lat)) tipo = areasP[a];
         if (!tipo && zerP && zerEm(q.lon, q.lat)) tipo = "zerc";
@@ -4071,7 +4131,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if ((o.tipo === "zerc" && o.metros < 40) || (o.tipo === "rodizio" && o.metros < 60) || (o.tipo === "zmrc" && o.metros < 25)) { metros -= o.metros; delete porNome[k]; }
     });
     var vel = distancia > 0 && duracao > 0 ? distancia / duracao : 8;   // metros por segundo
-    return { metros: metros, minutos: metros / vel / 60, itens: Object.keys(porNome).map(function (k) { return porNome[k]; }) };
+    var itens = Object.keys(porNome).map(function (k) { return porNome[k]; }), peso = metros;
+    itens.forEach(function (o) { if (rodoviaInteira(o.tipo)) peso += 1000000 - o.metros; });
+    // Trocar a rodovia proibida por quilômetros de rua da cidade é pior que ficar nela e esperar a liberação
+    var lado = metrosAoLado(coords, m) > AO_LADO.limite;
+    if (lado) peso += 1500000;
+    return { metros: metros, peso: peso, aoLado: lado, minutos: metros / vel / 60, itens: itens };
   }
   /* A área inteira menos um círculo em volta de cada ponto que fica dentro dela (saída ou destino).
      O círculo vai do ponto até a borda mais próxima (+250 m): a rota entra pelo lado mais perto. */
@@ -4379,6 +4444,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // destino na mesma área ou na mesma via: não tem como sair; vale a regra de sempre (menor trecho + aviso + "estou ciente")
     if (o.area && dentroDe(o.area, dest.lon, dest.lat)) return null;
     if (o.via && pertoDaVia(o.via, dest.lon, dest.lat, 60)) return null;
+    if (o.via && rodoviaInteira(o.tipo)) return null;   // saída em cima da rodovia proibida por data: vale o aviso dela, não a "saída da zona"
     return o;
   }
   function pontoForaDaArea(t, orig) {
@@ -4511,6 +4577,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           if (saida) { c.problemas = []; c.ruins = []; validas.push(c); return; }
           if (simples) { c.problemas = []; c.ruins = []; c.simples = true; if (!repetida(c)) validas.push(c); return; }
           c.problemas = conferir(c.coords, m, ignorar);
+          c.naRodovia = c.problemas.filter(function (p) { return p.rodovia; });   // fica nela e avisa (sem desvio pelos bairros)
+          c.problemas = c.problemas.filter(function (p) { return !p.rodovia; });
           // Manobras proibidas da lista, retornos e (no recálculo) mandar voltar: aprende a barreira e pede de novo
           c.ruins = manobrasRuins(c.coords, rumoInicial);
           c.ruins.forEach(function (rb) {
@@ -4593,6 +4661,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         res.fatorTempo = fatorTempo(m);
         res.duracao = res.duracaoServico * res.fatorTempo;   // tempo ajustado pelo horário e pelo veículo
         res.avisos = avisos.slice();
+        res.problemas = res.problemas.concat(res.naRodovia || []);
         (res.ruins || []).forEach(function (rb) {
           if (rb.tipo === "bloqueio") res.avisos.push("Atenção: não achei outro caminho. " + rb.nome + ". Confira as placas.");
           else if (rb.tipo === "retorno") res.avisos.push("Atenção: não achei caminho sem retorno. Se não puder fazer o retorno, siga em frente que o GPS recalcula.");
@@ -4610,6 +4679,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         res.desviosTrecho = desviosTrecho; res.numero = i; res.preferencia = preferencia;
         // Quanto fica dentro de área/via restrita (inclusive saída ou destino dentro dela) e quando ela libera
         res.restrito = medirRestrito(res.coords, m, res.distancia, res.duracao);
+        if (res.restrito.aoLado) res.avisos.push("A rodovia ao lado está proibida para caminhão agora, e esta rota passa por ruas da cidade. O melhor é esperar a liberação.");
         res.horarioLivre = res.restrito.metros > 0 ? proximoHorarioLivre(res.restrito.itens.map(function (o) { return o.tipo; }), m, res.duracao / 60) : null;
         // Passos (manobras) com o ponto da rota onde cada um começa
         res.passos = [];
@@ -4626,7 +4696,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         return res;
       }).sort(function (x, y) {
         // Regra principal: o menor trecho dentro de restrição vem primeiro (sort estável: o resto mantém a ordem)
-        return Math.round(x.restrito.metros / 50) - Math.round(y.restrito.metros / 50);
+        return Math.round(pesoRestr(x) / 50) - Math.round(pesoRestr(y) / 50);
       });
     }).then(function (lista) {
       // Dentro da zona (área): junta a saída com o resto da viagem até o destino escolhido (pedido de 17/12/2026).
@@ -4775,7 +4845,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         (oni.principais.length ? " (" + escapar(oni.principais.map(nomeAvenida).join(", ")) + ")" : "") +
         ". Use as outras faixas.</p>";
     }
-    var listaProb = res.problemas.map(function (p) {
+    var listaProb = res.problemas.filter(function (p) {   // a rodovia proibida já tem a linha própria, com os km e até quando vale
+      return !(p.rodovia && !res.saida && ((res.restrito && res.restrito.itens) || []).some(function (o) { return o.tipo === p.tipo; }));
+    }).map(function (p) {
       return '<li>' + (p.area ? "Entra na " + escapar(CAMADAS[p.tipo].curto) : "Passa por " + km(p.metros) + " em " + escapar(p.nome)) +
         ' — proibido agora (<a href="' + linkFonte(p.tipo) + '" target="_blank" rel="noopener">' + escapar(CAMADAS[p.tipo].fonte) + '</a>)</li>';
     }).join("");
@@ -4813,7 +4885,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         (ops.some(function (o) { return o.preferencia === "apps"; }) ? "\"Igual aos apps\" segue o caminho que o trânsito de agora indica, como Waze e Google Maps. " : "") +
         (ops.some(function (o) { return o.preferencia === "tomtom"; }) ? "\"Caminhão (TomTom)\" usa as medidas do seu caminhão nos dados da TomTom. " : "") +
         (ops.some(function (o) { return o.preferencia === "passa"; }) ? "A 1ª opção desvia das áreas restritas (mesmo quando fica mais longa). A 2ª passa por área restrita no horário proibido: só escolha se tiver autorização." :
-         ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : (ops.length > 2 ? "Todas respeitam" : "As duas respeitam") + " as restrições conhecidas.") +
+         ops.some(function (o) { return o.restrito && o.restrito.metros > 0; }) ? (res.restrito.itens || []).some(function (x) { return rodoviaInteira(x.tipo); }) ? "Não achei caminho permitido: a rodovia está proibida para caminhão agora." : "Não há caminho sem área restrita: o app escolheu o menor trecho possível dentro dela." : (ops.length > 2 ? "Todas respeitam" : "As duas respeitam") + " as restrições conhecidas.") +
         ' Toque para escolher.</p>' + numeros;
     }
     if (estado.B && estado.B.aproximado) numeros = '<p class="nota-aprox">⚠️ Número aproximado – confira na chegada.</p>' + numeros;
@@ -4832,10 +4904,20 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       mostrarResultado("alerta", "Você está dentro da zona restrita",
         blocoSaida + '<ul class="res-lista">' + listaProb + listaAvisos + '</ul>' + botaoNav + htmlPassos + rodape);
     } else if (res.problemas.length || rsr.metros > 0) {
+      // Rodovia proibida por data, sem outro caminho permitido: diz isso e até quando vale
+      var rodP = (rsr.itens || []).filter(function (o) { return rodoviaInteira(o.tipo); })[0];
+      var fimP = rodP ? fimDaProibicao(rodP.tipo, res.momento) : "";
+      if (rodP) {
+        mostrarResultado("alerta", "Caminhão proibido nesta rodovia agora",
+          numeros + '<ul class="res-lista"><li><b>' + escapar(rodP.nome) + ': ' + km(rodP.metros) + ' da rota estão proibidos para caminhão' + (fimP ? ' até ' + escapar(fimP) : '') + '.</b></li>' +
+          (res.preferencia === "passa" ? "" : '<li>Não achei outro caminho permitido. O app não desvia por dentro dos bairros. <b>Espere a liberação para seguir.</b></li>') +
+          listaProb + listaAvisos + '</ul>' + botaoNav + htmlPassos + rodape);
+      } else {
       var linhaRestr = rsr.metros > 0 ? '<li><b>' + km(rsr.metros) + ' e cerca de ' + Math.max(1, Math.round(rsr.minutos)) + ' min dentro de área restrita</b> (o menor trecho possível)</li>' : "";
       var linhaLivre = res.horarioLivre ? '<li>🕘 ' + escapar(textoHorarioLivre(res.horarioLivre, res.momento)) + '</li>' : "";
       mostrarResultado("alerta", "Atenção: não existe rota que evite a área restrita",
         numeros + '<ul class="res-lista">' + linhaRestr + listaProb + linhaLivre + listaAvisos + '</ul><p class="nota" style="margin:0">Tente outro horário ou outro ponto de saída.</p>' + botaoNav + htmlPassos + rodape);
+      }
     } else if (res.avisos.length) {
       mostrarResultado("info", "Rota traçada, com avisos", numeros + '<ul class="res-lista">' + listaAvisos + '</ul>' + botaoNav + htmlPassos + rodape);
     } else {
@@ -4909,9 +4991,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   function rotaLimpa(r) { return !!r && !r.problemas.length && !(r.ruins || []).length && r.restrito.metros < 25 && !viadutosBaixos(r.coords).length; }
   function melhorDoTipo(lista, tipo) {
-    var menor = Math.min.apply(null, lista.map(function (r) { return Math.round(r.restrito.metros / 50); }));
+    var menor = Math.min.apply(null, lista.map(function (r) { return Math.round(pesoRestr(r) / 50); }));
     function nota(r) { return tipo === "curta" ? r.distancia : tipo === "eco" ? litrosEstimados(r) : r.duracao; }
-    var boas = lista.filter(function (r) { return Math.round(r.restrito.metros / 50) === menor; }), livres = boas.filter(function (r) { return !viadutosBaixos(r.coords).length; });
+    var boas = lista.filter(function (r) { return Math.round(pesoRestr(r) / 50) === menor; }), livres = boas.filter(function (r) { return !viadutosBaixos(r.coords).length; });
     return (livres.length ? livres : boas).sort(function (x, y) { return nota(x) - nota(y); })[0];
   }
   // Uma rota só, do tipo escolhido no menu. Sem resposta: null (o app faz o cálculo completo).
@@ -4997,18 +5079,18 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       mostrarMsg("");
       // Regra principal: só fica a opção (ou as opções) com o MENOR trecho em área restrita.
       // Ex.: se a rápida desvia de tudo e a curta não conseguiu, a curta sai da tela.
-      var menor = Math.min.apply(null, lista.map(function (o) { return Math.round(o.restrito.metros / 50); }));
-      var descartada = listaBrasil ? [] : lista.filter(function (o) { return Math.round(o.restrito.metros / 50) > menor; });
-      if (!listaBrasil) lista = lista.filter(function (o) { return Math.round(o.restrito.metros / 50) === menor; });
+      var menor = Math.min.apply(null, lista.map(function (o) { return Math.round(pesoRestr(o) / 50); }));
+      var descartada = listaBrasil ? [] : lista.filter(function (o) { return Math.round(pesoRestr(o) / 50) > menor; });
+      if (!listaBrasil) lista = lista.filter(function (o) { return Math.round(pesoRestr(o) / 50) === menor; });
       if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : descartada[0].preferencia === "tomtom" ? "Caminhão (TomTom)" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
       // Opção que passa embaixo de viaduto mais baixo que o caminhão sai da tela, se houver outra livre
       if (!listaBrasil) { var semBaixo = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (semBaixo.length) lista = semBaixo; }
       if (fixo) {
         // Entre as que melhor respeitam as restrições, a do tipo que o motorista escolheu
-        if (unica && lista.indexOf(unica) < 0 && Math.round(unica.restrito.metros / 50) <= menor) lista.push(unica);
+        if (unica && lista.indexOf(unica) < 0 && Math.round(pesoRestr(unica) / 50) <= menor) lista.push(unica);
         lista = [melhorDoTipo(lista, fixo.id)];
         mostrarMsg("");
-        if (unica && lista[0] !== unica && Math.round(unica.restrito.metros / 50) > Math.round(lista[0].restrito.metros / 50)) {
+        if (unica && lista[0] !== unica && Math.round(pesoRestr(unica) / 50) > Math.round(pesoRestr(lista[0]) / 50)) {
           lista[0].trocada = true;
           mostrarMsg("A rota mais " + fixo.nome + " passaria por área restrita. Esta é a mais " + fixo.nome + " entre as que respeitam melhor as restrições.");
         }
@@ -5991,12 +6073,13 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         "<br><small>Vale: " + escapar(CAMADAS[o.tipo].hora) + "</small>" +
         "<br><small>Multa: " + escapar(MULTA) + "</small></li>";
     }).join("");
+    var rodC = itens.filter(function (o) { return rodoviaInteira(o.tipo); })[0], fimC = rodC ? fimDaProibicao(rodC.tipo, r.momento) : "";
     var metros = rs.metros || itens.reduce(function (s, o) { return s + (o.metros || 0); }, 0);
     var minutos = rs.metros ? rs.minutos : metros / Math.max(1, r.distancia / Math.max(1, r.duracao)) / 60;
-    document.getElementById("cpTrecho").textContent = "A rota passa " + km(metros) + " e cerca de " + Math.max(1, Math.round(minutos)) + " min dentro da área restrita. Este é o menor trecho possível.";
+    document.getElementById("cpTrecho").textContent = "A rota passa " + km(metros) + " e cerca de " + Math.max(1, Math.round(minutos)) + " min dentro da área restrita. " + (rodC ? "É uma rodovia proibida para caminhão agora, e o app não desvia por dentro dos bairros." : "Este é o menor trecho possível.");
     var livre = document.getElementById("cpLivre"), btnH = document.getElementById("btnCpHorario");
     var txt = textoHorarioLivre(r.horarioLivre, r.momento);
-    livre.textContent = txt ? "🕘 " + txt : "Não achei horário liberado nos próximos 7 dias.";
+    livre.textContent = fimC ? "🕘 Proibido até " + fimC + "." : txt ? "🕘 " + txt : "Não achei horário liberado nos próximos 7 dias.";
     btnH.hidden = !(r.horarioLivre && r.horarioLivre.momento);
     document.getElementById("confirmaProibido").hidden = false;
   }
@@ -9159,11 +9242,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     res.avisos = (res.avisos || []).filter(function (t) { return t !== TEXTO_SEM_RESTRICOES && t.indexOf("pode ter restrição a caminhões") < 0; });
     if (res.foraCobertura) res.avisos.unshift(TEXTO_SEM_RESTRICOES);
     // Cidades "a confirmar" liberadas no painel: só o aviso amarelo, sem desviar
-    if (LIMITES_CID.some(function (l) { return l.c.status === "a_confirmar"; })) {
+    // (e as confirmadas com uma regra que não dá para desenhar: avisoCidade)
+    if (LIMITES_CID.some(function (l) { return l.c.status === "a_confirmar" || l.c.avisoCidade; })) {
       var vistasAC = {};
       for (var k = 0; k < c.length; k += 8) {
-        var ac = cidadeEm(c[k][0], c[k][1], "a_confirmar");
-        if (ac && !vistasAC[ac.id]) { vistasAC[ac.id] = true; res.avisos.push(textoAConfirmar(ac)); }
+        var ac = cidadeEm(c[k][0], c[k][1]);
+        if (ac && (ac.status === "a_confirmar" || ac.avisoCidade) && !vistasAC[ac.id]) { vistasAC[ac.id] = true; var tx = ac.avisoCidade ? "⚠️ " + ac.avisoCidade : textoAConfirmar(ac); if (res.avisos.indexOf(tx) < 0) res.avisos.push(tx); }
       }
     }
     return res;
@@ -9171,21 +9255,28 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   // Caixas (oeste, sul, leste, norte) em volta dos pedaços da rota que passam por área restrita no horário,
   // para pedir à TomTom outro caminho que fique longe deles. Perto da saída ou do destino não conta (não dá para evitar).
-  function caixasRestritas(coords, m, orig, dest) {
+  // justa = só pontos de bloqueio pequenos nas ruas, um a cada 1 km: a cerca larga pode fechar também o contorno que passa ao lado ou por cima (São Sebastião, 25/12/2026)
+  function caixasRestritas(coords, m, orig, dest, justa) {
+    var LONGE = justa ? 300 : 2500, FX = justa ? 0.0004 : 0.012, FY = justa ? 0.0004 : 0.011;
     var vias = trechosProibidos({ coords: coords }, m).filter(function (t) { return t.via; });
     var areasP = AREAS_TODAS.filter(function (t) { return situacao(t, m) === "proibido"; });
     var pts = amostrar(coords), s = 0, grupos = [], atual = null;
     pts.forEach(function (q) {
       var r = vias.some(function (v) { return s >= v.ini && s <= v.fim; }) || areasP.some(function (t) { return dentroDe(t, q.lon, q.lat); });
-      var perto = Math.min(distM(q.lon, q.lat, orig.lon, orig.lat), distM(q.lon, q.lat, dest.lon, dest.lat)) < 2500;
+      var perto = Math.min(distM(q.lon, q.lat, orig.lon, orig.lat), distM(q.lon, q.lat, dest.lon, dest.lat)) < LONGE;
+      var naRod = r && vias.some(function (v) { return rodoviaInteira(v.tipo) && s >= v.ini && s <= v.fim; });
       if (r && !perto) {
-        if (!atual || s - atual.fimM > 3000) { atual = { c: [q.lon, q.lat, q.lon, q.lat], fimM: s }; grupos.push(atual); }
+        if (!atual || s - atual.fimM > 3000 || (naRod && s - atual.iniM > 9000) || (justa && (s - atual.fimM > 300 || s - atual.iniM > 1000))) { atual = { c: [q.lon, q.lat, q.lon, q.lat], iniM: s, fimM: s }; grupos.push(atual); }
+        if (justa) {   // o ponto fica uns 150 m depois do começo, para não fechar o cruzamento de entrada
+          if (!atual.posto && s - atual.iniM >= 150) { atual.posto = true; atual.c = [q.lon, q.lat, q.lon, q.lat]; }
+          atual.fimM = s; s += q.passo; return;
+        }
         atual.c[0] = Math.min(atual.c[0], q.lon); atual.c[1] = Math.min(atual.c[1], q.lat); atual.c[2] = Math.max(atual.c[2], q.lon); atual.c[3] = Math.max(atual.c[3], q.lat);
         atual.fimM = s;
       }
       s += q.passo;
     });
-    return grupos.slice(0, 10).map(function (g) { return [g.c[0] - 0.012, g.c[1] - 0.011, g.c[2] + 0.012, g.c[3] + 0.011]; });
+    return grupos.slice(0, 10).map(function (g) { return [g.c[0] - FX, g.c[1] - FY, g.c[2] + FX, g.c[3] + FY]; });
   }
   function distM(lon1, lat1, lon2, lat2) { var a = xy(lon1, lat1), b = xy(lon2, lat2); return Math.hypot(a[0] - b[0], a[1] - b[1]); }
 
@@ -9205,21 +9296,25 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         // Carro não tem restrição de caminhão; "passa" = o motorista escolheu passar (recálculo na viagem)
         if (!temRestr || estado.veiculo === "carro" || opcoes.preferencia === "passa") return [res];
         var evitar = caixasRisco.slice();
-        function tentar(base, vez) {
-          caixasRestritas(base.coords, m, orig, dest).forEach(function (c) { if (evitar.length < 10) evitar.push(c); });
+        function tentar(base, vez, justa) {
+          caixasRestritas(base.coords, m, orig, dest, justa).forEach(function (c) { if (evitar.length < 10) evitar.push(c); });
           if (!evitar.length) return Promise.resolve(null);
           if (aoTentar) aoTentar(vez + 1, 3);
           return tomtomViagem(orig, dest, opcoes.rumoInicial, evitar.slice()).then(function (t2) {
             if (!t2) return null;
             return montarBrasil(t2, orig, dest, m, opcoes).then(function (r2) {
               if (!r2 || r2.saida) return null;
-              if (r2.restrito.metros > 0 && vez < 2 && r2.restrito.metros < base.restrito.metros + 1) return tentar(r2, vez + 1).then(function (r3) { return r3 || r2; });
+              if (r2.restrito.metros > 0 && vez < 2 && pesoRestr(r2) < pesoRestr(base) + 1) return tentar(r2, vez + 1, justa).then(function (r3) { return r3 || r2; });
               return r2;
             });
           }, function () { return null; });
         }
         return tentar(res, 1).then(function (r2) {
-          if (!r2 || r2.restrito.metros >= res.restrito.metros) return [res];   // não há caminho melhor: fica a única que existe
+          if (r2 && pesoRestr(r2) < pesoRestr(res) && r2.distancia <= res.distancia * 1.4 + 15000) return r2;
+          evitar = caixasRisco.slice();   // sem desvio, ou volta grande demais: tenta com as cercas pequenas
+          return tentar(res, 1, true).then(function (r3) { return r3 && (!r2 || pesoRestr(r3) < pesoRestr(r2) - 50 || (r3.distancia < r2.distancia && pesoRestr(r3) <= pesoRestr(r2) + 50)) ? r3 : r2; });
+        }).then(function (r2) {
+          if (!r2 || pesoRestr(r2) >= pesoRestr(res)) return [res];   // não há caminho melhor: fica a única que existe
           r2.preferencia = "desvia"; res.preferencia = "passa"; r2.numero = 0; res.numero = 1;
           return [r2, res];
         });
@@ -9335,7 +9430,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           f: { type: "Feature", geometry: { type: "LineString", coordinates: coords },
                properties: { summary: { distance: metros, duration: segServico }, segments: [{ distance: metros, duration: segServico, steps: passos }] } },
           coords: coords, passos: passos, distancia: metros, duracaoServico: segServico, fatorTempo: segServico ? seg / segServico : 1, duracao: seg,
-          avisos: avisos, problemas: problemas, ruins: ruins, ignorar: ignorar, tentativa: 1, momento: m, desviosTrecho: desviosTrecho,
+          avisos: avisos, problemas: juntarRodovia(problemas), ruins: ruins, ignorar: ignorar, tentativa: 1, momento: m, desviosTrecho: desviosTrecho,
           numero: 0, preferencia: "tomtom", longa: true, saida: null,
           veiculoTexto: extrasSP.veiculoTexto || ((estado.veiculo === "carro" ? "Carro" : estado.caminhao ? resumoCaminhao(estado.caminhao) : "Caminhão sem medidas cadastradas") + " · rota da TomTom")
         };
@@ -9549,6 +9644,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="radares-estados.js"></script>
 <script src="radares-cidades-sp.js"></script>
 <script src="alturas-sp.js"></script>
+<script src="alturas-estado-sp.js"></script>
 <script src="radares.js"></script>
 <script src="chegada.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->

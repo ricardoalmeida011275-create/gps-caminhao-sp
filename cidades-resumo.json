@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-25-r3",
+ "versao": "2026-12-25-r4",
  "cidades": [
   {
    "id": "guarulhos",
@@ -265,15 +265,15 @@
    "uf": "SP",
    "ibge": "3552502",
    "rodada": 1,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "Prefeitura de Suzano",
-    "doc": "página oficial do mapa do centro (seg–sáb 7h–21h), mapa não carrega",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Suzano (Secretaria de Transporte e Mobilidade Urbana)",
+    "doc": "Mapa da Área de Restrição de Caminhões (página oficial)",
+    "data": "25/10/2023",
+    "link": "https://suzano.sp.gov.br/transporte-e-mobilidade-urbana/mapa-de-proibicao-de-trafego-de-caminhoes-no-centro-de-suzano/"
    },
-   "nRegras": 0
+   "nRegras": 1
   },
   {
    "id": "cotia",
@@ -329,15 +329,15 @@
    "uf": "SP",
    "ibge": "3547304",
    "rodada": 1,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Santana de Parnaíba",
-    "doc": "Decreto nº 4.288/2019 citado (PBT > 15 t em Alphaville); texto não on-line",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 4.288/2019, alterado pelos Decretos nº 4.293/2019 e nº 4.387/2020",
+    "data": "19/06/2020",
+    "link": "https://www.santanadeparnaiba.sp.gov.br/imprensa_oficial/2020/Edi%C3%A7%C3%A3o%20338.pdf"
    },
-   "nRegras": 0
+   "nRegras": 2
   },
   {
    "id": "aruja",
@@ -345,15 +345,15 @@
    "uf": "SP",
    "ibge": "3503901",
    "rodada": 1,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "Câmara Municipal de Arujá",
-    "doc": "Lei 2.295 / Decreto 5.557/2010 citados; sem texto on-line",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Arujá",
+    "doc": "Decreto nº 8.183/2023, alterado pelo Decreto nº 8.222/2023",
+    "data": "08/05/2023",
+    "link": "https://www.prefeituradearuja.sp.gov.br/Atos/Decretos/Livro110_OCR/DECRETO%208.183_2023_OCR.pdf"
    },
-   "nRegras": 0
+   "nRegras": 3
   },
   {
    "id": "santa-isabel",
@@ -489,15 +489,16 @@
    "uf": "SP",
    "ibge": "3516408",
    "rodada": 1,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Franco da Rocha",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Relação de vias com restrição de veículos pesados",
+    "data": "12/01/2024",
+    "link": "https://www.francodarocha.sp.gov.br/transporte/wp-content/uploads/sites/17/2024/04/Relacao-de-vias-com-restricao-de-veiculos-pesados-12_jan_2024.pdf"
    },
-   "nRegras": 0
+   "nRegras": 0,
+   "detalhe": "a Prefeitura lista cerca de 45 ruas com restrição a veículo pesado, sem informar peso nem horário"
   },
   {
    "id": "poa",
@@ -683,7 +684,7 @@
    "ibge": "3550704",
    "rodada": 2,
    "status": "confirmada",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de São Sebastião",
     "doc": "Decreto nº 9.635",
@@ -750,15 +751,15 @@
    "uf": "SP",
    "ibge": "3538709",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "Prefeitura de Piracicaba (SEMUTTRAN)",
-    "doc": "caminhão acima de 3 eixos só com autorização; lei/decreto não achado",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Piracicaba",
+    "doc": "Decreto nº 6.197 (ZRCC)",
+    "data": "04/08/1993",
+    "link": "https://piracicaba.sp.gov.br/wp-content/uploads/2024/05/6197-Area-restrita.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2"
   },
   {
@@ -784,15 +785,15 @@
    "uf": "SP",
    "ibge": "3524402",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Jacareí",
-    "doc": "Rota de Cargas Pesadas (acima de 8 t, pico 7h–9h e 17h–19h) só em reportagens",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 247/2017 (arts. 2º a 9º), alterado pelos Decretos nº 1.085/2020 e nº 359/2022",
+    "data": "10/08/2017",
+    "link": "https://www.jacarei.sp.gov.br/wp-content/uploads/2017/08/decreto_247_rotas_cargas.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 2,
    "grupo": "SP Fase 2"
   },
   {
@@ -835,16 +836,17 @@
    "uf": "SP",
    "ibge": "3525904",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Jundiaí",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Notícia da Prefeitura; ato não encontrado",
+    "data": "07/05/2021",
+    "link": "https://jundiai.sp.gov.br/noticias/2021/05/07/por-seguranca-fiscalizacoes-de-avanco-de-sinal-vermelho-e-parada-sobre-faixa-sao-suspensas-das-23h-as-5h/"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "radares fiscalizam o trânsito de veículos pesados 24 horas; ruas não informadas"
   },
   {
    "id": "santos",
@@ -852,16 +854,17 @@
    "uf": "SP",
    "ibge": "3548500",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Santos",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Aviso da Prefeitura; ato da CET-Santos não encontrado",
+    "data": "29/07/2022",
+    "link": "https://www.santos.sp.gov.br/?q=noticia/centro-de-santos-tera-monitoramento-reforcado-durante-desvio-no-transito-na-regiao-portuaria"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "R. João Pessoa e Av. Martins Fontes: só veículo de até 2 eixos"
   },
   {
    "id": "bauru",
@@ -869,15 +872,15 @@
    "uf": "SP",
    "ibge": "3506003",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "Prefeitura de Bauru",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "orgao": "Prefeitura de Bauru (EMDURB)",
+    "doc": "Decreto nº 11.096 (Zona A – Central)",
+    "data": "01/12/2009",
+    "link": "https://www.emdurb.bauru.sp.gov.br/NET/emdurb/institucional/decretos/Dec%2011096-09.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2"
   },
   {
@@ -903,16 +906,17 @@
    "uf": "SP",
    "ibge": "3541000",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Praia Grande",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 3.423/2002; falta confirmar se ainda vale",
+    "data": "2002",
+    "link": "https://www.praiagrande.sp.gov.br/Administracao/leisdecretos_view.asp?codLeis=1259"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "Av. Ayrton Senna e Av. Pres. Kennedy: veículo de carga de grande porte que só está de passagem"
   },
   {
    "id": "sao-vicente",
@@ -920,15 +924,15 @@
    "uf": "SP",
    "ibge": "3551009",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de São Vicente",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Lei nº 2.163-A (Área de Restrição de Caminhões)",
+    "data": "03/07/2009",
+    "link": "https://sapl.saovicente.sp.leg.br/norma/5641"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2"
   },
   {
@@ -954,16 +958,17 @@
    "uf": "SP",
    "ibge": "3526902",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Limeira",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 294/2007; falta confirmar se ainda vale",
+    "data": "24/09/2007",
+    "link": "http://consulta.limeira.sp.leg.br/arquivo?Id=294738"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "Anel Viário: mais de 2 eixos, todos os dias 6h–22h, para quem só está de passagem"
   },
   {
    "id": "guaruja",
@@ -971,16 +976,17 @@
    "uf": "SP",
    "ibge": "3518701",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Guarujá",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Decreto nº 12.827/2018 e Resolução nº 02/2011; texto do decreto não encontrado",
+    "data": "2018",
+    "link": "https://www.guaruja.sp.gov.br/cadastro-de-caminhoes"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "há decreto municipal sobre o trânsito de caminhões; carreta só em algumas ruas"
   },
   {
    "id": "sumare",
@@ -1022,15 +1028,15 @@
    "uf": "SP",
    "ibge": "3503208",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Araraquara",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Lei nº 4.420/1994, redação da Lei nº 10.956",
+    "data": "11/10/2023",
+    "link": "https://consulta.camara-arq.sp.gov.br/Documentos/Documento/281194"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP Fase 2"
   },
   {
@@ -1107,16 +1113,17 @@
    "uf": "SP",
    "ibge": "3543907",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Rio Claro",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Aviso da Prefeitura sobre as placas; ato não encontrado",
+    "data": "17/12/2021",
+    "link": "https://rioclaro.sp.gov.br/mobilidade-urbana-e-sistema-viario/placas-orientam-sobre-circulacao-de-caminhoes-em-rio-claro/"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "área central: acima de 3 t, seg a sex 9h–18h e sáb 9h–15h"
   },
   {
    "id": "aracatuba",
@@ -1158,16 +1165,17 @@
    "uf": "SP",
    "ibge": "3507605",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Bragança Paulista",
-    "doc": "nenhum decreto encontrado",
+    "doc": "Decreto nº 2.484/2017 (página oficial; texto do decreto não encontrado)",
     "data": "",
-    "link": ""
+    "link": "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "Av. Dom Pedro I, Av. Alberto Diniz, Av. José Gomes da Rocha Leal e Av. dos Imigrantes: seg a sex 7h–22h; Estr. Antônio Moreno e Av. Alpheu Grimello: só com cadastro; R. Itapechinga: proibida para quem vem da rodovia"
   },
   {
    "id": "itu",
@@ -1192,15 +1200,15 @@
    "uf": "SP",
    "ibge": "3538006",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Pindamonhangaba",
-    "doc": "Decreto nº 5.635/2019 (caminhões e cargas precisam de autorização de circulação pelo sistema da Prefeitura, com exceções)",
-    "data": "2019",
-    "link": "https://www.pindamonhangaba.sp.gov.br/site/wp-content/uploads/2018/10/plano_de_mobilidade_urbana_lei_complementar_51_2015_e_caderno_tecnico.pdf"
+    "doc": "Decreto nº 5.635/2019 (perímetro urbano: Mapa 1 da LC nº 66/2022, alterado pela LC nº 82/2024)",
+    "data": "12/03/2019",
+    "link": "http://www2.admtransito.com.br/cvcp/assets/doc/268610-decretocaminhoes.html"
    },
-   "nRegras": 0,
+   "nRegras": 2,
    "grupo": "SP triagem"
   },
   {
@@ -1209,16 +1217,17 @@
    "uf": "SP",
    "ibge": "3504107",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Atibaia",
-    "doc": "nenhum decreto encontrado",
+    "doc": "Carta de Serviços da Prefeitura; ato não encontrado",
     "data": "",
-    "link": ""
+    "link": "https://cartadeservicos.atibaia.sp.gov.br/externa/servicos/126"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "a Prefeitura exige autorização onde há restrição; locais não informados"
   },
   {
    "id": "itapetininga",
@@ -1498,16 +1507,17 @@
    "uf": "SP",
    "ibge": "3513504",
    "rodada": 2,
-   "status": "sem_restricao",
-   "conferido": "2026-12-22",
+   "status": "a_confirmar",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Cubatão",
-    "doc": "nenhum decreto encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Lei nº 2.978/2005 e Decreto nº 11.682/2022; textos não encontrados",
+    "data": "2022",
+    "link": "https://cubatao.sp.gov.br/cmt-implanta-radares-em-dois-pontos-do-municipio/"
    },
    "nRegras": 0,
-   "grupo": "SP Fase 2"
+   "grupo": "SP Fase 2",
+   "detalhe": "R. Faixa do Oleoduto e Av. Joaquim Jorge Peralta: radar para caminhão com mais de 2 ou 3 eixos"
   },
   {
    "id": "itanhaem",
@@ -1617,15 +1627,15 @@
    "uf": "SP",
    "ibge": "3533908",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "Prefeitura de Olímpia",
-    "doc": "Decreto nº 9.709/2025 (articulados e caminhões de grande porte só 0h–5h no perímetro urbano); texto do decreto no Diário Oficial com verificação anti-robô",
-    "data": "22/09/2025",
-    "link": "https://www.olimpia.sp.gov.br/portal/noticias/0/3/7574/prefeitura-regulamenta-a-circulacao-de-caminhoes-no-perimetro-urbano-de-olimpia/"
+    "doc": "Lei nº 5.073 (vias e Centro); ver também Lei nº 5.168 e Decreto nº 9.709/2025",
+    "data": "16/04/2025",
+    "link": "https://www.imprensaoficialmunicipal.com.br/olimpia/ato/leis-2100150-b6af5f11304f"
    },
-   "nRegras": 0,
+   "nRegras": 2,
    "grupo": "SP triagem"
   },
   {
@@ -1634,15 +1644,15 @@
    "uf": "SP",
    "ibge": "3506102",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "Prefeitura de Bebedouro (Departamento de Tráfego)",
-    "doc": "notícia oficial sem número nem data do ato: caminhão proibido no centro seg–sex 9h–18h e sáb 9h–14h",
-    "data": "",
-    "link": "https://bebedouro.sp.gov.br/portal/index.php/ver-todas-as-noticias/item/12432-prefeitura-organiza-transito-de-caminhoes-na-regiao-central"
+    "orgao": "Prefeitura de Bebedouro",
+    "doc": "Decreto nº 11.503 (regulamenta a Lei nº 4.887/2014)",
+    "data": "29/04/2015",
+    "link": "https://bebedouro.siscam.com.br/arquivo?Id=33274"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "SP triagem"
   },
   {
@@ -1957,7 +1967,7 @@
    "uf": "SP",
    "rodada": 2,
    "status": "confirmada",
-   "conferido": "2026-12-22",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "DER-SP",
     "doc": "Portaria PR/DER-303/2026 (DOE de 02/12/2026)",
@@ -2000,40 +2010,32 @@
    "nome": "SP-099 Tamoios (serra)",
    "uf": "SP",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "sem_restricao",
+   "conferido": "2026-12-25",
    "fonte": {
     "orgao": "DER-SP",
-    "doc": "Portaria SUP/DER 064/2013 citada em reportagem; texto oficial não encontrado",
-    "data": "",
-    "link": ""
+    "doc": "Portaria SUP/DER-001-29/01/2024 (revoga as portarias 061/2015 e 133/2021, que proibiam veículos de carga na SP-099)",
+    "data": "31/01/2024",
+    "link": "https://www.doe.sp.gov.br/executivo/secretaria-de-meio-ambiente-infraestrutura-e-logistica/portaria-sup-der-001-29-01-2024-2024013111301911109201"
    },
    "nRegras": 0,
    "grupo": "Rodovias estaduais SP",
-   "tipo": "rodovia",
-   "operacoes": [
-    {
-     "nome": "Restrição de verão (a confirmar)",
-     "datas": "sábados, domingos, feriados e sexta após 16h (verão)",
-     "trecho": "km 83,4 (Caraguatatuba) ao km 67,4, sentido São José dos Campos",
-     "quem": "carga acima de 14 m ou 23 t"
-    }
-   ]
+   "tipo": "rodovia"
   },
   {
    "id": "rod-sp160",
    "nome": "SP-160 Imigrantes (serra)",
    "uf": "SP",
    "rodada": 2,
-   "status": "a_confirmar",
-   "conferido": "2026-12-22",
+   "status": "confirmada",
+   "conferido": "2026-12-25",
    "fonte": {
-    "orgao": "ARTESP / concessionária",
-    "doc": "restrição operacional ligada conforme o trânsito; sem portaria com datas fixas",
-    "data": "",
-    "link": ""
+    "orgao": "ARTESP",
+    "doc": "Portaria ARTESP DGR/DPL-11/2002 (vigência mantida no ofício da ARTESP de 06/06/2022)",
+    "data": "06/12/2002",
+    "link": "https://www.al.sp.gov.br/spl/2022/07/Acessorio/1000450389_1000555796_Acessorio.pdf"
    },
-   "nRegras": 0,
+   "nRegras": 1,
    "grupo": "Rodovias estaduais SP",
    "tipo": "rodovia",
    "operacoes": [

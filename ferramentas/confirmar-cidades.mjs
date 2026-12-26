@@ -6,7 +6,7 @@ import fs from "fs";
 import { fileURLToPath } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const ler = a => JSON.parse(fs.readFileSync(new URL("desenhos/" + a + ".json", import.meta.url), "utf8"));
-const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", VERSAO = "2026-12-25-r3";
+const TODOS = [0, 1, 2, 3, 4, 5, 6], SEG_SEX = [1, 2, 3, 4, 5], SAB = [6], DIA = "2026-12-25", VERSAO = "2026-12-25-r4";
 
 const NOVAS = [
   { id: "barueri", conferido: DIA,
@@ -28,7 +28,94 @@ const NOVAS = [
     fonte: { orgao: "Prefeitura de Matão", doc: "Decreto nº 6.114 (art. 6º)", data: "10/11/2026", link: "https://ecrie.com.br/sistema/conteudos/arquivo/a_248_0_1_13112026080825.pdf" },
     veiculos: "Veículo de carga acima de 4 t de peso bruto total. Material de construção, concreto e mudança: só com licença especial da Área Azul (APAE).",
     regra: { id: "area_azul", nome: "Matão – ruas da Área Azul (Centro)", curto: "Área Azul (Matão)", tipo: "via", hora: "Acima de 4 t: seg a sex 10h–16h · sáb 9h–13h",
-      horarios: [{ dias: SEG_SEX, de: 10, ate: 16 }, { dias: SAB, de: 9, ate: 13 }], livreAte: { peso: 4 } }, vias: "matao-vias" }
+      horarios: [{ dias: SEG_SEX, de: 10, ate: 16 }, { dias: SAB, de: 9, ate: 13 }], livreAte: { peso: 4 } }, vias: "matao-vias" },
+  { id: "aruja", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Arujá", doc: "Decreto nº 8.183/2023, alterado pelo Decreto nº 8.222/2023", data: "08/05/2023", link: "https://www.prefeituradearuja.sp.gov.br/Atos/Decretos/Livro110_OCR/DECRETO%208.183_2023_OCR.pdf" },
+    veiculos: "Proibido para caminhão, caminhão-trator, reboque e semirreboque, inclusive VUC. Só circula quem tem cadastro e autorização especial do Departamento Municipal de Trânsito.",
+    regras: [
+      { id: "24h", nome: "Arujá – vias proibidas 24 horas", curto: "Vias 24 h (Arujá)", tipo: "via", hora: "Todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false, vias: "aruja-24h-vias" },
+      { id: "diurno", nome: "Arujá – vias proibidas das 5h às 21h59", curto: "Vias 5h–21h59 (Arujá)", tipo: "via", hora: "Todos os dias 5h–21h59",
+        horarios: [{ dias: TODOS, de: 5, ate: 22 }, { feriado: true, de: 5, ate: 22 }], vucLivre: false, vias: "aruja-diurno-vias" },
+      // Art. 8º, I: as mesmas vias ficam fechadas também à noite para PBT acima de 31,5 t
+      { id: "pesados", nome: "Arujá – as mesmas vias, à noite, acima de 31,5 t", curto: "Pesados à noite (Arujá)", tipo: "via", hora: "Acima de 31,5 t: também das 22h às 5h",
+        horarios: [{ dias: TODOS, de: 0, ate: 5 }, { dias: TODOS, de: 22, ate: 24 }, { feriado: true, de: 0, ate: 5 }, { feriado: true, de: 22, ate: 24 }], livreAte: { peso: 31.5 }, vias: "aruja-diurno-vias" }
+    ] },
+  // Desenho em pedaços curtos de propósito: numa linha só, a caixa de desvio cobriria também a Anchieta, que é o caminho certo
+  { id: "rod-sp160", conferido: DIA,
+    fonte: { orgao: "ARTESP", doc: "Portaria ARTESP DGR/DPL-11/2002 (vigência mantida no ofício da ARTESP de 06/06/2022)", data: "06/12/2002", link: "https://www.al.sp.gov.br/spl/2022/07/Acessorio/1000450389_1000555796_Acessorio.pdf" },
+    veiculos: "Proibido para todo veículo de carga na descida da serra (sentido litoral), sem limite de peso ou tamanho citado nas fontes oficiais. Desça pela Via Anchieta: saída 41. A subida não entra nesta regra.",
+    regra: { id: "descida", nome: "SP-160 Imigrantes – descida da serra, km 41 ao 58 (sentido litoral)", curto: "Descida da Imigrantes (SP-160)", tipo: "via", hora: "Todos os dias, o dia todo (só na descida)",
+      horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false }, vias: "sp160-descida-vias" },
+  { id: "piracicaba", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Piracicaba", doc: "Decreto nº 6.197 (ZRCC)", data: "04/08/1993", link: "https://piracicaba.sp.gov.br/wp-content/uploads/2024/05/6197-Area-restrita.pdf" },
+    veiculos: "Proibido para caminhão, sem limite de peso ou tamanho no decreto. Livres: serviços essenciais (como coleta de lixo, gás, transporte de valores e veículos oficiais) e quem tem Autorização Especial da Prefeitura. Em dias especiais do comércio também pode valer. Caminhão acima de 3 eixos: a Prefeitura exige autorização também em outras avenidas, com radar; confira a sinalização.",
+    regra: { id: "zrcc", nome: "Piracicaba – ruas centrais (ZRCC)", curto: "Centro (Piracicaba)", tipo: "via", hora: "Seg a sex 9h–19h · sáb 9h–13h",
+      horarios: [{ dias: SEG_SEX, de: 9, ate: 19 }, { dias: SAB, de: 9, ate: 13 }], vucLivre: false }, vias: "piracicaba-vias" },
+  { id: "sao-vicente", conferido: DIA,
+    fonte: { orgao: "Prefeitura de São Vicente", doc: "Lei nº 2.163-A (Área de Restrição de Caminhões)", data: "03/07/2009", link: "https://sapl.saovicente.sp.leg.br/norma/5641" },
+    veiculos: "Proibido para caminhão, sem limite de peso ou tamanho na lei. Livres: guincho, bombeiros, polícia e urgência. Só com Autorização Especial da Prefeitura: perecíveis, mudança, geradores e concessionárias.",
+    regra: { id: "arc", nome: "São Vicente – Centro (Área de Restrição de Caminhões)", curto: "Centro (São Vicente)", tipo: "area",
+      hora: "Seg a sáb 10h–19h (domingo e feriado livres)", horarios: [{ dias: SEG_SEX.concat(SAB), de: 10, ate: 19 }], feriadoLivre: true, vucLivre: false }, area: "sao-vicente-arc" },
+  { id: "bauru", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Bauru (EMDURB)", doc: "Decreto nº 11.096 (Zona A – Central)", data: "01/12/2009", link: "https://www.emdurb.bauru.sp.gov.br/NET/emdurb/institucional/decretos/Dec%2011096-09.pdf" },
+    veiculos: "Proibido para veículo com mais de 13,20 m de comprimento ou acima de 15 t de peso bruto total. Livres: emergência e concessionárias de serviço público. Carga e descarga no Centro tem horário próprio: confira a placa.",
+    regra: { id: "zona_a", nome: "Bauru – Zona Central (entre R. Antônio Alves, R. Primeiro de Agosto, R. Azarias Leite e R. Cussy Júnior)", curto: "Centro (Bauru)", tipo: "area",
+      hora: "Acima de 13,20 m ou 15 t: todos os dias 7h–19h", horarios: [{ dias: TODOS, de: 7, ate: 19 }], livreAte: { peso: 15, comprimento: 13.2 } }, area: "bauru-zona-a" },
+  { id: "araraquara", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Araraquara", doc: "Lei nº 4.420/1994, redação da Lei nº 10.956", data: "11/10/2023", link: "https://consulta.camara-arq.sp.gov.br/Documentos/Documento/281194" },
+    veiculos: "Proibido para caminhão, sem limite de peso ou tamanho na lei. Livre só com autorização escrita do órgão municipal de trânsito. A Rua Voluntários da Pátria (entre Av. XV de Novembro e Av. José Bonifácio) também tem proibição: confira a sinalização.",
+    regra: { id: "centro", nome: "Araraquara – ruas do Centro", curto: "Centro (Araraquara)", tipo: "via", hora: "Dias úteis 10h–19h · sáb 10h–14h",
+      horarios: [{ dias: SEG_SEX, de: 10, ate: 19 }, { dias: SAB, de: 10, ate: 14 }], feriadoLivre: true, vucLivre: false }, vias: "araraquara-vias" },
+  { id: "santana-parnaiba", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Santana de Parnaíba", doc: "Decreto nº 4.288/2019, alterado pelos Decretos nº 4.293/2019 e nº 4.387/2020", data: "19/06/2020", link: "https://www.santanadeparnaiba.sp.gov.br/imprensa_oficial/2020/Edi%C3%A7%C3%A3o%20338.pdf" },
+    veiculos: "Proibido para caminhão acima de 15 t de peso bruto total. Fora da Estrada Tenente Marques, pode passar quem vai entregar no município com nota fiscal, se o acesso for por essas vias (na Av. Pérola Byington só água e concreto de empresa do município; a Rua Dr. Alessandro Carmine não tem essa exceção). Livres: serviços essenciais, gás e caminhões da Prefeitura cadastrados.",
+    regras: [
+      { id: "vias24h", nome: "Santana de Parnaíba – vias proibidas acima de 15 t (Alphaville, Bela Vista e bairros)", curto: "Vias acima de 15 t (Santana de Parnaíba)", tipo: "via", hora: "Acima de 15 t: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { peso: 15 }, vias: "santana-parnaiba-vias" },
+      { id: "tenente", nome: "Santana de Parnaíba – Estrada Tenente Marques", curto: "Estr. Tenente Marques (Santana de Parnaíba)", tipo: "via", hora: "Acima de 15 t: todos os dias 16h–19h",
+        horarios: [{ dias: TODOS, de: 16, ate: 19 }, { feriado: true, de: 16, ate: 19 }], livreAte: { peso: 15 }, vias: "santana-parnaiba-tenente-marques" }
+    ] },
+  { id: "bebedouro", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Bebedouro", doc: "Decreto nº 11.503 (regulamenta a Lei nº 4.887/2014)", data: "29/04/2015", link: "https://bebedouro.siscam.com.br/arquivo?Id=33274" },
+    veiculos: "Caminhão com mais de 6,30 m de comprimento ou 2,20 m de largura. As quatro ruas do contorno são livres. Livres também: serviços essenciais e de emergência, guincho e Correios. Concreto, material de construção e mudança: só com autorização do Departamento de Trânsito. Em domingo ou feriado com comércio aberto, a proibição pode valer.",
+    regra: { id: "centro", nome: "Bebedouro – Centro (por dentro das ruas Campos Sales, Vanor Junqueira Franco, N. Sra. de Fátima e Brandão Veras)", curto: "Centro (Bebedouro)", tipo: "area", hora: "Seg a sex 9h–18h · sáb 9h–14h (domingo e feriado livres)",
+      horarios: [{ dias: SEG_SEX, de: 9, ate: 18 }, { dias: SAB, de: 9, ate: 14 }], feriadoLivre: true, livreAte: { largura: 2.2, comprimento: 6.3 } }, area: "bebedouro-centro" },
+  // Olímpia: o Decreto 9.709/2025 também limita a circulação em TODO o perímetro urbano, que não temos desenhado: vai como aviso (avisoCidade)
+  { id: "olimpia", conferido: DIA,
+    avisoCidade: "Olímpia: na área urbana, caminhão acima de 10 t e articulado só podem circular da 0h às 5h (Decreto 9.709/2025), salvo entrega com nota fiscal e outras exceções. O app desvia do Centro e das avenidas proibidas, mas não conhece o limite da área urbana: confira a sinalização.",
+    fonte: { orgao: "Prefeitura de Olímpia", doc: "Lei nº 5.073 (vias e Centro); ver também Lei nº 5.168 e Decreto nº 9.709/2025", data: "16/04/2025", link: "https://www.imprensaoficialmunicipal.com.br/olimpia/ato/leis-2100150-b6af5f11304f" },
+    veiculos: "Articulado ou caminhão com mais de um eixo traseiro, acima de 8 t. Quem vai carregar ou descarregar dentro da área só pode das 19h às 9h. Atenção: em TODO o perímetro urbano, caminhão acima de 10 t de peso bruto total e articulado só circulam da 0h às 5h (Decreto 9.709/2025), salvo entrega com nota fiscal, serviços essenciais, carga perecível ou viva urgente e autorização especial. Altura máxima 4,00 m.",
+    regras: [
+      { id: "centro", nome: "Olímpia – Centro (entre R. Síria, Av. Waldemar Lopes Ferraz, Av. Aurora Forti Neves e R. Diógenes Breda)", curto: "Centro (Olímpia)", tipo: "area", hora: "3 eixos ou mais, acima de 8 t: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24, eixosMin: 3 }, { feriado: true, de: 0, ate: 24, eixosMin: 3 }], livreAte: { peso: 8 }, area: "olimpia-centro" },
+      { id: "vias", nome: "Olímpia – Av. Aurora Forti Neves, Av. Benatti e Av. Mário Vieira Marcondes", curto: "Avenidas (Olímpia)", tipo: "via", hora: "3 eixos ou mais, acima de 8 t: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24, eixosMin: 3 }, { feriado: true, de: 0, ate: 24, eixosMin: 3 }], livreAte: { peso: 8 }, vias: "olimpia-vias" }
+    ] },
+  { id: "suzano", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Suzano (Secretaria de Transporte e Mobilidade Urbana)", doc: "Mapa da Área de Restrição de Caminhões (página oficial)", data: "25/10/2023", link: "https://suzano.sp.gov.br/transporte-e-mobilidade-urbana/mapa-de-proibicao-de-trafego-de-caminhoes-no-centro-de-suzano/" },
+    veiculos: "Proibido para caminhão, sem limite de peso ou tamanho no mapa oficial. Livre: carga perecível, com o caminhão identificado. O mapa não fala de VUC nem de feriado: confira a sinalização.",
+    regra: { id: "centro", nome: "Suzano – ruas do Centro", curto: "Centro (Suzano)", tipo: "via", hora: "Seg a sáb 7h–21h",
+      horarios: [{ dias: SEG_SEX.concat(SAB), de: 7, ate: 21 }], vucLivre: false }, vias: "suzano-centro-vias" },
+  // Jacareí e Pindamonhangaba: pesado só anda nas rotas listadas no decreto. A área proibida já vem com as rotas e as rodovias recortadas
+  { id: "jacarei", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Jacareí", doc: "Decreto nº 247/2017 (arts. 2º a 9º), alterado pelos Decretos nº 1.085/2020 e nº 359/2022", data: "10/08/2017", link: "https://www.jacarei.sp.gov.br/wp-content/uploads/2017/08/decreto_247_rotas_cargas.pdf" },
+    veiculos: "Caminhão acima de 7,99 t, de 7,20 m ou de 2 eixos só circula nas Rotas de Cargas Pesadas; fora delas, só com autorização (AETC) da Prefeitura. Bitrem e produto perigoso: AETC até nas rotas. Treminhão: proibido. Caminhão leve de fora da cidade: pode haver restrição das 7h às 9h e das 17h às 19h nos bairros, confira a sinalização. Livres: utilidade pública, urgência, infraestrutura, socorro mecânico e combustível para postos da cidade.",
+    regras: [
+      { id: "fora_rotas", nome: "Jacareí – fora das Rotas de Cargas Pesadas (só com AETC)", curto: "Fora da Rota de Cargas (Jacareí)", tipo: "area", hora: "Acima de 7,99 t, 7,20 m ou 2 eixos: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { peso: 7.99, comprimento: 7.2, eixos: 2 }, area: "jacarei-area" },
+      { id: "sao_jorge", nome: "Jacareí – Av. São Jorge, subida (rota livre só na descida)", curto: "Av. São Jorge, subida (Jacareí)", tipo: "via", hora: "Acima de 7,99 t, 7,20 m ou 2 eixos: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { peso: 7.99, comprimento: 7.2, eixos: 2 }, vias: "jacarei-vias" }
+    ] },
+  { id: "pindamonhangaba", conferido: DIA,
+    fonte: { orgao: "Prefeitura de Pindamonhangaba", doc: "Decreto nº 5.635/2019 (perímetro urbano: Mapa 1 da LC nº 66/2022, alterado pela LC nº 82/2024)", data: "12/03/2019", link: "http://www2.admtransito.com.br/cvcp/assets/doc/268610-decretocaminhoes.html" },
+    veiculos: "Na área urbana, caminhão acima de 7,99 t, de 7,20 m ou de 2 eixos só circula nas rotas livres; fora delas, só com autorização (AETC) da Prefeitura. No Anel Viário entre o Largo das Árvores e a rotatória Dr. Vito Ardito Lerário e na rota do bairro (R. Cons. Rodrigues Alves até a R. Suíça), até caminhão leve precisa de AETC. Bitrem e produto perigoso: sempre com AETC.",
+    regras: [
+      { id: "zrtc", nome: "Pindamonhangaba – área urbana fora das rotas livres (ZRTC, só com AETC)", curto: "Fora das rotas livres (Pindamonhangaba)", tipo: "area", hora: "Acima de 7,99 t, 7,20 m ou 2 eixos: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], livreAte: { peso: 7.99, comprimento: 7.2, eixos: 2 }, area: "pindamonhangaba-area" },
+      { id: "controle", nome: "Pindamonhangaba – rotas de controle 03.1 e 04 (só com AETC)", curto: "Rota de controle (Pindamonhangaba)", tipo: "via", hora: "Todo caminhão, inclusive leve: todos os dias, o dia todo",
+        horarios: [{ dias: TODOS, de: 0, ate: 24 }, { feriado: true, de: 0, ate: 24 }], vucLivre: false, vias: "pindamonhangaba-vias" }
+    ] }
 ];
 
 const ARQ = RAIZ + "restricoes-cidades.js", RES = RAIZ + "cidades-resumo.json";
@@ -37,13 +124,22 @@ const d = JSON.parse(txt.slice(txt.indexOf("=", corte) + 1).trim().replace(/;\s*
 for (const n of NOVAS) {
   const c = d.cidades.find(x => x.id === n.id), s = resumo.cidades.find(x => x.id === n.id);
   if (!c || !s) throw new Error("cidade não achada: " + n.id);
-  const tipo = "c_" + n.id + "_" + n.regra.id;
+  // uma regra só (regra + vias/area na cidade) ou várias (regras, cada uma com as suas vias/area)
+  const lista = n.regras || [{ ...n.regra, vias: n.vias, area: n.area }];
   delete c.detalhe;
-  Object.assign(c, { status: "confirmada", conferido: n.conferido, fonte: n.fonte, veiculos: n.veiculos, regras: [{ ...n.regra, tipoMapa: tipo }] });
-  Object.assign(s, { status: "confirmada", conferido: n.conferido, fonte: n.fonte, nRegras: 1 });
-  d.feicoes.features = d.feicoes.features.filter(f => f.properties.tipo !== tipo);
-  if (n.vias) ler(n.vias).forEach(v => d.feicoes.features.push({ type: "Feature", properties: v.mao ? { tipo, nome: v.nome, mao: 1 } : { tipo, nome: v.nome }, geometry: { type: "LineString", coordinates: v.coords } }));
-  if (n.area) { const p = ler(n.area); d.feicoes.features.push({ type: "Feature", properties: { tipo, nome: n.regra.nome }, geometry: { type: "Polygon", coordinates: [p.concat([p[0]])] } }); }
+  const regras = lista.map(({ vias, area, ...r }) => ({ ...r, tipoMapa: "c_" + n.id + "_" + r.id }));
+  Object.assign(c, { status: "confirmada", conferido: n.conferido, fonte: n.fonte, veiculos: n.veiculos, regras });
+  if (n.avisoCidade) c.avisoCidade = n.avisoCidade; else delete c.avisoCidade;
+  Object.assign(s, { status: "confirmada", conferido: n.conferido, fonte: n.fonte, nRegras: regras.length });
+  lista.forEach(({ vias, area, nome }, i) => {
+    const tipo = regras[i].tipoMapa;
+    d.feicoes.features = d.feicoes.features.filter(f => f.properties.tipo !== tipo);
+    if (vias) ler(vias).forEach(v => d.feicoes.features.push({ type: "Feature", properties: v.mao ? { tipo, nome: v.nome, mao: 1 } : { tipo, nome: v.nome }, geometry: { type: "LineString", coordinates: v.coords } }));
+    if (area) {   // contorno simples (lista de pontos) ou vários pedaços com furos (MultiPolygon)
+      const p = ler(area), pedacos = p.type === "MultiPolygon" ? p.coordinates : [[p.concat([p[0]])]];
+      pedacos.forEach(coordinates => d.feicoes.features.push({ type: "Feature", properties: { tipo, nome }, geometry: { type: "Polygon", coordinates } }));
+    }
+  });
 }
 // Contornos refeitos rua a rua pelo texto oficial (25/12/2026): antes eram marcados com 4 cantos
 const CONTORNOS = [["porto-ferreira", "centro", "porto-ferreira-centro"], ["itapeva", "centro", "itapeva-centro"], ["nova-odessa", "zmrc", "nova-odessa-centro"]];
@@ -55,6 +151,65 @@ for (const [id, regra, arq] of CONTORNOS) {
 // Taubaté, Decreto 13.885/2016, art. 2º, § 2º: VUC de até 3,00 m x 7,00 m circula em qualquer dia e hora, mesmo acima de 3,5 t
 d.cidades.find(c => c.id === "taubate").regras[0].tambemLivre = { largura: 3, comprimento: 7 };
 for (const id of ["porto-ferreira", "itapeva", "taubate"]) d.cidades.find(c => c.id === id).conferido = resumo.cidades.find(c => c.id === id).conferido = DIA;
+// SP-055 (Portaria PR/DER-303/2026, relida em 25/12/2026): não fugir da rodovia pelas ruas dos bairros; ou sai dela de vez, ou avisa e espera
+d.cidades.find(c => c.id === "rod-sp055").regras[0].semRuaLateral = true;
+d.cidades.find(c => c.id === "rod-sp055").conferido = resumo.cidades.find(c => c.id === "rod-sp055").conferido = DIA;
+// São Sebastião (Decreto 9.635/2025, art. 2º, relido em 25/12/2026): faltava a 8ª via da lista, a Avenida Dario Leite Carrijo
+d.feicoes.features = d.feicoes.features.filter(f => !(f.properties.tipo === "c_sao_sebastiao_zrcc" && f.properties.nome === "Avenida Dario Leite Carrijo"));
+ler("sao-sebastiao-carrijo-vias").forEach(v => d.feicoes.features.push({ type: "Feature", properties: { tipo: "c_sao_sebastiao_zrcc", nome: v.nome }, geometry: { type: "LineString", coordinates: v.coords } }));
+// O Contorno Sul da Tamoios (livre) passa colado na Rua São Benedito, na saída sul: tira da rua proibida os pedaços a menos de 26 m dele,
+// senão o app marca quem está no Contorno. Esses pedaços só se alcançam por outras ruas da mesma lista.
+{
+  const K = [101900, 110600], livre = ler("sao-sebastiao-contorno-livre");
+  const m = (p, a, b) => { const ax = (a[0] - p[0]) * K[0], ay = (a[1] - p[1]) * K[1], dx = (b[0] - a[0]) * K[0], dy = (b[1] - a[1]) * K[1], t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + t * dx, ay + t * dy); };
+  const colado = p => livre.some(l => l.some((a, i) => i && m(p, l[i - 1], a) < 26));
+  d.feicoes.features = d.feicoes.features.flatMap(f => {
+    if (f.properties.tipo !== "c_sao_sebastiao_zrcc" || f.properties.nome !== "Rua São Benedito") return [f];
+    const c = f.geometry.coordinates, fino = [], partes = [];
+    c.forEach((p, i) => { if (i) { const q = c[i - 1], n = Math.ceil(Math.hypot((p[0] - q[0]) * K[0], (p[1] - q[1]) * K[1]) / 10); for (let k = 1; k < n; k++) fino.push([+(q[0] + (p[0] - q[0]) * k / n).toFixed(6), +(q[1] + (p[1] - q[1]) * k / n).toFixed(6)]); } fino.push(p); });
+    let at = [];
+    if (!fino.some(colado)) return [f];
+    fino.forEach(p => { if (colado(p)) { if (at.length > 2) partes.push(at); at = []; } else at.push(p); });
+    if (at.length > 2) partes.push(at);
+    return partes.map(p => ({ ...f, geometry: { type: "LineString", coordinates: p } }));
+  });
+}
+d.cidades.find(c => c.id === "sao-sebastiao").conferido = resumo.cidades.find(c => c.id === "sao-sebastiao").conferido = DIA;
+// Continuam amarelas (falta parte do texto oficial), mas com o aviso do que a prefeitura já afirma
+const AVISOS = {
+  mogi: "Av. Ver. Narciso Yague Guimarães: a Prefeitura informa que caminhão com mais de 10 m está proibido das 6h às 22h",
+  "rio-grande-serra": "caminhão de terra, entulho ou caçamba: proibido sábado e domingo, e de segunda a sexta das 17h às 8h (Lei 2.522/2023)",
+  cotia: "Estrada Velha de Cotia: placa e fiscalização para caminhão com mais de 2 eixos"
+};
+for (const [id, detalhe] of Object.entries(AVISOS)) for (const l of [d, resumo]) { const c = l.cidades.find(c => c.id === id); if (l === d || "detalhe" in c) c.detalhe = detalhe; }
+// Estavam "sem restrição", mas há indício oficial de proibição sem o texto completo: viram amarelas (só o aviso, sem desviar)
+const AMARELAS = {
+  braganca: ["Av. Dom Pedro I, Av. Alberto Diniz, Av. José Gomes da Rocha Leal e Av. dos Imigrantes: seg a sex 7h–22h; Estr. Antônio Moreno e Av. Alpheu Grimello: só com cadastro; R. Itapechinga: proibida para quem vem da rodovia", "Decreto nº 2.484/2017 (página oficial; texto do decreto não encontrado)", "", "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados"],
+  "franco-da-rocha": ["a Prefeitura lista cerca de 45 ruas com restrição a veículo pesado, sem informar peso nem horário", "Relação de vias com restrição de veículos pesados", "12/01/2024", "https://www.francodarocha.sp.gov.br/transporte/wp-content/uploads/sites/17/2024/04/Relacao-de-vias-com-restricao-de-veiculos-pesados-12_jan_2024.pdf"],
+  "rio-claro": ["área central: acima de 3 t, seg a sex 9h–18h e sáb 9h–15h", "Aviso da Prefeitura sobre as placas; ato não encontrado", "17/12/2021", "https://rioclaro.sp.gov.br/mobilidade-urbana-e-sistema-viario/placas-orientam-sobre-circulacao-de-caminhoes-em-rio-claro/"],
+  limeira: ["Anel Viário: mais de 2 eixos, todos os dias 6h–22h, para quem só está de passagem", "Decreto nº 294/2007; falta confirmar se ainda vale", "24/09/2007", "http://consulta.limeira.sp.leg.br/arquivo?Id=294738"],
+  "praia-grande": ["Av. Ayrton Senna e Av. Pres. Kennedy: veículo de carga de grande porte que só está de passagem", "Decreto nº 3.423/2002; falta confirmar se ainda vale", "2002", "https://www.praiagrande.sp.gov.br/Administracao/leisdecretos_view.asp?codLeis=1259"],
+  guaruja: ["há decreto municipal sobre o trânsito de caminhões; carreta só em algumas ruas", "Decreto nº 12.827/2018 e Resolução nº 02/2011; texto do decreto não encontrado", "2018", "https://www.guaruja.sp.gov.br/cadastro-de-caminhoes"],
+  cubatao: ["R. Faixa do Oleoduto e Av. Joaquim Jorge Peralta: radar para caminhão com mais de 2 ou 3 eixos", "Lei nº 2.978/2005 e Decreto nº 11.682/2022; textos não encontrados", "2022", "https://cubatao.sp.gov.br/cmt-implanta-radares-em-dois-pontos-do-municipio/"],
+  santos: ["R. João Pessoa e Av. Martins Fontes: só veículo de até 2 eixos", "Aviso da Prefeitura; ato da CET-Santos não encontrado", "29/07/2022", "https://www.santos.sp.gov.br/?q=noticia/centro-de-santos-tera-monitoramento-reforcado-durante-desvio-no-transito-na-regiao-portuaria"],
+  jundiai: ["radares fiscalizam o trânsito de veículos pesados 24 horas; ruas não informadas", "Notícia da Prefeitura; ato não encontrado", "07/05/2021", "https://jundiai.sp.gov.br/noticias/2021/05/07/por-seguranca-fiscalizacoes-de-avanco-de-sinal-vermelho-e-parada-sobre-faixa-sao-suspensas-das-23h-as-5h/"],
+  atibaia: ["a Prefeitura exige autorização onde há restrição; locais não informados", "Carta de Serviços da Prefeitura; ato não encontrado", "", "https://cartadeservicos.atibaia.sp.gov.br/externa/servicos/126"]
+};
+for (const [id, [detalhe, doc, data, link]] of Object.entries(AMARELAS)) for (const l of [d, resumo]) {
+  const c = l.cidades.find(c => c.id === id);
+  Object.assign(c, { status: "a_confirmar", conferido: DIA, detalhe, fonte: { orgao: "Prefeitura de " + c.nome, doc, data, link } });
+}
+// Contornos do IBGE que faltavam (cidades que estavam "sem restrição")
+for (const [cidade, geometry] of Object.entries(ler("limites-ibge-sp2"))) {
+  d.limites.features = d.limites.features.filter(f => f.properties.cidade !== cidade);
+  d.limites.features.push({ type: "Feature", properties: { cidade }, geometry });
+}
+// SP-099 Tamoios: as portarias que proibiam caminhão foram revogadas; sai da lista amarela
+for (const l of [d, resumo]) {
+  const c = l.cidades.find(c => c.id === "rod-sp099");
+  Object.assign(c, { status: "sem_restricao", conferido: DIA, fonte: { orgao: "DER-SP", doc: "Portaria SUP/DER-001-29/01/2024 (revoga as portarias 061/2015 e 133/2021, que proibiam veículos de carga na SP-099)", data: "31/01/2024", link: "https://www.doe.sp.gov.br/executivo/secretaria-de-meio-ambiente-infraestrutura-e-logistica/portaria-sup-der-001-29-01-2024-2024013111301911109201" } });
+  delete c.detalhe; delete c.operacoes;
+}
 d.versao = resumo.versao = VERSAO;
 fs.writeFileSync(ARQ, txt.slice(0, corte) + "window.RESTRICOES_CIDADES = " + JSON.stringify(d) + ";\n");
 fs.writeFileSync(RES, JSON.stringify(resumo, null, 1));
