@@ -6630,10 +6630,17 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     }
     return id;
   })();
+  // Novidades que não aparecem no app: a do Amigo Caminhoneiro, enquanto a função estiver em pausa (27/12/2026)
+  function semEscondidas(j) {
+    var fora = ["n1798369395d119"];
+    if (Array.isArray(j.lista)) j.lista = j.lista.filter(function (n) { return fora.indexOf(n.id) < 0; });
+    if (j.novidade && fora.indexOf(j.novidade.id) >= 0) j.novidade = null;
+    return j;
+  }
   function centralApp(dados) {
     dados.id = aparelhoId;
     return fetch(CENTRAL_APP, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.erro || "Sem resposta da central."); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.erro || "Sem resposta da central."); return semEscondidas(j); }); });
   }
   function lerJsonLocal(chave, padrao) { try { var v = JSON.parse(ler(chave) || "null"); return v === null ? padrao : v; } catch (e) { return padrao; } }
   function cadastroLocal() { return lerJsonLocal(CHAVE_CAD, null); }
