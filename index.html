@@ -7075,10 +7075,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     grupo("secConfig", ["🌙", "Aparência", "Modo claro ou escuro"], [sTema]);
     grupo("secConvite", ["📲", "Convidar motoristas"], [sConvite]);
     grupo("secSobre", ["ℹ️", "Sobre, fontes e privacidade"], [sFontes, av]);
-    // Divulgação dos outros apps (lista única: nossos-apps.json)
-    var nossos = document.createElement("div"); nossos.setAttribute("data-nossos-apps", ""); nossos.setAttribute("data-app", "rota-liberada"); nossos.setAttribute("data-fora", "controle-financeiro"); /* baixa .apk fora da loja: escondido desde 27/12/2026, durante a análise do Google Play */
+    // Divulgação dos outros apps (lista única: nossos-apps.json). ESCONDIDA desde 27/12/2026, durante a análise do Google Play:
+    // para voltar, trocar MOSTRAR_OUTROS_APPS para true. O Controle Financeiro (data-fora) só volta quando o site dele não oferecer .apk fora da loja.
+    var MOSTRAR_OUTROS_APPS = false;
+    var nossos = document.createElement("div"); nossos.setAttribute("data-nossos-apps", ""); nossos.setAttribute("data-app", "rota-liberada"); nossos.setAttribute("data-fora", "controle-financeiro");
     nossos.setAttribute("data-url", "https://ricardoalmeida011275-create.github.io/nossos-apps/nossos-apps.json");
-    grupo("secNossosApps", ["📱", "Conheça nossos outros apps"], [nossos]);
+    if (MOSTRAR_OUTROS_APPS) grupo("secNossosApps", ["📱", "Conheça nossos outros apps"], [nossos]);
     if (window.NossosApps) window.NossosApps.atualizar();
     if (extras && !extras.children.length) extras.remove();
     // "Revisar pontos da última viagem" fica na tela inicial, acima do "Para onde?"
