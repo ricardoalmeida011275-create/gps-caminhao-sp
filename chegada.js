@@ -326,6 +326,13 @@
     if (tela) tela.hidden = true;
     if (mapaAj) { try { mapaAj.remove(); } catch (e) {} mapaAj = null; pino = null; }
   }
+  // Favorito é particular (pedido de 26/12/2026: "Amor" e "Casa" tinham ido para a lista de todos). O ajuste vale só neste celular.
+  // Se o nome do favorito é o próprio endereço e o motorista buscou o endereço, a correção serve para todos e vai para aprovação.
+  function ehParticular(nome, tipo) {
+    if (tipo === "favorito") return true;
+    var k = chaveEndereco(nome);
+    return !!k && RL.lerFavoritos().some(function (f) { return chaveEndereco(f.nome) === k && chaveEndereco(f.end) !== k; });
+  }
   function ajustarPonto(ctx) {
     ctx = ctx || {};
     if (nav.ativo && !X.parado()) { RL.mostrarAlertaNav("🚚 Pare o caminhão para ajustar o ponto.", "info"); return; }
@@ -352,8 +359,9 @@
       // vale para ele mesmo na hora
       var l = minhas().filter(function (x) { return !(x.chave === c.chave && metros({ lat: x.antigoLat, lon: x.antigoLon }, antigo) < 30); });
       l.push(c); X.G(CHAVE_MINHAS, l.slice(-100));
-      // vai para o painel (pendente)
-      var C = X.conta(), envio = Promise.resolve(false);
+      // vai para o painel (pendente), menos o que é favorito
+      var particular = !!fav || ehParticular(r.nome, r.tipo);
+      var C = particular ? null : X.conta(), envio = Promise.resolve(false);
       if (C && C.sugerirCorrecao) { try { envio = Promise.resolve(C.sugerirCorrecao(c)).catch(function () { return false; }); } catch (e) {} }
       if (fav) {
         var lista = RL.lerFavoritos();
@@ -366,7 +374,7 @@
       }
       fecharAjuste();
       envio.then(function (ok) {
-        RL.avisoRapido(ok ? "✅ Ponto ajustado. Vale para você agora; para os outros motoristas, depois de aprovado." : "✅ Ponto ajustado para você. A correção vai para aprovação quando tiver internet e conta.");
+        RL.avisoRapido(particular ? "✅ Ponto ajustado. Favorito é só seu: ninguém mais vê." : ok ? "✅ Ponto ajustado. Vale para você agora; para os outros motoristas, depois de aprovado." : "✅ Ponto ajustado para você. A correção vai para aprovação quando tiver internet e conta.");
       });
       // na tela da rota (antes de viajar): traça de novo até o ponto novo
       if (ctx.origem === "resultado" && !nav.ativo && estado.A && estado.B) el("btnRota").click();
