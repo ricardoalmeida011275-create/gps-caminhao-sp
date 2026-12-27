@@ -2158,9 +2158,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   setTimeout(ligarCamadaTransito, 3000);
   setInterval(ligarCamadaTransito, 30000);
 
-  // Pontos da rota (no máximo ~150) para a TomTom seguir exatamente o nosso caminho
+  // Pontos da rota (até 900) para a TomTom seguir exatamente o nosso caminho. Com 150, ela dava voltas entre um ponto e
+  // outro e o tempo saía até 8 minutos maior (medido em 26/12/2026)
   function pontosParaTomTom(coords) {
-    var n = coords.length, passo = Math.max(1, Math.ceil(n / 150)), out = [];
+    var n = coords.length, passo = Math.max(1, Math.ceil(n / 900)), out = [];
     for (var i = 0; i < n; i += passo) out.push({ latitude: coords[i][1], longitude: coords[i][0] });
     var u = coords[n - 1], ult = out[out.length - 1];
     if (ult.latitude !== u[1] || ult.longitude !== u[0]) out.push({ latitude: u[1], longitude: u[0] });
@@ -2194,7 +2195,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
               }
             });
           } catch (e) { trechos = []; }
-          return { seg: s.travelTimeInSeconds, atraso: s.trafficDelayInSeconds || 0, em: Date.now(), trechos: trechos };
+          // Mesmo assim mediu um caminho mais longo que o nosso (volta que a rota não faz): desconta na mesma proporção
+          var nosso = 0;
+          for (var i = 1; i < c.length; i++) nosso += distM(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]);
+          var k = s.lengthInMeters > nosso * 1.03 && nosso > 0 ? Math.max(0.8, nosso / s.lengthInMeters) : 1;
+          return { seg: Math.round(s.travelTimeInSeconds * k), atraso: s.trafficDelayInSeconds || 0, em: Date.now(), trechos: trechos };
         });
       }, function () { clearTimeout(relogio); return null; });
   }
@@ -4994,7 +4999,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         return (resto.length < via.length && resto.length) ? tracar(resto).then(function (r2) { return r2 || r; }) : r;
       }).then(function (r) {
         // Só mostra se ficou parecida com o caminho dos apps (nada de volta a mais)
-        if (!r || r.distancia > total * 1.12 + 400) return null;
+        if (!r || r.distancia > total * 1.18 + 600) return null;
         r.preferencia = "apps";
         return r;
       });
@@ -5100,7 +5105,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (tomtom && rapida && Math.abs(tomtom.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) rapida = null;
       if (tomtom && curta && Math.abs(tomtom.distancia - curta.distancia) < Math.max(150, curta.distancia * 0.02)) curta = null;
       // Carro: o caminho do trânsito de agora vem primeiro, como no Google Maps e no Waze
-      var lista = listaBrasil || [apps && !apps.problemas.length && !(apps.ruins || []).length ? apps : null, tomtom, rapida, curta, apps].filter(function (o, i, a) { return o && a.indexOf(o) === i; });
+      var lista = listaBrasil || [apps && !apps.problemas.length && !(apps.ruins || []).length && (!rapida || apps.duracao <= rapida.duracao * 1.03) ? apps : null, tomtom, rapida, curta, apps].filter(function (o, i, a) { return o && a.indexOf(o) === i; });
       // Saída ou destino já dentro da zona: primeiro tira a opção que bateria em viaduto baixo, depois compara os metros na zona
       if (!listaBrasil && naArea) { var livresAlt = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (livresAlt.length) lista = livresAlt; }
       mostrarMsg("");
