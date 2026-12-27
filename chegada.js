@@ -28,7 +28,7 @@
     ".aj-mapa{flex:1;min-height:200px}" +
     ".aj-base{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.15);z-index:2}" +
     ".aj-leg{font-size:14px;margin:0}.aj-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px}" +
-    ".aj-pino{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1f7a3d;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}" +
+    ".aj-pino{width:44px;height:58px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.aj-pino svg,.aj-leg svg{display:block;width:100%;height:100%}.aj-leg .aj-mini{display:inline-block;width:14px;height:19px;border-radius:0;vertical-align:-4px}" +
     ".rel-dados{font-size:14px;margin:0 0 10px;padding-left:18px}.rel-dados li{margin:2px 0}" +
     ".ch-info{font-size:15px;font-weight:700;margin:8px 0 4px}";
   document.head.appendChild(css);
@@ -308,13 +308,15 @@
 
   /* ---------- C) "Ajustar ponto de chegada" (mapa com alfinete) ---------- */
   var tela = null, mapaAj = null, pino = null;
+  // Alfinete igual ao 📍 do botão (pedido de 26/12/2026). Desenhado aqui para a ponta cair no lugar exato em qualquer celular.
+  var PINO_SVG = '<svg viewBox="0 0 44 58" aria-hidden="true"><path d="M20 28h4l-1 28q-1 3-2 0z" fill="#78909c"/><circle cx="22" cy="17" r="15.5" fill="#e53935" stroke="#fff" stroke-width="2"/><ellipse cx="16.5" cy="11.5" rx="4.5" ry="3.2" fill="#fff" opacity=".6"/></svg>';
   function montarTela() {
     if (tela) return;
     tela = document.createElement("div"); tela.id = "telaAjustar"; tela.className = "aj-tela"; tela.hidden = true;
     tela.setAttribute("role", "dialog"); tela.setAttribute("aria-modal", "true"); tela.setAttribute("aria-labelledby", "ajTitulo");
-    tela.innerHTML = '<div class="aj-topo"><b id="ajTitulo">📍 Ajustar ponto de chegada</b><small id="ajSub">Arraste o alfinete verde até a entrada certa (portão, doca, entrada do posto). Também dá para tocar no mapa.</small></div>' +
+    tela.innerHTML = '<div class="aj-topo"><b id="ajTitulo">📍 Ajustar ponto de chegada</b><small id="ajSub">Arraste o 📍 até a entrada certa (portão, doca, entrada do posto). Também dá para tocar no mapa.</small></div>' +
       '<div class="aj-mapa" id="ajMapa"></div>' +
-      '<div class="aj-base"><p class="aj-leg"><i style="background:#c62828"></i>onde o app achava &nbsp; <i style="background:#1565c0"></i>onde você parou &nbsp; <i style="background:#1f7a3d"></i>ponto novo</p>' +
+      '<div class="aj-base"><p class="aj-leg"><i style="background:#616161"></i>onde o app achava &nbsp; <i style="background:#1565c0"></i>onde você parou &nbsp; <i class="aj-mini">' + PINO_SVG + '</i>ponto novo</p>' +
       '<button type="button" class="x-btn verde" id="ajConfirmar">✅ Confirmar este ponto</button>' +
       '<button type="button" class="x-btn" id="ajCancelar">Cancelar</button></div>';
     document.body.appendChild(tela);
@@ -332,14 +334,14 @@
     var antigo = fav ? { lat: fav.lat, lon: fav.lon } : r.orig;
     var inicio = fav ? antigo : (r.parada && metros(r.parada, r.cheg) < 2000 ? r.parada : r.cheg);
     montarTela();
-    el("ajSub").textContent = (fav ? "Favorito \"" + fav.nome + "\". " : "") + "Arraste o alfinete verde até a entrada certa (portão, doca, entrada do posto). Também dá para tocar no mapa.";
+    el("ajSub").textContent = (fav ? "Favorito \"" + fav.nome + "\". " : "") + "Arraste o 📍 até a entrada certa (portão, doca, entrada do posto). Também dá para tocar no mapa.";
     tela.hidden = false;
     if (mapaAj) { try { mapaAj.remove(); } catch (e) {} }
     mapaAj = L.map("ajMapa", { rotate: false, zoomControl: true, attributionControl: true }).setView([inicio.lat, inicio.lon], 18);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(mapaAj);
-    L.circleMarker([antigo.lat, antigo.lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#c62828", fillOpacity: 1 }).addTo(mapaAj).bindTooltip("Onde o app achava");
+    L.circleMarker([antigo.lat, antigo.lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#616161", fillOpacity: 1 }).addTo(mapaAj).bindTooltip("Onde o app achava");
     if (r && r.parada) L.circleMarker([r.parada.lat, r.parada.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#1565c0", fillOpacity: 1 }).addTo(mapaAj).bindTooltip("Onde você parou");
-    pino = L.marker([inicio.lat, inicio.lon], { draggable: true, autoPan: true, icon: L.divIcon({ className: "", html: '<div class="aj-pino"></div>', iconSize: [34, 34], iconAnchor: [17, 34] }) }).addTo(mapaAj);
+    pino = L.marker([inicio.lat, inicio.lon], { draggable: true, autoPan: true, icon: L.divIcon({ className: "", html: '<div class="aj-pino">' + PINO_SVG + '</div>', iconSize: [44, 58], iconAnchor: [22, 57] }) }).addTo(mapaAj);
     mapaAj.on("click", function (ev) { pino.setLatLng(ev.latlng); });
     setTimeout(function () { if (mapaAj) mapaAj.invalidateSize(); }, 60);
     el("ajConfirmar").onclick = function () {

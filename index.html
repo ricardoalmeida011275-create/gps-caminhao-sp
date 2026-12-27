@@ -3072,7 +3072,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
 
   /* Resultados já buscados: ficam no celular, para repetir a busca sem gastar consulta (TomTom 7 dias, OpenStreetMap 30 dias) */
-  var CHAVE_BUSCAS = "rotaCaminhaoSP.buscas";
+  var CHAVE_BUSCAS = "rotaCaminhaoSP.buscas2";   // 2: números conferidos (26/12/2026)
+  try { localStorage.removeItem("rotaCaminhaoSP.buscas"); } catch (e) {}
   function lerBuscas() { try { var o = JSON.parse(ler(CHAVE_BUSCAS) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function buscarComMemoria(servico, texto, dias, criar) {
     var f = focoBusca(), chave = servico + "|" + normalizar(texto) + "|" + f.lat.toFixed(1) + "," + f.lon.toFixed(1), g = lerBuscas()[chave];
@@ -3092,6 +3093,15 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 
   /* Todos os serviços viram o mesmo formato: { nome, rua, numero, detalhe, lat, lon, tipo, fonte }
      tipo: "exato" (número conhecido), "faixa" (número calculado pela numeração da rua), "rua", "lugar" */
+  // Faixa de números que não cabe no pedaço de rua (ex.: "97 a 4308" em 4 metros): o ponto é chute da TomTom
+  function faixaDuvidosa(r) {
+    var f = r.addressRanges; if (r.type !== "Address Range" || !f || !f.from || !f.to) return false;
+    var m = Math.hypot((f.from.lat - f.to.lat) * 110574, (f.from.lon - f.to.lon) * 111320 * Math.cos(f.from.lat * Math.PI / 180));
+    return [f.rangeLeft, f.rangeRight].some(function (t) {
+      var n = String(t || "").split("-").map(function (x) { return parseInt(x, 10); });
+      return n.length === 2 && Math.abs(n[0] - n[1]) > 150 + m * 3;
+    });
+  }
   function itemTomTom(r) {
     var a = r.address || {}, tipo;
     if (r.type === "Point Address") tipo = "exato";
@@ -3106,7 +3116,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       cidade: a.municipality || "", uf: siglaUF(a.countrySubdivisionCode || a.countrySubdivision), cep: cepDe(a.extendedPostalCode) || cepDe(a.postalCode),
       regiao: a.municipalitySubdivision || "",   // região grande (ex.: Bonsucesso), mais confiável que o "bairro" do mapa
       detalhe: a.municipality || "",   // o bairro só entra depois de conferido pelo CEP (confirmarBairros)
-      lat: r.position.lat, lon: r.position.lon, tipo: tipo, fonte: "TomTom"
+      lat: r.position.lat, lon: r.position.lon, tipo: tipo, fonte: "TomTom", duvidosa: faixaDuvidosa(r)
     };
   }
   /* Estado (UF) do resultado: sempre mostrado junto com a cidade ("Feira de Santana - BA") */
@@ -3330,6 +3340,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         return res;
       }, function () { return res; });
     }).then(function (res) {
+      // Número conferido com o cadastro oficial do IBGE (numeros.js) e sem repetição
+      if (!numero || !window.NumerosIBGE) return res;
+      return window.NumerosIBGE.conferir(res.itens, numero).then(function (l) { res.itens = l; if (l.some(function (i) { return i.ibge; }) && res.fontes.indexOf("IBGE") < 0) res.fontes.push("IBGE"); return res; }, function () { return res; });
+    }).then(function (res) {
       // Ordem: primeiro a cidade que o motorista digitou; depois perto dele (até 40 km, até 120 km) e o resto do Brasil
       var foco = focoEmSP() ? null : focoBusca(), resto = r ? semAcento(r.resto.join(" ")) : "";
       var grupos = [function (i) { return naCidade(i, resto); }].concat([0, 1, 2].map(function (f) { return function (i) { return faixaDeSP(i, foco) === f; }; }));
@@ -3458,6 +3472,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         var ex = { tipo: it.tipo, rua: it.rua || "" };
         if (it.tipo === "aprox") linha("📍", it.nome, "⚠️ Número aproximado – confira na chegada · " + it.detalhe, function () { irPara(it.lat, it.lon, nome + " (número aproximado)", { aproximado: true, tipo: "aprox", rua: it.rua || "" }); });
         else if (it.tipo === "exato") linha("📍", it.nome, "Endereço com número · " + it.detalhe, function () { irPara(it.lat, it.lon, nome, ex); });
+        else if (it.tipo === "faixa" && it.duvidosa) linha("📍", it.nome, "⚠️ Número aproximado – confira na chegada · " + it.detalhe, function () { irPara(it.lat, it.lon, nome + " (número aproximado)", { aproximado: true, tipo: "aprox", rua: it.rua || "" }); });
         else if (it.tipo === "faixa") linha("📍", it.nome, "Número pela numeração da rua · " + it.detalhe, function () { irPara(it.lat, it.lon, nome, ex); });
         else linha(it.tipo === "rua" ? "🛣️" : "📌", it.nome, it.detalhe, function () { irPara(it.lat, it.lon, nome, ex); });
       });
@@ -4985,6 +5000,14 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       });
     }).catch(function () { return null; });
   }
+  // Mesmo caminho: 90% dos pontos de uma rota ficam a até 60 m da outra
+  function mesmoCaminho(a, b) {
+    try {
+      var linha = turf.lineString(b), total = turf.length(turf.lineString(a)), n = 60, fora = 0;
+      for (var i = 1; i < n; i++) if (turf.pointToLineDistance(turf.along(turf.lineString(a), total * i / n), linha) > 0.06) fora++;
+      return fora <= n * 0.1;
+    } catch (e) { return false; }
+  }
   function mostrarRotas(lista) {
     estado.opcoes = lista; estado.escolhida = 0;
     prepararRota(lista[0]);
@@ -5072,10 +5095,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       var rapida = r[0] && !r[0].erro ? r[0] : null, curta = r[1], apps = r[2], tomtom = r[3];
       if (!rapida && !curta && !apps && !tomtom) throw r[0].erro;
       // Igual à "Mais rápida" (quase a mesma distância): não repete a opção
-      if (apps && rapida && Math.abs(apps.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) apps = null;
+      // (olha o caminho, não só os km: rota diferente com a mesma distância sumia da lista – 26/12/2026)
+      if (apps && rapida && mesmoCaminho(apps.coords, rapida.coords)) apps = null;
       if (tomtom && rapida && Math.abs(tomtom.distancia - rapida.distancia) < Math.max(150, rapida.distancia * 0.02)) rapida = null;
       if (tomtom && curta && Math.abs(tomtom.distancia - curta.distancia) < Math.max(150, curta.distancia * 0.02)) curta = null;
-      var lista = listaBrasil || [tomtom, rapida, curta, apps].filter(Boolean);
+      // Carro: o caminho do trânsito de agora vem primeiro, como no Google Maps e no Waze
+      var lista = listaBrasil || [apps && !apps.problemas.length && !(apps.ruins || []).length ? apps : null, tomtom, rapida, curta, apps].filter(function (o, i, a) { return o && a.indexOf(o) === i; });
       // Saída ou destino já dentro da zona: primeiro tira a opção que bateria em viaduto baixo, depois compara os metros na zona
       if (!listaBrasil && naArea) { var livresAlt = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (livresAlt.length) lista = livresAlt; }
       mostrarMsg("");
@@ -9697,6 +9722,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="radares-cidades-sp.js"></script>
 <script src="alturas-sp.js"></script>
 <script src="alturas-estado-sp.js"></script>
+<script src="numeros.js"></script>
 <script src="alturas-estados.js"></script>
 <script src="radares.js"></script>
 <script src="chegada.js"></script>
