@@ -5108,6 +5108,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       var lista = listaBrasil || [apps && !apps.problemas.length && !(apps.ruins || []).length && (!rapida || apps.duracao <= rapida.duracao * 1.03) ? apps : null, tomtom, rapida, curta, apps].filter(function (o, i, a) { return o && a.indexOf(o) === i; });
       // Saída ou destino já dentro da zona: primeiro tira a opção que bateria em viaduto baixo, depois compara os metros na zona
       if (!listaBrasil && naArea) { var livresAlt = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (livresAlt.length) lista = livresAlt; }
+      // Opção que passa por rua fechada (e não achou desvio) sai da tela, se houver outra livre
+      if (!listaBrasil) { var semFechada = lista.filter(function (o) { return !(o.alertasCet && o.alertasCet.naoDesviou); }); if (semFechada.length) lista = semFechada; }
       mostrarMsg("");
       // Regra principal: só fica a opção (ou as opções) com o MENOR trecho em área restrita.
       // Ex.: se a rápida desvia de tudo e a curta não conseguiu, a curta sai da tela.
@@ -8805,7 +8807,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       var ach = G.alertasNaRota(base.coords, m) || [];
       if (!ach.length) return lista;
       var desv = ach.filter(function (a) { return a.poli; });
-      lista.forEach(function (r) { r.alertasCet = { no: ach.map(function (a) { return a.nome; }) }; });
+      var fonteAl = ach.some(function (a) { return a.alerta && !/^CET/.test(a.alerta.fonte || "CET"); }) ? "Rota Liberada" : "";   // rua fechada pelo painel: a fonte não é a CET
+      lista.forEach(function (r) { r.alertasCet = { no: ach.map(function (a) { return a.nome; }), fonte: fonteAl }; });
       if (!desv.length) return lista;
       var o2 = Object.assign({}, opcoes, { desviosAlertas: desv.map(function (a) { return a.poli; }), prazoSeg: Math.min(opcoes.prazoSeg || 25, 20) });
       return calcularRotaSemAlerta(orig, dest, m, null, o2).then(function (l2) {
@@ -8814,7 +8817,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         var resto = nova ? (G.alertasNaRota(nova.coords, m) || []) : [];
         var desviou = desv.filter(function (a) { return !resto.some(function (b) { return b.id === a.id; }); });
         if (restrOk && desviou.length) {
-          l2.forEach(function (r) { r.alertasCet = { desviou: desviou.map(function (a) { return a.nome; }), no: resto.map(function (a) { return a.nome; }) }; });
+          l2.forEach(function (r) { r.alertasCet = { desviou: desviou.map(function (a) { return a.nome; }), no: resto.map(function (a) { return a.nome; }), fonte: fonteAl }; });
           return l2;
         }
         lista.forEach(function (r) { r.alertasCet.naoDesviou = restrOk ? "semCaminho" : "restricao"; });
@@ -8898,8 +8901,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (res && !nav.ativo && window.RL && RL.ganchos.resultado) { try { RL.ganchos.resultado(res); } catch (e) {} }
     var a = res && res.alertasCet; if (!a) return;
     var html = "";
-    if (a.desviou && a.desviou.length) html += '<p class="risco-caixa ok">🚧 Desviando de interdição: ' + escapar(a.desviou.join("; ")) + ' (fonte: CET).</p>';
-    if (a.no && a.no.length) html += '<p class="risco-caixa">🚧 <b>No caminho:</b> ' + escapar(a.no.join("; ")) + ' (fonte: CET).' +
+    if (a.desviou && a.desviou.length) html += '<p class="risco-caixa ok">🚧 Desviando de interdição: ' + escapar(a.desviou.join("; ")) + ' (fonte: ' + escapar(a.fonte || "CET") + ').</p>';
+    if (a.no && a.no.length) html += '<p class="risco-caixa">🚧 <b>No caminho:</b> ' + escapar(a.no.join("; ")) + ' (fonte: ' + escapar(a.fonte || "CET") + ').' +
       (a.naoDesviou === "restricao" ? "<br><small>O desvio passaria por área restrita, então a rota continua esta.</small>" : "") + '</p>';
     var antes = el("btnNavegar");
     if (html && antes) antes.insertAdjacentHTML("beforebegin", html);
@@ -9432,7 +9435,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     function tentar(achados, ja, vez) {
       ja = ja.concat(achados.filter(function (a) { return !ja.some(function (x) { return x.id === a.id; }); }));
       // Já desviando de alto risco: mantém esse desvio junto (a TomTom aceita até 10 caixas)
-      var risco = base.riscoEvitado ? (base.caixasUsadas || []) : [];
+      var risco = base.riscoEvitado || base.alertasCet ? (base.caixasUsadas || []) : [];
       return rotaBrasil(orig, dest, m, null, Object.assign({}, opcoes || {}, { caixasRisco: ja.map(function (a) { return a.caixa; }).concat(risco).slice(0, 10) })).then(function (l2) {
         var nova = l2 && l2[0];
         if (!nova || nova.saida || !nova.restrito) return fica();
@@ -9448,6 +9451,20 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       }, fica);
     }
     return tentar(ach, [], 1);
+  }
+  // Fora de SP: rua fechada pelo Ricardo no painel. Pede à TomTom outro caminho sem ela; se não der, fica a rota com o aviso (26/12/2026).
+  function desviarFechadaBrasil(lista, orig, dest, m, opcoes) {
+    function ruas(r) { try { return (r && r.coords && RL.ganchos.ruasFechadasNaRota && RL.ganchos.ruasFechadasNaRota(r.coords, m)) || []; } catch (e) { return []; } }
+    var base = lista && lista[0], ach = ruas(base), nomes = ach.map(function (a) { return a.nome; });
+    if (!ach.length || !base.restrito) return lista;
+    function fica() { lista.forEach(function (r) { r.alertasCet = { no: nomes, naoDesviou: "semCaminho", fonte: "Rota Liberada" }; }); return lista; }
+    var caixas = ach.reduce(function (l, a) { return l.concat(a.caixas); }, []).concat(base.caixasUsadas || []).slice(0, 10);
+    return rotaBrasil(orig, dest, m, null, Object.assign({}, opcoes || {}, { caixasRisco: caixas })).then(function (l2) {
+      var nova = l2 && l2[0];
+      if (!nova || nova.saida || !nova.restrito || ruas(nova).length || nova.restrito.metros > base.restrito.metros + 50 || (nova.problemas || []).length > (base.problemas || []).length) return fica();
+      l2.forEach(function (r) { r.alertasCet = { desviou: nomes, no: [], fonte: "Rota Liberada" }; r.caixasUsadas = caixas; if (base.riscoEvitado) { r.riscoEvitado = base.riscoEvitado; r.risco = riscoNaRota(r.coords, orig, dest); } });
+      return l2;
+    }, fica);
   }
   function montarBrasil(tt, orig, dest, m, opcoes) {
     {
@@ -9539,7 +9556,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   calcularRota = function (orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (opcoes.soSP) return calcularRotaSP(orig, dest, m, aoTentar, opcoes);
-    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarAlturaBrasil(l, orig, dest, m, opcoes); });
+    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarFechadaBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarAlturaBrasil(l, orig, dest, m, opcoes); });
     return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
   };
 

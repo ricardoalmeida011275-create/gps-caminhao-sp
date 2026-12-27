@@ -700,7 +700,9 @@
       window.ALERTAS_CET_REMOVIDOS = l.filter(function (x) { return x.remover; }).map(function (x) { return x.remover; });
       alertasManuais = l.filter(function (x) { return !x.remover && typeof x.lat === "number"; }).map(function (x) {
         return { id: "m-" + x.id, tipo: x.tipo || "interdicao", tipoNome: x.tipoNome || "Interdição", icone: x.icone || "🚧", titulo: x.titulo || "", onde: x.onde || "",
-          inicio: x.inicio || 0, fim: x.fim, fonte: x.fonte || "CET", link: x.link || "", ponto: [x.lon, x.lat], raio: x.raio || 150, desviar: !!x.desviar, manual: true };
+          inicio: x.inicio || 0, fim: x.fim, fonte: x.fonte || "CET", link: x.link || "", ponto: [x.lon, x.lat], raio: x.raio || 150, desviar: !!x.desviar, manual: true,
+          // rua fechada desenhada no Mapa de controle do painel (26/12/2026): lista de { lat, lon }
+          linhas: (x.trecho || []).length > 1 ? [x.trecho.map(function (p) { return [p.lon, p.lat]; })] : undefined, rua: (x.trecho || []).length > 1 };
       });
       G("rotaCaminhaoSP.alertasManuais", alertasManuais); desenharAlertas();
     }).catch(function () {});
@@ -739,12 +741,12 @@
       return Math.hypot(p[0] - a1[0] - t * dx, p[1] - a1[1] - t * dy);
     }
     (a.linhas || []).forEach(function (l) { for (var i = 1; i < l.length; i++) best = Math.min(best, seg(l[i - 1], l[i])); if (l.length === 1) best = Math.min(best, seg(l[0], l[0])); });
-    if (a.ponto) best = Math.min(best, Math.max(0, seg(a.ponto, a.ponto) - (a.raio || 0)));
+    if (a.ponto && !a.rua) best = Math.min(best, Math.max(0, seg(a.ponto, a.ponto) - (a.raio || 0)));
     return best;
   }
   function poliAlerta(a) {
     try {
-      if (a.linhas) return turf.buffer(turf.multiLineString(a.linhas), 0.03, { units: "kilometers" }).geometry;
+      if (a.linhas) return turf.buffer(turf.multiLineString(a.linhas), a.rua ? 0.012 : 0.03, { units: "kilometers" }).geometry;
       if (a.ponto && a.desviar) return turf.circle(a.ponto, Math.max(0.05, (a.raio || 150) / 1000), { steps: 16, units: "kilometers" }).geometry;
     } catch (e) {}
     return null;
@@ -756,12 +758,37 @@
     if (alvo.getTime() < Date.now() - 3600000) alvo.setDate(alvo.getDate() + 7);
     return alvo.getTime();
   }
+  // Rua fechada pelo painel: só conta quem anda POR ela (60 m ou mais em cima do trecho); quem só cruza passa
+  function andaNaRua(a, coords) {
+    var soma = 0, perto = 20;
+    for (var i = 1; i < coords.length; i++) {
+      var p = coords[i - 1], q = coords[i], P = RL.xy(p[0], p[1]), Q = RL.xy(q[0], q[1]), d = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
+      if (!d || distAlerta(a, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) > perto + d / 2) continue;
+      var n = Math.max(1, Math.ceil(d / 5));
+      for (var k = 0; k < n; k++) { var t = (k + 0.5) / n; if (distAlerta(a, p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) <= perto) soma += d / n; }
+      if (soma >= 60) return true;
+    }
+    return false;
+  }
+  // Fora de SP (rota da TomTom): caixas de 15 m no meio dos pedaços da rua fechada, no máximo 4 por rua
+  RL.ganchos.ruasFechadasNaRota = function (coords, m) {
+    var t = tempoDoMomento(m); if (!coords || coords.length < 2) return [];
+    return todosAlertas(t).filter(function (a) { return a.rua && a.desviar && a.inicio <= t && andaNaRua(a, coords); }).map(function (a) {
+      var l = a.linhas[0], n = Math.min(4, l.length - 1), cx = [];
+      for (var i = 0; i < n; i++) {
+        var j = Math.floor(i * (l.length - 1) / n), c = [(l[j][0] + l[j + 1][0]) / 2, (l[j][1] + l[j + 1][1]) / 2], fy = 15 / 110574, fx = 15 / (111320 * Math.cos(c[1] * Math.PI / 180));
+        cx.push([c[0] - fx, c[1] - fy, c[0] + fx, c[1] + fy]);
+      }
+      return { id: a.id, nome: a.tipoNome + " – " + a.onde, caixas: cx };
+    });
+  };
   RL.ganchos.alertasNaRota = function (coords, m) {
     if (window.PLANOS && !window.PLANOS.liberado("alertasCet")) return [];
     var t = tempoDoMomento(m), lista = todosAlertas(t).filter(function (a) { return a.inicio - 30 * 60000 <= t; });
     if (!lista.length || !coords || coords.length < 2) return [];
     var pts = RL.amostrar(coords), out = [];
     lista.forEach(function (a) {
+      if (a.rua) { if (andaNaRua(a, coords)) out.push({ id: a.id, nome: a.tipoNome + " – " + a.onde, poli: a.desviar ? poliAlerta(a) : null, alerta: a }); return; }
       var lim = a.linhas ? 25 : 150, cs = (a.linhas ? [].concat.apply([], a.linhas) : []).concat(a.ponto ? [a.ponto] : []), f = 0.004 + (a.raio || 0) / 100000;
       var bx = [Math.min.apply(null, cs.map(function (c) { return c[0]; })) - f, Math.max.apply(null, cs.map(function (c) { return c[0]; })) + f,
                 Math.min.apply(null, cs.map(function (c) { return c[1]; })) - f, Math.max.apply(null, cs.map(function (c) { return c[1]; })) + f];
@@ -776,7 +803,7 @@
     alertasFalados = {};
     var r = estado.rota, a = r && r.alertasCet;
     if (a && a.desviou && a.desviou.length) {
-      var t = "Desviando de interdição: " + a.desviou[0].replace(/^[^–]*– /, "") + ". Fonte: CET.";
+      var t = "Desviando de interdição: " + a.desviou[0].replace(/^[^–]*– /, "") + "." + (a.fonte ? "" : " Fonte: CET.");
       setTimeout(function () { RL.mostrarAlertaNav("🚧 " + t, "info"); RL.falar(t, "aviso"); }, 4000);
     }
   });
@@ -786,7 +813,7 @@
     todosAlertas().forEach(function (a) {
       if (alertasFalados[a.id] || distAlerta(a, p.lon, p.lat) > 600) return;
       alertasFalados[a.id] = true;
-      var t = "Atenção: " + a.tipoNome.toLowerCase() + " perto, na " + a.onde.split(",")[0] + ". Fonte: CET.";
+      var t = "Atenção: " + a.tipoNome.toLowerCase() + " perto, na " + a.onde.split(",")[0] + "." + (/^CET/.test(a.fonte) ? " Fonte: CET." : "");
       RL.mostrarAlertaNav("🚧 " + t, "aviso"); RL.falar(t, "aviso");
     });
   });
