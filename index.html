@@ -1531,20 +1531,6 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         </div>
         <p class="nota">Dica: segure o dedo em qualquer ponto do mapa para escolher "Ir para cá" (bom para condomínio, galpão, doca).</p>
 
-        <div class="amigo">
-          <button class="btn-amigo" type="button" id="btnAmigo" aria-expanded="false" aria-controls="amigoInfo">🤝 Amigo Caminhoneiro <span class="selo-breve">Em breve</span></button>
-          <div class="amigo-info" id="amigoInfo" hidden>
-            <p><strong>Fale com quem está na estrada com você.</strong> Mande alertas e recados para os caminhoneiros que estão passando pelo mesmo trecho:</p>
-            <ul>
-              <li>🚨 Acidente na pista</li>
-              <li>⛔ Rua ou pista fechada</li>
-              <li>⚠️ Perigo, obra ou buraco</li>
-              <li>💬 Recado rápido para os companheiros</li>
-            </ul>
-            <p class="nota" style="margin:0">Esta função será ativada após o período de teste. Fique de olho nas atualizações!</p>
-          </div>
-        </div>
-
         <button class="btn-rota" type="button" id="btnRota">Traçar rota</button>
         <p class="nota" id="msgRota" role="status"></p>
       </section>
@@ -3680,12 +3666,6 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     this.setAttribute("aria-expanded", abrir ? "true" : "false");
   });
   document.getElementById("btnSalvarFav").addEventListener("click", function () { salvarFavorito(estado.B); });
-  // Amigo Caminhoneiro: por enquanto só mostra a explicação (será ativado após o período de teste)
-  document.getElementById("btnAmigo").addEventListener("click", function () {
-    var info = document.getElementById("amigoInfo"), abrir = info.hidden;
-    info.hidden = !abrir;
-    this.setAttribute("aria-expanded", abrir ? "true" : "false");
-  });
   desenharFavoritos();
 
   /* Com o destino escolhido, já traça a rota (se não houver saída, usa a localização do aparelho) */
@@ -7066,7 +7046,6 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var sVeic = secaoDe("tituloVeiculo"), sQuando = secaoDe("mAgora"), sPlaca = secaoDe("selPlaca"), sCamadas = secaoDe("lista");
     var sTema = secaoDe("selTema"), sConvite = secaoDe("btnConvidar");
     var sZer = pc.querySelector("section.pendente"), sFontes = pc.querySelector(".fontes").closest("section");
-    var amigo = el("btnAmigo").parentNode; el("btnAmigo").hidden = true; el("amigoInfo").hidden = false;
     var extras = pc.querySelector(".painel-extras");
     var marcar = document.createElement("button"); marcar.type = "button"; marcar.id = "btnMarcarMenu";
     var av = document.createElement("p"); av.className = "menu-aviso";
@@ -7088,7 +7067,6 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     acao(el("btnMeuCadastro"), ["👤", "Meu cadastro"]);
     grupo("secConfig", ["🌙", "Aparência", "Modo claro ou escuro"], [sTema]);
     grupo("secConvite", ["📲", "Convidar motoristas"], [sConvite]);
-    grupo("secAmigo", ["🤝", "Amigo Caminhoneiro", "Em breve"], [amigo]);
     grupo("secSobre", ["ℹ️", "Sobre, fontes e privacidade"], [sFontes, av]);
     // Divulgação dos outros apps (lista única: nossos-apps.json)
     var nossos = document.createElement("div"); nossos.setAttribute("data-nossos-apps", ""); nossos.setAttribute("data-app", "rota-liberada");
@@ -9748,6 +9726,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="alturas-estados.js"></script>
 <script src="radares.js"></script>
 <script src="chegada.js"></script>
+<!-- Amigo Caminhoneiro: avisos de estrada com um toque -->
+<script src="amigo.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
 <script src="estacoes-sp.js?v=80"></script>
 <script src="lugares.js?v=80"></script>

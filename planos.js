@@ -25,6 +25,7 @@
     postosDiesel:      { plano: "gratis", nome: "Postos de diesel" },
     emergencia:        { plano: "gratis", nome: "Botão de emergência 🆘 e contatos de emergência" },
     marcarProblema:    { plano: "gratis", nome: "Marcar problema" },
+    avisosAmigo:       { plano: "gratis", nome: "Amigo Caminhoneiro (avisar e receber avisos da estrada)" },
     indique:           { plano: "gratis", nome: "Indique um amigo" },
     basico:            { plano: "gratis", nome: "Login, menu e configurações básicas" },
     alertaVelocidade:  { plano: "gratis", nome: "Alerta de velocidade (meu limite e limite da rua)" },

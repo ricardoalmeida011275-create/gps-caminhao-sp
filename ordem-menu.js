@@ -14,7 +14,7 @@
       ["Ganhe com o Rota", ["btnParceiroMenu"]],
       ["Fique por dentro", ["btnNovidades"]],
       ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
-      ["Segurança", ["btnContatosEmerg"]],
+      ["Segurança", ["btnAmigoMenu", "btnContatosEmerg"]],
       ["Mais", ["btnPagFuncoes", "btnPagConta"]]
     ],
     funcoes: [
@@ -23,7 +23,7 @@
     ],
     conta: [
       ["Minha conta", ["secFundador", "secEntrar", "secConta", "btnMeuCadastro"]],
-      ["App", ["btnYoutube", "secConfig", "secConvite", "secAmigo", "secSobre", "secNossosApps"]]
+      ["App", ["btnYoutube", "secConfig", "secConvite", "secSobre", "secNossosApps"]]
     ]
   };
   var TITULO_PAG = { funcoes: "🧰 Funções adicionais", conta: "👤 Conta e configurações" };
