@@ -455,7 +455,7 @@ NOVAS.push(
     veiculos: "Ponte do bairro Habitação, na Rua Álvaro Neri dos Santos com a Av. Belisário Ramos: proibida para veículo acima de 15 t, sempre.",
     regra: { id: "ponte", nome: "Ponte do bairro Habitação (Rua Álvaro Neri dos Santos)", curto: "Ponte do Habitação (Lages)", tipo: "via", hora: "Acima de 15 t: sempre", horarios: SEMPRE, livreAte: { peso: 15 } }, vias: "lages-ponte-vias" },
   { id: "pedro-afonso", novo: { nome: "BR-235, ponte Pedro Afonso–Tupirama", uf: "TO", ibge: "1716505", grupo: "Lote 8 – todas as regiões", rodada: 8 }, conferido: DIA2,
-    fonte: { orgao: "DNIT", doc: "Notícia oficial do DNIT (tráfego totalmente restrito) e tabela de restrições de dezembro/2026", data: "17/07/2026", link: "https://www.gov.br/dnit/pt-br/assuntos/noticias-periodo-eleitoral/dnit-restringe-totalmente-o-trafego-na-ponte-sobre-o-rio-tocantins-br-235-to" },
+    fonte: { orgao: "DNIT", doc: "Notícia oficial do DNIT (tráfego totalmente restrito) e tabela de restrições de dezembro/2026", data: "17/07/2026", link: "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-restringe-totalmente-o-trafego-na-ponte-sobre-o-rio-tocantins-br-235-to" },
     veiculos: "Caminhão não passa na ponte sobre o Rio Tocantins; ela será reconstruída. Desvio oficial: BR-153 até Guaraí, TO-239 até Tupiratins, balsa para Itapiratins, TO-239, BR-010 e TO-010 até Pedro Afonso.",
     regra: { id: "ponte", nome: "BR-235, ponte Pedro Afonso–Tupirama", curto: "Ponte de Pedro Afonso (BR-235)", tipo: "via", hora: "Caminhão: sempre", horarios: SEMPRE, vucLivre: false, semRuaLateral: true }, vias: "br235-pedro-afonso-vias" }
 );

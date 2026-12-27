@@ -4,7 +4,8 @@
    Pedir ajuda (pneu, pane…): os outros veem só a região (~2 km), por causa de roubo de carga; o ponto exato, o primeiro nome e
    o WhatsApp (se a pessoa marcar) vão só para quem ela aceitar. Tudo com o caminhão parado.
    Só ALERTA: nunca muda a rota nem vira restrição (restrição só com fonte oficial).
-   Central: gps.topvtrine.com/avisos-api.php. Nenhum motorista vê quem mandou. */
+   Central: gps.topvtrine.com/avisos-api.php. Nenhum motorista vê quem mandou.
+   🚩 Denunciar (27/12/2026): some só neste celular e vira mensagem para o Ricardo, que tira do ar e bloqueia no painel. */
 (function () {
   "use strict";
   var RL = window.RL, X = window.RLExtras; if (!RL || !X || !window.L) return;
@@ -21,6 +22,8 @@
     combustivel: { i: "⛽", nome: "Acabou o combustível", voz: "sem combustível" }, outro: { i: "🤝", nome: "Outra ajuda", voz: "precisa de ajuda" }
   };
   var ajudas = [], jaDisse = {};
+  var KD = "rotaCaminhaoSP.amigoDenunciados", denunciados = RL.lerJsonLocal(KD, []) || [];
+  function escondido(id) { return denunciados.indexOf(id) >= 0; }
   var LONGE = 5000, PERTO = 600, LADO = 40, GUARDA = 30 * 60000;
   var ligado = RL.ler(K) !== "nao", lista = [], ultimo = 0, pedindo = false, guardado = null, paradoDesde = 0, est = null;
 
@@ -53,8 +56,8 @@
     var p = lugar(), corpo = { acao: "ver" };
     if (p) { corpo.lat = +((Math.floor(p.lat / .02) + .5) * .02).toFixed(3); corpo.lon = +((Math.floor(p.lon / .02) + .5) * .02).toFixed(3); }   // só a região, para saber o que está perto
     return emCurso = chamar(corpo).then(function (j) {
-      ajudas = (Array.isArray(j.ajudas) ? j.ajudas : []).filter(function (a) { return AJUDAS[a.tipo] && isFinite(a.lat) && isFinite(a.lon); }).map(function (a) { var dif = Date.now() - j.agora * 1000; a.em = a.em * 1000 + dif; a.ate = a.ate * 1000 + dif; return a; });
-      lista = (Array.isArray(j.avisos) ? j.avisos : []).filter(function (a) { return TIPOS[a.tipo] && isFinite(a.lat) && isFinite(a.lon); }).map(function (a) { return receber(a, j.agora); });
+      ajudas = (Array.isArray(j.ajudas) ? j.ajudas : []).filter(function (a) { return AJUDAS[a.tipo] && !escondido(a.id) && isFinite(a.lat) && isFinite(a.lon); }).map(function (a) { var dif = Date.now() - j.agora * 1000; a.em = a.em * 1000 + dif; a.ate = a.ate * 1000 + dif; if (a.ofertas) a.ofertas = a.ofertas.filter(function (o) { return !escondido(o.id); }); return a; });
+      lista = (Array.isArray(j.avisos) ? j.avisos : []).filter(function (a) { return TIPOS[a.tipo] && !escondido(a.id) && isFinite(a.lat) && isFinite(a.lon); }).map(function (a) { return receber(a, j.agora); });
       novidades();
     }, function () {}).then(function () { pedindo = false; desenhar(); });
   }
@@ -71,7 +74,7 @@
     ".am-tipos{display:grid;gap:8px;margin:10px 0}.am-tipos button{display:flex;align-items:center;gap:12px;text-align:left;font-size:19px;min-height:60px;padding:8px 16px}.am-tipos button span{font-size:28px;line-height:1}" +
     ".am-lista{list-style:none;margin:6px 0 12px;padding:0}.am-lista li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linha);font-size:15px;line-height:1.35}.am-lista li>span{font-size:24px}.am-lista li>div{flex:1}.am-lista button{min-height:44px;font-size:14px;padding:6px 10px}" +
     ".am-pino.sos{border-color:#c62828;background:#c62828;color:#fff;font-size:15px;font-weight:900}.am-sos{width:100%;font-size:19px;min-height:60px;margin:0 0 12px}.am-cartao{border:2px solid #c62828;border-radius:14px;padding:12px;margin:0 0 12px}.am-cartao p{margin:0 0 8px}.am-cartao .x-btn{width:100%;margin:4px 0}" +
-    ".am-cartao a.x-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none}.am-dois{display:flex;gap:8px}" +
+    ".am-cartao a.x-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none}.am-dois{display:flex;gap:8px}.am-denuncia{border:0;background:none;color:var(--suave);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;padding:6px 8px;cursor:pointer}" +
     ".nav-amigo{background:#6a1b9a!important;color:#fff!important}" +
     ".am-pergunta button{color:#fff}.am-sim{background:#c8102e}.am-nao{background:#1f7a3d}.am-chk{display:flex;gap:10px;align-items:center;font-size:16px;margin:8px 0;min-height:44px}.am-chk input{width:24px;height:24px}";
   document.head.appendChild(css);
@@ -125,8 +128,8 @@
     var of = m.ofertas || [], A = AJUDAS[m.tipo];
     return '<div class="am-cartao"><p><b>🆘 Você pediu ajuda: ' + A.i + " " + A.nome + "</b><br>" + ha(m.em) + ". Os outros veem só a região.</p>" +
       (of.length ? of.map(function (o) {
-        return o.ok ? "<p>✅ <b>" + esc(o.nome) + "</b> recebeu o seu lugar exato e pode ir até você.</p>"
-          : "<p><b>" + esc(o.nome) + "</b>, a uns " + (+o.km || 1) + ' km, quer ajudar.</p><div class="am-dois"><button type="button" class="x-btn verde" data-aj="aceitar" data-of="' + esc(o.id) + '">Aceitar</button><button type="button" class="x-btn" data-aj="recusar" data-of="' + esc(o.id) + '">Recusar</button></div>';
+        return o.ok ? "<p>✅ <b>" + esc(o.nome) + "</b> recebeu o seu lugar exato e pode ir até você.</p>" + DENUNCIAR(o.id)
+          : "<p><b>" + esc(o.nome) + "</b>, a uns " + (+o.km || 1) + ' km, quer ajudar.</p><div class="am-dois"><button type="button" class="x-btn verde" data-aj="aceitar" data-of="' + esc(o.id) + '">Aceitar</button><button type="button" class="x-btn" data-aj="recusar" data-of="' + esc(o.id) + '">Recusar</button></div>' + DENUNCIAR(o.id);
       }).join("") : "<p>Ninguém respondeu ainda. Deixe o app aberto para ouvir quando alguém responder.</p>") +
       '<button type="button" class="x-btn" data-aj="encerrar">Já resolvi, tirar o pedido</button></div>';
   }
@@ -137,10 +140,49 @@
       return '<div class="am-cartao" data-id="' + esc(a.id) + '"><p><b>🆘 ' + (a.aceito ? esc(a.nome) : "Um motorista") + " precisa de ajuda" + onde + "</b><br>" + A.i + " " + A.nome + " · " + ha(a.em) + "</p>" +
         (a.aceito ? '<button type="button" class="x-btn verde" data-ir="1">📍 Ir até lá</button>' + (z ? '<a class="x-btn" target="_blank" rel="noopener" href="' + z + '">💬 Falar no WhatsApp</a>' : "") + '<button type="button" class="x-btn" data-aj="desistir">Não vou mais</button>'
           : a.ofereci ? '<p>⏳ Esperando a pessoa aceitar.</p><button type="button" class="x-btn" data-aj="desistir">Não vou mais</button>'
-            : '<button type="button" class="x-btn verde" data-aj="oferecer">Quero ajudar</button><p class="nota" style="margin:0">Ela vê o seu primeiro nome e a distância. Se aceitar, você recebe o lugar exato.</p>') + "</div>";
+            : '<button type="button" class="x-btn verde" data-aj="oferecer">Quero ajudar</button><p class="nota" style="margin:0">Ela vê o seu primeiro nome e a distância. Se aceitar, você recebe o lugar exato.</p>') + DENUNCIAR(a.id) + "</div>";
     }).join("");
   }
+  /* ---------- Denunciar ---------- */
+  var MOTIVOS = { falso: "É mentira ou não existe", crime: "Golpe, assalto ou suspeita de crime", ofensa: "Ofensa, assédio ou nome impróprio", outro: "Outro problema" };
+  function DENUNCIAR(id) { return '<button type="button" class="am-denuncia" data-den="' + esc(id) + '">🚩 Denunciar</button>'; }
+  // o que foi denunciado: aviso, pedido de ajuda ou alguém que ofereceu ajuda no meu pedido
+  function achar(id) {
+    var a = lista.filter(function (x) { return x.id === id; })[0]; if (a) return { nome: "aviso " + TIPOS[a.tipo].nome, a: a };
+    a = ajudas.filter(function (x) { return x.id === id; })[0]; if (a) return { nome: "pedido de ajuda " + AJUDAS[a.tipo].nome + (a.nome ? " de " + a.nome : ""), a: a, sair: a.ofereci ? { acao: "desistir", ajuda: id } : null };
+    var m = minhaAjuda(), o = m && (m.ofertas || []).filter(function (x) { return x.id === id; })[0];
+    return o ? { nome: "oferta de ajuda de " + o.nome, a: m, sair: { acao: "recusar", ajuda: m.id, oferta: id } } : null;
+  }
+  function telaDenunciar(id) {
+    var d = achar(id); if (!d) { abrir(); return; }
+    var t = X.janela("telaDenunciar", "🚩 Denunciar", "<p><b>" + esc(d.nome.charAt(0).toUpperCase() + d.nome.slice(1)) + '</b></p><p>Qual é o problema?</p><div class="am-tipos">' +
+      Object.keys(MOTIVOS).map(function (k) { return '<button type="button" class="x-btn" data-m="' + k + '">' + MOTIVOS[k] + "</button>"; }).join("") + "</div>" +
+      '<p id="amMsgD" class="nota" role="status"></p><p class="nota">Some para você na hora. O responsável pelo app confere e pode bloquear quem fez. A outra pessoa não fica sabendo quem denunciou.</p><p class="x-aviso amarelo">Está em perigo? Ligue <a href="tel:190">190</a>.</p>');
+    [].forEach.call(t.querySelectorAll("[data-m]"), function (b) {
+      b.onclick = function () {
+        var bs = t.querySelectorAll("[data-m]"), c = window.Fundadores && window.Fundadores.cadastro && window.Fundadores.cadastro();
+        var txt = "🚩 Denúncia no Amigo Caminhoneiro: " + d.nome + ". Motivo: " + MOTIVOS[b.dataset.m] + ". Feito em " + new Date(d.a.em).toLocaleString("pt-BR") + ", perto de " + d.a.lat.toFixed(2) + ", " + d.a.lon.toFixed(2) + ". Código " + id + ".";
+        function pronto(x) {
+          denunciados.push(id); denunciados = denunciados.slice(-200); RL.gravar(KD, JSON.stringify(denunciados));
+          lista = lista.filter(function (a) { return a.id !== id; }); ajudas = ajudas.filter(function (a) { return a.id !== id; });
+          ajudas.forEach(function (a) { if (a.ofertas) a.ofertas = a.ofertas.filter(function (o) { return o.id !== id; }); });
+          if (est && pergId === id) fecharPerg();
+          desenhar(); t.hidden = true; abrir(); if (x) RL.avisoRapido(x);
+          if (d.sair) chamar(d.sair).then(function () { atualizar(true); }, function () { atualizar(true); });
+        }
+        if (!c) { location.href = "mailto:contato@topvtrine.com?subject=" + encodeURIComponent("Denúncia no Amigo Caminhoneiro") + "&body=" + encodeURIComponent(txt); pronto("Envie o e-mail que abriu para completar a denúncia."); return; }
+        [].forEach.call(bs, function (x) { x.disabled = true; }); el("amMsgD").textContent = "Enviando…";
+        var corte = window.AbortController ? new AbortController() : null, r = setTimeout(function () { if (corte) corte.abort(); }, 10000);
+        fetch("https://gps.topvtrine.com/cadastro-api.php", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ acao: "responder", id: c.id, token: c.token, txt: txt }), cache: "no-store", signal: corte ? corte.signal : undefined })
+          .then(function (x) { return x.json(); }).then(function (j) { clearTimeout(r); if (!j.ok) throw { nosso: j.erro }; pronto("🚩 Denúncia enviada. Obrigado por avisar."); })
+          .catch(function (e) { clearTimeout(r); [].forEach.call(bs, function (x) { x.disabled = false; }); el("amMsgD").textContent = "⚠️ " + (e && e.nosso ? e.nosso : "Sem internet agora. A denúncia não foi enviada: tente de novo."); });
+      };
+    });
+  }
   function ligarAjudas(t) {
+    [].forEach.call(t.querySelectorAll("[data-den]"), function (b) {
+      b.onclick = function () { if (!X.parado()) { RL.avisoRapido("🚚 Pare o caminhão em local seguro para fazer isso."); return; } t.hidden = true; telaDenunciar(b.dataset.den); };
+    });
     [].forEach.call(t.querySelectorAll("[data-aj]"), function (b) {
       b.onclick = function () {
         var c = b.closest(".am-cartao"), m = minhaAjuda(), id = c.dataset.id || (m && m.id), corpo = { acao: b.dataset.aj, ajuda: id }, p = lugar();
@@ -201,11 +243,11 @@
         : '<p class="x-aviso amarelo">Para mandar avisos e pedir ajuda, faça antes o cadastro no app. Receber avisos não precisa.</p>') +
       '<p id="amMsg" class="nota" role="status"></p>' +
       (perto.length ? '<p class="x-rot">Avisos perto de você</p><ul class="am-lista">' + perto.map(function (p) {
-        var a = p.a, b = a.meu ? '<button type="button" class="x-btn" data-tirar="' + esc(a.id) + '">Tirar</button>' : "";
+        var a = p.a, b = a.meu ? '<button type="button" class="x-btn" data-tirar="' + esc(a.id) + '">Tirar</button>' : DENUNCIAR(a.id);
         return "<li><span aria-hidden=\"true\">" + TIPOS[a.tipo].i + "</span><div><b>" + TIPOS[a.tipo].nome + "</b> a " + dist(p.m) + "<br>" + ha(a.em) + " · " + conta(a) + "</div>" + b + "</li>";
       }).join("") + "</ul>" : "") +
       '<label class="am-chk"><input type="checkbox" id="amLigado"' + (ligado ? " checked" : "") + "> Receber avisos e pedidos de ajuda</label>" +
-      '<p class="nota">Os outros motoristas não veem quem mandou. O aviso some sozinho. Ele só alerta: não muda a sua rota.</p>');
+      '<p class="nota">Os outros motoristas não veem quem mandou. O aviso some sozinho. Ele só alerta: não muda a sua rota. Ao avisar ou pedir ajuda, você aceita as <a href="privacidade.html#comentarios">regras de uso</a>.</p>');
     ligarAjudas(t);
     el("amLigado").onchange = function () { ligado = this.checked; RL.gravar(K, ligado ? "sim" : "nao"); if (!ligado) zerar(); desenhar(); atualizar(true); };
     if (el("amEsquecer")) el("amEsquecer").onclick = function () { guardado = null; t.hidden = true; };

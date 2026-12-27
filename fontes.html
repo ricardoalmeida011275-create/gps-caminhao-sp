@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fontes oficiais – Rota Liberada</title>
+<meta name="description" content="De onde vêm as informações do Rota Liberada: links dos documentos oficiais, por estado e cidade. App independente, que não representa o governo.">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/logo-192.png">
+<style>
+:root { --fundo: #f4f5f2; --papel: #ffffff; --texto: #1d2226; --suave: #5b6670; --linha: #d6dad6; --destaque: #ffcf33; --link: #0b5cad; }
+@media (prefers-color-scheme: dark) {
+  :root { --fundo: #171b1e; --papel: #20262a; --texto: #e9ecea; --suave: #a3adb2; --linha: #343c41; --link: #7db7ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.55 "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+.cartao { background: var(--papel); border: 1px solid var(--linha); border-radius: 14px; padding: 22px 20px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+.sub { color: var(--suave); margin: 0 0 18px; font-size: 14px; }
+h2 { font-size: 18px; margin: 26px 0 8px; padding-left: 10px; border-left: 4px solid var(--destaque); }
+p, li { margin: 6px 0; }
+ul { padding-left: 22px; }
+a { color: var(--link); }
+.aviso { background: var(--destaque); color: #1d2226; border-radius: 10px; padding: 12px 14px; font-weight: 600; margin: 0 0 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--linha); }
+th { color: var(--suave); font-weight: 600; }
+.voltar { display: inline-block; margin-top: 22px; }
+@media (max-width: 560px) { table, thead, tbody, tr, th, td { display: block; } thead { display: none; } td { border: 0; padding: 2px 0; } tr { border-bottom: 1px solid var(--linha); padding: 8px 0; } td:first-child { font-weight: 700; } }
+</style>
+</head>
+<body>
+<main>
+<div class="cartao">
+  <h1>Fontes oficiais</h1>
+  <p class="sub">App <strong>Rota Liberada</strong> · De onde vêm as restrições de caminhão, os radares, as alturas de pontes e as áreas de risco</p>
+  <p class="aviso">O Rota Liberada é um app independente. Não representa nenhum órgão do governo e não tem ligação com prefeituras, CET, DER, DNIT ou PRF.</p>
+  <h2>Principais órgãos</h2>
+  <ul>
+    <li>CET-SP, restrições de caminhões: <a href="https://www.cetsp.com.br/consultas/caminhoes/resumo-das-restricoes.aspx">cetsp.com.br</a></li>
+    <li>Prefeitura de São Paulo, GeoSampa: <a href="https://geosampa.prefeitura.sp.gov.br">geosampa.prefeitura.sp.gov.br</a></li>
+    <li>DER-SP: <a href="https://www.der.sp.gov.br">der.sp.gov.br</a> · ARTESP: <a href="https://dadosabertos.artesp.sp.gov.br/">dadosabertos.artesp.sp.gov.br</a></li>
+    <li>PRF, radares fixos: <a href="https://www.gov.br/prf/pt-br/assuntos/fiscalizacao-de-velocidade/radares-fixos">gov.br/prf</a> · DNIT: <a href="https://www.gov.br/dnit/pt-br">gov.br/dnit</a></li>
+    <li>SSP-SP: <a href="https://www.ssp.sp.gov.br/estatistica/dados-mensais">ssp.sp.gov.br</a> · ISP-RJ: <a href="https://www.ispdados.rj.gov.br/estatistica.html">ispdados.rj.gov.br</a></li>
+  </ul>
+  <h2>Lista completa, por estado e cidade</h2>
+  <div id="listaFontes"><p>Carregando a lista…</p></div>
+  <p><a href="privacidade.html">Política de Privacidade</a></p>
+  <a class="voltar" href="./">← Voltar para o app</a>
+</div>
+</main>
+<script src="restricoes-cidades.js"></script>
+<script src="radares-estados.js"></script>
+<script src="radares-cidades-sp.js"></script>
+<script src="alturas-estados.js"></script>
+<script src="fontes.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@
       ["Fique por dentro", ["btnNovidades"]],
       ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
       ["Segurança", ["btnAmigoMenu", "btnContatosEmerg"]],
-      ["Mais", ["btnPagFuncoes", "btnPagConta"]]
+      ["Mais", ["btnFontes", "btnPagFuncoes", "btnPagConta"]]
     ],
     funcoes: [
       ["Ferramentas do motorista", ["btnJornada", "btnGastos", "btnFrete", "btnDocs", "btnTempos", "btnSugerirParada", "btnMarcarMenu"]],

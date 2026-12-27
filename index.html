@@ -1258,7 +1258,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <body>
 
 <div class="aviso" role="note">
-  Ferramenta de apoio. Respeite sempre a sinalização e as regras oficiais da CET: as restrições podem mudar.
+  App independente, sem ligação com o governo. Respeite sempre a sinalização e as regras oficiais: as restrições podem mudar.
 </div>
 
 <div class="app">
@@ -7049,7 +7049,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var extras = pc.querySelector(".painel-extras");
     var marcar = document.createElement("button"); marcar.type = "button"; marcar.id = "btnMarcarMenu";
     var av = document.createElement("p"); av.className = "menu-aviso";
-    av.textContent = "Ferramenta de apoio. Respeite sempre a sinalização e as regras oficiais da CET: as restrições podem mudar.";
+    av.textContent = "App independente, sem ligação com o governo. Respeite sempre a sinalização e as regras oficiais: as restrições podem mudar.";
 
     rotulo("Caminhão e viagem");
     grupo("secVeiculo", ["🚚", "Meu caminhão", "Tipo, medidas e carga"], [sVeic]);
@@ -9728,6 +9728,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="chegada.js"></script>
 <!-- Amigo Caminhoneiro: avisos de estrada com um toque -->
 <script src="amigo.js"></script>
+<!-- 🏛️ Fontes oficiais, por estado e cidade (também usado em fontes.html) -->
+<script src="fontes.js"></script>
 <!-- Lugares no mapa: hospitais, parques, mercados, shoppings, eventos… (liga e desliga, como os postos) -->
 <script src="estacoes-sp.js?v=80"></script>
 <script src="lugares.js?v=80"></script>
