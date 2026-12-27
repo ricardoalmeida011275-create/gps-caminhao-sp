@@ -62,14 +62,15 @@
         return pegar(cod, rua).then(function (j) {
           var p = achar(Object.prototype.hasOwnProperty.call(j, rua) ? j[rua] : null, it, n);
           if (!p) return it;
-          var duvida = it.duvidosa; it.ibge = true; it.duvidosa = false;
+          var duvida = it.duvidosa; it.ibge = true; it.duvidosa = false; it.eraDuvidosa = duvida;
           if (p.d > (duvida ? 40 : PERTO)) { it.lat = +p.lat.toFixed(6); it.lon = +p.lon.toFixed(6); it.cep = p.cep; it.movido = Math.round(p.d); }
           return it;
         }, function () { return it; });
       })).then(function (l) {
         // O mesmo número na mesma rua: fica um só (o conferido vem antes do duvidoso)
         var vistos = [];
-        return l.slice().sort(function (a, b) { return (b.ibge ? 1 : 0) - (a.ibge ? 1 : 0) || (a.duvidosa ? 1 : 0) - (b.duvidosa ? 1 : 0); }).filter(function (it) {
+        function nota(i) { return (i.duvidosa || i.eraDuvidosa ? 1e6 : 0) + (i.movido || 0); }   // o ponto que já estava certo ganha do que precisou de correção
+        return l.slice().sort(function (a, b) { return (b.ibge ? 1 : 0) - (a.ibge ? 1 : 0) || nota(a) - nota(b); }).filter(function (it) {
           if (!it.numero || (it.tipo !== "exato" && it.tipo !== "faixa")) return true;
           var igual = vistos.some(function (v) {
             return norm(v.rua) === norm(it.rua) && norm(v.cidade) === norm(it.cidade) && String(v.numero) === String(it.numero) && (it.duvidosa || metros(v, it) < 150);
