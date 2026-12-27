@@ -38,8 +38,8 @@
   function gravarCache(eu, c) { try { localStorage.setItem(CHAVE + ":" + eu, JSON.stringify(c)); } catch (e) { /* cheio */ } }
 
   function desenhar(el, dados, offline) {
-    var eu = el.getAttribute("data-app");
-    var apps = (dados && dados.apps || []).filter(function (a) { return a && a.id !== eu && seguro(a.link); });
+    var eu = el.getAttribute("data-app"); var fora = (el.getAttribute("data-fora") || "").split(" "); // data-fora: ids que este app não mostra
+    var apps = (dados && dados.apps || []).filter(function (a) { return a && a.id !== eu && fora.indexOf(a.id) < 0 && seguro(a.link); });
     if (!apps.length) { el.hidden = true; return; }
     el.hidden = false;
     var icones = (dados && dados.icones) || {};
