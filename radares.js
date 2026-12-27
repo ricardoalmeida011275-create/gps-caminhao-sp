@@ -107,11 +107,11 @@
       var nao = c && (a.h ? baixo(a, c) : a.lado < c);
       if (a.cad) return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + ", " + esc(a.cidade) + "<br>Altura no cadastro: " + numM(a.h) + "<br>A placa pode ser até 0,5 m menor: vale a placa." +
         (nao ? "<br><b class=\"n3\">Seu caminhão tem " + numM(c, 2) + ": " + (emDuvida(a, c) ? "confira a placa antes de passar." : "não passa.") + "</b>" : "");
-      if (a.lim) return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + ", " + esc(a.cidade) + "<br>Sentido: " + esc(a.sentido) + "<br>Altura máxima: " + numM(a.h) + ", com fiscalização eletrônica" +
+      if (a.lim) return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + ", " + esc(a.cidade) + "<br>Sentido: " + esc(a.sentido) + "<br>Altura máxima: " + numM(a.h) + (a.nota ? ", " + esc(a.nota) : "") +
         (nao ? "<br><b class=\"n3\">Seu caminhão tem " + numM(c, 2) + ": não passa.</b>" : "");
       return "<b" + (nao ? ' class="n3"' : "") + ">↕️ " + esc(a.obra) + "</b><br>" + esc(a.via) + "<br>Sentido: " + esc(a.sentido) + "<br>Altura máxima: " + esc(a.placas) +
         (nao ? "<br><b class=\"n3\">Seu caminhão tem " + numM(c, 2) + ": " + (!a.h ? "não passa no acesso ou retorno." : a.duvida ? "confira a placa da sua pista." : "não passa.") + "</b>" : "") + "<br>Última vistoria: " + esc(a.vistoria);
-    }).join("<hr>") + '<br><span class="nota">Fonte: ' + (l[0].lim ? '<a href="' + esc(l[0].url) + '" target="_blank" rel="noopener">' + esc(l[0].fonte) + "</a>" : l[0].cad ? "ARTESP, cadastro de " + esc(AE.ate) : "CET-SP, dezembro de 2026") + '. Recapeamento pode mudar a altura: vale a placa da rua.</span></div>';
+    }).join("<hr>") + '<br><span class="nota">Fonte: ' + l.map(function (a) { return a.lim ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.fonte) + "</a>" : a.cad ? "ARTESP, cadastro de " + esc(AE.ate) : "CET-SP, dezembro de 2026"; }).filter(function (f, i, t) { return t.indexOf(f) === i; }).join("; ") + '. Recapeamento pode mudar a altura: vale a placa da rua.</span></div>';
   }
 
   /* ---------- Ícones no mapa (só os que estão na tela, com o mapa perto) ---------- */
@@ -213,12 +213,12 @@
     }).filter(function (a) { var k = a.id + "|" + a.centro[0].toFixed(4) + a.centro[1].toFixed(4); if (vistos[k]) return false; vistos[k] = 1; return true; });
   };
 
-  // Fora de SP: a caixa que a TomTom deve evitar, com 7 m para cada lado da trava (com 4 m ela ignora; testado em 26/12/2026)
+  // Fora de SP: a caixa que a TomTom deve evitar, 12 m para cada lado da trava, ou o raio do ponto (caixa pequena demais ela ignora; testado em 26/12/2026)
   RL.ganchos.travasDeAltura = function (coords) {
     var c = alturaCaminhao();
     if (!c || !coords || coords.length < 2) return [];
     return noCaminho(coords, gAltura, 15).filter(function (x) { return x.o.lim && baixo(x.o, c); }).map(function (x) {
-      var t = x.o.trava, fy = 7 / 110574, fx = 7 / (111320 * Math.cos(t[1] * Math.PI / 180));
+      var t = x.o.trava, lm = x.o.raio || 12, fy = lm / 110574, fx = lm / (111320 * Math.cos(t[1] * Math.PI / 180));
       return { id: x.o.id, nome: x.o.obra + ", " + x.o.via, caixa: x.o.caixa || [t[0] - fx, t[1] - fy, t[0] + fx, t[1] + fy] };
     });
   };
@@ -419,7 +419,7 @@
       '<span class="x-rot">Radar na viagem</span>' + par("avisoRadar") + '<span class="x-rot">Viaduto mais baixo que o caminhão</span>' + par("avisoAltura") +
       '<p class="off-txt" style="font-size:14px">Radares: <b>cidade de São Paulo, rodovias estaduais de SP, rodovias federais com concessionária em SP' + (Object.keys(PB.ufs).length ? ", " + Object.keys(PB.ufs).join(", ") : "") + (Object.keys(DN.ufs).length ? ", rodovias do DNIT em " + Object.keys(DN.ufs).join(" e ") + " (em parte)" : "") + (CD.cidades.length ? " e parte dos radares de " + esc(CD.cidades.map(function (c) { return c.nome; }).join(", ")) : "") + (ES.cidades.length ? ". Outros estados, em parte: " + esc(ES.cidades.map(function (c) { return c.rod ? c.nome.toLowerCase() + " (" + c.uf + ")" : c.nome; }).join(", ")) : "") + '</b>. Altura: <b>cidade de São Paulo' + (AE.locais ? " e " + AE.locais + " passagens por baixo de rodovias estaduais com concessionária" : "") + '</b>. O app fala, mostra uma faixa e faz um círculo no mapa quando você está chegando. Durante a navegação, se você for na direção de um viaduto mais baixo que o caminhão, <b>mesmo fora da rota</b>, toca um alarme. A rota já sai desviando desses viadutos quando existe outro caminho permitido. ' +
       (c ? "Seu caminhão cadastrado tem <b>" + numM(c, 2) + "</b> de altura." : "<b>Cadastre o seu caminhão</b> para receber o aviso de altura.") +
-      (AB.lista.length ? " Em Manaus, " + AB.lista.length + " limites de altura da Prefeitura." : "") + "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), " + (AE.ate ? "ARTESP (alturas fora da capital, " + esc(AE.ate) + "), " : "") + "DER-SP (rodovias estaduais, " + esc(DR.ate) + "), PRF (rodovias federais, " + esc(PR.ate) + "), DNIT, órgãos estaduais e prefeituras.</p>");
+      (AB.lista.length ? " Em outras cidades, " + AB.lista.length + " limites oficiais: " + esc(AB.lista.map(function (x) { return x.cidade; }).filter(function (x, i, t) { return t.indexOf(x) === i; }).join(", ")) + "." : "") + "</p><p class=\"off-txt\" style=\"font-size:14px\">Nem todo radar ou viaduto está na lista, e obras podem mudar a altura. Siga sempre as placas. Fontes: CET-SP (radares até " + esc(RD.ate) + "; alturas de dezembro de 2026), " + (AE.ate ? "ARTESP (alturas fora da capital, " + esc(AE.ate) + "), " : "") + "DER-SP (rodovias estaduais, " + esc(DR.ate) + "), PRF (rodovias federais, " + esc(PR.ate) + "), DNIT, órgãos estaduais e prefeituras.</p>");
     [].forEach.call(t.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { cfg[b.getAttribute("data-c")] = b.getAttribute("data-v") === "1"; guardar(); atualizarMenu(); tela(); }; });
   }
   desenhar();
