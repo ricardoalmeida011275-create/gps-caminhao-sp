@@ -785,30 +785,30 @@
    "desde": "2026-11-19"
   }
  },
- "ultimaConferencia": "2026-12-24T20:23:20.572Z",
+ "ultimaConferencia": "2026-12-28T19:50:53.754Z",
  "riscos": {
   "ate": "10/2026",
-  "conferidoEm": "2026-12-24"
+  "conferidoEm": "2026-12-28"
  },
  "riscosRio": {
   "ate": "11/2026",
-  "conferidoEm": "2026-12-24"
+  "conferidoEm": "2026-12-28"
  },
  "radares": {
   "ate": "20/10/2026",
   "qtd": 879,
-  "conferidoEm": "2026-12-24"
+  "conferidoEm": "2026-12-28"
  },
  "radaresDer": {
   "ate": "22/12/2026",
   "qtd": 1181,
-  "conferidoEm": "2026-12-24",
+  "conferidoEm": "2026-12-28",
   "falhas": 0
  },
  "radaresPrf": {
   "ate": "24/12/2026",
   "qtd": 48,
-  "conferidoEm": "2026-12-24",
+  "conferidoEm": "2026-12-28",
   "falhas": 0
  }
 }
