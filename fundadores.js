@@ -21,7 +21,7 @@
    - Conta, só neste aparelho, quantas buscas e rotas da TomTom o app pediu e quantas viagens começou;
      manda os números no "ping" (de hora em hora) e zera o que já foi. Nada de endereço ou localização vai junto.
    - Menu ☰ › "💬 Mensagens do Ricardo": conversa só entre o Ricardo (Painel ADM) e esta pessoa; dá para responder.
-     Aparece para parceiros e para quem já recebeu mensagem. Mensagem nova: aviso discreto ao abrir o app.
+     Desde 29/12/2026 aparece para todo cadastrado, no menu principal, e confere mensagem nova ao abrir o app e o menu.
    ===================================================================== */
 (function () {
   "use strict";
@@ -403,6 +403,13 @@
     };
   }
   /* Avisa o servidor: abriu o app (último acesso) ou começou viagem. Sem internet, tenta na próxima. */
+  var pingInicio = 0, pingIndo = false, msgsLidas = 0;
+  // Abriu o app ou o menu: confere as mensagens na hora (com um intervalo mínimo). Na viagem, segue de hora em hora.
+  function conferirMsgs(intervalo) {
+    if (!cadastro()) return;
+    if (navegando()) { ping(false); return; }
+    if (!pingIndo && Date.now() - pingInicio >= intervalo) ping(false, true);
+  }
   function ping(viagem, forcar) {
     var c = cadastro();
     if (viagem) gravar(K_VIAGEM, Math.min(50, (Number(ler(K_VIAGEM)) || 0) + 1));   // quantas viagens começaram desde o último aviso
@@ -413,18 +420,19 @@
     }
     // de hora em hora (antes 6 h): bloqueio, dias a mais e acesso livre dados no ADM chegam mais rápido
     if (!forcar && !pend && Date.now() - (Number(ler(K_PING)) || 0) < 3600000) return Promise.resolve();
-    var uso = usoPend();
+    var uso = usoPend(), inicio = Date.now(); pingInicio = inicio; pingIndo = true;
     return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend, viagens: String(nv), buscas: String(uso.b), rotas: String(uso.r), geo: String(uso.g), reverso: String(uso.v), ordens: String(uso.o) }).then(function (j) {
-      gravar(K_PING, Date.now());
+      pingIndo = false; gravar(K_PING, Date.now());
       if (j && j.ok) {   // o servidor guardou: tira só o que foi mandado (o que chegou nesse meio-tempo fica para a próxima)
         var v2 = (Number(ler(K_VIAGEM)) || 0) - nv; gravar(K_VIAGEM, v2 > 0 ? v2 : null);
         var u2 = usoPend(); ["b", "r", "g", "v", "o"].forEach(function (k) { u2[k] = Math.max(0, u2[k] - uso[k]); }); gravar(K_USO, u2);
-        if (typeof j.msgs === "number") { var mm = ler(K_MSG) || {}; mm.novas = j.msgs; mm.tem = !!j.temMsgs; gravar(K_MSG, mm); atualizarMsgs(); }
+        if (typeof j.msgs === "number" && msgsLidas < inicio) {   // leu as mensagens enquanto a resposta vinha: ela já está velha
+          var mm = ler(K_MSG) || {}; mm.novas = j.msgs; mm.tem = !!j.temMsgs; gravar(K_MSG, mm); atualizarMsgs(); }
       }
       if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.meu = j.cadastro.meu || n.meu || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
       else if (j && j.existe === false) gravar(K_CAD, null);   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
       verificar();
-    }, function () {});
+    }, function () { pingIndo = false; });
   }
   function foraDoAr() { servidorFora = true; var b = $("fuSemNetCad"); if (b) { b.hidden = false; b.onclick = function () { semInternetHoje = true; fechar(); }; } }
   function abriu() {
@@ -434,7 +442,7 @@
   }
   /* ---------- 💬 Mensagens do Ricardo (conversa só desta pessoa com o ADM) ---------- */
   function quandoMsg(iso) { try { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
-  function mostraMsgs() { var c = cadastro(), m = ler(K_MSG) || {}; return !!(c && (c.plano === "parceiro" || m.tem || m.novas)); }
+  function mostraMsgs() { return !!cadastro(); }
   function atualizarMsgs() {
     var it = $("secMensagens"); if (!it) return;
     var m = ler(K_MSG) || {}, novas = Number(m.novas) || 0;
@@ -442,7 +450,8 @@
     it.querySelector(".mi-texto").innerHTML = "Mensagens do Ricardo" + (novas ? ' <b style="background:#d32f2f;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px">' + novas + "</b>" : "") +
       "<small>" + (novas ? (novas === 1 ? "1 mensagem nova" : novas + " mensagens novas") : "Fale com o Ricardo por aqui") + "</small>";
     // aviso discreto ao abrir o app (uma vez para cada mensagem nova), nunca durante a viagem
-    if (novas && !navegando() && !telaEl && m.avisou !== String(novas)) {
+    var fundo = $("menuFundo");
+    if (novas && !navegando() && !telaEl && !(fundo && !fundo.hidden) && m.avisou !== String(novas)) {
       m.avisou = String(novas); gravar(K_MSG, m);
       var t = document.createElement("button"); t.type = "button"; t.id = "fuAvisoMsg";
       t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:2147483000;border:0;border-radius:14px;padding:12px 16px;font:700 16px system-ui,sans-serif;background:#0b3d7a;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw";
@@ -483,7 +492,7 @@
     chamarCad({ acao: "mensagens", id: c.id, token: c.token }).then(function (j) {
       if (!telaEl || !$("fuMsgLista")) return;
       var rasc = $("fuMsgTxt") ? $("fuMsgTxt").value : "";
-      if (j && j.ok) { lista = j.mensagens || []; var m = ler(K_MSG) || {}; m.novas = 0; m.avisou = ""; m.tem = lista.length > 0 || m.tem; gravar(K_MSG, m); atualizarMsgs(); }
+      if (j && j.ok) { lista = j.mensagens || []; var m = ler(K_MSG) || {}; msgsLidas = Date.now(); m.novas = 0; m.avisou = ""; m.tem = lista.length > 0 || m.tem; gravar(K_MSG, m); atualizarMsgs(); }
       else { lista = []; erro = (j && j.erro) || "Não deu para carregar as mensagens."; }
       desenhar(); if (rasc && $("fuMsgTxt")) $("fuMsgTxt").value = rasc;
     }).catch(function () {
@@ -638,9 +647,10 @@
 
   function iniciar() {
     porMenu(); atualizarSelo(); conferirChave(); atualizarMsgs();
+    if ($("btnMenu")) $("btnMenu").addEventListener("click", function () { conferirMsgs(5000); });
     // Configuração do ADM (liga/desliga, texto, lançamento): a guardada vale até chegar a nova
     abriu();
-    if (cadastro()) ping(false); else if (ler(K_ABRIU)) chamarCad({ acao: "config" }, 8000).then(function () { servidorFora = false; verificar(); }, foraDoAr);
+    if (cadastro()) conferirMsgs(0); else if (ler(K_ABRIU)) chamarCad({ acao: "config" }, 8000).then(function () { servidorFora = false; verificar(); }, foraDoAr);
     if (verificar() && estado() === "teste") {
       // O aviso aparece na entrada, no máximo uma vez por dia
       var hoje = new Date().toDateString();
@@ -662,5 +672,5 @@
     }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { verificar(); if (cadastro()) ping(false); } });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { verificar(); conferirMsgs(60000); } });
 })();

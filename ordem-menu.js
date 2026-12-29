@@ -12,7 +12,7 @@
   var PAGINAS = {
     principal: [
       ["Ganhe com o Rota", ["btnParceiroMenu"]],
-      ["Fique por dentro", ["btnNovidades"]],
+      ["Fique por dentro", ["secMensagens", "btnNovidades"]],
       ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
       ["Segurança", ["btnAmigoMenu", "btnContatosEmerg"]],
       ["Mais", ["btnFontes", "btnPagFuncoes", "btnPagConta"]]
@@ -22,7 +22,7 @@
       ["Mapa e alertas", ["btnMapaOff", "btnVelocidade", "btnRadares"]]
     ],
     conta: [
-      ["Minha conta", ["secFundador", "secEntrar", "secConta", "btnMeuCadastro"]],
+      ["Minha conta", ["secFundador", "secEntrar", "secConta", "btnMeuCadastro", "secExcluirConta"]],
       ["App", ["btnYoutube", "secConfig", "secConvite", "secSobre", "secNossosApps"]]
     ]
   };
