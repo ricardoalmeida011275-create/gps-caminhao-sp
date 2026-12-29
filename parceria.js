@@ -60,8 +60,10 @@
     if (s === "pendente") return ["⏳", "Pedido de parceria enviado", "O Ricardo vai analisar e te avisar"];
     return ["💰", "Seja parceiro do Rota", "Indique e ganhe todo mês"];
   }
+  // endereço diferente a cada toque: o celular nunca mostra uma tela antiga guardada (29/12/2026)
+  function urlPainel() { return (ler().painel || "https://gps.topvtrine.com/parceiro.html").split(/[?#]/)[0] + "?t=" + Date.now(); }
   function abrir() { 
-    if (ehParceiro()) { if (ler().temPin) { window.open(ler().painel || "https://gps.topvtrine.com/parceiro.html", "_blank", "noopener"); return; } aviso("Você é <em>parceiro!</em>", "Falta só criar o seu PIN.", ["Abra o <b>link de acesso</b> que o Ricardo mandou no seu WhatsApp.", "Crie o seu PIN de 4 a 6 números.", "Depois disso, este botão abre direto o seu painel."]); chamar("parceria").catch(function () {}); return; }
+    if (ehParceiro()) { if (ler().temPin) { window.open(urlPainel(), "_blank", "noopener"); return; } aviso("Você é <em>parceiro!</em>", "Falta só criar o seu PIN.", ["Abra o <b>link de acesso</b> que o Ricardo mandou no seu WhatsApp.", "Crie o seu PIN de 4 a 6 números.", "Depois disso, este botão abre direto o seu painel."]); chamar("parceria").catch(function () {}); return; }
     telaGanhos();
     if (Date.now() - (ler().conferido || 0) > 60000) { var antes = ler().situacao || ""; chamar("parceria").then(function () { if (tela && !enviando && (ler().situacao || "") !== antes) { if (ehParceiro()) { fechar(); abrir(); } else telaGanhos(); } }, function () {}); }
   }
