@@ -21,7 +21,7 @@
    - Conta, só neste aparelho, quantas buscas e rotas da TomTom o app pediu e quantas viagens começou;
      manda os números no "ping" (de hora em hora) e zera o que já foi. Nada de endereço ou localização vai junto.
    - Menu ☰ › "💬 Mensagens do Ricardo": conversa só entre o Ricardo (Painel ADM) e esta pessoa; dá para responder.
-     Desde 29/12/2026 aparece para todo cadastrado, no menu principal, e confere mensagem nova ao abrir o app e o menu.
+     Desde 29/12/2026 aparece para todos, no menu principal (celular sem cadastro ligado: o toque pede o cadastro), e confere mensagem nova ao abrir o app e o menu.
    ===================================================================== */
 (function () {
   "use strict";
@@ -316,12 +316,14 @@
   }
   var GOOGLE_SVG = '<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-5px;margin-right:8px"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   /* Tela única: Entrar com Google (nome e Gmail) + WhatsApp com DDD */
+  var paraMsgs = false;   // aberta pelo menu › Mensagens, por quem usa um acesso antigo (fundador, PIN, conta): dá para voltar e o acesso não muda
   function telaCadastro(erro, d) {
     var c = cfg(), dentroApp = noInstagramOuFacebook();
     d = d || { nome: google ? google.nome : "", email: google ? google.email : "", tel: "", digitar: dentroApp };
     var digitar = d.digitar && !google;
-    tela('<div class="fu-selo">🚚</div><h2 style="text-align:center">Rota Liberada</h2>' +
-      '<p style="text-align:center;font-weight:700;color:#14202e">' + esc(c.texto || "Cadastre-se rápido e use grátis até o lançamento") + "</p>" +
+    tela((paraMsgs ? '<h2>💬 Mensagens do Ricardo</h2><p>Para ver as mensagens, ligue este celular ao seu cadastro. <b>Já é cadastrado?</b> Use o mesmo Gmail e o mesmo WhatsApp. O seu acesso continua igual.</p>'
+      : '<div class="fu-selo">🚚</div><h2 style="text-align:center">Rota Liberada</h2>' +
+      '<p style="text-align:center;font-weight:700;color:#14202e">' + esc(c.texto || "Cadastre-se rápido e use grátis até o lançamento") + "</p>") +
       (dentroApp && !google ? '<p class="fu-aviso" style="background:#fff4e0;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a3b00">O login do Google não funciona dentro do Instagram ou do Facebook. ' +
         'Toque em <b>Abrir no navegador</b> ou preencha seu nome e Gmail abaixo.</p><a class="fu-bt fu-sec" id="fuNavegador" href="' + esc(linkNavegador()) + '"' + (/Android/i.test(navigator.userAgent) ? "" : ' target="_blank" rel="noopener"') + ' style="text-decoration:none">🌐 Abrir no navegador</a>' +
         '<p class="fu-mini" style="margin:6px 0 0;text-align:center">No iPhone: toque em ⋯ (canto da tela) e depois em <b>Abrir no navegador</b>.</p>' : "") +
@@ -332,13 +334,14 @@
         '<label for="fuEmail">Seu Gmail</label><input id="fuEmail" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="nome@gmail.com" value="' + esc(d.email) + '">' : "") +
       '<label for="fuTel">WhatsApp com DDD</label><input id="fuTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="11 98765-4321" value="' + esc(d.tel) + '">' +
       '<p class="fu-erro" id="fuErro" role="alert">' + esc(erro || "") + "</p>" +
-      '<button type="submit" class="fu-bt" id="fuCadastrar">Começar a usar</button></form>' +
+      '<button type="submit" class="fu-bt" id="fuCadastrar">' + rotuloCad() + "</button></form>" +
       (!google && !digitar ? '<button type="button" class="fu-bt fu-sec" id="fuDigitar">Não consigo entrar com Google: digitar nome e Gmail</button>' : "") +
       '<button type="button" class="fu-bt fu-sec" id="fuSemNetCad" hidden>Continuar por agora (sem internet)</button>' +
-      '<details style="margin-top:10px"><summary class="fu-mini" style="cursor:pointer">Já tenho acesso de outro jeito</summary>' +
-      '<button type="button" class="fu-bt fu-sec" id="fuPinCad">Entrar com telefone e PIN</button></details>' +
+      (paraMsgs ? '<button type="button" class="fu-bt fu-sec op-fechar" id="fuMsgCancela">Voltar</button>' : '<details style="margin-top:10px"><summary class="fu-mini" style="cursor:pointer">Já tenho acesso de outro jeito</summary>' +
+      '<button type="button" class="fu-bt fu-sec" id="fuPinCad">Entrar com telefone e PIN</button></details>') +
       '<p class="fu-mini" style="margin:12px 0 0">Sem senha e sem SMS. Usamos seu nome, Gmail e WhatsApp só para liberar o acesso e falar com você. ' +
-      '<a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>. Dá para excluir a conta no menu ☰.</p>', true);
+      '<a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>. Dá para excluir a conta no menu ☰.</p>', !paraMsgs);
+    if ($("fuMsgCancela")) $("fuMsgCancela").onclick = function () { paraMsgs = false; fechar(); };
     var pegar = function () {
       return { nome: $("fuNome") ? $("fuNome").value : (google ? google.nome : ""), email: $("fuEmail") ? $("fuEmail").value : (google ? google.email : ""),
         tel: $("fuTel").value, digitar: !!$("fuNome") };
@@ -346,7 +349,7 @@
     if ($("fuDigitar")) $("fuDigitar").onclick = function () { var v = pegar(); v.digitar = true; telaCadastro("", v); setTimeout(function () { if ($("fuNome")) $("fuNome").focus(); }, 0); };
     if ($("fuPinCad")) $("fuPinCad").onclick = entrarChave;
     var semNet = function () { var b = $("fuSemNetCad"); if (!b) return; b.hidden = false; b.onclick = function () { semInternetHoje = true; fechar(); }; };
-    if (servidorFora) semNet();
+    if (servidorFora && !paraMsgs) semNet();
     if ($("fuGoogleCad")) $("fuGoogleCad").onclick = function () {
       var b = this, er = $("fuErro"); b.disabled = true; er.textContent = "";
       if (!window.RotaConta || !window.RotaConta.googleBasico) { b.disabled = false; er.textContent = "Carregando o login. Tente de novo em instantes."; return; }
@@ -359,7 +362,7 @@
         v.digitar = !/popup-closed|cancelled/.test(cod);
         telaCadastro(/popup-closed|cancelled/.test(cod) ? "Login cancelado. Toque de novo em Entrar com Google."
           : /network/.test(cod) ? "Sem internet. Conecte e tente de novo." : "O Google não abriu aqui. Digite seu nome e Gmail abaixo.", v);
-        if (/network/.test(cod)) semNet();
+        if (/network/.test(cod) && !paraMsgs) semNet();
       });
     };
     telaEl.querySelector("form").onsubmit = function (ev) {
@@ -375,16 +378,18 @@
       var o = origem();
       chamarCad({ acao: "cadastrar", nome: v.nome.trim(), email: v.email.trim(), tel: tel, idToken: google ? google.idToken : "", aparelho: aparelho(), o: o.o, cod: o.cod || "" }).then(function (j) {
         if (j && j.ok && j.cadastro) {
-          gravar(K_CAD, j.cadastro); gravar(K_PING, Date.now()); google = null;
+          gravar(K_CAD, j.cadastro); gravar(K_PING, Date.now()); google = null; atualizarMsgs();
+          if (paraMsgs) { paraMsgs = false; telaMensagens(); return; }
           if (j.cadastro.situacao === "segurado") { telaSegurado(); return; }
           bemVindo(j.ja); return;
         }
-        b.disabled = false; b.textContent = "Começar a usar"; er.textContent = (j && j.erro) || "Não deu para salvar agora. Tente de novo.";
+        b.disabled = false; b.textContent = rotuloCad(); er.textContent = (j && j.erro) || "Não deu para salvar agora. Tente de novo.";
       }).catch(function () {
-        b.disabled = false; b.textContent = "Começar a usar"; er.textContent = "Sem internet ou servidor fora do ar. Tente de novo em instantes."; semNet();
+        b.disabled = false; b.textContent = rotuloCad(); er.textContent = "Sem internet ou servidor fora do ar. Tente de novo em instantes."; if (!paraMsgs) semNet();
       });
     };
   }
+  function rotuloCad() { return paraMsgs ? "Ver as mensagens" : "Começar a usar"; }
   function bemVindo(ja) {
     tela('<div class="fu-selo">✅</div><h2>' + (ja ? "Que bom te ver de novo!" : "Cadastro feito!") + "</h2>" +
       (antesDoLancamento() ? "<p>Use o Rota Liberada grátis, com tudo liberado, até o lançamento.</p>" : "<p>" + plural(diasRestantes()) + " de teste grátis.</p>") +
@@ -430,7 +435,7 @@
           var mm = ler(K_MSG) || {}; mm.novas = j.msgs; mm.tem = !!j.temMsgs; gravar(K_MSG, mm); atualizarMsgs(); }
       }
       if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.meu = j.cadastro.meu || n.meu || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
-      else if (j && j.existe === false) gravar(K_CAD, null);   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
+      else if (j && j.existe === false) { gravar(K_CAD, null); gravar(K_MSG, null); atualizarMsgs(); }   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
       verificar();
     }, function () { pingIndo = false; });
   }
@@ -442,13 +447,11 @@
   }
   /* ---------- 💬 Mensagens do Ricardo (conversa só desta pessoa com o ADM) ---------- */
   function quandoMsg(iso) { try { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
-  function mostraMsgs() { return !!cadastro(); }
   function atualizarMsgs() {
     var it = $("secMensagens"); if (!it) return;
     var m = ler(K_MSG) || {}, novas = Number(m.novas) || 0;
-    it.hidden = !mostraMsgs();
     it.querySelector(".mi-texto").innerHTML = "Mensagens do Ricardo" + (novas ? ' <b style="background:#d32f2f;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px">' + novas + "</b>" : "") +
-      "<small>" + (novas ? (novas === 1 ? "1 mensagem nova" : novas + " mensagens novas") : "Fale com o Ricardo por aqui") + "</small>";
+      "<small>" + (novas ? (novas === 1 ? "1 mensagem nova" : novas + " mensagens novas") : cadastro() ? "Fale com o Ricardo por aqui" : "Toque para ligar este celular ao seu cadastro") + "</small>";
     // aviso discreto ao abrir o app (uma vez para cada mensagem nova), nunca durante a viagem
     var fundo = $("menuFundo");
     if (novas && !navegando() && !telaEl && !(fundo && !fundo.hidden) && m.avisou !== String(novas)) {
@@ -610,7 +613,6 @@
         : "Quero ser fundador<small>Acesso vitalício e gratuito</small>";
     }
     var xc = $("secExcluirConta"); if (xc) xc.hidden = !cadastro() && !(window.RotaConta && window.RotaConta.temConta());
-    if ($("secMensagens")) $("secMensagens").hidden = !mostraMsgs();
     if (document.body.classList.contains("modo-inicio")) document.documentElement.style.setProperty("--alt-base", base.offsetHeight + "px");
   }
   function porMenu() {
@@ -622,9 +624,9 @@
       var f = ler(K_FUND); if (f) confirmado(f.numero); else if (ler(K_ESPERA) && vagas && vagas.restam < 1) naEspera(); else formulario(false);
     };
     corpo.appendChild(i);
-    var mi = document.createElement("button"); mi.type = "button"; mi.className = "menu-item"; mi.id = "secMensagens"; mi.hidden = true;
+    var mi = document.createElement("button"); mi.type = "button"; mi.className = "menu-item"; mi.id = "secMensagens";
     mi.innerHTML = '<span class="mi-icone" aria-hidden="true">💬</span><span class="mi-texto"></span>';
-    mi.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaMensagens(); };
+    mi.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; if (cadastro()) telaMensagens(); else { paraMsgs = true; telaCadastro(); } };
     corpo.appendChild(mi);
     var x = document.createElement("button"); x.type = "button"; x.className = "menu-item"; x.id = "secExcluirConta";
     x.innerHTML = '<span class="mi-icone" aria-hidden="true">🗑️</span><span class="mi-texto">Excluir minha conta<small>Apaga do servidor tudo o que é seu</small></span>';
@@ -638,7 +640,7 @@
     if (navegando()) return true;
     var e = estado();
     if (e === "bloqueado") { var c = ler(K_CONTA); if (!(c && c.bloqueado)) bloqueado(); return false; }   // conta Google bloqueada: a tela é do conta.js
-    if (e === "cadastro") { if (!$("fuCadastrar")) telaCadastro(); return false; }
+    if (e === "cadastro") { if (!$("fuCadastrar") || paraMsgs) { paraMsgs = false; telaCadastro(); } return false; }
     if (e === "segurado") { if (!$("fuDeNovo")) telaSegurado(); return false; }
     if (e === "fim" && !semInternetHoje && !cobranca()) { if (!$("fuEnviar")) formulario(true); return false; }
     if (telaEl && telaEl.classList.contains("fu-cheia")) fechar(); else atualizarSelo();
