@@ -33,7 +33,7 @@
   if (LOCAL) { try { API_CAD = localStorage.getItem("testeApiCadastro") || API_CAD; } catch (e) {} }
   var K_CAD = "rotaLiberada.cadastro", K_CFG = "rotaLiberada.cadastroCfg", K_ORIG = "rotaLiberada.origemLink", K_ABRIU = "rotaLiberada.abriuEnviado",
       K_PING = "rotaLiberada.cadastroPing", K_VIAGEM = "rotaLiberada.viagemPendente",
-      K_USO = "rotaLiberada.usoPendente", K_MSG = "rotaLiberada.mensagens";
+      K_USO = "rotaLiberada.usoPendente", K_MSG = "rotaLiberada.mensagens", K_AVISO = "rotaLiberada.avisoCelular";
   var DIA = 86400000, DIAS_TESTE = 14;
   var K_INICIO = "rotaLiberada.testeInicio", K_FUND = "rotaLiberada.fundador", K_ESPERA = "rotaLiberada.espera",
       K_ORIGEM = "rotaLiberada.origem", K_VISTO = "rotaLiberada.avisoVisto", K_CHAVE = "chaveAcesso:rota", K_CONTA = "rotaCaminhaoSP.conta";
@@ -406,7 +406,7 @@
     tela('<div class="fu-selo">✅</div><h2>' + (ja ? "Que bom te ver de novo!" : "Cadastro feito!") + "</h2>" +
       (antesDoLancamento() ? "<p>Use o Rota Liberada grátis, com tudo liberado, até o lançamento.</p>" : "<p>" + plural(diasRestantes()) + " de teste grátis.</p>") +
       '<button type="button" class="fu-bt op-fechar" id="fuOk">Usar o app</button>');
-    $("fuOk").onclick = fechar; atualizarSelo();
+    $("fuOk").onclick = function () { fechar(); convidarAviso(); }; atualizarSelo(); ligarAviso();
   }
   function telaSegurado() {
     tela('<div class="fu-selo">⏳</div><h2>Cadastro recebido</h2><p>Muita gente entrando ao mesmo tempo. Seu acesso será liberado em breve; ' +
@@ -440,14 +440,15 @@
     var uso = usoPend(), inicio = Date.now(); pingInicio = inicio; pingIndo = true;
     return chamarCad({ acao: "ping", id: c.id, token: c.token, viagem: pend, viagens: String(nv), buscas: String(uso.b), rotas: String(uso.r), geo: String(uso.g), reverso: String(uso.v), ordens: String(uso.o) }).then(function (j) {
       pingIndo = false; gravar(K_PING, Date.now());
+      if (j && j.ok && j.avisos === 0) ligarAviso(true);   // o servidor não tem o endereço deste celular: liga de novo
       if (j && j.ok) {   // o servidor guardou: tira só o que foi mandado (o que chegou nesse meio-tempo fica para a próxima)
         var v2 = (Number(ler(K_VIAGEM)) || 0) - nv; gravar(K_VIAGEM, v2 > 0 ? v2 : null);
         var u2 = usoPend(); ["b", "r", "g", "v", "o"].forEach(function (k) { u2[k] = Math.max(0, u2[k] - uso[k]); }); gravar(K_USO, u2);
-        if (typeof j.msgs === "number" && msgsLidas < inicio) {   // leu as mensagens enquanto a resposta vinha: ela já está velha
+        if (typeof j.msgs === "number" && msgsLidas < inicio) { numeroNoIcone(j.msgs);   // leu as mensagens enquanto a resposta vinha: ela já está velha
           var mm = ler(K_MSG) || {}; mm.novas = j.msgs; mm.tem = !!j.temMsgs; gravar(K_MSG, mm); atualizarMsgs(); }
       }
       if (j && j.ok && j.cadastro) { var n = cadastro(); if (n) { n.situacao = j.cadastro.situacao; n.em = j.cadastro.em; n.plano = j.cadastro.plano || ""; n.meu = j.cadastro.meu || n.meu || ""; n.extraDias = j.cadastro.extraDias || 0; gravar(K_CAD, n); } }
-      else if (j && j.existe === false) { gravar(K_CAD, null); gravar(K_MSG, null); atualizarMsgs(); }   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
+      else if (j && j.existe === false) { gravar(K_CAD, null); gravar(K_MSG, null); gravar(K_AVISO, null); numeroNoIcone(0); atualizarMsgs(); }   // conta apagada (pelo motorista em outro aparelho ou pelo ADM)
       verificar();
     }, function () { pingIndo = false; });
   }
@@ -476,6 +477,65 @@
       document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 12000);
     }
   }
+  /* ---------- 🔔 Número no ícone com o app fechado (29/12/2026) ----------
+     O celular guarda um endereço de aviso no servidor; quando o Ricardo manda mensagem, o sw.js mostra o aviso e o número. */
+  function temAviso() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+  function numeroNoIcone(n) {
+    try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(function () {}); else if (!n && navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (e) {}
+    if (n > 0 || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.getRegistration().then(function (r) {   // leu: tira também os avisos do Android (é deles que vem o número)
+      return r && r.getNotifications ? r.getNotifications().then(function (l) { l.forEach(function (x) { if (String(x.tag).indexOf("msg-") === 0) x.close(); }); }) : null;
+    }).catch(function () {});
+  }
+  function bytes(b64) { var s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4)), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function mesmaChave(ins, k) { var a = ins.options && ins.options.applicationServerKey; if (!a) return true; a = new Uint8Array(a); return a.length === k.length && k.every(function (x, i) { return x === a[i]; }); }
+  // Com a permissão já dada, liga (ou confere) o aviso deste celular. Devolve true quando ficou ligado.
+  function ligarAviso(forcar) {
+    var c = cadastro(); if (!c || !temAviso() || Notification.permission !== "granted") return Promise.resolve(false);
+    var g = ler(K_AVISO) || {};
+    if (!forcar && g.id === c.id && Date.now() - (g.em || 0) < DIA) return Promise.resolve(true);
+    return Promise.all([navigator.serviceWorker.ready, chamarCad({ acao: "avisoChave" })]).then(function (r) {
+      if (!r[1] || !r[1].chave) return false;
+      var pm = r[0].pushManager, k = bytes(r[1].chave);
+      return pm.getSubscription().then(function (i) { return i && !mesmaChave(i, k) ? i.unsubscribe().then(function () { return null; }) : i; })
+        .then(function (i) { return i || pm.subscribe({ userVisibleOnly: true, applicationServerKey: k }); })
+        .then(function (i) { var j = i.toJSON(); return chamarCad({ acao: "avisoLigar", id: c.id, token: c.token, endereco: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }); })
+        .then(function (j) { if (!j || !j.ok) return false; g = ler(K_AVISO) || {}; g.id = c.id; g.em = Date.now(); gravar(K_AVISO, g); return true; });
+    }).catch(function () { return false; });
+  }
+  function pedirAviso() {   // precisa vir de um toque da pessoa
+    var p; try { p = Notification.requestPermission(); } catch (e) {}
+    return Promise.resolve(p).then(function () { return ligarAviso(true); }, function () { return false; });
+  }
+  // Convite: depois do cadastro ou ao abrir o app; no máximo 3 vezes, com 7 dias entre elas. Nunca na viagem.
+  function convidarAviso() {
+    var g = ler(K_AVISO) || {};
+    if (!cadastro() || !temAviso() || Notification.permission !== "default" || (g.vezes || 0) >= 3 || Date.now() - (g.convite || 0) < 7 * DIA) return;
+    // só com o mapa livre: com outra janela aberta (convite de parceria, menu, busca, rota), espera ela fechar
+    var ocupado = document.hidden || navegando() || telaEl || document.body.classList.contains("modo-rota") || [].some.call(document.querySelectorAll(".nav-opcoes, .chegada-aviso, .menu-fundo, .tela-busca, .fim-fundo, .aj-tela, .rl-tela, .tela-resumo, .sp-tela, .sp-ap"), function (e) { return !e.hidden && getComputedStyle(e).display !== "none"; });
+    if (ocupado) { clearTimeout(convidarAviso.t); convidarAviso.t = setTimeout(convidarAviso, 5000); return; }
+    g.vezes = (g.vezes || 0) + 1; g.convite = Date.now(); gravar(K_AVISO, g);
+    tela('<h2>🔔 Quer ser avisado das mensagens?</h2><p>Quando o Ricardo mandar uma mensagem, o celular avisa e o ícone do Rota Liberada fica marcado, mesmo com o app fechado.</p>' +
+      '<p class="fu-mini">O celular vai perguntar: toque em <b>Permitir</b>.</p><p class="fu-erro" id="fuErro" role="alert"></p>' +
+      '<button type="button" class="fu-bt" id="fuAvisoSim">Ligar avisos</button><button type="button" class="fu-bt fu-sec op-fechar" id="fuAvisoNao">Agora não</button>');
+    $("fuAvisoNao").onclick = fechar;
+    $("fuAvisoSim").onclick = function () {
+      var b = this; b.disabled = true; b.textContent = "Ligando…";
+      pedirAviso().then(function (ok) {
+        if ($("fuAvisoSim") !== b) return;
+        if (ok || Notification.permission === "denied") { fechar(); return; }
+        b.disabled = false; b.textContent = "Ligar avisos"; $("fuErro").textContent = "Não deu para ligar agora. Tente de novo com internet.";
+      });
+    };
+  }
+  function linhaAviso() {
+    if (!temAviso()) return "";
+    if (Notification.permission === "denied") return '<p class="fu-mini">🔕 Os avisos estão bloqueados. Para ligar: configurações do celular › Aplicativos › Rota Liberada (ou Chrome) › Notificações.</p>';
+    return Notification.permission === "granted" && (ler(K_AVISO) || {}).em ? '<p class="fu-mini">🔔 Avisos ligados neste celular.</p>'
+      : '<button type="button" class="fu-bt fu-sec" id="fuMsgAviso">🔔 Avisar quando chegar mensagem</button>';
+  }
+
+  var recarregarMsgs = null;   // chegou mensagem com a conversa aberta: busca de novo
   function telaMensagens() {
     var c = cadastro(); if (!c) return;
     var lista = null, erro = "";
@@ -490,10 +550,18 @@
         }).join("") : '<p class="fu-mini">Nenhuma mensagem ainda' + (primeiro ? ", " + esc(primeiro) : "") + ". Escreva abaixo para falar com o Ricardo.</p>") + "</div>" +
         '<p class="fu-erro" id="fuErro" role="alert">' + esc(erro) + "</p>" +
         '<textarea id="fuMsgTxt" rows="3" maxlength="1000" placeholder="Escreva sua mensagem…" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1px solid #8fa0b3;border-radius:12px"></textarea>' +
-        '<button type="button" class="fu-bt" id="fuMsgEnviar">Enviar</button>' +
+        '<button type="button" class="fu-bt" id="fuMsgEnviar">Enviar</button>' + linhaAviso() +
         '<button type="button" class="fu-bt fu-sec op-fechar" id="fuMsgVoltar">Voltar</button>');
       var l = $("fuMsgLista"); if (l) l.scrollTop = l.scrollHeight;
       $("fuMsgVoltar").onclick = fechar;
+      if ($("fuMsgAviso")) $("fuMsgAviso").onclick = function () {
+        var b = this; b.disabled = true; b.textContent = "Ligando…";
+        pedirAviso().then(function (ok) {
+          if ($("fuMsgAviso") !== b) return;
+          if (ok || Notification.permission === "denied") { b.insertAdjacentHTML("beforebegin", linhaAviso()); b.remove(); return; }
+          b.disabled = false; b.textContent = "🔔 Avisar quando chegar mensagem"; $("fuErro").textContent = "Não deu para ligar os avisos agora. Tente de novo com internet.";
+        });
+      };
       $("fuMsgEnviar").onclick = function () {
         var t = $("fuMsgTxt"), txt = t.value.trim(); if (!txt) { t.focus(); return; }
         var b = this; b.disabled = true; b.textContent = "Enviando…";
@@ -504,17 +572,18 @@
       };
     }
     desenhar();
-    chamarCad({ acao: "mensagens", id: c.id, token: c.token }).then(function (j) {
+    recarregarMsgs = buscar; buscar();
+    function buscar() { chamarCad({ acao: "mensagens", id: c.id, token: c.token }).then(function (j) {
       if (!telaEl || !$("fuMsgLista")) return;
       var rasc = $("fuMsgTxt") ? $("fuMsgTxt").value : "";
-      if (j && j.ok) { lista = j.mensagens || []; var m = ler(K_MSG) || {}; msgsLidas = Date.now(); m.novas = 0; m.avisou = ""; m.tem = lista.length > 0 || m.tem; gravar(K_MSG, m); atualizarMsgs(); }
+      if (j && j.ok) { lista = j.mensagens || []; var m = ler(K_MSG) || {}; msgsLidas = Date.now(); m.novas = 0; m.avisou = ""; m.tem = lista.length > 0 || m.tem; gravar(K_MSG, m); numeroNoIcone(0); atualizarMsgs(); }
       else { lista = []; erro = (j && j.erro) || "Não deu para carregar as mensagens."; }
       desenhar(); if (rasc && $("fuMsgTxt")) $("fuMsgTxt").value = rasc;
     }).catch(function () {
       if (!telaEl || !$("fuMsgLista")) return;
       var rasc = $("fuMsgTxt") ? $("fuMsgTxt").value : "";
       lista = lista || []; erro = "Sem internet: não deu para buscar as mensagens agora."; desenhar(); if (rasc) $("fuMsgTxt").value = rasc;
-    });
+    }); }
   }
 
   /* Menu ☰ › Excluir minha conta */
@@ -659,6 +728,13 @@
     return true;
   }
 
+  // Tocou no aviso da mensagem: vai direto para a conversa (na viagem, não cobre o mapa)
+  function abrirConversa() { if (cadastro() && !navegando() && verificar()) telaMensagens(); }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) {
+    var t = e.data && e.data.rota;
+    if (t === "abrirMensagens") abrirConversa();
+    else if (t === "mensagemNova") { if ($("fuMsgLista") && recarregarMsgs && !document.hidden) recarregarMsgs(); else ping(false, true); }
+  });
   function iniciar() {
     porMenu(); atualizarSelo(); conferirChave(); atualizarMsgs();
     if ($("btnMenu")) $("btnMenu").addEventListener("click", function () { conferirMsgs(5000); });
@@ -671,6 +747,8 @@
       // boas-vindas: só uma vez (o aviso diário dos fundadores foi desligado em 18/12/2026)
       if (!ler(K_BOAS)) { gravar(K_BOAS, Date.now()); aviso(); }
     }
+    if (location.hash === "#mensagens") { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} abrirConversa(); }
+    ligarAviso(); setTimeout(convidarAviso, 6000);
   }
   window.Fundadores = {
     liberado: liberado, estado: estado, diasRestantes: diasRestantes, verificar: verificar, atualizar: atualizarSelo,

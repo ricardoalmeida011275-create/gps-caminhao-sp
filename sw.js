@@ -1,5 +1,5 @@
 // Faz o celular aceitar instalar o app e guarda a última versão para abrir sem internet.
-const CACHE = "rota-caminhao-v198";
+const CACHE = "rota-caminhao-v199";
 const ARQUIVOS = ["./", "./index.html", "./ganhos.js", "./fontes.js", "./parceria.js", "./dados-restricoes.js", "./restricoes-cidades.js", "./locais-sp.js", "./zer-sp.js", "./onibus-sp.js", "./bloqueios-sp.js", "./riscos-sp.js", "./riscos-estado-sp.js", "./riscos-rio.js", "./alertas-cet.js", "./planos.js", "./extras.js", "./offline.js", "./velocidade.js", "./radares-sp.js", "./radares-der-sp.js", "./radares-prf-sp.js", "./radares-prf-br.js", "./radares-dnit.js", "./radares-estados.js", "./radares-cidades-sp.js", "./alturas-sp.js", "./alturas-estado-sp.js", "./alturas-estados.js", "./numeros.js", "./radares.js", "./chegada.js", "./estacoes-sp.js?v=80", "./lugares.js?v=80", "./motoristas.js", "./vozes.js", "./voltar.js", "./ordem-menu.js", "./nossos-apps.js", "./chave-acesso.js", "./mudanca.js", "./fundadores.js", "./conta.js", "./manifest.webmanifest", "./icones/logo-192.png", "./icones/logo-512.png"];
 // Bibliotecas de fora (mapa, cálculos, letras, login): guardadas para o app abrir sem internet
 const CACHE_LIBS = "rota-libs-v1";
@@ -70,11 +70,26 @@ self.addEventListener("fetch", (e) => {
 
 // Tocou no aviso ("Rota liberada!", "Hora de sair!"): abre o app (ou traz para a frente)
 self.addEventListener("notificationclick", (e) => {
+  const msg = String(e.notification.tag || "").indexOf("msg-") === 0;   // mensagem do Ricardo: abre direto na conversa
   e.notification.close();
-  e.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((lista) => {
-      for (const c of lista) if ("focus" in c) return c.focus();
-      return self.clients.openWindow("./");
-    })
-  );
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((lista) => {
+    for (const c of lista) if ("focus" in c) { if (msg) c.postMessage({ rota: "abrirMensagens" }); return c.focus(); }
+    return self.clients.openWindow(msg ? "./#mensagens" : "./");
+  }));
+});
+
+/* Número no ícone com o app fechado (29/12/2026): o servidor avisa quando o Ricardo manda mensagem.
+   Android: o número vem dos avisos que ainda não foram abertos, por isso cada mensagem tem o seu (msg-1, msg-2...).
+   iPhone e computador: o número é posto direto no ícone (setAppBadge). Some quando a pessoa abre a conversa. */
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  const n = Math.max(1, Math.min(99, Number(d.n) || 1));
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then((lista) => {
+    const aberto = lista.filter((c) => c.visibilityState === "visible");
+    const fazer = [self.registration.showNotification(n === 1 ? "Nova mensagem do Ricardo" : n + " mensagens novas do Ricardo", {
+      body: "Toque para ler no Rota Liberada.", icon: "icones/logo-192.png", badge: "icones/logo-192.png", tag: "msg-" + n, silent: aberto.length > 0
+    })];
+    if (self.navigator && self.navigator.setAppBadge) fazer.push(self.navigator.setAppBadge(n).catch(() => {}));
+    return Promise.all(fazer).then(() => aberto.forEach((c) => c.postMessage({ rota: "mensagemNova" })));   // depois do aviso pronto, para a conversa aberta poder tirá-lo
+  }));
 });
