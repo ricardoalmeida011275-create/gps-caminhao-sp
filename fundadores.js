@@ -327,7 +327,9 @@
       (dentroApp && !google ? '<p class="fu-aviso" style="background:#fff4e0;border-radius:12px;padding:10px 12px;font-size:15px;color:#5a3b00">O login do Google não funciona dentro do Instagram ou do Facebook. ' +
         'Toque em <b>Abrir no navegador</b> ou preencha seu nome e Gmail abaixo.</p><a class="fu-bt fu-sec" id="fuNavegador" href="' + esc(linkNavegador()) + '"' + (/Android/i.test(navigator.userAgent) ? "" : ' target="_blank" rel="noopener"') + ' style="text-decoration:none">🌐 Abrir no navegador</a>' +
         '<p class="fu-mini" style="margin:6px 0 0;text-align:center">No iPhone: toque em ⋯ (canto da tela) e depois em <b>Abrir no navegador</b>.</p>' : "") +
-      (google ? '<p style="background:#eef7ee;border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px">✔️ <b>' + esc(google.nome || "Conta Google") + "</b><br>" + esc(google.email) + "</p>"
+      (google ? '<p style="background:#eef7ee;border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px">✔️ <b>' + esc(google.nome || "Conta Google") + "</b><br>" + esc(google.email) + "</p>" +
+        (window.RotaConta && window.RotaConta.temConta && window.RotaConta.temConta() ? "" : '<button type="button" class="fu-bt fu-sec" id="fuOutraConta">🔄 Usar outra conta Google</button>' +
+        '<button type="button" class="fu-bt fu-sec" id="fuSemGoogle">✏️ Digitar outro nome e Gmail</button>')
         : (!dentroApp ? '<button type="button" class="fu-bt" id="fuGoogleCad" style="background:#fff;color:#14202e;border:1px solid #8fa0b3">' + GOOGLE_SVG + "Entrar com Google</button>" : "")) +
       '<form novalidate>' +
       (digitar ? '<label for="fuNome">Seu nome</label><input id="fuNome" autocomplete="name" maxlength="60" value="' + esc(d.nome) + '">' +
@@ -347,6 +349,16 @@
         tel: $("fuTel").value, digitar: !!$("fuNome") };
     };
     if ($("fuDigitar")) $("fuDigitar").onclick = function () { var v = pegar(); v.digitar = true; telaCadastro("", v); setTimeout(function () { if ($("fuNome")) $("fuNome").focus(); }, 0); };
+    if ($("fuOutraConta")) $("fuOutraConta").onclick = function () {
+      var b = this, v = pegar(); b.disabled = true; $("fuErro").textContent = "";
+      window.RotaConta.googleBasico(true).then(function (g) {
+        google = g; telaCadastro("", { nome: g.nome, email: g.email, tel: v.tel, digitar: false });
+      }, function (e) {
+        var cod = (e && e.code) || ""; b.disabled = false; if (!$("fuErro")) return;
+        $("fuErro").textContent = /popup-closed|cancelled/.test(cod) ? "A conta não foi trocada." : /network/.test(cod) ? "Sem internet. Conecte e tente de novo." : "O Google não abriu aqui. Toque em Digitar outro nome e Gmail.";
+      });
+    };
+    if ($("fuSemGoogle")) $("fuSemGoogle").onclick = function () { var v = pegar(); google = null; telaCadastro("", { nome: "", email: "", tel: v.tel, digitar: true }); setTimeout(function () { if ($("fuNome")) $("fuNome").focus(); }, 0); };
     if ($("fuPinCad")) $("fuPinCad").onclick = entrarChave;
     var semNet = function () { var b = $("fuSemNetCad"); if (!b) return; b.hidden = false; b.onclick = function () { semInternetHoje = true; fechar(); }; };
     if (servidorFora && !paraMsgs) semNet();

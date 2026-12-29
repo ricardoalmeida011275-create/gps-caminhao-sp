@@ -666,8 +666,13 @@ async function alertasManuais() {
 }
 
 /* Cadastro obrigatório (fundadores.js): só o login do Google para pegar nome e Gmail. Não cria conta no Firestore. */
-async function googleBasico() {
+async function googleBasico(outra) {
   await carregarFirebase();
+  if (outra) {   // "Usar outra conta Google": mostra a lista de contas; se a pessoa cancelar, fica a de antes
+    const p = new fb.au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+    const x = (await fb.au.signInWithPopup(fb.auth, p)).user;
+    return { nome: x.displayName || "", email: x.email || "", idToken: await x.getIdToken() };
+  }
   let u = fb.auth.currentUser || await usuarioAtual();
   if (!u) {
     try { u = (await fb.au.signInWithPopup(fb.auth, new fb.au.GoogleAuthProvider())).user; }
