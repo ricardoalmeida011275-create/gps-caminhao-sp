@@ -4,8 +4,9 @@
    - Limite da rua: OpenStreetMap (maxspeed; para caminhão, maxspeed:hgv quando existir), buscado uma vez
      para o caminho da rota (serviço gratuito Overpass). Vale o MENOR entre o meu limite e o da rua.
    - Na navegação: velocidade sempre na tela e a placa do limite da rua quando souber.
-   - Passou do limite + margem: som uma vez, borda da tela vermelha e o número piscando.
-     O som só repete se continuar acima por mais de 10 s. Para quando voltar abaixo.
+   - Passou do limite + margem: um bip curto e o velocímetro pisca em vermelho (só a cor; o número fica sempre visível).
+     Sem contorno na tela e sem vibração (pedido do Ricardo, 31/12/2026: contorno e avisos em vermelho só para risco de multa por restrição ou acidente).
+     Continuando acima: 2º bip após 10 s e depois um a cada 30 s. Para quando voltar abaixo.
    ===================================================================== */
 (function () {
   if (!window.RL || !window.RLExtras) return;
@@ -21,10 +22,10 @@
     "width:56px;height:56px;border-radius:50%;background:#fff;border:6px solid #d32f2f;box-sizing:border-box;display:flex;align-items:center;justify-content:center;" +
     "font:800 22px/1 var(--f-titulo,system-ui),system-ui,sans-serif;color:#111;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}" +
     ".placa-vel[hidden]{display:none}.placa-vel.sem{border-color:#9e9e9e;color:#757575;background:#f2f2f2;font-size:20px}" +
-    "body.vel-alerta::after{content:'';position:fixed;inset:0;border:10px solid #e53935;pointer-events:none;z-index:99990}" +
-    "body.vel-alerta #velocimetro{background:#e53935;border-color:#b71c1c;color:#fff}body.vel-alerta #velocimetro span{color:#fff}" +
-    "body.vel-alerta #velNum{animation:velPisca 1s steps(2,start) infinite}" +
-    "@keyframes velPisca{to{visibility:hidden}}" +
+    "body.vel-alerta #velocimetro{animation:velPisca 1.4s linear infinite}body.vel-alerta #velocimetro span{animation:velPiscaTexto 1.4s linear infinite}" +
+    "@keyframes velPisca{0%,55%,100%{background:#d32f2f;color:#fff}62%,93%{background:var(--papel);color:var(--asfalto)}}" +
+    "@keyframes velPiscaTexto{0%,55%,100%{color:#fff}62%,93%{color:var(--suave)}}" +
+    "@media (prefers-reduced-motion:reduce){body.vel-alerta #velocimetro,body.vel-alerta #velocimetro span{animation:none;background:#d32f2f;color:#fff}}" +
     ".vel-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}";
   document.head.appendChild(css);
 
@@ -40,14 +41,11 @@
   function tocarAlerta() {
     var c = audio(); if (!c) return;
     try {
-      [0, 0.28, 0.56].forEach(function (d, i) {
-        var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + d;
-        o.type = "square"; o.frequency.value = i === 2 ? 1320 : 990;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.24);
-      });
+      var o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.22);
     } catch (e) {}
-    RL.vibrar([200, 100, 200]);
   }
 
   /* ---------- Limite da rua (OpenStreetMap) ---------- */
@@ -156,7 +154,15 @@
   }
 
   /* ---------- A cada posição do GPS ---------- */
-  var alerta = { ativo: false, somEm: 0 };
+  var alerta = { ativo: false, somEm: 0, bips: 0 };
+  // Intervalo desde o último bip: 10 s até o 2º, depois 30 s. Só zera depois de 30 s sem bip e abaixo do limite
+  // (quem anda subindo e descendo em cima do limite não ouve o bip a cada passada).
+  function bipar(agora) {
+    var passou = agora - alerta.somEm;
+    if (!alerta.ativo && passou > 30000) alerta.bips = 0;
+    if (alerta.bips && passou < (alerta.bips === 1 ? 10000 : 30000)) return;
+    alerta.somEm = agora; alerta.bips++; tocarAlerta();
+  }
   function pararAlerta() { alerta.ativo = false; document.body.classList.remove("vel-alerta"); }
   RL.ganchos.velocidade = function (kmh, lon, lat, dir) {
     if (!nav.ativo) return;
@@ -171,11 +177,11 @@
     var limite = rua ? Math.min(cfg.limite, rua) : cfg.limite, margem = cfg.margem;
     var agora = Date.now();
     if (kmh >= limite + margem) {
-      if (!alerta.ativo) { alerta.ativo = true; alerta.somEm = agora; document.body.classList.add("vel-alerta"); tocarAlerta(); }
-      else if (agora - alerta.somEm > 10000) { alerta.somEm = agora; tocarAlerta(); }   // continua acima: repete a cada 10 s
+      bipar(agora);
+      if (!alerta.ativo) { alerta.ativo = true; document.body.classList.add("vel-alerta"); }
     } else if (alerta.ativo && kmh < limite + margem - 1) pararAlerta();
   };
-  X.ganchosFim.push(function () { pararAlerta(); placa.hidden = true; ruas.rota = null; ruas.grade = {}; });
+  X.ganchosFim.push(function () { pararAlerta(); alerta.bips = 0; placa.hidden = true; ruas.rota = null; ruas.grade = {}; });
 
   /* ---------- Menu ☰ › Alerta de velocidade ---------- */
   var item = X.itemMenu("btnVelocidade", "🚦", "Alerta de velocidade", "", "btnTempos", function () { if (X.exigir("alertaVelocidade")) tela(); });
@@ -194,12 +200,12 @@
       '<span class="x-rot">Avisar a partir de quantos km/h acima</span><div class="x-grade3" style="grid-template-columns:repeat(5,1fr)">' +
       margens.map(function (v) { return '<button type="button" class="x-btn" data-mar="' + v + '" aria-pressed="' + (cfg.margem === v) + '">+' + v + '</button>'; }).join("") + '</div>' +
       '<p class="off-txt" style="font-size:14px">Na viagem, quando o mapa souber o limite da rua, a placa aparece ao lado da velocidade e vale o <b>menor</b> entre o seu limite e o da rua. ' +
-      'Passou do limite: som, borda vermelha e o número piscando. Limites da via: TomTom (vêm junto com a rota) e OpenStreetMap; quando não houver, a placa fica cinza com "--". Podem faltar ou estar desatualizados. Siga sempre as placas.</p>';
+      'Passou do limite: um bip e o velocímetro pisca em vermelho; se continuar acima, o bip repete bem espaçado. Limites da via: TomTom (vêm junto com a rota) e OpenStreetMap; quando não houver, a placa fica cinza com "--". Podem faltar ou estar desatualizados. Siga sempre as placas.</p>';
     var t = X.janela("telaVelocidade", "🚦 Alerta de velocidade", h);
     [].forEach.call(t.querySelectorAll("[data-lig]"), function (b) { b.onclick = function () { cfg.ligado = b.getAttribute("data-lig") === "1"; guardar(); if (!cfg.ligado) pararAlerta(); tela(); }; });
     [].forEach.call(t.querySelectorAll("[data-lim]"), function (b) { b.onclick = function () { cfg.limite = +b.getAttribute("data-lim"); guardar(); tela(); }; });
     [].forEach.call(t.querySelectorAll("[data-mar]"), function (b) { b.onclick = function () { cfg.margem = +b.getAttribute("data-mar"); guardar(); tela(); }; });
   }
 
-  window.RLVelocidade = { cfg: function () { return cfg; }, ruas: function () { return ruas; }, limiteDaRua: limiteDaRua, lerLimite: lerLimite, carregarRuasDaRota: carregarRuasDaRota, tela: tela };
+  window.RLVelocidade = { alerta: function () { return alerta; }, cfg: function () { return cfg; }, ruas: function () { return ruas; }, limiteDaRua: limiteDaRua, lerLimite: lerLimite, carregarRuasDaRota: carregarRuasDaRota, tela: tela };
 })();
