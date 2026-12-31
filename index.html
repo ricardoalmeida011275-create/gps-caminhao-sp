@@ -362,6 +362,11 @@ body.navegando .leaflet-control-attribution { font-size: 9px; opacity: .6; paddi
 /* Modo noturno (clareado em 15/12/2026: o preto pesava na tela): azul acinzentado e suave, mantendo parques verdes e rios azuis (cores da natureza) */
 :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(.86) hue-rotate(185deg) saturate(1.3) brightness(1.25) contrast(.95); opacity: .62; }
 :root[data-theme="dark"] .leaflet-container { background: #64809c; }
+/* Mapa limpo (mapa-limpo.js) */
+:root.mapa-limpo .leaflet-container { background: #f7f7f5; }
+:root.mapa-limpo[data-theme="dark"] .leaflet-container { background: #3a4756; }
+.btn-satelite { position: absolute; z-index: 1000; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); min-height: 46px; padding: 0 16px; border: 1px solid var(--linha); border-radius: 999px; background: var(--papel); color: var(--texto, inherit); font-weight: 700; font-size: 15px; box-shadow: 0 1px 5px rgba(0,0,0,.3); cursor: pointer; }
+.btn-satelite[hidden] { display: none; }
 /* Itens do menu não encolhem (o texto encostava na borda quando o menu ficava comprido) */
 #menuCorpo > * { flex-shrink: 0; }
 .btn-navegar { margin-top: 4px; background: var(--liberado); }
@@ -533,6 +538,11 @@ body.navegando .leaflet-control-attribution { font-size: 9px; opacity: .6; paddi
 .menu-ponto { display: flex; flex-direction: column; gap: 8px; min-width: 210px; }
 .menu-ponto .btn-rota { margin-top: 0; font-size: 17px; padding: 10px 14px; }
 .menu-ponto small { color: var(--suave); }
+.menu-par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-par .btn-pequeno { margin: 0; padding-left: 8px; padding-right: 8px; line-height: 1.2; }
+.pino-escolha { width: 28px; height: 28px; border-radius: 50%; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+.linha-evitada { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.linha-evitada button { flex: none; margin: 0; width: auto; }
 
 /* Aviso de número aproximado */
 .nota-aprox { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--aviso); color: var(--aviso-texto); font-weight: 700; font-size: 14px; }
@@ -2097,7 +2107,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     zoomControl: true, preferCanvas: true, zoomSnap: 0.25,
     rotate: true, bearing: 0, touchRotate: false, shiftKeyRotate: false, rotateControl: false
   }).setView([-23.56, -46.64], 12);
-  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, caixasRestritas: caixasRestritas, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia, nav: nav, desvio: desvio, DESVIO: DESVIO, conferirTransitoNavegando: conferirTransitoNavegando, desvioRespeitaRestricoes: desvioRespeitaRestricoes, rotaIgualAosApps: rotaIgualAosApps }; }; } // só para testes no computador
+  if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { marcarPassar: marcarPassar, marcarEvitada: marcarEvitada, evitadas: function () { return evitadas; }, separarTerra: separarTerra, terraNaRota: terraNaRota, medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, caixasRestritas: caixasRestritas, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia, nav: nav, desvio: desvio, DESVIO: DESVIO, conferirTransitoNavegando: conferirTransitoNavegando, desvioRespeitaRestricoes: desvioRespeitaRestricoes, rotaIgualAosApps: rotaIgualAosApps }; }; } // só para testes no computador
   mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua (é obrigatório)
   var camadaOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -2318,6 +2328,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (opRota.tipo === "eco") q.set("maxAlternatives", "2");
     if (opRota.pedagio) q.append("avoid", "tollRoads");
     if (opRota.balsa) q.append("avoid", "ferries");
+    q.append("avoid", "unpavedRoads");   // caminhão não passa por estrada de terra
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
     // Áreas e avenidas proibidas agora: a TomTom desvia delas (até 10 retângulos por pedido)
     var corpo = retangulos && retangulos.length ? JSON.stringify({ avoidAreas: { rectangles: retangulos.slice(0, 10).map(function (b) {
@@ -2386,7 +2397,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     // Viagem pelo Brasil (fora da região de SP): já é a rota de caminhão da TomTom, com as restrições no trecho de SP
     if (viagemBrasil(orig, dest)) return calcularRota(orig, dest, m, null, Object.assign({ alternativas: false, semTransito: true, preferencia: opRota.tipo === "curta" ? "shortest" : "fastest" }, extra || {})).then(function (l) { return l[0] || null; }, function () { return null; });
     // 1º pedido sem desvio; se o caminho dela pegar área/avenida proibida agora, até 2 pedidos a mais desviando delas
-    var desviar = [], metros0 = 0, nomesBaixos = [];
+    var desviar = caixasEvitadas(orig, dest), metros0 = 0, nomesBaixos = [];
     function pedir(volta) {
       return tomtomCaminhao(orig, dest, desviar.map(function (x) { return x.b; })).then(function (tt) {
         if (!tt || volta >= 2) return tt;
@@ -2577,7 +2588,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var texto = '<p class="pop-titulo">' + escapar(l.c.nome) + " (" + l.c.uf + ')</p><span class="pop-status" style="color:' + cor("--atencao") + '">A confirmar</span><br>' +
       (l.c.tipo === "rodovia" ? "Este trecho da rodovia pode ter restrição a caminhões" + (l.c.detalhe ? " (" + escapar(l.c.detalhe) + ")" : "") + ". Confira a sinalização." :
       "Esta cidade pode ter restrição a caminhões" + (l.c.detalhe ? " (" + escapar(l.c.detalhe) + ")" : "") + ". Confira a sinalização.");
-    L.geoJSON(l.f, { interactive: false, style: { stroke: false, fillColor: "#ffd200", fillOpacity: 0.07 } }).addTo(mapa).bringToBack();
+    L.geoJSON(l.f, { interactive: false, style: { stroke: false, fillColor: "#ffd200", fillOpacity: 0.03 } }).addTo(mapa).bringToBack();
     L.geoJSON(turf.polygonToLine(l.f), { style: { color: "#d99a00", weight: 3, opacity: 0.9, dashArray: "8 6" } }).bindPopup(texto).addTo(mapa);
   });
   try { mapa.fitBounds(L.featureGroup(grupos.rodizio.getLayers()).getBounds(), { padding: [8, 8] }); } catch (e) {}
@@ -2621,7 +2632,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       grupos[t].eachLayer(function (g) {
         g.setStyle(CAMADAS[t].area
           ? { color: c, weight: t === "rodizio" ? 2 : 3, dashArray: t === "rodizio" ? "8 6" : null,
-              fillColor: c, fillOpacity: s === "proibido" ? 0.16 : (t === "rodizio" ? 0.0 : 0.05), opacity: 0.9 }
+              fillColor: c, fillOpacity: s === "proibido" ? 0.08 : (t === "rodizio" ? 0.0 : 0.05), opacity: 0.9 }
           : { color: c, weight: s === "proibido" ? 6 : 4, opacity: s === "proibido" ? 0.95 : 0.75, dashArray: s === "proibido" ? null : "6 6" });
       });
       if (estado.ligadas[t] && !mapa.hasLayer(grupos[t])) grupos[t].addTo(mapa);
@@ -3575,6 +3586,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     document.getElementById("txt" + letra).value = estado[letra].nome;
     atualizarMarcadores();
     if (letra === "B") {
+      // Destino novo: o ponto de "Passar por aqui" da viagem anterior não vale mais
+      if (estado.passar && estado.passar.destino && distM(estado.passar.destino.lon, estado.passar.destino.lat, lon, lat) > 50) { estado.passar = null; desenharEscolhas(); }
       guardarRecente(estado.B);
       if (window.RL && RL.ganchos.destinoEscolhido) { try { RL.ganchos.destinoEscolhido(estado.B); } catch (e) {} }   // já procura a entrada (chegada.js)
     }
@@ -3712,6 +3725,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     div.innerHTML = '<strong>Ponto escolhido</strong><small>Procurando o nome da rua…</small>' +
       '<button type="button" class="btn-rota">🚚 Ir para cá</button>' +
       '<button type="button" class="btn-pequeno" data-acao="fav">⭐ Salvar nos favoritos</button>' +
+      '<div class="menu-par"><button type="button" class="btn-pequeno" data-acao="passar">↷ Passar por aqui</button>' +
+      '<button type="button" class="btn-pequeno" data-acao="evitar">✕ Evitar esta rua</button></div>' +
       '<button type="button" class="btn-pequeno" data-acao="saida">Sair daqui (ponto A)</button>';
     var pop = L.popup({ closeButton: true, autoPan: true, maxWidth: 260 }).setLatLng(latlng).setContent(div).openOn(mapa);
     nomeDoPonto(lat, lon).then(function (n) { nome = "Perto de " + n; div.querySelector("small").textContent = nome; },
@@ -3724,6 +3739,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     div.querySelector('[data-acao="fav"]').addEventListener("click", function () {
       salvarFavorito({ lat: lat, lon: lon, nome: nome || "Ponto marcado no mapa" });
     });
+    div.querySelector('[data-acao="passar"]').addEventListener("click", function () { mapa.closePopup(pop); marcarPassar(lat, lon, nome || "Ponto marcado no mapa"); });
+    div.querySelector('[data-acao="evitar"]').addEventListener("click", function () { mapa.closePopup(pop); marcarEvitada(lat, lon, nome || "Rua marcada no mapa"); });
     div.querySelector('[data-acao="saida"]').addEventListener("click", function () {
       definirPonto("A", lat, lon, nome || "Ponto marcado no mapa");
       mapa.closePopup(pop);
@@ -4363,7 +4380,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var corpo = {
       coordinates: [[orig.lon, orig.lat]].concat(via || []).concat([[dest.lon, dest.lat]]),
       preference: preferencia === "shortest" ? "shortest" : "fastest",
-      extra_info: ["waytype"],   // tipo de via, para preferir a opção com menos rua de bairro
+      extra_info: ["waytype", "surface"],   // tipo de via (menos rua de bairro) e piso (caminhão não passa por estrada de terra)
       instructions: true, language: "pt", units: "m", radiuses: [800].concat((via || []).map(function () { return 100; })).concat([800]),
       options: ehCarro ? {} : { vehicle_type: "hgv" }
     };
@@ -4469,6 +4486,54 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   var TEXTO_SAIDA = "Você está dentro de uma área restrita para caminhão. Esta rota vai te levar para fora da zona.";
 
+  /* ===== Estrada de terra (31/12/2026, pedido do Deni; regra fixa do Ricardo, sem chave no menu) =====
+     Caminhão nunca passa por via sem asfalto, nem para ganhar tempo. Só entra na terra na ponta da viagem, se a saída
+     ou o destino ficar em rua de terra: vai pelo asfalto até onde der. Se for o único caminho, passa e avisa.
+     O piso vem do OpenStreetMap (extra "surface"); via sem essa informação não tem como ser reconhecida. */
+  var PISO_TERRA = { 2: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 15: 1, 16: 1, 17: 1 };
+  var TERRA_PONTA = 300, TERRA_MIN = 30;   // metros aceitos na ponta em rua de terra; pedaço menor que 30 m é falha do mapa
+  // trechos = [[metro inicial, metro final]]; separa o que é da ponta (aceito) do que fica no meio do caminho
+  function separarTerra(trechos, total) {
+    // metros: terra que a rota tenta evitar; soltos: a que não encosta na saída nem no destino; inicio e fim: trecho inteiro em cada ponta
+    var r = { meio: [], metros: 0, soltos: 0, inicio: 0, fim: 0 };
+    trechos.forEach(function (q) {
+      var a = q[0], b = q[1], naSaida = a <= 60, noFim = b >= total - 60;
+      if (b - a < TERRA_MIN) return;
+      if (noFim) r.fim = b - a; else if (naSaida) r.inicio = b - a; else r.soltos += b - a;
+      if (naSaida) a = Math.min(b, TERRA_PONTA);
+      if (noFim && b > a) b = Math.max(a, total - TERRA_PONTA);
+      if (b - a >= TERRA_MIN) { r.meio.push([a, b]); r.metros += b - a; }
+    });
+    return r;
+  }
+  function terraNaRota(f) {
+    var sf = f.properties && f.properties.extras && f.properties.extras.surface, l = [];
+    if (!sf || !sf.values) return null;
+    var r = medirRota(f.geometry.coordinates), n = r.acum.length, wt = f.properties.extras.waytype;
+    var trilhas = ((wt && wt.values) || []).filter(function (w) { return w[2] === 5; });   // estrada rural (track)
+    var pisos = sf.values.filter(function (v) { return PISO_TERRA[v[2]]; });
+    sf.values.forEach(function (v) {   // estrada rural sem piso informado: conta como terra
+      if (v[2] === 0) trilhas.forEach(function (w) { var i = Math.max(v[0], w[0]), j = Math.min(v[1], w[1]); if (j > i) pisos.push([i, j, 2]); });
+    });
+    pisos.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (v) {
+      var a = r.acum[Math.min(v[0], n - 1)], b = r.acum[Math.min(v[1], n - 1)], u = l[l.length - 1];
+      if (u && a - u[1] < 5) u[1] = b; else l.push([a, b]);
+    });
+    var t = separarTerra(l, r.acum[n - 1] || 0);
+    // Barreiras pequenas em cima da terra (no meio e perto das duas pontas do trecho), para o próximo pedido ir por outro lado
+    t.ruins = [];
+    t.meio.forEach(function (q) {
+      var c = q[1] - q[0], onde = c > 400 ? [q[0] + 80, (q[0] + q[1]) / 2, q[1] - 80] : [(q[0] + q[1]) / 2];
+      onde.forEach(function (s) {
+        var pt = pontoNaRota(r, s).c;
+        t.ruins.push({ tipo: "terra", fixo: true, id: "terra" + pt[0].toFixed(4) + "," + pt[1].toFixed(4), nome: "estrada de terra", centro: pt, poli: barreira(pt[0], pt[1], 8) });
+      });
+    });
+    return t;
+  }
+  function terraNoMeio(res) { return !!(res && res.terra && res.terra.metros >= TERRA_MIN); }
+  function textoTerraMeio(m) { return "Atenção: não achei caminho todo asfaltado. A rota passa por " + km(m) + " de estrada de terra. Com chuva, o caminhão pode atolar."; }
+
   function calcularRota(orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     var preferencia = opcoes.preferencia === "shortest" ? "shortest" : "fastest";
@@ -4555,6 +4620,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       desvios = desviosSaida(); desviosTrecho = desviosTrecho.filter(function (d) { return d.fixo; });
     }
     function resumo(f) { return (f.properties && f.properties.summary) || {}; }
+    // O que é pior: manobra proibida, depois estrada de terra (fica a com menos metros dela) e, por último, começar voltando.
+    // Caminhão não vai para a terra nem para fugir de uma volta (regra do Ricardo; vale no recálculo)
+    function pesoRuins(c) {
+      return c.ruins.reduce(function (s, r) { return s + (r.tipo === "terra" ? 0 : r.tipo === "volta" ? 1 : 1e7); }, 0) + (c.terra && c.terra.metros ? 1000 + c.terra.metros : 0);
+    }
     function repetida(c) {
       var s = resumo(c.f);
       return validas.some(function (v) {
@@ -4583,13 +4653,15 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           c.problemas = c.problemas.filter(function (p) { return !p.rodovia; });
           // Manobras proibidas da lista, retornos e (no recálculo) mandar voltar: aprende a barreira e pede de novo
           c.ruins = manobrasRuins(c.coords, rumoInicial);
+          c.terra = m.veiculo === "carro" ? null : terraNaRota(f);
+          if (c.terra) c.ruins = c.ruins.concat(c.terra.ruins);
           c.ruins.forEach(function (rb) {
             var jaTem = desviosTrecho.concat(novos).some(function (d) { return (rb.id && d.id === rb.id) || (d.poli && rb.poli && turf.booleanEqual(d.poli, rb.poli)); });
             if (!jaTem) novos.push(rb);
           });
           if (!c.problemas.length && !c.ruins.length) { if (!repetida(c)) validas.push(c); return; }
           if (!c.problemas.length) {
-            if (!piorCaso || piorCaso.problemas.length || c.ruins.length < piorCaso.ruins.length) piorCaso = c;
+            if (!piorCaso || piorCaso.problemas.length || pesoRuins(c) < pesoRuins(piorCaso)) piorCaso = c;
             return;
           }
           // Rota com restrição: descarta, mas aprende os trechos proibidos para o próximo pedido
@@ -4607,7 +4679,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         });
         // Barreiras novas de manobra proibida/retorno: permite até 2 pedidos a mais
         if (!jaEstendeu && novos.some(function (d) { return d.fixo || d.tipo === "volta"; })) { jaEstendeu = true; maxTentativas += 2; }
-        if (validas.length < querQuantas && novos.length && tentativa < maxTentativas && temTempo()) {
+        // Já tem opção toda no asfalto: não gasta outro pedido só porque uma das outras passava na terra
+        var soTerra = novos.every(function (d) { return d.tipo === "terra"; });
+        if (validas.length < querQuantas && novos.length && !(validas.length && soTerra) && tentativa < maxTentativas && temTempo()) {
           desviosTrecho = desviosTrecho.concat(novos);
           return rodar(usarAlternativas);
         }
@@ -4664,6 +4738,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         res.duracao = res.duracaoServico * res.fatorTempo;   // tempo ajustado pelo horário e pelo veículo
         res.avisos = avisos.slice();
         res.problemas = res.problemas.concat(res.naRodovia || []);
+        if (res.terra && res.terra.soltos) res.avisos.push(textoTerraMeio(res.terra.soltos));
+        else if (tentativa > 1 && desviosTrecho.some(function (d) { return d.tipo === "terra"; })) res.terraEvitada = true;
         (res.ruins || []).forEach(function (rb) {
           if (rb.tipo === "bloqueio") res.avisos.push("Atenção: não achei outro caminho. " + rb.nome + ". Confira as placas.");
           else if (rb.tipo === "retorno") res.avisos.push("Atenção: não achei caminho sem retorno. Se não puder fazer o retorno, siga em frente que o GPS recalcula.");
@@ -4754,7 +4830,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     var fim = ca[n - 1], o2 = { lon: fim[0], lat: fim[1], nome: "Fora da zona restrita" };
     var rumoFim = grausEntre(xy(ca[n - 2][0], ca[n - 2][1]), xy(fim[0], fim[1]));
     return calcularRota(o2, dest, m, null, {
-      soSP: opcoes.soSP, semSaida: true, alternativas: false, semTransito: true, prazoSeg: prazoSeg, rumoInicial: rumoFim,
+      soSP: opcoes.soSP, semPassar: true, semSaida: true, alternativas: false, semTransito: true, prazoSeg: prazoSeg, rumoInicial: rumoFim,
       preferencia: opcoes.preferencia === "shortest" ? "shortest" : "fastest",
       desviosAnteriores: opcoes.desviosAnteriores, desviosRisco: opcoes.desviosRisco, desviosAlertas: opcoes.desviosAlertas
     }).then(function (l2) {
@@ -4836,6 +4912,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       (res.transito ? '<p class="nota" style="margin:0">🚦 ' + (res.transito.atraso >= 60
         ? "Trânsito agora: +" + tempo(res.transito.atraso) + " no caminho (já somado no tempo e na chegada)."
         : "Trânsito livre no caminho agora.") + " Trânsito ao vivo.</p>" : "");
+    // Rua de terra na saída ou no destino (dá para ligar antes e perguntar como está a entrada)
+    if (res.terra && res.terra.fim >= TERRA_MIN) numeros += '<p class="nota" style="margin:0">🟤 <b>Os últimos ' + km(res.terra.fim) + ' são em rua de terra.</b> Se choveu, confirme com o local como está a entrada.</p>';
+    if (res.terra && res.terra.inicio >= TERRA_MIN) numeros += '<p class="nota" style="margin:0">🟤 A saída fica em rua de terra (' + km(res.terra.inicio) + '). Depois a rota segue pelo asfalto.</p>';
+    if (res.terraEvitada) numeros += '<p class="nota" style="margin:0">🛣️ A rota desviou de estrada de terra.</p>';
     // Faixas e corredores de ônibus no caminho (só informação; a rota não muda)
     if (!res.onibus) res.onibus = onibusNaRota(res.coords, res.momento);
     var oni = res.onibus;
@@ -5099,9 +5179,11 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (descartada.length) mostrarMsg("A opção \"" + (descartada[0].preferencia === "shortest" ? "Mais curta" : descartada[0].preferencia === "apps" ? "Igual aos apps" : descartada[0].preferencia === "tomtom" ? "Caminhão (TomTom)" : "Mais rápida") + "\" foi descartada: ela passaria por área restrita, e esta rota não passa (ou passa menos).");
       // Opção que passa embaixo de viaduto mais baixo que o caminhão sai da tela, se houver outra livre
       if (!listaBrasil) { var semBaixo = lista.filter(function (o) { return !viadutosBaixos(o.coords).length; }); if (semBaixo.length) lista = semBaixo; }
+      // Opção que passa por estrada de terra no meio do caminho sai da tela, se houver outra no asfalto
+      if (!listaBrasil) { var asfalto = lista.filter(function (o) { return !terraNoMeio(o); }); if (asfalto.length) lista = asfalto; }
       if (fixo) {
         // Entre as que melhor respeitam as restrições, a do tipo que o motorista escolheu
-        if (unica && lista.indexOf(unica) < 0 && Math.round(pesoRestr(unica) / 50) <= menor) lista.push(unica);
+        if (unica && lista.indexOf(unica) < 0 && !(terraNoMeio(unica) && !lista.every(terraNoMeio)) && Math.round(pesoRestr(unica) / 50) <= menor) lista.push(unica);
         lista = [melhorDoTipo(lista, fixo.id)];
         mostrarMsg("");
         if (unica && lista[0] !== unica && Math.round(pesoRestr(unica) / 50) > Math.round(pesoRestr(lista[0]) / 50)) {
@@ -8522,6 +8604,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       '<p class="op-titulo">Evitar no caminho</p><label class="chave-op"><span>💰 Evitar pedágios</span><input type="checkbox" id="opPedagio"></label>' +
       '<label class="chave-op"><span>⛴️ Evitar balsas</span><input type="checkbox" id="opBalsa"></label>' +
       '<label class="chave-op"><span>🛡️ Evitar áreas de alto risco</span><input type="checkbox" id="opRisco"></label>' +
+      '<div id="listaEvitadas"></div>' +
       '<p class="nota">Fica salvo neste celular e vale para as próximas rotas. Na cidade de São Paulo quase não há pedágio nem balsa: serve mais para as estradas e o litoral.</p>' +
       '<p class="nota">🛡️ Alto risco: regiões em vermelho no mapa (registros de roubo de carga, dados oficiais: SSP-SP e ISP-RJ). A rota desvia delas só se ficar no máximo 15% mais longa. As restrições de caminhão vêm sempre primeiro.</p></div>';
     corpo.insertBefore(d, el("secCamadas"));
@@ -9136,6 +9219,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (opRota.tipo === "eco") q.set("maxAlternatives", "2");
     if (opRota.pedagio) q.append("avoid", "tollRoads");
     if (opRota.balsa) q.append("avoid", "ferries");
+    if (!carro) { q.append("avoid", "unpavedRoads"); q.append("sectionType", "unpaved"); }   // caminhão não passa por estrada de terra (e a resposta diz se sobrou alguma)
     // Recálculo: direção em que o caminhão vem andando (a rota nova segue em frente, sem mandar voltar)
     if (rumo !== null && rumo !== undefined && isFinite(rumo)) q.set("vehicleHeading", String(Math.round((rumo + 360) % 360)));
     var url = "https://api.tomtom.com/routing/1/calculateRoute/" + A.lat.toFixed(5) + "," + A.lon.toFixed(5) + ":" + (passarPor ? "circle(" + passarPor[0] + "," + passarPor[1] + ",300):" : "") + B.lat.toFixed(5) + "," + B.lon.toFixed(5) + "/json?" + q.toString();
@@ -9157,8 +9241,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
             if (t.length > 1) trechos.push(t);
           }
         });
-        var s = rt.summary || {};
-        return { pts: pts, metros: s.lengthInMeters || 0, seg: s.travelTimeInSeconds || 0, atraso: s.trafficDelayInSeconds || 0, trechos: trechos,
+        var s = rt.summary || {}, terra = [];
+        (rt.sections || []).forEach(function (sc) { if (sc.sectionType === "UNPAVED" && sc.endPointIndex > sc.startPointIndex) terra.push([sc.startPointIndex, sc.endPointIndex]); });
+        return { pts: pts, metros: s.lengthInMeters || 0, seg: s.travelTimeInSeconds || 0, atraso: s.trafficDelayInSeconds || 0, trechos: trechos, terra: terra,
                  instr: (rt.guidance && rt.guidance.instructions) || [] };
       });
     });
@@ -9302,7 +9387,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function rotaBrasil(orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (aoTentar) aoTentar(1, 1);
-    var caixasRisco = opcoes.caixasRisco || [];   // desvio de alto risco pedido pelo motorista (normal: nenhuma)
+    var caixasRisco = (opcoes.caixasRisco || []).concat(caixasEvitadas(orig, dest).map(function (x) { return x.b; })).slice(0, 10);   // ruas evitadas pelo motorista e desvio de alto risco pedido pelo motorista (normal: nenhuma)
     return tomtomViagem(orig, dest, opcoes.rumoInicial, caixasRisco.length ? caixasRisco : undefined).then(function (tt) {
       if (!tt) {
         var e = new Error(navigator.onLine === false ? SEM_INTERNET_ROTA : "Não consegui traçar a rota agora: o serviço de rotas da TomTom não respondeu" + (Date.now() < transitoDescansaAte ? " (limite de consultas do mês)" : "") + ". Confira a internet e toque em \"Traçar rota\" de novo.");
@@ -9514,6 +9599,14 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           veiculoTexto: extrasSP.veiculoTexto || ((estado.veiculo === "carro" ? "Carro" : estado.caminhao ? resumoCaminhao(estado.caminhao) : "Caminhão sem medidas cadastradas") + " · rota da TomTom")
         };
         res.chegada = somarMinutos(m, res.duracao / 60);
+        // Estrada de terra fora da região de SP (na região, o nosso cálculo já desviou e avisou)
+        if (estado.veiculo !== "carro") {
+          var spT = partes.filter(function (p) { return p.sp && p.sp.terra; }).map(function (p) { return p.sp.terra; });
+          res.terra = separarTerra((tt.terra || []).filter(function (q) { return !zonas.some(function (z) { return q[0] >= z[0] && q[1] <= z[1]; }); })
+            .map(function (q) { return [tt.metrosEm[Math.min(q[0], n - 1)], tt.metrosEm[Math.min(q[1], n - 1)]]; }), tt.metrosEm[n - 1]);
+          if (res.terra.soltos) res.avisos.push(textoTerraMeio(res.terra.soltos));
+          spT.forEach(function (x, i) { if (i === 0 && zonas[0][0] === 0) res.terra.inicio = x.inicio; if (i === spT.length - 1 && zonas[zonas.length - 1][1] === n - 1) res.terra.fim = x.fim; });
+        }
         if (extrasSP.alertasCet) res.alertasCet = extrasSP.alertasCet;
         if (extrasSP.riscoEvitado) res.riscoEvitado = extrasSP.riscoEvitado;
         if (extrasSP.viadutoEvitado) res.viadutoEvitado = extrasSP.viadutoEvitado;
@@ -9539,6 +9632,208 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarFechadaBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarAlturaBrasil(l, orig, dest, m, opcoes); });
     return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
   };
+
+  /* ===== "Passar por aqui" e "Evitar esta rua" (31/12/2026, pedidos do Deni) =====
+     Menu de segurar o dedo no mapa, só antes de iniciar a viagem.
+     - Passar por aqui: um ponto no meio do caminho. A viagem vira duas pernas (saída → ponto → destino), cada uma com a
+       conferência normal das restrições, emendadas numa rota só. Depois que o caminhão passa, o ponto é esquecido.
+     - Evitar esta rua: fecha o trecho tocado, fica salvo no celular e vale para as próximas rotas (lista em Opções de rota).
+       Se for o único caminho, a rota passa e avisa. As restrições de caminhão continuam vindo primeiro. */
+  var CHAVE_EVITADAS = "rotaCaminhaoSP.ruasEvitadas", MAX_EVITADAS = 20;
+  var evitadas = lerJsonLocal(CHAVE_EVITADAS, []);
+  if (!Array.isArray(evitadas)) evitadas = [];
+  evitadas = evitadas.filter(function (r) { return r && typeof r.lat === "number" && typeof r.lon === "number"; });
+  var camadaEscolhas = L.layerGroup().addTo(mapa);
+  function iconeEscolha(txt, corFundo) {
+    return L.divIcon({ className: "", html: '<div class="pino-escolha" style="background:' + corFundo + '">' + txt + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+  }
+  function popEscolha(titulo, nome, botao, acao) {
+    var d = document.createElement("div"); d.className = "menu-ponto";
+    d.innerHTML = "<strong>" + titulo + "</strong><small>" + escapar(nome) + '</small><button type="button" class="btn-pequeno">' + botao + "</button>";
+    d.querySelector("button").addEventListener("click", function () { mapa.closePopup(); acao(); });
+    return d;
+  }
+  function desenharEscolhas() {
+    camadaEscolhas.clearLayers();
+    var P = estado.passar;
+    if (P) L.marker([P.lat, P.lon], { icon: iconeEscolha("↷", "#1565c0"), title: "Passar por aqui" }).bindPopup(popEscolha("Passar por aqui", P.nome, "Tirar este ponto", tirarPassar)).addTo(camadaEscolhas);
+    evitadas.forEach(function (r) {
+      L.marker([r.lat, r.lon], { icon: iconeEscolha("✕", "#5f6b73"), title: "Rua evitada" }).bindPopup(popEscolha("Rua evitada por você", r.nome, "Voltar a usar esta rua", function () { tirarEvitada(r.id); })).addTo(camadaEscolhas);
+    });
+    var cx = document.getElementById("listaEvitadas");
+    if (!cx) return;
+    cx.innerHTML = '<p class="op-titulo">Ruas que você evita</p>' + (evitadas.length ? "" : '<p class="nota">Nenhuma. Para evitar uma rua, segure o dedo nela no mapa e toque em "Evitar esta rua".</p>');
+    evitadas.forEach(function (r) {
+      var l = document.createElement("div"); l.className = "linha-evitada";
+      l.innerHTML = "<span>" + escapar(r.nome) + '</span><button type="button" class="btn-pequeno">Tirar</button>';
+      l.querySelector("button").addEventListener("click", function () { tirarEvitada(r.id); });
+      cx.appendChild(l);
+    });
+  }
+  function refazerRota(msg) {
+    if (nav.ativo) return;
+    if (estado.A && estado.B) { definirModo("rota"); document.getElementById("btnRota").click(); }
+    avisoRapido(msg);
+  }
+  function salvarEvitadas() { gravar(CHAVE_EVITADAS, JSON.stringify(evitadas)); desenharEscolhas(); }
+  function tirarPassar() { estado.passar = null; desenharEscolhas(); refazerRota("Ponto de passagem retirado."); }
+  function tirarEvitada(id) {
+    evitadas = evitadas.filter(function (r) { return r.id !== id; }); salvarEvitadas();
+    if (estado.rota && !nav.ativo) refazerRota("Esta rua voltou a ser usada."); else avisoRapido("Esta rua voltou a ser usada.");
+  }
+  // Leva o toque para cima da rua: usa a linha da rota, se o dedo caiu nela; senão, pergunta ao serviço de rotas
+  function pontoNaRua(lat, lon) {
+    var r = estado.rota;
+    if (r && r.coords && r.coords.length > 1) {
+      var n = turf.nearestPointOnLine(turf.lineString(r.coords), turf.point([lon, lat]), { units: "meters" });
+      if (n.properties.dist <= 40) return Promise.resolve({ lon: n.geometry.coordinates[0], lat: n.geometry.coordinates[1] });
+    }
+    return pedirRota({ lon: lon + 0.003, lat: lat + 0.003 }, { lon: lon, lat: lat }, [], false, "shortest", 12).then(function (j) {
+      var c = j.features[0].geometry.coordinates, u = c[c.length - 1];
+      if (distM(u[0], u[1], lon, lat) > 80) throw new Error("longe da rua");
+      return { lon: u[0], lat: u[1] };
+    });
+  }
+  function marcarPassar(lat, lon, nome) {
+    avisoRapido("Marcando o ponto…");
+    return pontoNaRua(lat, lon).then(function (p) {
+      if (nav.ativo) return;
+      estado.passar = { lat: p.lat, lon: p.lon, nome: nome, destino: estado.B ? { lat: estado.B.lat, lon: estado.B.lon } : null };
+      desenharEscolhas();
+      refazerRota(estado.A && estado.B ? "A rota vai passar por este ponto." : "Ponto marcado. Agora escolha o destino.");
+    }, function () { avisoRapido("Não achei a rua neste ponto. Aproxime o mapa e segure o dedo em cima dela."); });
+  }
+  function marcarEvitada(lat, lon, nome) {
+    if (evitadas.length >= MAX_EVITADAS) { avisoRapido("Você já evita " + MAX_EVITADAS + " ruas. Tire uma em Menu › Opções de rota."); return Promise.resolve(); }
+    avisoRapido("Marcando a rua…");
+    return pontoNaRua(lat, lon).then(function (p) {
+      if (nav.ativo) return;
+      if (!evitadas.some(function (r) { return distM(r.lon, r.lat, p.lon, p.lat) < 15; }))
+        evitadas.push({ id: "ev" + Date.now(), lat: p.lat, lon: p.lon, nome: nome, em: Date.now() });
+      salvarEvitadas();
+      if (estado.rota) refazerRota("Rua evitada. Refazendo a rota."); else avisoRapido("Pronto: as próximas rotas evitam esta rua.");
+    }, function () { avisoRapido("Não achei a rua neste ponto. Aproxime o mapa e segure o dedo em cima dela."); });
+  }
+
+  // Ponto de passagem que vale para esta viagem (só quando o cálculo é até o destino escolhido)
+  function passarPara(orig, dest) {
+    var P = estado.passar;
+    if (!P || dest !== estado.B) return null;
+    if (!P.destino) P.destino = { lat: dest.lat, lon: dest.lon };
+    if (distM(P.destino.lon, P.destino.lat, dest.lon, dest.lat) > 1500 || distM(P.lon, P.lat, dest.lon, dest.lat) < 40) return null;
+    return distM(P.lon, P.lat, orig.lon, orig.lat) < 40 ? null : P;
+  }
+  function rumoFinal(c) { var n = c.length; return n > 1 ? grausEntre(xy(c[n - 2][0], c[n - 2][1]), xy(c[n - 1][0], c[n - 1][1])) : null; }
+  function emendarPernas(a, b, m, P) {
+    var desloc = a.coords.length - 1, coords = a.coords.concat(b.coords.slice(1)), res = Object.assign({}, b);
+    var pa = a.passos.filter(function (st, i) { return !(st.type === 10 && i === a.passos.length - 1); });
+    var pb = b.passos.filter(function (st, i) { return !(st.type === 11 && i === 0); }).map(function (st) {
+      return st.way_points ? Object.assign({}, st, { way_points: st.way_points.map(function (w) { return w + desloc; }) }) : Object.assign({}, st);
+    });
+    res.coords = coords; res.passos = pa.concat(pb);
+    ["distancia", "duracao", "duracaoServico"].forEach(function (k) { res[k] = (a[k] || 0) + (b[k] || 0); });
+    ["problemas", "ruins", "desviosTrecho"].forEach(function (k) { res[k] = (a[k] || []).concat(b[k] || []); });
+    res.ignorar = Object.assign({}, a.ignorar, b.ignorar);
+    res.avisos = a.avisos.map(function (t) { return t.replace(/^O destino fica/, "O ponto de passagem fica"); })
+      .concat(b.avisos.filter(function (t) { return !/^A saída fica/.test(t) && a.avisos.indexOf(t) < 0; }));
+    res.f = { type: "Feature", geometry: { type: "LineString", coordinates: coords },
+              properties: { summary: { distance: res.distancia, duration: res.duracaoServico }, segments: [{ distance: res.distancia, duration: res.duracaoServico, steps: res.passos }] } };
+    res.transito = a.transito && b.transito ? { seg: a.transito.seg + b.transito.seg, atraso: a.transito.atraso + b.transito.atraso, em: Math.min(a.transito.em, b.transito.em), trechos: (a.transito.trechos || []).concat(b.transito.trechos || []) } : null;
+    ["alertasCet", "riscoEvitado", "viadutoEvitado", "viadutoNaoEvitado", "terraEvitada", "veiculoTexto"].forEach(function (k) { res[k] = a[k] || b[k]; });
+    if (a.terra || b.terra) {
+      var ta = a.terra || separarTerra([], 0), tb = b.terra || separarTerra([], 0);
+      res.terra = { meio: ta.meio, metros: ta.metros + tb.metros, soltos: ta.soltos + tb.soltos, inicio: ta.inicio, fim: tb.fim };
+    }
+    res.saida = a.saida || null; res.saidaMetros = a.saidaMetros; res.saidaIdx = a.saidaIdx; if (a.saida) res.completa = true;
+    res.longa = !!(a.longa || b.longa); res.numero = 0; res.onibus = null; res.risco = null; res.momento = m; res.passando = P; res.tentativa = 1;
+    res.chegada = somarMinutos(m, res.duracao / 60);
+    res.restrito = medirRestrito(coords, m, res.distancia, res.duracao);
+    res.horarioLivre = res.restrito.metros > 0 ? proximoHorarioLivre(res.restrito.itens.map(function (o) { return o.tipo; }), m, res.duracao / 60) : null;
+    return marcarCobertura(res);
+  }
+  // perna(orig, dest, momento, opções) devolve uma rota (ou null)
+  function rotaPassando(orig, P, dest, m, opcoes, perna) {
+    var o1 = Object.assign({}, opcoes, { alternativas: false, semPassar: true });
+    var ponto = { lon: P.lon, lat: P.lat, nome: P.nome };
+    return perna(orig, ponto, m, o1).then(function (a) {
+      if (!a || (a.saida && !a.completa)) return a;   // só deu a saída da zona: a navegação recalcula depois
+      var m2 = somarMinutos(m, a.duracao / 60), o2 = Object.assign({}, o1, { semSaida: true, rumoInicial: rumoFinal(a.coords) });
+      return perna(ponto, dest, m2, o2).then(function (b) {
+        // Rua sem saída no ponto (ou só terra pela frente): aceita sair voltando
+        if (b && !(b.ruins || []).length) return b;
+        return perna(ponto, dest, m2, Object.assign({}, o2, { rumoInicial: null })).then(function (b2) { return b2 && (!b || b2.ruins.length < b.ruins.length) ? b2 : b; }, function (e) { if (b) return b; throw e; });
+      }).then(function (b) { return b ? emendarPernas(a, b, m, P) : null; });
+    });
+  }
+
+  function evitadasPara(orig, dest) {
+    return evitadas.filter(function (r) { return distM(r.lon, r.lat, orig.lon, orig.lat) > 60 && distM(r.lon, r.lat, dest.lon, dest.lat) > 60; });
+  }
+  // TomTom: caixinhas em volta do ponto, só das ruas perto da viagem (no máximo 4: as áreas proibidas também usam as 10 vagas)
+  function caixasEvitadas(orig, dest) {
+    var o = Math.min(orig.lon, dest.lon), l = Math.max(orig.lon, dest.lon), s = Math.min(orig.lat, dest.lat), n = Math.max(orig.lat, dest.lat);
+    var folga = Math.max(0.05, Math.max(l - o, n - s) / 3);
+    return evitadasPara(orig, dest).filter(function (r) { return r.lon > o - folga && r.lon < l + folga && r.lat > s - folga && r.lat < n + folga; })
+      .slice(-4).map(function (r) { return { tipo: "evitada", id: r.id, b: [r.lon - 0.00012, r.lat - 0.00012, r.lon + 0.00012, r.lat + 0.00012] }; });
+  }
+  function avisarEvitadas(res) {
+    if (!res || !res.coords || res.coords.length < 2 || !evitadas.length) return res;
+    var linha = turf.lineString(res.coords), b = turf.bbox(linha);
+    evitadas.forEach(function (r) {
+      if (r.lon < b[0] || r.lon > b[2] || r.lat < b[1] || r.lat > b[3] || turf.pointToLineDistance(turf.point([r.lon, r.lat]), linha, { units: "meters" }) > 5) return;
+      var t = "Não achei outro caminho: a rota passa por uma rua que você pediu para evitar (" + r.nome + ").";
+      if (res.avisos.indexOf(t) < 0) res.avisos.push(t);
+    });
+    return res;
+  }
+  var calcularRotaSemEscolhas = calcularRota;
+  calcularRota = function (orig, dest, m, aoTentar, opcoes) {
+    opcoes = Object.assign({}, opcoes || {});
+    if (opcoes.soSP) return calcularRotaSemEscolhas(orig, dest, m, aoTentar, opcoes);
+    var P = opcoes.semPassar || opcoes.viaPontos ? null : passarPara(orig, dest);
+    if (P) return rotaPassando(orig, P, dest, m, opcoes, function (a, b, mm, o) {
+      return calcularRota(a, b, mm, aoTentar, o).then(function (l) { return (l && l[0]) || null; });
+    }).then(function (r) { return r ? [r] : []; });
+    var antes = (opcoes.desviosAnteriores || []).filter(function (d) { return d.tipo !== "evitada"; });
+    var minhas = evitadasPara(orig, dest).map(function (r) { return { tipo: "evitada", fixo: true, id: r.id, nome: r.nome, centro: [r.lon, r.lat], poli: barreira(r.lon, r.lat, 10) }; });
+    function pedir(l) { return calcularRotaSemEscolhas(orig, dest, m, aoTentar, Object.assign({}, opcoes, { desviosAnteriores: antes.concat(l) })); }
+    return pedir(minhas).catch(function (e) {
+      if (!minhas.length || !e || e.status !== 404) throw e;
+      return pedir([]);   // a rua evitada é o único caminho: passa e avisa
+    }).then(function (l) { (l || []).forEach(avisarEvitadas); return l; });
+  };
+  var rotaPelaTomTomDireta = rotaPelaTomTom;
+  rotaPelaTomTom = function (orig, dest, m, extra) {
+    var P = extra && extra.semPassar ? null : passarPara(orig, dest);
+    if (!P || estado.veiculo === "carro") return rotaPelaTomTomDireta(orig, dest, m, extra);
+    var usouTomTom = false;
+    return rotaPassando(orig, P, dest, m, Object.assign({ semTransito: false }, extra || {}), function (a, b, mm, o) {
+      // Perna curta (menos de 1,5 km) ou sem resposta da TomTom: vai pelo nosso cálculo
+      return rotaPelaTomTomDireta(a, b, mm, o).then(function (r) {
+        if (r) usouTomTom = true;
+        return r || calcularRota(a, b, mm, null, Object.assign({}, o, { preferencia: "fastest", prazoSeg: 15 })).then(function (l) { return (l && l[0]) || null; });
+      });
+    }).then(function (r) { if (!r || !usouTomTom) return null; r.preferencia = "tomtom"; return r; }).catch(function () { return null; });
+  };
+  var rotaIgualAosAppsDireta = rotaIgualAosApps;
+  rotaIgualAosApps = function (orig, dest, m, extra) { return passarPara(orig, dest) ? Promise.resolve(null) : rotaIgualAosAppsDireta(orig, dest, m, extra); };
+
+  // Na viagem: passou pelo ponto (até 80 m), esquece; o recálculo seguinte já vai direto ao destino
+  setInterval(function () {
+    var P = estado.passar, u = nav.ultimaPos;
+    if (nav.ativo && P && u && distM(u.lon, u.lat, P.lon, P.lat) < 80) { estado.passar = null; desenharEscolhas(); }
+  }, 1000);
+  var exibirResultadoSemEscolhas = exibirResultado;
+  exibirResultado = function (res) {
+    exibirResultadoSemEscolhas(res);
+    var cx = document.getElementById("resultado"), ini = cx.querySelector(".res-status");
+    if (!res || !res.passando || !ini || nav.ativo) return;
+    var p = document.createElement("p"); p.className = "nota linha-evitada"; p.style.margin = "0";
+    p.innerHTML = "<span>↷ Passando por: <b>" + escapar(res.passando.nome) + '</b></span><button type="button" class="btn-pequeno">Tirar</button>';
+    p.querySelector("button").addEventListener("click", tirarPassar);
+    ini.insertAdjacentElement("afterend", p);
+  };
+  desenharEscolhas();
 
   /* --- Placas vistas por motoristas (aprovadas no painel): regra A CONFIRMAR, sempre visível no mapa, sem desviar a rota --- */
   var placasOk = (function () { try { return JSON.parse(localStorage.getItem("rlPlacasAprovadas") || "[]") || []; } catch (e) { return []; } })();
@@ -9713,6 +10008,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="extras.js"></script>
 <!-- Mapa sem internet (Tarefa 10) e alerta de velocidade (Tarefa 11) -->
 <script src="offline.js"></script>
+<script src="mapa-limpo.js"></script>
 <script src="velocidade.js"></script>
 <!-- Radares e altura de viadutos e pontes de São Paulo (dados oficiais da CET-SP) -->
 <script src="radares-sp.js"></script>
