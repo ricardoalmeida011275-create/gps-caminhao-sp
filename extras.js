@@ -910,7 +910,7 @@
   }
   RL.ganchos.popupPosto = function (p, div) {
     if (window.PLANOS && !window.PLANOS.liberado("paradas")) return;
-    if (p.t === "f" || p.t === "d") { if (!/graal|parada|rodo|caminh|truck|ponto de apoio/i.test(p.nome)) return; }   // posto comum: só o "Ir para cá"
+    if (p.t === "f" || p.t === "d" || p.t === "x") { if (!/graal|parada|rodo|caminh|truck|ponto de apoio/i.test(p.nome)) return; }   // posto comum: só o "Ir para cá"
     var pid = pidDe(p), caixa = document.createElement("div");
     caixa.className = "x-aval"; caixa.style.cssText = "margin-top:6px;font-size:14px;line-height:1.35";
     caixa.innerHTML = '<span style="color:var(--suave)">Carregando avaliações…</span>';

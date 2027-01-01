@@ -2791,8 +2791,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
 
   function mostrarCaminhao() {
-    var c = estado.caminhao, el = document.getElementById("veiculoResumo");
+    var c = estado.caminhao, el = document.getElementById("veiculoResumo"), eraCarro = estado.veiculo === "carro";
     estado.veiculo = c && c.tipo === "carro" ? "carro" : ehVucAutorizado(c) ? "vuc" : "caminhao";
+    if (eraCarro !== (estado.veiculo === "carro")) postosDoVeiculo();
     if (!c) {
       el.innerHTML = "<strong>Nenhum caminhão cadastrado</strong>A rota usa as regras de caminhão comum, sem desviar de viaduto baixo ou limite de peso. Cadastre para uma rota mais segura.";
       document.getElementById("btnEditarVeiculo").textContent = "Cadastrar caminhão";
@@ -7840,10 +7841,24 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       gravar(CHAVE_POSTOS, JSON.stringify(cachePostos));
     }
   }
+  // Combustíveis que o mapa CONFIRMA no posto: g gasolina, e álcool, d diesel, v GNV; n = o mapa diz que não tem gasolina.
+  // No Brasil cada um escreve de um jeito (octane_87, gasolina_comum, etanol_comum, diesel_S10…)
+  function combustiveisDoPosto(tags) {
+    var c = { g: 0, e: 0, d: 0, v: 0 }, semG = false;
+    Object.keys(tags).forEach(function (k) {
+      if (k.slice(0, 5) !== "fuel:") return;
+      var n = k.slice(5).toLowerCase(), q = /^(octane_\d+|gasolin|e10$|e2\d$|e30$)/.test(n) ? "g" : /^(ethanol|etanol|alcohol|alcool|e85$|e100$)/.test(n) ? "e" : /diesel/.test(n) && !/biodiesel/.test(n) ? "d" : /^(cng|gnv)/.test(n) ? "v" : "";
+      if (!q) return;
+      if (tags[k] === "yes") c[q] = 1; else if (tags[k] === "no" && q === "g") semG = true;
+    });
+    return ["g", "e", "d", "v"].filter(function (q) { return c[q]; }).join("") + (semG && !c.g && !c.e ? "n" : "");
+  }
+  // d diesel (ou para caminhão), f não informado, x sem diesel (só serve para carro), p estacionamento e s parada de caminhão
   function classificarPosto(tags) {
     if (tags.amenity === "fuel") {
-      if (tags["fuel:diesel"] === "no") return null;
-      return (tags["fuel:diesel"] === "yes" || tags.hgv === "yes" || tags["fuel:HGV_diesel"] === "yes") ? "d" : "f";
+      if (combustiveisDoPosto(tags).indexOf("d") >= 0) return "d";
+      if (tags["fuel:diesel"] === "no") return "x";
+      return tags.hgv === "yes" ? "d" : "f";
     }
     if (tags.amenity === "parking") return "p";
     if (tags.amenity === "truck_stop") return "s";
@@ -7853,8 +7868,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return null;
   }
   function nomePosto(tags, t) {
-    if (tags.name) return (t === "d" || t === "f") && tags.name.length < 16 && !/posto|auto|combust/i.test(tags.name) ? "Posto " + tags.name : tags.name;
-    if (tags.brand) return (t === "d" || t === "f" ? "Posto " : "") + tags.brand;
+    if (tags.name) return (t === "d" || t === "f" || t === "x") && tags.name.length < 16 && !/posto|auto|combust/i.test(tags.name) ? "Posto " + tags.name : tags.name;
+    if (tags.brand) return (t === "d" || t === "f" || t === "x" ? "Posto " : "") + tags.brand;
     return t === "p" ? "Estacionamento de caminhão" : t === "s" ? "Parada de caminhão" : "Posto de combustível";
   }
   // Um retângulo só em volta das células do lote (bem mais leve para o serviço do que um pedido por célula)
@@ -7891,9 +7906,14 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       tentar(0);
     });
   }
+  // Carro: só posto de combustível que não diga "sem gasolina". Caminhão: diesel, não informado e paradas.
+  function postoServe(o, carro) { return carro ? o.t !== "p" && o.t !== "s" && o.comb.indexOf("n") < 0 : o.t !== "x"; }
+  // O mapa confirma o combustível deste veículo?
+  function postoConfirmado(o) { return estado.veiculo === "carro" ? /[ge]/.test(o.comb || "") : o.t !== "f"; }
   function postosNasCelulas(cels) {
-    var agora = Date.now(), falhou = false;
-    var faltam = cels.filter(function (c) { return !cachePostos[c] || agora - cachePostos[c].t > POSTOS_VALIDADE; });
+    var agora = Date.now(), falhou = false, carro = estado.veiculo === "carro";
+    // v 2 = já guardado com gasolina e álcool (o que foi guardado antes da v207 não tem; para carro, busca de novo)
+    var faltam = cels.filter(function (c) { return !cachePostos[c] || agora - cachePostos[c].t > POSTOS_VALIDADE || (carro && cachePostos[c].v !== 2); });
     faltam.sort();   // células vizinhas no mesmo lote (o retângulo do pedido fica pequeno)
     var lotes = []; for (var i = 0; i < faltam.length; i += 12) lotes.push(faltam.slice(i, i + 12));
     return Promise.all(lotes.map(function (lote) {
@@ -7904,16 +7924,16 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
           if (lat === undefined || lon === undefined) return;
           var tags = e.tags || {}, t = classificarPosto(tags), c = celula(lat, lon);
           if (!t || !novo[c]) return;
-          novo[c].push([Number(lat.toFixed(5)), Number(lon.toFixed(5)), t, nomePosto(tags, t).slice(0, 50)]);
+          novo[c].push([Number(lat.toFixed(5)), Number(lon.toFixed(5)), t, nomePosto(tags, t).slice(0, 50), combustiveisDoPosto(tags)]);
         });
-        Object.keys(novo).forEach(function (c) { cachePostos[c] = { t: agora, l: novo[c] }; });
+        Object.keys(novo).forEach(function (c) { cachePostos[c] = { t: agora, v: 2, l: novo[c] }; });
       }, function () { falhou = true; });   // sem internet: usa o que já estava guardado (mesmo velho)
     })).then(function () {
       if (lotes.length && !falhou) guardarCachePostos(); else if (lotes.length) guardarCachePostos();
       var out = [];
-      cels.forEach(function (c) { (cachePostos[c] ? cachePostos[c].l : []).forEach(function (a) { out.push({ lat: a[0], lon: a[1], t: a[2], nome: a[3] }); }); });
+      cels.forEach(function (c) { (cachePostos[c] ? cachePostos[c].l : []).forEach(function (a) { var o = { lat: a[0], lon: a[1], t: a[2], nome: a[3], comb: a[4] || "" }; if (postoServe(o, carro)) out.push(o); }); });
       // pontos de parada aprovados pelo Ricardo (Tarefa 6, extras.js)
-      if (window.RL && RL.ganchos.paradasAprovadas) { var cs = {}; cels.forEach(function (c) { cs[c] = 1; }); RL.ganchos.paradasAprovadas().forEach(function (p) { if (cs[celula(p.lat, p.lon)]) out.push(p); }); }
+      if (!carro && window.RL && RL.ganchos.paradasAprovadas) { var cs = {}; cels.forEach(function (c) { cs[c] = 1; }); RL.ganchos.paradasAprovadas().forEach(function (p) { if (cs[celula(p.lat, p.lon)]) out.push(p); }); }
       if (!out.length && falhou) throw new Error("Não consegui buscar os postos agora.");
       return out;
     });
@@ -7940,10 +7960,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
             if (lat === undefined || lon === undefined) return;
             var tags = el.tags || {}, t = classificarPosto(tags), c = celula(lat, lon);
             if (!t || !novo[c]) return;
-            novo[c].push([Number(lat.toFixed(5)), Number(lon.toFixed(5)), t, nomePosto(tags, t).slice(0, 50)]);
+            novo[c].push([Number(lat.toFixed(5)), Number(lon.toFixed(5)), t, nomePosto(tags, t).slice(0, 50), combustiveisDoPosto(tags)]);
             total++;
           });
-          Object.keys(novo).forEach(function (c) { cachePostos[c] = { t: agora, l: novo[c] }; });
+          Object.keys(novo).forEach(function (c) { cachePostos[c] = { t: agora, v: 2, l: novo[c] }; });
         }, function () { falhas++; }).then(function () { feitos++; if (aoAndar) aoAndar(feitos, pedacos.length); });
       });
     }, Promise.resolve()); })).then(function () {
@@ -7959,13 +7979,22 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     return AREAS_TODAS.some(function (t) { return situacao(t, m) === "proibido" && dentroDe(t, o.lon, o.lat); });
   }
   var SVG_BOMBA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3.5A1.5 1.5 0 0 1 5.5 2h7A1.5 1.5 0 0 1 14 3.5V11h.5a2 2 0 0 1 2 2v4a.75.75 0 0 0 1.5 0V9.6l-2.3-2.3 1.06-1.06 2.6 2.6c.24.24.36.55.36.88V17a2.25 2.25 0 0 1-4.5 0v-4a.5.5 0 0 0-.5-.5H14V20h1v2H3v-2h1V3.5zM6 4.5V10h6V4.5H6z"/></svg>';
-  function htmlPino(t) { if (t === "s") return '<div class="pino-posto parada">🛏️<small>🚚</small></div>'; return t === "p" ? '<div class="pino-posto parada">P<small>🚚</small></div>' : '<div class="pino-posto' + (t === "f" ? "" : " diesel") + '">' + SVG_BOMBA + '</div>'; }
-  function rotuloPosto(t) { return { d: "Posto com diesel", f: "Posto (diesel não confirmado no mapa)", p: "Estacionamento de caminhão", s: "Parada de caminhão" }[t] || "Posto"; }
+  function htmlPino(o) { var t = o.t; if (t === "s") return '<div class="pino-posto parada">🛏️<small>🚚</small></div>'; return t === "p" ? '<div class="pino-posto parada">P<small>🚚</small></div>' : '<div class="pino-posto' + (postoConfirmado(o) ? " diesel" : "") + '">' + SVG_BOMBA + '</div>'; }
+  function rotuloPosto(o) {
+    var t = o && o.t || o;
+    if (estado.veiculo === "carro" && o && o.t) {
+      var n = { g: "gasolina", e: "álcool", d: "diesel", v: "GNV" }, l = (o.comb || "").split("").map(function (q) { return n[q]; }).filter(Boolean);
+      if (!l.length) return "Posto (combustível não informado no mapa)";
+      var txt = l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0];
+      return "Tem " + txt + (postoConfirmado(o) ? "" : " (gasolina não confirmada no mapa)");
+    }
+    return { d: "Posto com diesel", f: "Posto (diesel não confirmado no mapa)", p: "Estacionamento de caminhão", s: "Parada de caminhão" }[t] || "Posto";
+  }
   var camadaPostos = L.layerGroup().addTo(mapa), postosVisiveis = false;
   function desenharPostos(lista) {
     camadaPostos.clearLayers();
     lista.forEach(function (p) {
-      L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: htmlPino(p.t), iconSize: [30, 30], iconAnchor: [15, 15] }), keyboard: false, zIndexOffset: 300, title: p.nome })
+      L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: htmlPino(p), iconSize: [30, 30], iconAnchor: [15, 15] }), keyboard: false, zIndexOffset: 300, title: p.nome })
         .on("click", function () { abrirPopupPosto(p); }).addTo(camadaPostos);
     });
   }
@@ -7977,10 +8006,10 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   }
   function abrirPopupPosto(p) {
     var div = document.createElement("div"); div.className = "popup-posto";
-    div.innerHTML = '<strong></strong><small></small><button type="button" class="btn-rota">🚚 Ir para cá</button>';
+    div.innerHTML = '<strong></strong><small></small><button type="button" class="btn-rota">' + (estado.veiculo === "carro" ? "🚗" : "🚚") + ' Ir para cá</button>';
     div.querySelector("strong").textContent = p.nome;
     var dist = p.distRota || distLinhaReta(p);
-    div.querySelector("small").textContent = rotuloPosto(p.t) + (dist ? " · " + dist : "");
+    div.querySelector("small").textContent = rotuloPosto(p) + (dist ? " · " + dist : "");
     if (window.RL && RL.ganchos.popupPosto) { try { RL.ganchos.popupPosto(p, div); } catch (e) {} }
     var pop = L.popup({ maxWidth: 280, autoPan: !nav.ativo }).setLatLng([p.lat, p.lon]).setContent(div).openOn(mapa);
     div.querySelector("button").addEventListener("click", function () { mapa.closePopup(pop); irParaPosto(p); });
@@ -8007,36 +8036,43 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   function mostrarPostosPerto() {
     fecharMenu();
     if (postosVisiveis) { camadaPostos.clearLayers(); postosVisiveis = false; atualizarItemPostos(); avisoRapido("Postos tirados do mapa."); return; }
-    var o = posInicio ? posInicio.getLatLng() : mapa.getCenter(), lat = o.lat, lon = o.lng;
-    avisoRapido("⛽ Procurando postos de diesel perto de você…");
+    var o = posInicio ? posInicio.getLatLng() : mapa.getCenter(), lat = o.lat, lon = o.lng, carro = estado.veiculo === "carro", peso = carro ? 300 : 800;
+    avisoRapido("⛽ Procurando postos de " + (carro ? "gasolina e álcool" : "diesel") + " perto de você…");
     postosNasCelulas(celulasEmVolta(lat, lon, 5)).then(function (l) {
+      if (carro !== (estado.veiculo === "carro")) return;   // trocou de veículo durante a busca
       var a = xy(lon, lat);
       l.forEach(function (p) { var b = xy(p.lon, p.lat); p.dist = Math.hypot(a[0] - b[0], a[1] - b[1]); p.distRota = ""; });
       l = l.filter(function (p) { return p.dist <= 8000; })
-        .sort(function (x, y) { return (x.dist + (x.t === "f" ? 800 : 0)) - (y.dist + (y.t === "f" ? 800 : 0)); }).slice(0, 40);
+        .sort(function (x, y) { return (x.dist + (postoConfirmado(x) ? 0 : peso)) - (y.dist + (postoConfirmado(y) ? 0 : peso)); }).slice(0, 40);
       if (!l.length) { avisoRapido("Não achei postos no mapa perto daqui."); return; }
       desenharPostos(l); postosVisiveis = true; atualizarItemPostos();
       var pertos = l.slice().sort(function (x, y) { return x.dist - y.dist; }).slice(0, 6).map(function (p) { return [p.lat, p.lon]; });
       pertos.push([lat, lon]);
       mapa.fitBounds(L.latLngBounds(pertos), { padding: [50, 50], maxZoom: 15 });
-      var nd = l.filter(function (p) { return p.t !== "f"; }).length;
-      avisoRapido("⛽ " + l.length + " postos e paradas perto de você" + (nd ? " (" + nd + " com diesel ou para caminhão, em verde e azul)" : "") + ". Toque num ícone.");
+      var nd = l.filter(postoConfirmado).length;
+      avisoRapido("⛽ " + l.length + (carro ? " postos" : " postos e paradas") + " perto de você" + (nd ? " (" + nd + (carro ? " com gasolina ou álcool confirmado, em verde)" : " com diesel ou para caminhão, em verde e azul)") : "") + ". Toque num ícone.");
     }).catch(function () { avisoRapido("Não consegui buscar os postos agora (sem internet ou serviço do mapa ocupado). Tente de novo em instantes."); });
   }
   var itemPostos = document.createElement("button");
   itemPostos.type = "button"; itemPostos.className = "menu-item"; itemPostos.id = "btnPostosMenu";
   function atualizarItemPostos() {
-    itemPostos.innerHTML = '<span class="mi-icone" aria-hidden="true">⛽</span><span class="mi-texto">' + (postosVisiveis ? "Tirar os postos do mapa" : "Postos de diesel") +
-      '<small>' + (postosVisiveis ? "Esconde os ícones de posto" : "Postos e paradas de caminhão perto de você") + '</small></span>';
+    itemPostos.innerHTML = '<span class="mi-icone" aria-hidden="true">⛽</span><span class="mi-texto">' + (postosVisiveis ? "Tirar os postos do mapa" : estado.veiculo === "carro" ? "Postos de combustível" : "Postos de diesel") +
+      '<small>' + (postosVisiveis ? "Esconde os ícones de posto" : estado.veiculo === "carro" ? "Gasolina e álcool perto de você" : "Postos e paradas de caminhão perto de você") + '</small></span>';
   }
   atualizarItemPostos();
+  // Trocou de caminhão para carro (ou o contrário): os postos do mapa trocam junto
+  function postosDoVeiculo() {
+    if (!itemPostos || !camadaPostos) return;
+    var tinha = postosVisiveis; camadaPostos.clearLayers(); postosVisiveis = false; el("cartaoPosto").hidden = true; mapa.closePopup(); atualizarItemPostos();
+    if (tinha && !nav.ativo) mostrarPostosPerto();
+  }
   itemPostos.addEventListener("click", mostrarPostosPerto);
   el("menuCorpo").insertBefore(itemPostos, el("secVeiculo"));
 
   // Navegação: botão "Posto" = posto mais próximo À FRENTE na rota (nos próximos 30 km)
   function mostrarCartaoPosto(p) {
     el("cpoNome").textContent = p.nome;
-    el("cpoDist").textContent = rotuloPosto(p.t) + " · a " + km(p.frente) + " na rota";
+    el("cpoDist").textContent = rotuloPosto(p) + " · a " + km(p.frente) + " na rota";
     el("cartaoPosto").hidden = false;
     el("btnCpoIr").onclick = function () { irParaPosto(p); };
     falar("Posto mais próximo na rota: " + p.nome + ", a " + arredondar(p.frente) + ".", "manobra");
@@ -8060,9 +8096,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (!l.length) { avisoRapido("Não achei posto perto da rota nos próximos 30 km."); return; }
       l.sort(function (a, b) { return a.frente - b.frente; });
       l.forEach(function (o) { o.distRota = "a " + km(o.frente) + " na rota"; });
-      // prefere diesel confirmado (ou parada de caminhão) se estiver até 2 km depois do mais perto
+      // prefere combustível confirmado se estiver até 2 km depois do mais perto (carro: 500 m, porque o mapa informa poucos e quase todo posto tem gasolina)
       var esc = l[0];
-      for (var i = 1; i < l.length && esc.t === "f"; i++) if (l[i].t !== "f" && l[i].frente - l[0].frente < 2000) esc = l[i];
+      for (var i = 1; i < l.length && !postoConfirmado(esc); i++) if (postoConfirmado(l[i]) && l[i].frente - l[0].frente < (estado.veiculo === "carro" ? 500 : 2000)) esc = l[i];
       desenharPostos(l.slice(0, 15));
       mostrarCartaoPosto(esc);
     }).catch(function () { avisoRapido("Não consegui buscar os postos agora. Tente de novo em instantes."); });
@@ -8131,7 +8167,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
         cand.forEach(function (c) { var d = Math.hypot(p[0] - c.p[0], p[1] - c.p[1]); if (!m || d < m.d) m = { d: d, s: c.s }; });
         if (!m || m.d > 1500 || m.s > ini - 100) return;
         if (postoProibido(o) || (!info.via && dentroDe(info.tipo, o.lon, o.lat))) return;
-        out.push(Object.assign({}, o, { d: m.d, antes: ini - m.s, nota: (ini - m.s) + m.d * 2 - (o.t === "f" ? 0 : 600) }));
+        out.push(Object.assign({}, o, { d: m.d, antes: ini - m.s, nota: (ini - m.s) + m.d * 2 - (postoConfirmado(o) ? 600 : 0) }));
       });
       out.sort(function (a, b) { return a.nota - b.nota; });
       return out.slice(0, 3);
@@ -8145,12 +8181,12 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     el("btnEsperarAqui").onclick = function () { tela.hidden = true; comecarEspera(info, null); };
     postosAntesDe(estado.rota, info).then(function (l) {
       lista.innerHTML = "";
-      if (!l.length) { lista.innerHTML = '<p class="cad-dica">Não achei posto nem parada de caminhão no mapa antes da área. Espere num lugar seguro e permitido, fora da área, e toque em "Esperar onde estou".</p>'; return; }
+      if (!l.length) { lista.innerHTML = '<p class="cad-dica">Não achei posto nem parada no mapa antes da área. Espere num lugar seguro e permitido, fora da área, e toque em "Esperar onde estou".</p>'; return; }
       l.forEach(function (p) {
         var b = document.createElement("button"); b.type = "button"; b.className = "pe-item";
-        b.innerHTML = htmlPino(p.t) + '<span><strong></strong><small></small></span>';
+        b.innerHTML = htmlPino(p) + '<span><strong></strong><small></small></span>';
         b.querySelector("strong").textContent = p.nome;
-        b.querySelector("small").textContent = rotuloPosto(p.t) + " · " + km(p.antes) + " antes da área" + (p.d > 150 ? " · " + km(p.d) + " fora da rota" : " · na rota");
+        b.querySelector("small").textContent = rotuloPosto(p) + " · " + km(p.antes) + " antes da área" + (p.d > 150 ? " · " + km(p.d) + " fora da rota" : " · na rota");
         b.addEventListener("click", function () { tela.hidden = true; comecarEspera(info, p); });
         lista.appendChild(b);
       });

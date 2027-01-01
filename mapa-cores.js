@@ -7,9 +7,10 @@
   var mapa = RL.mapa, ZOOM = 12;
 
   var css = document.createElement("style");
-  css.textContent = ".lg-btn{position:absolute;z-index:1050;top:calc(max(12px,env(safe-area-inset-top,0px)) + 66px);left:max(12px,env(safe-area-inset-left,0px));min-height:46px;padding:0 14px;border:0;border-radius:23px;background:var(--papel);color:var(--asfalto);box-shadow:var(--sombra);font-family:var(--f-titulo);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;cursor:pointer}" +
+  css.textContent = ".lg-btn{position:absolute;z-index:1050;top:max(16px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));height:48px;box-sizing:border-box;flex-direction:column;justify-content:center;padding:0 12px;border:0;border-radius:23px;background:var(--papel);color:var(--asfalto);box-shadow:var(--sombra);font-family:var(--f-titulo);font-weight:700;font-size:16px;display:flex;align-items:center;gap:5px;cursor:pointer}" +
     ".lg-btn i{width:0;height:0;border:6px solid transparent;border-top:8px solid currentColor;border-bottom:0;transition:transform .15s}.lg-btn[aria-expanded=true] i{transform:rotate(180deg)}" +
-    ".lg-bolas{display:flex;gap:3px}.lg-bolas b{width:9px;height:9px;border-radius:50%}" +
+    "@media (max-width:349px){.ini-marca{padding:6px 10px}.ini-marca .ini-logo{display:none}.ini-marca strong{font-size:19px}.lg-btn{padding:0 9px}}body.tem-rota .btn-satelite{bottom:calc(46px + env(safe-area-inset-bottom,0px))}" +
+    ".lg-nome{display:flex;align-items:center;gap:5px;line-height:1}.lg-bolas{display:flex;gap:3px}.lg-bolas b{width:9px;height:9px;border-radius:50%}" +
     ".lg-caixa{position:fixed;z-index:3000;width:min(310px,calc(100vw - 24px));overflow:auto;box-sizing:border-box;background:var(--papel);color:var(--asfalto);border-radius:16px;box-shadow:var(--sombra);padding:12px 14px}" +
     ".lg-btn[hidden],.lg-caixa[hidden],body.navegando .lg-btn,body.navegando .lg-caixa{display:none}" +
     ".lg-caixa h3{margin:10px 0 4px;font-family:var(--f-titulo);font-size:15px;color:var(--suave)}.lg-caixa h3:first-child{margin-top:0}" +
@@ -77,11 +78,11 @@
   }
   var lugar = document.getElementById("mapa").parentNode, b = document.createElement("button"), cx = document.createElement("div");
   b.type = "button"; b.className = "lg-btn"; b.id = "btnLegenda"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "caixaLegenda");
-  b.innerHTML = '<span class="lg-bolas" aria-hidden="true"><b style="background:#c8102e"></b><b style="background:#f58000"></b><b style="background:#6b3410"></b></span>Cores<i aria-hidden="true"></i>';
+  b.innerHTML = '<span class="lg-bolas" aria-hidden="true"><b style="background:#c8102e"></b><b style="background:#f58000"></b><b style="background:#6b3410"></b></span><span class="lg-nome">Cores<i aria-hidden="true"></i></span>';
   cx.className = "lg-caixa"; cx.id = "caixaLegenda"; cx.hidden = true; cx.setAttribute("role", "region"); cx.setAttribute("aria-label", "O que cada cor do mapa quer dizer");
   function abrir(sim) { if (sim) {   // abre por cima de tudo, logo abaixo do botão: com a rota na tela o mapa fica pequeno
       var r = b.getBoundingClientRect(), y = Math.min(r.bottom + 8, window.innerHeight * 0.45);
-      cx.style.top = y + "px"; cx.style.left = Math.max(12, r.left) + "px"; cx.style.maxHeight = (window.innerHeight - y - 16) + "px"; cx.innerHTML = html();
+      cx.style.top = y + "px"; cx.style.right = Math.max(10, window.innerWidth - r.right) + "px"; cx.style.maxHeight = (window.innerHeight - y - 16) + "px"; cx.innerHTML = html();
     }
     cx.hidden = !sim; if (sim) cx.scrollTop = 0; b.setAttribute("aria-expanded", sim ? "true" : "false"); }
   b.addEventListener("click", function () { abrir(cx.hidden); });

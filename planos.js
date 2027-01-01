@@ -22,7 +22,7 @@
     navegacaoSimples:  { plano: "gratis", nome: "Navegação simples (rota comum, sem desviar das restrições de caminhão)" },
     mapaRestricoes:    { plano: "gratis", nome: "Mapa com as áreas restritas (só para ver)" },
     buscaEndereco:     { plano: "gratis", nome: "Busca de endereço simples (OpenStreetMap, ao tocar em Buscar), favoritos e recentes" },
-    postosDiesel:      { plano: "gratis", nome: "Postos de diesel" },
+    postosDiesel:      { plano: "gratis", nome: "Postos de diesel, gasolina e álcool" },
     emergencia:        { plano: "gratis", nome: "Botão de emergência 🆘 e contatos de emergência" },
     marcarProblema:    { plano: "gratis", nome: "Marcar problema" },
     avisosAmigo:       { plano: "gratis", nome: "Amigo Caminhoneiro (avisar e receber avisos da estrada)" },

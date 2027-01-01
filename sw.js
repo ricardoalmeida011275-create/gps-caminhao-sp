@@ -1,5 +1,5 @@
 // Faz o celular aceitar instalar o app e guarda a última versão para abrir sem internet.
-const CACHE = "rota-caminhao-v206";
+const CACHE = "rota-caminhao-v207";
 const ARQUIVOS = ["./", "./index.html", "./ganhos.js", "./amigo.js", "./fontes.js", "./parceria.js", "./dados-restricoes.js", "./restricoes-cidades.js", "./locais-sp.js", "./zer-sp.js", "./onibus-sp.js", "./bloqueios-sp.js", "./riscos-sp.js", "./riscos-estado-sp.js", "./riscos-rio.js", "./comunidades-dados.js", "./comunidades.js", "./mapa-cores.js", "./alertas-cet.js", "./planos.js", "./caderno.js", "./assistente.js", "./extras.js", "./offline.js", "./mapa-limpo.js", "./velocidade.js", "./radares-sp.js", "./radares-der-sp.js", "./radares-prf-sp.js", "./radares-prf-br.js", "./radares-dnit.js", "./radares-estados.js", "./radares-cidades-sp.js", "./alturas-sp.js", "./alturas-estado-sp.js", "./alturas-estados.js", "./numeros.js", "./radares.js", "./chegada.js", "./estacoes-sp.js?v=80", "./lugares.js?v=80", "./motoristas.js", "./vozes.js", "./voltar.js", "./ordem-menu.js", "./nossos-apps.js", "./chave-acesso.js", "./mudanca.js", "./fundadores.js", "./conta.js", "./manifest.webmanifest", "./icones/logo-192.png", "./icones/logo-512.png"];
 // Bibliotecas de fora (mapa, cálculos, letras, login): guardadas para o app abrir sem internet
 const CACHE_LIBS = "rota-libs-v1";
