@@ -140,8 +140,26 @@
       ca.innerHTML = l.map(function (i) { return item(i.d, "<strong>" + e(i.t) + "</strong>", i.p ? e(i.p) : ""); }).join("");
       ca.hidden = false; clearTimeout(some); some = setTimeout(fecharCor, 6000 + 2000 * l.length);
     };
-    RL.ganchos.toqueCor = explicar;
-    mapa.on("click", function (ev) { if (document.body.classList.contains("navegando")) explicar(ev.latlng); });
+    /* O dedo treme com o caminhão andando: o mapa trata 3 pontinhos de movimento como arrastar e ignora o toque.
+       Por isso o toque é lido aqui, aceitando até TREME pontinhos, e vale o lugar onde o dedo encostou. */
+    var TREME = 24, dedo = null, jaFoi = 0, el = mapa.getContainer();
+    var navegando = function () { return document.body.classList.contains("navegando"); };
+    var mostrarDedo = function () { var d = dedo; dedo = null; if (!d) return; clearTimeout(d.r); if (navegando()) { jaFoi = Date.now(); explicar(d.ll); } };
+    var largarDedo = function () { if (dedo) clearTimeout(dedo.r); dedo = null; };
+    el.addEventListener("touchstart", function (ev) {
+      largarDedo();
+      if (!navegando() || !ev.touches || ev.touches.length !== 1 || (ev.target.closest && ev.target.closest(".leaflet-marker-icon,.leaflet-popup,.leaflet-control"))) return;
+      var t = ev.touches[0];
+      dedo = { x: t.clientX, y: t.clientY, ll: mapa.mouseEventToLatLng(t), r: setTimeout(mostrarDedo, 600) };   // segurou: mostra sem esperar soltar
+    }, { passive: true });
+    el.addEventListener("touchmove", function (ev) {
+      if (dedo && (ev.touches.length !== 1 || Math.hypot(ev.touches[0].clientX - dedo.x, ev.touches[0].clientY - dedo.y) > TREME)) largarDedo();
+    }, { passive: true });
+    el.addEventListener("touchend", mostrarDedo, { passive: true });
+    el.addEventListener("touchcancel", largarDedo, { passive: true });
+    // Mouse e segurar o dedo (index.html): não repete o que o toque já mostrou
+    RL.ganchos.toqueCor = function (ll) { if (Date.now() - jaFoi > 1000) explicar(ll); };
+    mapa.on("click", function (ev) { if (navegando()) RL.ganchos.toqueCor(ev.latlng); });
     new MutationObserver(function () { if (!document.body.classList.contains("navegando") && !ca.hidden) fecharCor(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
 
