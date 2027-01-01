@@ -129,8 +129,73 @@
     } else if (/\bnao (quero|passa|passe|me (manda|mande|leva|leve|joga|jogue))\b|\b(desvia|desvie|foge|fuja) d[aeo]s?\b|\b(quero|queria|faz|faca|rota|caminho)\b.*\bsem\b/.test(l)) liga = true;
     return liga === undefined ? null : itens.map(function (i) { return [i, liga]; });
   }
+  /* ---------- Continuar a conversa (pedido do Ricardo, 01/01/2027) ----------
+     s.tema = último assunto explicado; s.ped = último pedido atendido; s.sug = o que dá para ligar no assunto atual;
+     s.pend = o que eu acabei de perguntar (só vale para a mensagem seguinte). */
+  var NOMES = { pedagio: "evitar pedágios", balsa: "evitar balsas", terra: "evitar estrada de terra", risco: "evitar áreas de alto risco", comunidades: "mostrar comunidades no mapa" };
+  var SOLTO = EVITAR.concat([["terra", /\b(terra|chao|barro)\b/], ["risco", /\b(risco|roubo)\b/]]);
+  function card(id) { return CAD.filter(function (c) { return c.id === id; })[0]; }
+  function citados(l) { var v = {}; return SOLTO.filter(function (e) { return e[1].test(l) && !v[e[0]] && (v[e[0]] = 1); }).map(function (e) { return e[0]; }); }
+  function oferecer(ps, antes) { return { txt: (antes || "") + "Quer que eu " + (ps[0][1] === false ? "desligue" : "ligue") + ": " + ps.map(function (p) { return p[0] === "tema" ? "modo " + p[1] : NOMES[p[0]]; }).join(" e ") + "?", oferta: ps }; }
+  function inverte(ps, on) { return ps.map(function (p) { return p[0] === "tema" ? ["tema", on ? (p[1] === "claro" ? "escuro" : p[1]) : "claro"] : p[0] === "tipo" ? ["tipo", on ? p[1] : ""] : [p[0], on]; }); }
+  function continuar(s, txt, l) {
+    var n = l, x, pend = s.pend || {}, alvo = pend.oferta || s.sug || s.ped, perg = /\?/.test(txt);
+    // tira as palavras de ligação: "então liga pra mim, por favor" -> "liga"
+    while ((x = n.replace(/^(agora|entao|ta|ok|mas|ai|e|pronto|beleza|blz|certo|tudo bem|por favor|pfv) (?=\S)/, "").replace(/(\S) (pra mim|para mim|por favor|pfv|entao|agora|ai|tambem|isso|essa|esse|ele|ela|essa opcao|essa ai|esse ai)$/, "$1")) !== n) n = x;
+    if (pend.opcoes) {
+      var o = pend.opcoes, i = /^(a |o |e a |e o )?(1|um|uma|primeir[ao])( opcao)?$/.test(n) ? 0 : /^(a |o )?(2|dois|duas|segund[ao])( opcao)?$/.test(n) ? 1 : /^(a |o )?(3|tres|terceir[ao])( opcao)?$/.test(n) ? 2 : /^(a |o )?ultim[ao]$/.test(n) ? o.length - 1 : -1;
+      if (i < 0 && o.length === 1 && /^(sim|isso|isso mesmo|e|e isso|essa|exato|s)$/.test(n)) i = 0;
+      if (o[i]) return daPergunta(s, o[i]);
+      if (/^(sim|s|isso|isso mesmo)$/.test(n)) return { txt: "Qual delas? Toque em uma, ou diga \"a primeira\", \"a segunda\"…", opcoes: o, duvida: true };
+      if (/^(como assim|nao entendi|por que|pq)$/.test(n)) return { txt: "É que a sua pergunta pode ser mais de uma coisa" + virgula(s) + ". Toque na que chega mais perto, ou me conte de outro jeito.", opcoes: o, duvida: true };
+      if (/^(nao|nenhuma|nenhuma dessas|nenhuma delas|nao e isso|nem uma)$/.test(n)) return { txt: "Tudo bem" + virgula(s) + ". Me conte com outras palavras o que você precisa.", humano: true };
+    }
+    if (pend.oferta && /^(nao|nao quero|nao precisa|deixa|deixa assim|agora nao|negativo|deixa quieto)$/.test(n)) return { txt: "Tudo bem, deixei como está." };
+    if (/^(desfaz|desfazer|desfaca|volta|volta atras|volta como estava|cancela|cancelar|deixa como estava|me enganei|errei|falei errado)$/.test(n) && s.ped) return { txt: "", desfazer: true };
+    if (pend.oferta && /^(sim|s|quero|quero sim|pode|pode sim|pode ser|claro|isso|isso mesmo|faz|faz isso|faca|aham|uhum|vai|bora|manda|sim pode|sim quero|sim liga|sim pode ligar|com certeza)$/.test(n)) return { txt: "", pedido: pend.oferta };
+    if (/^(sim )?(pode |quero )?(liga|ligue|ligar|ativa|ative|ativar|religa)( de novo| novamente| la)?$/.test(n)) return alvo ? { txt: "", pedido: inverte(alvo, pend.oferta && pend.oferta[0][1] === false ? false : true) } : { txt: "Ligar o quê" + virgula(s) + "? Pode dizer, por exemplo, \"evita pedágio\" ou \"liga o modo escuro\"." };
+    if (/^(pode )?(desliga|desligue|desligar|desativa|desative|desativar|nao quero mais|tira|tirar)( de novo| novamente)?$/.test(n)) return alvo ? { txt: "", pedido: inverte(alvo, false) } : { txt: "Desligar o quê" + virgula(s) + "? Pode dizer, por exemplo, \"para de evitar pedágio\"." };
+    // "e balsa também", "e a estrada de terra", "pedágio não"
+    var it = citados(l), dePedido = s.ped && EVITAR.some(function (e) { return e[0] === s.ped[0][0]; }), resto = l.replace(/\b(pedagios?|balsas?|estradas?|ruas?|terra|chao|barro|areas?|regiao|regioes|alto|risco|roubo|carga|e|a|o|as|os|de|do|da|em|na|no|tambem|agora|mas|nao|ja|pra|para|com|so|faz|isso|mesma coisa|igual|ainda|por favor)\b/g, "").trim();
+    if (it.length && !resto && (dePedido || s.sug)) {
+      var v = dePedido ? s.ped[0][1] : true; if (/\bnao\b/.test(l)) v = false;
+      var ps = it.map(function (k) { return [k, v]; });
+      return dePedido && !perg ? { txt: "", pedido: ps } : oferecer(ps, dePedido ? "" : "É no mesmo lugar: ☰ › Opções de rota. ");
+    }
+    if (s.ped && /^(ja )?(ta|esta) (ligad[oa]|desligad[oa]|valendo|funcionando|ativad[oa])$|^(ja )?(vale|valendo|funciona)( ja)?( (pra|para|nessa|nesta|na) ?(essa|esta|a)? ?(rota|viagem)( atual| de agora)?)?$|^(preciso|precisa|tem que|tenho que) (tracar|calcular|fazer)( a rota)?( de novo| outra vez| novamente)$/.test(n)) return { txt: s.ped[0][0] === "tema" || s.ped[0][0] === "comunidades" ? "Já está valendo" + virgula(s) + "." : "Vale a partir da próxima rota. Se já tem uma rota na tela, trace de novo para ela seguir essa escolha." };
+    var c = s.tema;
+    if (/^(abre|abra|abrir|pode abrir|abre la|me leva la|me leva ate la|vai la|abre essa tela|abre a tela)$/.test(n)) return c && c.ir ? { txt: "Abrindo " + c.rt + ".", c: c, abrirTela: c.ir } : { txt: "Abrir o quê" + virgula(s) + "? Me diga a função, por exemplo \"gastos\" ou \"postos\"." };
+    if (!c) return null;
+    if (c.ir && /^(onde( que)? (fica|e|esta|ta|acho|encontro|vejo)|como (chego|entro|vou)( la| nisso| nessa tela)?|cade|nao (achei|encontrei|acho))$/.test(n)) return { txt: "É só tocar no botão aqui embaixo, que eu abro direto para você.", c: c };
+    if (/^(nao entendi|como assim|explica( melhor| de novo)?|explique( melhor| de novo)?|repete|repita|pode repetir|nao ficou claro|fala de novo|como (eu )?(faco|faz|uso|funciona)|como)$/.test(n)) {
+      var fr = trocar(Array.isArray(c.r) ? c.r[0] : c.r).replace(/\{nome\}/, "").replace(/([.!?]) (?=[A-ZÀ-Ú])/g, "$1\n").split(/\n+/).filter(Boolean);
+      return { txt: "Vou por partes" + virgula(s) + ":\n\n" + fr.map(function (f) { return "• " + f; }).join("\n"), c: c, humano: true };
+    }
+    if (VANT[c.id] && /^(por ?que|pq|pra que|para que|(pra|para) que serve|serve (pra|para) (o )?que|vale a pena|(no|em) que (me )?ajuda|qual a vantagem)$/.test(n)) return vantagem(s, "qual a vantagem de " + limpar(c.p)) || null;
+    if (c.id === "offline" && /^(como|onde)( eu)? baix\w+( o mapa)?$/.test(n)) return daPergunta(s, c);
+    return null;
+  }
+  function lembrar(s, txt, r) {
+    var l = limpar(txt), q;
+    s.pend = null;
+    if (r.pedido) { s.ped = r.pedido; s.sug = null; q = r.pedido[0][0]; s.tema = card(q === "tema" ? "aparencia" : q === "comunidades" ? "comunidade" : "opcoes") || s.tema; }
+    else if (r.c && !r.abrirTela) {
+      var id = r.c.id, its = citados(l);
+      if (!/^(opcoes|aparencia|risco|terra|comunidade)$/.test(id)) { s.ped = null; s.sug = null; }
+      else if (id === "opcoes" && its.length) s.sug = its.map(function (k) { return [k, true]; });
+      else if (id === "aparencia" && /\b(escur\w+|noturno|noite)\b/.test(l)) s.sug = [["tema", "escuro"]];
+      else if (id === "risco") s.sug = [["risco", true]];
+      else if (id === "terra") s.sug = [["terra", true]];
+      else if (id === "comunidade") s.sug = [["comunidades", true]];
+      if ((id === "opcoes" || id === "aparencia") && s.sug && !r.vantagem && /\b(como|tem|evit\w+|desvi\w+|fug\w+|sem|da (pra|para)|escuro)\b/.test(l) && !/\bnao\b/.test(l)) { r.oferta = s.sug; r.fim = "Quer que eu ligue para você?"; s.ped = null; }
+    }
+    if (r.oferta) { s.pend = { oferta: r.oferta }; s.sug = r.oferta; }
+    else if (r.opcoes) s.pend = { opcoes: r.opcoes };
+    return r;
+  }
+  function responder(s, txt) { return lembrar(s, txt, continuar(s, txt, limpar(txt)) || entender(s, txt)); }
   // s = conversa (nome, último assunto). Devolve { txt, c, opcoes, humano, urgente }
-  function responder(s, txt) {
+  function entender(s, txt) {
     var l = limpar(txt), curta = l.split(" ").length <= 5;
     var igual = CAD.filter(function (c) { return limpar(c.p) === l; })[0] || l.indexOf(" ") > 0 && CAD.filter(function (c) { return c.j.split("|").some(function (f) { return limpar(f) === l; }); })[0]; if (igual) return daPergunta(s, igual);
     var pd = pedido(txt, l); if (pd) { s.falhas = 0; return { txt: "", pedido: pd }; }
@@ -244,6 +309,7 @@
   var TIPO = { curta: "mais curta", rapida: "mais rápida", eco: "mais econômica" }, TEMA = { auto: "automático", claro: "claro", escuro: "escuro" };
   function el(i) { return document.getElementById(i); }
   function lista(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1]; }
+  function ligado(p) { var e = p[0] === "tema" ? el("selTema") : CH[p[0]] && el(CH[p[0]][0]); return !!e && (p[0] === "tema" ? e.value === p[1] : e.checked === p[1]); }
   function fazer(ps) {
     var mudou = [], ja = [], falhou = [], volta = [], notas = [];
     ps.forEach(function (p) {
@@ -277,7 +343,8 @@
     var bs = [];
     (f.opcoes || []).forEach(function (c) { bs.push(["", c.p, function () { perguntar(c.p, c); }]); });
     if (f.c && f.c.ir && document.getElementById(f.c.ir)) bs.push(["", "Abrir " + f.c.rt, function () { irPara(f.c.ir); }]);
-    if (f.volta && f.volta.length) bs.push(["", "Desfazer", function () { var v = f.volta; f.volta = null; var r = fazer(v); r.volta = null; r.txt = "Desfiz" + virgula(conversa) + ". Ficou como estava antes."; falar(r); }]);
+    if (f.oferta) bs.push(["as-p", f.oferta[0][1] === false ? "Sim, desligar" : "Sim, ligar", function () { perguntar("Sim"); }]);
+    if (f.volta && f.volta.length) bs.push(["", "Desfazer", function () { f.volta = null; perguntar("Desfazer"); }]);
     if (f.duvida) bs.push(["", "Nenhuma dessas", function () { f.duvida = false; f.opcoes = null; anotar(f.pergunta); falar({ txt: "Tudo bem. Você pode tentar com outras palavras." + avisoAnotei(), humano: true, pergunta: f.pergunta }); }]);
     if (f.humano) bs.push(["as-p", "Mandar para o Ricardo", function () { paraRicardo(f.pergunta); }]);
     return bs;
@@ -298,8 +365,13 @@
   function perguntar(txt, certo) {
     txt = String(txt || "").trim(); if (!txt) return;
     falar({ eu: true, txt: txt });
-    var r = certo ? daPergunta(conversa, certo) : responder(conversa, txt); r.pergunta = r.assunto ? r.assunto + " " + txt : txt;
-    if (r.pedido) r = fazer(r.pedido);
+    var r = certo ? lembrar(conversa, txt, daPergunta(conversa, certo)) : responder(conversa, txt); r.pergunta = r.assunto ? r.assunto + " " + txt : txt;
+    if (r.pedido) { r = fazer(r.pedido); conversa.volta = r.volta; }
+    else if (r.desfazer) {
+      var v = conversa.volta; conversa.volta = null;
+      if (v && v.length) { fazer(v); conversa.ped = typeof v[0][1] === "boolean" ? v : conversa.ped; r = { txt: "Desfiz" + virgula(conversa) + ". Ficou como estava antes." }; } else r = { txt: "Não tem nada para desfazer" + virgula(conversa) + "." };
+    } else if (r.oferta && r.oferta.every(ligado)) { r.oferta = null; conversa.pend = null; if (r.c) r.fim = "Essa opção já está ligada aí no seu app."; else r.txt = "Essa já está ligada" + virgula(conversa) + "."; }
+    if (r.abrirTela) setTimeout(function () { irPara(r.abrirTela); }, 1300);
     if (r.naoSei && r.humano) { anotar(txt); r.txt += avisoAnotei(); }
     var l = $(".as-l"), d = document.createElement("div"); d.className = "as-f as-d"; d.textContent = "escrevendo…"; l.appendChild(d); l.scrollTop = l.scrollHeight;
     setTimeout(function () { falar(r); }, r.urgente ? 0 : 450);
