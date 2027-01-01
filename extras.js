@@ -724,7 +724,8 @@
     todosAlertas(Date.now() + 12 * 3600000).forEach(function (a) {
       var pop = htmlAlerta(a);
       (a.linhas || []).forEach(function (l) {
-        L.polyline(l.map(function (p) { return [p[1], p[0]]; }), { color: "#ef6c00", weight: 7, opacity: 0.85, dashArray: "8 6" }).bindPopup(pop).addTo(camadaAlertas);
+        L.polyline(l.map(function (p) { return [p[1], p[0]]; }), { color: "#14171a", weight: 8, opacity: 0.9 }).bindPopup(pop).addTo(camadaAlertas);
+        L.polyline(l.map(function (p) { return [p[1], p[0]]; }), { color: "#ffd400", weight: 5, opacity: 1, dashArray: "9 9", lineCap: "butt", interactive: false }).addTo(camadaAlertas);   // faixa de obra: preto e amarelo
       });
       var c = a.ponto || (a.linhas && a.linhas[0] && a.linhas[0][Math.floor(a.linhas[0].length / 2)]);
       if (c) L.marker([c[1], c[0]], { icon: L.divIcon({ className: "", html: '<div style="font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))">' + a.icone + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), keyboard: false, zIndexOffset: 250 })

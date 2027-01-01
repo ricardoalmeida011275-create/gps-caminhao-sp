@@ -8,7 +8,8 @@
   var GERAIS = [
     ["Radares das rodovias federais com concessionária", "PRF", "https://www.gov.br/prf/pt-br/assuntos/fiscalizacao-de-velocidade/radares-fixos"],
     ["Radares das outras rodovias federais", "DNIT", "https://servicos.dnit.gov.br/multas/informacoes/equipamentos-fiscalizacao"],
-    ["Pontes e trechos federais com limite ou interdição", "DNIT", "https://www.gov.br/dnit/pt-br"]
+    ["Pontes e trechos federais com limite ou interdição", "DNIT", "https://www.gov.br/dnit/pt-br"],
+    ["Contorno das comunidades, no país todo", "IBGE, Favelas e Comunidades Urbanas, Censo 2022", "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/tipologias-do-territorio/15788-favelas-e-comunidades-urbanas.html"]
   ];
   var SAO_PAULO = [
     ["São Paulo (capital): restrições de caminhão", "CET-SP, Resumo das restrições", "https://www.cetsp.com.br/consultas/caminhoes/resumo-das-restricoes.aspx"],
@@ -46,7 +47,7 @@
     var r = porEstado(liberadas), ufs = Object.keys(r).sort(function (a, b) { return UFS[a].localeCompare(UFS[b], "pt-BR"); }), n = GERAIS.length;
     ufs.forEach(function (u) { n += r[u].length; });
     return '<p class="fo-total">' + n + " informações, cada uma com o link da fonte. Toque no estado para ver as cidades.</p>" +
-      '<details class="fo-uf" open><summary>🇧🇷 Brasil: rodovias federais</summary><ul>' + GERAIS.map(linha).join("") + "</ul></details>" +
+      '<details class="fo-uf" open><summary>🇧🇷 Brasil: rodovias federais e comunidades</summary><ul>' + GERAIS.map(linha).join("") + "</ul></details>" +
       ufs.map(function (u) { return '<details class="fo-uf"><summary>' + UFS[u] + " <small>" + r[u].length + (r[u].length === 1 ? " item" : " itens") + "</small></summary><ul>" + r[u].map(linha).join("") + "</ul></details>"; }).join("") +
       '<p class="fo-nota">Mapa e ruas: OpenStreetMap. Cálculo da rota: TomTom e OpenRouteService. Alguns documentos oficiais ficam em diários oficiais ou sites de leis fora do domínio .gov.br. As regras podem mudar: a placa na via vale mais que o app. Achou um link quebrado? Escreva para <a href="mailto:contato@topvtrine.com">contato@topvtrine.com</a>.</p>';
   }

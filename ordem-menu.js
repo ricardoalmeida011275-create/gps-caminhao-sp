@@ -13,7 +13,7 @@
     principal: [
       ["Ganhe com o Rota", ["btnParceiroMenu"]],
       ["Fique por dentro", ["btnAssistente", "secMensagens", "btnSugestao", "btnNovidades"]],
-      ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
+      ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnCoresMenu", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
       ["Segurança", ["btnAmigoMenu", "btnContatosEmerg"]],
       ["Mais", ["btnFontes", "btnPagFuncoes", "btnPagConta"]]
     ],
