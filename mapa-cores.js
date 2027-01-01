@@ -5,6 +5,9 @@
   var RL = window.RL, C = window.COMUN;
   if (!RL || !RL.mapa) return;
   var mapa = RL.mapa, ZOOM = 12;
+  /* A cor das comunidades fica escondida de fábrica (pedido do Ricardo, 01/01/2027): o mapa fica limpo e a rota desvia igual,
+     porque usa comunidades.js, não o desenho. Quem quiser ver liga em Conta e configurações › Aparência. */
+  var CHAVE_VER = "rotaCaminhaoSP.verComunidades", verComun = RL.ler(CHAVE_VER) === "1", redesenhar = function () {};
 
   var css = document.createElement("style");
   css.textContent = ".lg-btn{position:absolute;z-index:1050;top:max(16px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));height:48px;box-sizing:border-box;flex-direction:column;justify-content:center;padding:0 12px;border:0;border-radius:23px;background:var(--papel);color:var(--asfalto);box-shadow:var(--sombra);font-family:var(--f-titulo);font-weight:700;font-size:16px;display:flex;align-items:center;gap:5px;cursor:pointer}" +
@@ -38,7 +41,8 @@
        de perto e navegando, cada uma com os 12 m de borda que o cálculo da rota tira, para chegar perto da rua */
     var PERTO = 15, longe = null;
     var deLonge = function () {
-      if (!longe) longe = ((window.COMUN_DESENHO && window.COMUN_DESENHO.l) || []).map(function (t, id) {
+      if (!window.COMUN_DESENHO) return [];
+      if (!longe) longe = window.COMUN_DESENHO.l.map(function (t, id) {
         var an = t.split(" ").map(C.ler), b = [180, 90, -180, -90];
         an[0].forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; });
         return { id: "L" + id, aneis: an, caixa: b };
@@ -59,11 +63,11 @@
       return deLonge().filter(function (c) { var q = c.caixa; return q[0] <= b[2] && q[2] >= b[0] && q[1] <= b[3] && q[3] >= b[1]; });
     };
     var noDesenho = function (ll) {   // o toque vale na área pintada
-      if (mapa.getZoom() < ZOOM) return null;
+      if (!verComun || mapa.getZoom() < ZOOM) return null;
       return naCaixa([ll.lng, ll.lat, ll.lng, ll.lat]).concat(mapa.getZoom() >= PERTO ? C.naTela([ll.lng - 2e-4, ll.lat - 2e-4, ll.lng + 2e-4, ll.lat + 2e-4]).map(comBorda) : []).filter(function (c) { return C.contem(c, ll.lng, ll.lat); })[0] || null;
     };
     var desenhar = function () {
-      if (mapa.getZoom() < ZOOM) { if (camada) { mapa.removeLayer(camada); camada = null; ultima = ""; } return; }
+      if (!verComun || mapa.getZoom() < ZOOM) { if (camada) { mapa.removeLayer(camada); camada = null; ultima = ""; } return; }
       var b = mapa.getBounds().pad(0.3), l = naCaixa([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
       var ch = (escuro() ? "e" : "c") + (mapa.getZoom() < PERTO ? "l" : "p") + l.map(function (c) { return c.id; }).join(",");
       if (ch === ultima) return;
@@ -73,9 +77,19 @@
         { pane: "comunidades", renderer: rend, interactive: false, color: marrom(), weight: mapa.getZoom() < PERTO ? 1 : 1.5, opacity: mapa.getZoom() < PERTO ? 0.55 : 0.75, fillColor: "url(#lgListras)", fillOpacity: 1 }).addTo(mapa);
       listras();
     };
+    var baixou = false;
+    redesenhar = function () {   // o desenho "de longe" só é baixado por quem liga a cor
+      if (verComun && !window.COMUN_DESENHO && !baixou) {
+        baixou = true;
+        var sc = document.createElement("script"); sc.src = "comunidades-desenho.js"; sc.async = true;
+        sc.onload = function () { ultima = ""; desenhar(); }; sc.onerror = function () { baixou = false; sc.remove(); };
+        document.head.appendChild(sc);
+      }
+      ultima = ""; desenhar();
+    };
     mapa.on("moveend zoomend", desenhar);
     new MutationObserver(desenhar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    setTimeout(desenhar, 600);
+    setTimeout(redesenhar, 600);
     mapa.on("click", function (e) {
       if (document.body.classList.contains("navegando") || !noDesenho(e.latlng)) return;
       var html = '<div class="pop-risco"><b>' + (mapa.getZoom() < PERTO ? "Região com comunidades: a rota não corta por dentro delas" : "Comunidade: a rota não corta por dentro") + '</b><br>Ruas estreitas e risco para quem não é do local. O app só entra se a saída ou o destino for ali.' + (mapa.getZoom() < PERTO ? " Aproxime o mapa para ver o contorno de cada uma." : "") + '<br><span class="nota">Contorno: ' + C.fonte + '.</span></div>';
@@ -100,10 +114,10 @@
       "<h3>Ruas e áreas com restrição</h3>" + item(linha(v("--proibido")), "Vermelho", "Proibido agora") + item(linha("#e8b400", "6 5"), "Amarelo tracejado", "Depende: confira a placa ou o horário") +
       item(linha(v("--liberado"), "6 5"), "Verde tracejado", "Liberado agora") + item(linha("#c2185b"), "Rosa", "Faixa ou corredor de ônibus") + item(s('<line x1="2" y1="11" x2="36" y2="11" stroke="#14171a" stroke-width="9"/><line x1="3" y1="11" x2="36" y2="11" stroke="#ffd400" stroke-width="5" stroke-dasharray="6 6"/>'), "Preto e amarelo", "Interdição ou obra") +
       "<h3>Roubo de carga</h3>" + item(area("#ffb84d"), "Laranja claro", "Atenção") + item(area("#f58000"), "Laranja", "Risco médio") + item(area("#c94a00"), "Laranja escuro", "Risco alto") +
-      "<h3>Comunidades</h3>" + item(s('<defs><pattern id="lgL2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.4" height="9" fill="' + m + '" fill-opacity=".7"/></pattern></defs><rect x="2" y="2" width="34" height="18" rx="3" fill="url(#lgL2)" stroke="' + m + '" stroke-width="1.5"/>'), "Marrom com listras", "A rota não corta por dentro") +
+      (!verComun ? "" : "<h3>Comunidades</h3>" + item(s('<defs><pattern id="lgL2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.4" height="9" fill="' + m + '" fill-opacity=".7"/></pattern></defs><rect x="2" y="2" width="34" height="18" rx="3" fill="url(#lgL2)" stroke="' + m + '" stroke-width="1.5"/>'), "Marrom com listras", "A rota não corta por dentro")) +
       "<h3>Símbolos</h3>" + item(s('<circle cx="19" cy="11" r="9" fill="#fff" stroke="#d32f2f" stroke-width="3"/><text x="19" y="15" font-size="9" font-weight="800" text-anchor="middle" fill="#111">60</text>'), "Radar", "O número é o limite") +
       item(s('<rect x="2" y="3" width="34" height="16" rx="4" fill="#fff" stroke="#f9a825" stroke-width="2"/><text x="19" y="15" font-size="10" font-weight="800" text-anchor="middle" fill="#111">4,20</text>'), "Altura da passagem", "Fundo vermelho: seu caminhão não passa") +
-      '<p class="lg-nota">As comunidades aparecem ao aproximar o mapa. Durante a navegação, toque na cor do mapa para ver o que ela quer dizer. O mapa pode não ter tudo: lugar sem cor não quer dizer lugar sem risco. Siga sempre as placas.</p>';
+      '<p class="lg-nota">' + (verComun ? "As comunidades aparecem ao aproximar o mapa. " : "A rota também evita cortar por dentro de comunidades; para ver essas áreas, ligue em Conta e configurações › Aparência. ") + 'Durante a navegação, toque na cor do mapa para ver o que ela quer dizer. O mapa pode não ter tudo: lugar sem cor não quer dizer lugar sem risco. Siga sempre as placas.</p>';
   }
   /* ---- Navegando: tocar (ou segurar o dedo) na cor mostra o que ela quer dizer (pedido do Ricardo, 01/01/2027) ----
      Aviso curto embaixo da manobra, sem balão: o mapa não sai do lugar e o aviso some sozinho. */
@@ -193,7 +207,7 @@
 
   var lugar = document.getElementById("mapa").parentNode, b = document.createElement("button"), cx = document.createElement("div");
   b.type = "button"; b.className = "lg-btn"; b.id = "btnLegenda"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "caixaLegenda");
-  b.innerHTML = '<span class="lg-bolas" aria-hidden="true"><b style="background:#c8102e"></b><b style="background:#f58000"></b><b style="background:#6b3410"></b></span><span class="lg-nome">Cores<i aria-hidden="true"></i></span>';
+  b.innerHTML = '<span class="lg-bolas" aria-hidden="true"><b style="background:#c8102e"></b><b style="background:#f58000"></b><b style="background:' + (verComun ? "#6b3410" : "#1f7a3d") + '"></b></span><span class="lg-nome">Cores<i aria-hidden="true"></i></span>';
   cx.className = "lg-caixa"; cx.id = "caixaLegenda"; cx.hidden = true; cx.setAttribute("role", "region"); cx.setAttribute("aria-label", "O que cada cor do mapa quer dizer");
   function abrir(sim) { if (sim) {   // abre por cima de tudo, logo abaixo do botão: com a rota na tela o mapa fica pequeno
       var r = b.getBoundingClientRect(), y = Math.min(r.bottom + 8, window.innerHeight * 0.45);
@@ -206,6 +220,19 @@
   lugar.appendChild(b); document.body.appendChild(cx);
   document.addEventListener("pointerdown", function (e) { if (!cx.hidden && !cx.contains(e.target) && !b.contains(e.target)) abrir(false); });
   window.addEventListener("resize", function () { abrir(false); });
+
+  // Chavinha em Conta e configurações › Aparência
+  var ref = document.getElementById("notaTema");
+  if (ref && C) {
+    var lv = document.createElement("label"); lv.className = "op-linha"; lv.style.cssText = "display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:16px;line-height:1.3;cursor:pointer";
+    lv.innerHTML = '<input type="checkbox" id="chkComun" style="width:24px;height:24px;flex:none;margin:0"><span>Mostrar comunidades no mapa<small style="display:block;color:var(--suave);font-size:13px">Pinta de marrom. Ligado ou desligado, a rota evita cortar por dentro.</small></span>';
+    ref.insertAdjacentElement("afterend", lv);
+    var ck = lv.querySelector("input"); ck.checked = verComun;
+    ck.addEventListener("change", function () {
+      verComun = ck.checked; RL.gravar(CHAVE_VER, verComun ? "1" : "0"); redesenhar();
+      b.querySelectorAll(".lg-bolas b")[2].style.background = verComun ? "#6b3410" : "#1f7a3d";
+    });
+  }
 
   // Também no menu, para quem procurar lá
   var corpo = document.getElementById("menuCorpo");

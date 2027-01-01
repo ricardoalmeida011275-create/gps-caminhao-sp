@@ -1863,7 +1863,6 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
 <script src="riscos-rio.js"></script>
 <script src="comunidades-dados.js"></script>
 <script src="comunidades.js"></script>
-<script src="comunidades-desenho.js"></script>
 <script src="alertas-cet.js"></script>
 <script src="planos.js"></script>
 <script>
@@ -8741,7 +8740,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
       if (!res || !res.coords || !el("btnNavegar")) return;
       var c = COMUN.naRota(res.coords, estado.A, estado.B), html = "";
       if (c.destino) html += '<p class="risco-caixa comun"><b>O destino fica dentro de uma comunidade.</b><br><small>As ruas podem ser estreitas. Antes de sair, combine com quem vai te receber a melhor entrada.</small></p>';
-      if (c.metros) html += '<p class="risco-caixa comun"><b>Atenção: não achei caminho sem passar por dentro de comunidade.</b><br><small>São ' + km(c.metros) + '. Confira o trecho marrom no mapa antes de sair.</small></p>';
+      if (c.metros) html += '<p class="risco-caixa comun"><b>Atenção: não achei caminho sem passar por dentro de comunidade.</b><br><small>São ' + km(c.metros) + '. Confira o caminho no mapa antes de sair.</small></p>';
       if (html) el("btnNavegar").insertAdjacentHTML("beforebegin", html);
     };
   }
