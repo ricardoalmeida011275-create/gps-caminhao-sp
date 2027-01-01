@@ -536,7 +536,7 @@
   }
 
   var recarregarMsgs = null;   // chegou mensagem com a conversa aberta: busca de novo
-  function telaMensagens() {
+  function telaMensagens(rascunho) {
     var c = cadastro(); if (!c) return;
     var lista = null, erro = "";
     function desenhar() {
@@ -550,10 +550,11 @@
         }).join("") : '<p class="fu-mini">Nenhuma mensagem ainda' + (primeiro ? ", " + esc(primeiro) : "") + ". Escreva abaixo para falar com o Ricardo.</p>") + "</div>" +
         '<p class="fu-erro" id="fuErro" role="alert">' + esc(erro) + "</p>" +
         '<textarea id="fuMsgTxt" rows="3" maxlength="1000" placeholder="Escreva sua mensagem…" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1px solid #8fa0b3;border-radius:12px"></textarea>' +
-        '<button type="button" class="fu-bt" id="fuMsgEnviar">Enviar</button>' + linhaAviso() +
+        '<button type="button" class="fu-bt" id="fuMsgEnviar">Enviar</button>' + (window.AssistenteRota ? '<button type="button" class="fu-bt fu-sec" id="fuMsgAssist">💡 Dúvida sobre o app? Resposta na hora</button>' : "") + linhaAviso() +
         '<button type="button" class="fu-bt fu-sec op-fechar" id="fuMsgVoltar">Voltar</button>');
       var l = $("fuMsgLista"); if (l) l.scrollTop = l.scrollHeight;
       $("fuMsgVoltar").onclick = fechar;
+      if ($("fuMsgAssist")) $("fuMsgAssist").onclick = function () { var x = $("fuMsgTxt").value; fechar(); window.AssistenteRota.abrir(x); };
       if ($("fuMsgAviso")) $("fuMsgAviso").onclick = function () {
         var b = this; b.disabled = true; b.textContent = "Ligando…";
         pedirAviso().then(function (ok) {
@@ -572,6 +573,7 @@
       };
     }
     desenhar();
+    if (rascunho && typeof rascunho === "string") $("fuMsgTxt").value = rascunho.slice(0, 1000);   // pergunta que o assistente não soube: já vai escrita
     recarregarMsgs = buscar; buscar();
     function buscar() { chamarCad({ acao: "mensagens", id: c.id, token: c.token }).then(function (j) {
       if (!telaEl || !$("fuMsgLista")) return;
@@ -584,6 +586,29 @@
       var rasc = $("fuMsgTxt") ? $("fuMsgTxt").value : "";
       lista = lista || []; erro = "Sem internet: não deu para buscar as mensagens agora."; desenhar(); if (rasc) $("fuMsgTxt").value = rasc;
     }); }
+  }
+
+  /* Menu ☰ › Enviar sugestão (01/01/2027): vai pela mesma conversa das Mensagens, marcada como sugestão */
+  function telaSugestao() {
+    var c = cadastro(); if (!c) { paraMsgs = true; telaCadastro(); return; }
+    var nome = String(c.nome || "").trim().split(/\s+/)[0] || "";
+    tela('<h2>📝 Enviar sugestão</h2><p>' + (nome ? esc(nome) + ", o" : "O") + ' que deixaria o Rota Liberada melhor para o seu dia a dia? Pode ser uma função nova ou algo para mudar.</p>' +
+      '<textarea id="fuSugTxt" rows="5" maxlength="900" aria-label="Sua sugestão" placeholder="Ex.: queria que o app avisasse…" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1px solid #8fa0b3;border-radius:12px;background:#fff;color:#14202e"></textarea>' +
+      '<p class="fu-erro" id="fuErro" role="alert"></p><button type="button" class="fu-bt" id="fuSugEnviar">Enviar sugestão</button>' +
+      '<button type="button" class="fu-bt fu-sec op-fechar" id="fuSugVoltar">Voltar</button>');
+    $("fuSugVoltar").onclick = fechar;
+    $("fuSugEnviar").onclick = function () {
+      var t = $("fuSugTxt"), txt = t.value.trim(), b = this; if (!txt) { t.focus(); return; }
+      b.disabled = true; b.textContent = "Enviando…"; $("fuErro").textContent = "";
+      function falhou(m) { if ($("fuSugEnviar") !== b) return; b.disabled = false; b.textContent = "Enviar sugestão"; $("fuErro").textContent = m; }
+      chamarCad({ acao: "responder", id: c.id, token: c.token, txt: "📝 SUGESTÃO: " + txt }).then(function (j) {
+        if (!j || !j.ok) { falhou((j && j.erro) || "Não deu para enviar. Tente de novo."); return; }
+        var m = ler(K_MSG) || {}; m.tem = true; gravar(K_MSG, m);
+        if ($("fuSugEnviar") !== b) return;
+        tela('<h2>Recebido' + (nome ? ", " + esc(nome) : "") + '!</h2><p>Sua sugestão já está com o Ricardo. Se ele responder, a resposta chega em Mensagens do Ricardo.</p><button type="button" class="fu-bt op-fechar" id="fuSugOk">Fechar</button>');
+        $("fuSugOk").onclick = fechar;
+      }).catch(function () { falhou("Sem internet. Sua sugestão continua aqui: tente de novo quando tiver sinal."); });
+    };
   }
 
   /* Menu ☰ › Excluir minha conta */
@@ -709,6 +734,10 @@
     mi.innerHTML = '<span class="mi-icone" aria-hidden="true">💬</span><span class="mi-texto"></span>';
     mi.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; if (cadastro()) telaMensagens(); else { paraMsgs = true; telaCadastro(); } };
     corpo.appendChild(mi);
+    var sg = document.createElement("button"); sg.type = "button"; sg.className = "menu-item"; sg.id = "btnSugestao";
+    sg.innerHTML = '<span class="mi-icone" aria-hidden="true">📝</span><span class="mi-texto">Enviar sugestão<small>Ajude a melhorar o app</small></span>';
+    sg.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaSugestao(); };
+    corpo.appendChild(sg);
     var x = document.createElement("button"); x.type = "button"; x.className = "menu-item"; x.id = "secExcluirConta";
     x.innerHTML = '<span class="mi-icone" aria-hidden="true">🗑️</span><span class="mi-texto">Excluir minha conta<small>Apaga do servidor tudo o que é seu</small></span>';
     x.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaExcluir(); };
@@ -752,7 +781,7 @@
   }
   window.Fundadores = {
     liberado: liberado, estado: estado, diasRestantes: diasRestantes, verificar: verificar, atualizar: atualizarSelo,
-    cadastro: cadastro, viagem: function () { ping(true); }, mensagens: telaMensagens, quem: function () { var c = cadastro(); return c ? c.id : aparelho(); },
+    cadastro: cadastro, viagem: function () { ping(true); }, mensagens: function (txt) { if (cadastro()) telaMensagens(txt); else { paraMsgs = true; telaCadastro(); } }, quem: function () { var c = cadastro(); return c ? c.id : aparelho(); },
     /* Para quem usa o app sem conta: mesma situação que o conta.js informa (planos e trânsito) */
     situacao: function () {
       var e = estado();

@@ -1,0 +1,212 @@
+/* =====================================================================
+   ASSISTENTE DO ROTA (01/01/2027) – tira dúvidas do app na hora, sem custo de IA.
+   Entende a pergunta (com erro de digitação, sem acento, com gíria) e responde com o que está no caderno.js.
+   Roda inteiro no celular: funciona sem internet e a pergunta não sai do aparelho.
+   Não sabe? Não inventa: mostra as dúvidas parecidas ou leva a pergunta pronta para as Mensagens do Ricardo.
+   ===================================================================== */
+(function (g) {
+  "use strict";
+  var CAD = g.CADERNO || [];
+
+  /* ---------- Entender a pergunta ---------- */
+  var VAZIAS = {}; ("a o as os um uma uns umas de do da dos das em no na nos nas e ou que se eu me meu minha meus minhas voce voces vc vcs ele ela isso isto esse essa este esta para pra pro por com como qual quais quando onde la ai aqui ja so ta to tem ter tenho sera faz fazer faco consigo queria gostaria quero saber favor porfavor pfv mano cara amigo brother irmao parceirinho app aplicativo rota liberada gps funciona usar uso sobre tipo muito mais bem pois entao ne eh ser sao foi vai vou posso pode ha tudo algum alguma coisa nao nunca nem mim dele dela deles estou esta tava aquele aquela num numa bagaca negocio treco hoje agora ontem qualquer outro outra serve sabe saber melhor quer queria minha saiu sai saindo deu da explica explicar fala diz dizer ensina ajuda dar").split(" ").forEach(function (p) { VAZIAS[p] = 1; });
+  // jeitos de falar na estrada -> palavra do caderno
+  var SIN = { caminhaozinho: "caminhao", bruto: "caminhao", bruta: "caminhao", truck: "caminhao", carreta: "caminhao", caminha: "caminhao", bitrem: "caminhao", bitruck: "caminhao", toco: "caminhao", vuc: "caminhao", veiculo: "caminhao", cavalo: "caminhao",
+    barro: "terra", chao: "terra", asfalto: "terra", custo: "preco", custa: "preco", valor: "preco", paga: "pagar", pago: "pagar", gratuito: "gratis", graca: "gratis", "0800": "gratis", mensalidade: "preco",
+    combustivel: "diesel", abastecer: "diesel", gasolina: "diesel", zap: "whatsapp", zapzap: "whatsapp", whats: "whatsapp", wpp: "whatsapp", fone: "celular", telefone: "celular", cel: "celular", aparelho: "celular",
+    muda: "voz", mudo: "voz", moca: "voz", mulherzinha: "voz", fala: "voz", falando: "voz", falar: "voz", parou: "parou", parana: "estado", audio: "som", barulho: "som", caminho: "trajeto", caminhos: "trajeto", asfaltado: "terra", asfaltada: "terra", despesa: "gasto", despesas: "gasto", canhoto: "comprovante", recibo: "comprovante", dirigindo: "direcao", dirigir: "direcao", volante: "direcao", rastreia: "localizacao", lento: "travou", lenta: "travou", lerdo: "travou", fecha: "travou", esposa: "familia", marido: "familia", mulher: "familia", filho: "familia", filha: "familia", mae: "familia", lentidao: "travou", grava: "guardar", guardam: "guardar", guarda: "guardar", brecha: "travou", acho: "achar", acha: "achar", achou: "achar", axei: "achar", axo: "achar", encontra: "achar", encontrar: "achar", digitei: "endereco", pedagios: "pedagio", praca: "pedagio", fotografia: "foto", viaduto: "ponte", tunel: "ponte", passarela: "ponte", ladrao: "roubo", assalto: "roubo",
+    net: "internet", wifi: "internet", dados: "dado", escurecer: "escuro", noite: "escuro", noturno: "escuro", dormir: "pernoite", descansar: "descanso", grana: "dinheiro", indicar: "indicar", trava: "travou", travando: "travou", travado: "travou", travo: "travou", bugado: "travou", bug: "travou",
+    instala: "instalar", instalo: "instalar", baixo: "volume", baixinho: "volume", baixa: "baixa", excluo: "excluir", apago: "apagar", deletar: "apagar", radares: "radar", pardal: "radar", cadastra: "cadastro", cadastrar: "cadastro", entregar: "entrega" };
+  ("goias minas bahia ceara pernambuco santa catarina rondonia tocantins mato grosso sergipe alagoas paraiba amazonas maranhao piaui acre roraima amapa").split(" ").forEach(function (p) { SIN[p] = "estado"; });
+  function limpar(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(.)\1{2,}/g, "$1").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function raiz(p) {
+    p = SIN[p] || p;
+    if (p.length > 4) p = p.replace(/coes$/, "cao").replace(/oes$/, "ao").replace(/ais$/, "al").replace(/s$/, "");
+    if (p.length > 5) p = p.replace(/(ando|endo|indo|aram|eram|aria|eria|ava|ado|ido|ada|ida|ar|er|ir|ou|ei)$/, "");
+    return p.length > 4 ? p.replace(/[aeo]$/, "") : p;
+  }
+  function palavras(t) { var v = {}; return limpar(t).replace(/\b(como|onde|eu) baixo\b|\bbaixo (o|esse|no) (app|aplicativo|mapa|celular)\b/g, "baixar $3").split(" ").filter(function (p) { return p && !VAZIAS[p]; }).map(raiz).filter(function (p) { if (v[p]) return false; v[p] = 1; return true; }); }
+  // distância de digitação, só até 2
+  function perto(a, b) {
+    if (a === b) return 1;
+    var m = Math.min(a.length, b.length); if (m < 4 || Math.abs(a.length - b.length) > 2) return 0;
+    if (m >= 5 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return .85;
+    if (a.charAt(0) !== b.charAt(0)) return 0;
+    var ant = [], i, j; for (j = 0; j <= b.length; j++) ant[j] = j;
+    var ant2 = null;
+    for (i = 1; i <= a.length; i++) { var at = [i]; for (j = 1; j <= b.length; j++) {
+      at[j] = Math.min(ant[j] + 1, at[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (ant2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) at[j] = Math.min(at[j], ant2[j - 2] + 1);
+    } ant2 = ant; ant = at; }
+    var d = ant[b.length]; return d === 1 ? .8 : d === 2 && m >= 7 ? .65 : 0;
+  }
+  var BASE = CAD.map(function (c) { return { c: c, f: [c.p].concat(c.j.split("|")).map(palavras).filter(function (x) { return x.length; }) }; });
+  var EM = {}, N = BASE.length;
+  BASE.forEach(function (b) { var v = {}; b.f.forEach(function (f) { f.forEach(function (p) { v[p] = 1; }); }); Object.keys(v).forEach(function (p) { EM[p] = (EM[p] || 0) + 1; }); });
+  function peso(p) { return Math.log(1 + N / (EM[p] || .7)); }
+
+  function procurar(txt) {
+    var q = palavras(txt); if (!q.length) return [];
+    var tot = q.reduce(function (s, p) { return s + peso(p); }, 0);
+    return BASE.map(function (b) {
+      var melhor = 0, todas = {};
+      b.f.forEach(function (f) {
+        var bateu = 0, soF = f.reduce(function (s, p) { return s + peso(p); }, 0);
+        f.forEach(function (p) { var m = 0, k = -1; q.forEach(function (x, i) { var y = perto(x, p); if (y > m) { m = y; k = i; } }); if (m) { bateu += m * peso(p); todas[k] = Math.max(todas[k] || 0, m); } });
+        // parte da frase do caderno que apareceu x parte da pergunta que foi entendida
+        var P = bateu / soF, R = Math.min(1, bateu / tot), nota = P && R ? .5 * P + .5 * R : 0;
+        if (f.length === 1 && q.length > 1) nota *= .55 + .45 * R;   // uma palavra só batendo é pouca prova
+        if (nota > melhor) melhor = nota;
+      });
+      var cobre = Object.keys(todas).reduce(function (s, k) { return s + todas[k] * peso(q[k]); }, 0) / tot;
+      return { c: b.c, n: .7 * melhor + .3 * cobre };
+    }).filter(function (x) { return x.n > .3; }).sort(function (a, b) { return b.n - a.n; });
+  }
+
+  /* ---------- Falar com jeito de gente ---------- */
+  var ultimo = {};
+  function sortear(chave, l) { var i; do { i = Math.floor(Math.random() * l.length); } while (l.length > 1 && i === ultimo[chave]); ultimo[chave] = i; return l[i]; }
+  function saudacao() { var h = new Date().getHours(); return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+  function minuscula(t) { return /^[A-ZÁÉÍÓÚÂÊÔÃÕ][a-záéíóúâêôãõç ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+  function nova(nome) { return { nome: nome || "", vez: 0, tema: null, falhas: 0, semNome: 9 }; }
+  function trocar(t) {
+    var G = g.GANHOS || {}, real = function (c) { return "R$ " + (c / 100).toFixed(2).replace(".", ","); };
+    return t.replace("{preco}", real(G.PRECO || 1590)).replace("{dia}", G.DIA || 20).replace("{minimo}", real(G.MINIMO || 5000));
+  }
+  function montar(s, c) {
+    var t = trocar(Array.isArray(c.r) ? sortear(c.id, c.r) : c.r);
+    if (t.indexOf("{nome}") >= 0) { t = s.nome ? t.replace("{nome}", s.nome + ", ") : t.replace(/\{nome\}(.)/, function (x, l) { return l.toUpperCase(); }); return t; }
+    // o nome entra de vez em quando, como numa conversa; em toda frase vira robô
+    if (s.nome && s.semNome >= 2) { t = s.nome + ", " + minuscula(t); s.semNome = 0; } else s.semNome++;
+    return t;
+  }
+  function daPergunta(s, c) { s.tema = c; s.falhas = 0; s.vez++; return { txt: montar(s, c), c: c, humano: !!c.humano, urgente: !!c.urgente, fim: !c.humano && !c.urgente && s.vez % 3 === 0 ? sortear("fim", ["Deu certo aí?", "Ficou claro? Se não, pergunte de outro jeito.", "Se travar em algum passo, me diga onde parou."]) : "" }; }
+  function virgula(s) { return s.nome ? ", " + s.nome : ""; }
+
+  // assuntos que não são do app: melhor dizer logo do que mostrar opções sem sentido
+  var FORA = /\b(previsao do tempo|vai chover|futebol|time|elefante|caminhao novo custa|(custa|preco de) um caminhao|historia|cozinhar|musica|descobriu|empresta\w*|jogo (de|do|da|ontem|hoje)|placar|salario|vaga de emprego|emprego|horoscopo|loteria|mega sena|receita de|piada|namorad\w*|mulher solteira|eleicao|presidente|telefone da prefeitura|(arruma|arrumar|tem|achar|acha|arranja) (uma |um )?(carga|frete) (pra|para)|preco do diesel|(quanto|valor) (ta|esta|e|custa|do|o) ?(o |do )?diesel|melhor pneu|bitcoin)\b/;
+  // s = conversa (nome, último assunto). Devolve { txt, c, opcoes, humano, urgente }
+  function responder(s, txt) {
+    var l = limpar(txt), curta = l.split(" ").length <= 5;
+    var igual = CAD.filter(function (c) { return limpar(c.p) === l; })[0]; if (igual) return daPergunta(s, igual);
+    if (FORA.test(l)) return { txt: sortear("fora", ["Essa foge do que eu sei" + virgula(s) + ". Eu só entendo do Rota Liberada: rota, caminhão, restrições e as ferramentas do app.", "Nisso eu não consigo ajudar" + virgula(s) + ". Mas, se for algo do Rota Liberada, pode perguntar."]), naoSei: true };
+    var ach = procurar(txt), a = ach[0], b = ach[1];
+    var urg = BASE.filter(function (x) { return x.c.urgente; })[0];
+    if (urg && /\b(socorro|me roubaram|fui (roubado|assaltado)|assalt(o|ado|ando) agora|sofri (um )?acidente|bati (o|a|de|com|meu) ?(caminhao|carreta|carro|frente)?|capotei|tombei|tombou|pegando fogo|passando mal|me seguindo|infarto|sequestr\w*|estou ferid\w|estou machucad\w)\b/.test(l)) return daPergunta(s, urg.c);
+    if (/\b(falar|conversar|chama|chamar|atendente|humano|pessoa de verdade|contato|whatsapp|numero)\b.*\b(ricardo|atendente|alguem|humano|pessoa|dono|suporte)\b|^(ricardo|atendente|humano|suporte)$/.test(l)) return { txt: "Claro" + virgula(s) + ". Toque no botão aqui embaixo e escreva para o Ricardo. A resposta dele chega em Mensagens.", humano: true };
+    if (/\b(voce|vc|tu) (e|eh) (um |uma )?(robo|ia|humano|pessoa|gente|maquina|real|o ricardo)|inteligencia artificial|\bquem (e|eh) (voce|vc)\b|\bestou falando com quem\b|\bcom quem (eu )?(estou|to) falando\b/.test(l)) return { txt: "Sou o assistente automático do Rota Liberada. Não sou uma pessoa, mas conheço bem o app e respondo na hora. O que eu não souber, a gente passa para o Ricardo." };
+    var puro = /^(mas |ainda |isso |ja fiz e |fiz e |tentei e |aqui )*(nao (deu|funcionou|resolveu|consegui|adiantou|entendi|apareceu|deu certo)|continua (igual|do mesmo jeito)|mesma coisa|nada ainda|ainda nao|nao foi|nao|nada)( certo| nada| ainda| nao| isso)*$/.test(l);
+    if (puro && !s.tema) return { txt: "Me conte o que você estava tentando fazer" + virgula(s) + ", que eu explico o passo a passo." };
+    if (puro || !/\b(como|qual|onde|quanto)\b/.test(l) && /\b(nao (deu|funcionou|resolveu|consegui|adiantou|entendi|apareceu|deu certo)|continua (igual|do mesmo jeito)|mesma coisa|nada ainda)\b/.test(l) && curta && s.tema && !(a && a.n > .5)) return { txt: sortear("nao", ["Poxa" + virgula(s) + ". Então não vale ficar insistindo: me conte com mais detalhes o que aparece na tela, ou mande direto para o Ricardo, que ele olha com você.", "Entendi, ainda não foi. Tente me contar em que passo parou. Se preferir, mande para o Ricardo, que ele vê o seu caso."]), humano: true, assunto: s.tema.p };
+    if (/^(ok |blz |beleza |show |certo |ah |muito |valeu )*(obrigad\w*|valeu|vlw|brigad\w*|agradec\w*|tmj|show|deu certo|resolveu|funcionou|consegui|perfeito|beleza|blz|top|ok|entendi|certo|joia)\b/.test(l) && curta && !(a && a.n > .72)) return { txt: sortear("obg", ["Por nada" + virgula(s) + "! Boa viagem e vá com Deus.", "Que bom que ajudou. Precisando, é só chamar.", "Disponha" + virgula(s) + ". Boa estrada!"]), fimConversa: true };
+    if (/^(oi+|ola|opa|e ai|eai|salve|fala|bom dia|boa tarde|boa noite|tudo bem|hey|alo)\b/.test(l) && !palavras(l.replace(/^(oi+|ola|opa|e ai|eai|salve|fala|alo|hey)\b|bom dia|boa tarde|boa noite|tudo (bem|bom|certo)|beleza|blz/g, " ")).length) return { txt: sortear("oi", [saudacao() + virgula(s) + "! Me conte, qual é a dúvida?", "Opa" + virgula(s) + ", tudo certo? Em que posso ajudar?"]) };
+    if (/\b(porcaria|lixo|merda|bosta|pessimo|horrivel|nao presta|uma droga|vergonha)\b/.test(l) && !(a && a.n > .5)) return { txt: "Entendo a irritação" + virgula(s) + ", e peço desculpa. Me diga o que aconteceu, que eu tento resolver agora. Se preferir, conte direto para o Ricardo: reclamação assim ele quer ler.", humano: true };
+    // "pode passar / entrar na rua tal": nunca garantir
+    var pp = BASE.filter(function (x) { return x.c.id === "podepassar"; })[0];
+    if (pp && /\b(posso|pode|da (pra|para)|consigo|e proibido|passa)\b.*\b(passar|entrar|circular|andar|rodar|trafegar|na|pela|no|pelo|nessa)\b.*\b(rua|avenida|av|marginal|rodovia|centro|ponte|viaduto|cidade|tunel|bairro|br|sp)\b/.test(l) && !/\b(aqui|evitar|evito|app|rota passar)\b/.test(l)) return daPergunta(s, pp.c);
+    if (a && (a.n >= .56 && (!b || a.n - b.n >= .05 || a.n >= .8) || a.n >= .46 && (!b || a.n - b.n >= .11))) return daPergunta(s, a.c);
+    if (a && a.n >= .36) {
+      var ops = ach.filter(function (x) { return x.n >= a.n * .68; }).slice(0, 3).map(function (x) { return x.c; });
+      return { txt: ops.length === 1 ? "Só para confirmar" + virgula(s) + ": é isto que você quer saber?" : sortear("duv", ["Só para eu não te responder errado" + virgula(s) + ": é alguma destas?", "Acho que entendi, mas quero ter certeza. É alguma destas?", "Deixe eu confirmar antes. Você quer saber:"]), opcoes: ops, duvida: true };
+    }
+    s.falhas++;
+    if (!palavras(txt).length) return { txt: "Pode me contar um pouco mais" + virgula(s) + "? Por exemplo: \"como evito pedágio\" ou \"o GPS está sem voz\"." };
+    return { txt: s.falhas > 1 ? "Essa também eu não sei" + virgula(s) + ", e prefiro não chutar. Mande para o Ricardo no botão aqui embaixo, que a sua pergunta já vai escrita." :
+      sortear("nsei", ["Essa eu ainda não sei responder" + virgula(s) + ", e não quero te passar coisa errada. Posso levar a sua pergunta para o Ricardo?", "Boa pergunta" + virgula(s) + ", mas essa eu ainda não aprendi. Mande para o Ricardo no botão aqui embaixo, que ele responde em Mensagens."]), humano: true, naoSei: true };
+  }
+  g.AssistenteRota = { nova: nova, responder: responder, procurar: procurar, abrir: abrir };
+  if (!g.document || !document.getElementById("menuCorpo")) return;
+
+  /* ---------- Tela ---------- */
+  var conversa = null, falas = [], t = null;
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function links(x) { return esc(x).replace(/https:\/\/[^\s<]*[^\s<.,:;]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace("https://", "") + "</a>"; }); }
+  function primeiroNome() {
+    var c = g.Fundadores && g.Fundadores.cadastro && g.Fundadores.cadastro(), n = c ? String(c.nome || "").trim().split(/\s+/)[0] : "";
+    return /^[A-Za-zÀ-ÿ'-]{2,20}$/.test(n) ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : "";
+  }
+  function css() {
+    if (document.getElementById("cssAssistente")) return;
+    var s = document.createElement("style"); s.id = "cssAssistente";
+    s.textContent = "#telaAssistente .as-cx{width:100%;max-width:560px;height:92vh;height:92dvh;display:flex;flex-direction:column;background:var(--papel);color:var(--asfalto);border-radius:18px 18px 0 0;overflow:hidden}" +
+      "#telaAssistente .as-topo{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--linha)}#telaAssistente .as-topo b{display:block;font-family:var(--f-titulo);font-size:20px;line-height:1.15}#telaAssistente .as-topo small{color:var(--suave);font-size:13px}#telaAssistente .as-topo div{flex:1;min-width:0}" +
+      "#telaAssistente .as-x{width:auto;margin:0;flex:none;min-height:44px;padding:0 14px;border:1px solid var(--linha);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}" +
+      "#telaAssistente .as-l{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--fundo)}" +
+      "#telaAssistente .as-f{max-width:88%;padding:11px 14px;border-radius:16px;font-size:17px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;background:var(--papel);border:1px solid var(--linha);border-bottom-left-radius:5px}" +
+      "#telaAssistente .as-f.eu{align-self:flex-end;background:#ffd400;color:#14171a;border-color:#ffd400;border-radius:16px 16px 5px 16px}#telaAssistente .as-f a{color:inherit;font-weight:700}" +
+      "#telaAssistente .as-b{display:flex;flex-wrap:wrap;gap:8px;max-width:96%}#telaAssistente .as-b button{min-height:46px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--linha);background:var(--papel);color:var(--asfalto);font:inherit;font-weight:700;font-size:16px;text-align:left;cursor:pointer}#telaAssistente .as-b button.as-p{background:#0b3d7a;border-color:#0b3d7a;color:#fff}" +
+      "#telaAssistente .as-e{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linha)}#telaAssistente .as-e input{flex:1;min-width:0;min-height:50px;padding:0 14px;border:1.5px solid var(--linha);border-radius:14px;background:var(--fundo);color:var(--asfalto);font:inherit;font-size:17px}#telaAssistente .as-e button{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:#ffd400;color:#14171a;font:inherit;font-weight:800;font-size:17px;cursor:pointer}" +
+      "#telaAssistente .as-d{color:var(--suave);letter-spacing:2px}";
+    document.head.appendChild(s);
+  }
+  function $(q) { return t && t.querySelector(q); }
+  function rolar() {   // resposta longa: mostra desde o começo dela
+    var l = $(".as-l"); if (!l) return; var f = l.querySelectorAll(".as-f"), u = f[f.length - 1];
+    l.scrollTop = u && !u.classList.contains("eu") ? Math.min(l.scrollHeight, u.offsetTop - l.offsetTop - 60) : l.scrollHeight;
+  }
+  function fechar() { if (t) t.hidden = true; }
+  function botoes(f) {
+    var bs = [];
+    (f.opcoes || []).forEach(function (c) { bs.push(["", c.p, function () { perguntar(c.p, c); }]); });
+    if (f.c && f.c.ir && document.getElementById(f.c.ir)) bs.push(["", "Abrir " + f.c.rt, function () { irPara(f.c.ir); }]);
+    if (f.duvida) bs.push(["", "Nenhuma dessas", function () { f.duvida = false; f.opcoes = null; falar({ txt: "Tudo bem. Tente me perguntar com outras palavras, ou mande a pergunta para o Ricardo.", humano: true, pergunta: f.pergunta }); }]);
+    if (f.humano) bs.push(["as-p", "Mandar para o Ricardo", function () { paraRicardo(f.pergunta); }]);
+    return bs;
+  }
+  function desenhar() {
+    var l = $(".as-l"); if (!l) return; l.textContent = "";
+    falas.forEach(function (f, i) {
+      var d = document.createElement("div"); d.className = "as-f" + (f.eu ? " eu" : ""); d.innerHTML = links(f.txt + (f.fim ? "\n\n" + f.fim : "")); l.appendChild(d);
+      if (f.eu || (i !== falas.length - 1 && !f.sempre)) return;   // botões só na última resposta
+      var bs = botoes(f); if (!bs.length) return;
+      var c = document.createElement("div"); c.className = "as-b";
+      bs.forEach(function (b) { var x = document.createElement("button"); x.type = "button"; x.className = b[0]; x.textContent = b[1]; x.onclick = b[2]; c.appendChild(x); });
+      l.appendChild(c);
+    });
+    rolar();
+  }
+  function falar(f) { falas.push(f); if (falas.length > 60) falas.shift(); desenhar(); }
+  function perguntar(txt, certo) {
+    txt = String(txt || "").trim(); if (!txt) return;
+    falar({ eu: true, txt: txt });
+    var r = certo ? daPergunta(conversa, certo) : responder(conversa, txt); r.pergunta = r.assunto ? r.assunto + " " + txt : txt;
+    var l = $(".as-l"), d = document.createElement("div"); d.className = "as-f as-d"; d.textContent = "escrevendo…"; l.appendChild(d); l.scrollTop = l.scrollHeight;
+    setTimeout(function () { falar(r); }, r.urgente ? 0 : 450);
+  }
+  function irPara(id) {
+    var e = document.getElementById(id); if (!e) return; fechar();
+    if (e.tagName !== "DETAILS") { e.click(); return; }
+    var bm = document.getElementById("btnMenu"); if (bm) bm.click();
+    setTimeout(function () { var c = document.getElementById("menuCorpo"), p = e.getAttribute("data-pag"); if (c && p) c.setAttribute("data-pag", p); e.open = true; e.scrollIntoView({ block: "start" }); }, 120);
+  }
+  function paraRicardo(txt) { fechar(); if (g.Fundadores && g.Fundadores.mensagens) g.Fundadores.mensagens(txt || ""); }
+  function abrir(txt) {
+    if (document.body.classList.contains("navegando")) return;   // nunca durante a viagem
+    css();
+    if (!t) {
+      t = document.createElement("div"); t.id = "telaAssistente"; t.className = "nav-opcoes"; t.setAttribute("role", "dialog"); t.setAttribute("aria-modal", "true"); t.setAttribute("aria-label", "Assistente do Rota");
+      t.innerHTML = '<div class="as-cx"><div class="as-topo"><div><b>Assistente do Rota</b><small>Resposta automática, na hora</small></div><button type="button" class="as-x op-fechar">Fechar</button></div>' +
+        '<div class="as-l" aria-live="polite"></div><form class="as-e"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Escreva sua dúvida" placeholder="Escreva sua dúvida…"><button type="submit">Enviar</button></form></div>';
+      document.body.appendChild(t);
+      $(".as-x").onclick = fechar;
+      t.addEventListener("click", function (e) { if (e.target === t) fechar(); });
+      $(".as-e").addEventListener("submit", function (e) { e.preventDefault(); var i = $(".as-e input"), v = i.value; i.value = ""; perguntar(v); });
+    }
+    t.hidden = false;
+    var nome = primeiroNome();
+    if (!conversa) {
+      conversa = nova(nome); conversa.semNome = 1;
+      var por = {}; CAD.forEach(function (c) { por[c.id] = c; });
+      falas = [{ txt: saudacao() + (nome ? ", " + nome : "") + "! Sou o assistente do Rota Liberada. Pode perguntar do seu jeito, como se estivesse falando com um colega.\n\nSe quiser, comece por uma destas:", opcoes: ["caminhao", "opcoes", "voz", "entregas"].map(function (i) { return por[i]; }).filter(Boolean) }];
+    } else conversa.nome = nome;
+    desenhar();
+    if (txt) perguntar(txt);
+  }
+
+  /* ---------- Entrada no menu ---------- */
+  var corpo = document.getElementById("menuCorpo"), b = document.createElement("button");
+  b.type = "button"; b.className = "menu-item"; b.id = "btnAssistente";
+  b.innerHTML = '<span class="mi-icone" aria-hidden="true">💡</span><span class="mi-texto">Tire sua dúvida<small>Resposta na hora sobre o app</small></span>';
+  b.addEventListener("click", function () { var m = document.getElementById("menuFundo"); if (m) m.hidden = true; abrir(); });
+  corpo.appendChild(b);
+})(typeof window !== "undefined" ? window : this);

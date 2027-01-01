@@ -12,7 +12,7 @@
   var PAGINAS = {
     principal: [
       ["Ganhe com o Rota", ["btnParceiroMenu"]],
-      ["Fique por dentro", ["secMensagens", "btnNovidades"]],
+      ["Fique por dentro", ["btnAssistente", "secMensagens", "btnSugestao", "btnNovidades"]],
       ["Caminhão e viagem", ["secVeiculo", "secOpcoesRota", "secHorario", "secCamadas", "btnEntregasMenu", "btnPostosMenu", "btnLugares", "btnMotoristas", "btnVozes"]],
       ["Segurança", ["btnAmigoMenu", "btnContatosEmerg"]],
       ["Mais", ["btnFontes", "btnPagFuncoes", "btnPagConta"]]
