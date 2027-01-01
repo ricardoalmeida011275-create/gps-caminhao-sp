@@ -6,7 +6,7 @@
   if (!RL || !RL.mapa) return;
   var mapa = RL.mapa, ZOOM = 12;
   /* A cor das comunidades fica escondida de fábrica (pedido do Ricardo, 01/01/2027): o mapa fica limpo e a rota desvia igual,
-     porque usa comunidades.js, não o desenho. Quem quiser ver liga em Conta e configurações › Aparência. */
+     porque usa comunidades.js, não o desenho. Quem quiser ver liga em Opções de rota. */
   var CHAVE_VER = "rotaCaminhaoSP.verComunidades", verComun = RL.ler(CHAVE_VER) === "1", redesenhar = function () {};
 
   var css = document.createElement("style");
@@ -117,7 +117,7 @@
       (!verComun ? "" : "<h3>Comunidades</h3>" + item(s('<defs><pattern id="lgL2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.4" height="9" fill="' + m + '" fill-opacity=".7"/></pattern></defs><rect x="2" y="2" width="34" height="18" rx="3" fill="url(#lgL2)" stroke="' + m + '" stroke-width="1.5"/>'), "Marrom com listras", "A rota não corta por dentro")) +
       "<h3>Símbolos</h3>" + item(s('<circle cx="19" cy="11" r="9" fill="#fff" stroke="#d32f2f" stroke-width="3"/><text x="19" y="15" font-size="9" font-weight="800" text-anchor="middle" fill="#111">60</text>'), "Radar", "O número é o limite") +
       item(s('<rect x="2" y="3" width="34" height="16" rx="4" fill="#fff" stroke="#f9a825" stroke-width="2"/><text x="19" y="15" font-size="10" font-weight="800" text-anchor="middle" fill="#111">4,20</text>'), "Altura da passagem", "Fundo vermelho: seu caminhão não passa") +
-      '<p class="lg-nota">' + (verComun ? "As comunidades aparecem ao aproximar o mapa. " : "A rota também evita cortar por dentro de comunidades; para ver essas áreas, ligue em Conta e configurações › Aparência. ") + 'Durante a navegação, toque na cor do mapa para ver o que ela quer dizer. O mapa pode não ter tudo: lugar sem cor não quer dizer lugar sem risco. Siga sempre as placas.</p>';
+      '<p class="lg-nota">' + (verComun ? "As comunidades aparecem ao aproximar o mapa. " : "A rota também evita cortar por dentro de comunidades; para ver essas áreas, ligue em Opções de rota. ") + 'Durante a navegação, toque na cor do mapa para ver o que ela quer dizer. O mapa pode não ter tudo: lugar sem cor não quer dizer lugar sem risco. Siga sempre as placas.</p>';
   }
   /* ---- Navegando: tocar (ou segurar o dedo) na cor mostra o que ela quer dizer (pedido do Ricardo, 01/01/2027) ----
      Aviso curto embaixo da manobra, sem balão: o mapa não sai do lugar e o aviso some sozinho. */
@@ -221,15 +221,17 @@
   document.addEventListener("pointerdown", function (e) { if (!cx.hidden && !cx.contains(e.target) && !b.contains(e.target)) abrir(false); });
   window.addEventListener("resize", function () { abrir(false); });
 
-  // Chavinha em Conta e configurações › Aparência
-  var ref = document.getElementById("notaTema");
+  // Chavinha em Opções de rota, junto do "Evitar áreas de alto risco" (pedido do Ricardo, 01/01/2027)
+  var ref = document.getElementById("listaEvitadas");
   if (ref && C) {
-    var lv = document.createElement("label"); lv.className = "op-linha"; lv.style.cssText = "display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:16px;line-height:1.3;cursor:pointer";
-    lv.innerHTML = '<input type="checkbox" id="chkComun" style="width:24px;height:24px;flex:none;margin:0"><span>Mostrar comunidades no mapa<small style="display:block;color:var(--suave);font-size:13px">Pinta de marrom. Ligado ou desligado, a rota evita cortar por dentro.</small></span>';
+    var lv = document.createElement("div");
+    lv.innerHTML = '<p class="op-titulo">Mostrar no mapa</p><label class="chave-op"><span>🏘️ Mostrar comunidades no mapa</span><input type="checkbox" id="chkComun"></label>' +
+      '<p class="nota">A rota já evita cortar por dentro de comunidade, com esta chave ligada ou desligada. Aqui você só escolhe se quer ver essas áreas pintadas de marrom.</p>';
     ref.insertAdjacentElement("afterend", lv);
     var ck = lv.querySelector("input"); ck.checked = verComun;
     ck.addEventListener("change", function () {
       verComun = ck.checked; RL.gravar(CHAVE_VER, verComun ? "1" : "0"); redesenhar();
+      RL.avisoRapido(verComun ? "✅ Comunidades aparecem em marrom ao aproximar o mapa." : "Comunidades escondidas no mapa. A rota continua evitando.");
       b.querySelectorAll(".lg-bolas b")[2].style.background = verComun ? "#6b3410" : "#1f7a3d";
     });
   }
