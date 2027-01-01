@@ -15,6 +15,7 @@
     ".lg-btn[hidden],.lg-caixa[hidden],body.navegando .lg-btn,body.navegando .lg-caixa{display:none}" +
     ".lg-caixa h3{margin:10px 0 4px;font-family:var(--f-titulo);font-size:15px;color:var(--suave)}.lg-caixa h3:first-child{margin-top:0}" +
     ".lg-item{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:15px;line-height:1.25}.lg-item svg{flex:none}.lg-item small{display:block;color:var(--suave);font-size:13px}" +
+    ".cor-aviso{margin-top:8px;padding:8px 14px;border-radius:16px;background:var(--papel);color:var(--asfalto);box-shadow:var(--sombra);cursor:pointer}.cor-aviso[hidden]{display:none}.cor-aviso .lg-item{font-size:17px}.cor-aviso .lg-item small{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
     ".lg-nota{margin:8px 0 0;font-size:13px;line-height:1.35;color:var(--suave)}";
   document.head.appendChild(css);
   function escuro() { return document.documentElement.getAttribute("data-theme") === "dark"; }
@@ -74,8 +75,76 @@
       "<h3>Comunidades</h3>" + item(s('<defs><pattern id="lgL2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.4" height="9" fill="' + m + '" fill-opacity=".7"/></pattern></defs><rect x="2" y="2" width="34" height="18" rx="3" fill="url(#lgL2)" stroke="' + m + '" stroke-width="1.5"/>'), "Marrom com listras", "A rota não corta por dentro") +
       "<h3>Símbolos</h3>" + item(s('<circle cx="19" cy="11" r="9" fill="#fff" stroke="#d32f2f" stroke-width="3"/><text x="19" y="15" font-size="9" font-weight="800" text-anchor="middle" fill="#111">60</text>'), "Radar", "O número é o limite") +
       item(s('<rect x="2" y="3" width="34" height="16" rx="4" fill="#fff" stroke="#f9a825" stroke-width="2"/><text x="19" y="15" font-size="10" font-weight="800" text-anchor="middle" fill="#111">4,20</text>'), "Altura da passagem", "Fundo vermelho: seu caminhão não passa") +
-      '<p class="lg-nota">As comunidades aparecem ao aproximar o mapa. O mapa pode não ter tudo: lugar sem cor não quer dizer lugar sem risco. Siga sempre as placas.</p>';
+      '<p class="lg-nota">As comunidades aparecem ao aproximar o mapa. Durante a navegação, toque na cor do mapa para ver o que ela quer dizer. O mapa pode não ter tudo: lugar sem cor não quer dizer lugar sem risco. Siga sempre as placas.</p>';
   }
+  /* ---- Navegando: tocar (ou segurar o dedo) na cor mostra o que ela quer dizer (pedido do Ricardo, 01/01/2027) ----
+     Aviso curto embaixo da manobra, sem balão: o mapa não sai do lugar e o aviso some sozinho. */
+  var cima = document.querySelector(".nav-cima");
+  if (cima) {
+    var ca = document.createElement("div"), some = null, FOLGA = 12;   // FOLGA: o dedo não acerta a linha em cheio
+    ca.className = "cor-aviso"; ca.id = "corAviso"; ca.hidden = true; ca.setAttribute("role", "status");
+    cima.appendChild(ca);
+    var fecharCor = function () { clearTimeout(some); ca.hidden = true; };
+    ca.addEventListener("click", fecharCor);
+    var varCor = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+    var pertoDaLinha = function (l, p) {
+      var partes = l._parts || [], lim = (l.options.weight || 3) / 2 + FOLGA;
+      for (var i = 0; i < partes.length; i++) {
+        var pts = partes[i], n = pts.length;
+        for (var k = 1; k < n; k++) if (L.LineUtil.pointToSegmentDistance(p, pts[k - 1], pts[k]) <= lim) return true;
+        if (l instanceof L.Polygon && n > 2 && L.LineUtil.pointToSegmentDistance(p, pts[n - 1], pts[0]) <= lim) return true;
+      }
+      return false;
+    };
+    var textoDoBalao = function (l) {   // aproveita o texto que o balão já tem com o mapa parado
+      var b = l._popup, pais = l._eventParents || {}, d = document.createElement("div");
+      if (!b) Object.keys(pais).forEach(function (k) { if (pais[k]._popup) b = pais[k]._popup; });   // ou no grupo dela
+      var c = b && b._content;
+      if (typeof c === "function") c = c(l);
+      if (typeof c !== "string") return null;
+      d.innerHTML = c.replace(/<br\s*\/?>/gi, "\n");
+      var t = d.querySelector(".pop-titulo"), s = d.querySelector(".pop-status"), tt = t ? t.textContent.trim() : "", ss = s ? s.textContent.trim() : "";
+      if (t) t.remove(); if (s) s.remove();
+      var resto = d.textContent.split("\n").map(function (x) { return x.trim(); }).filter(function (x) { return x && x.indexOf("Fonte:") !== 0; })[0] || "";
+      return { nome: tt, status: ss, resto: resto };
+    };
+    var explicar = function (ll) {
+      var p = mapa.latLngToLayerPoint(ll), achou = {}, rota = null, e = RL.escapar;
+      function por(chave, ordem, cor, tr, titulo, texto) { if (!achou[chave]) achou[chave] = { o: ordem, d: tr === "area" ? area(cor) : tr === "com" ? s('<rect x="2" y="2" width="34" height="18" rx="3" fill="' + cor + '" fill-opacity=".45" stroke="' + cor + '" stroke-width="2"/>') : linha(cor, tr), t: titulo, p: texto }; }
+      mapa.eachLayer(function (l) {
+        if (!(l instanceof L.Polyline) || l.options.stroke === false && !l._popup) return;
+        var o = l.options, c = o.color, b = l._pxBounds;
+        if (!b || p.x < b.min.x - FOLGA || p.y < b.min.y - FOLGA || p.x > b.max.x + FOLGA || p.y > b.max.y + FOLGA) return;
+        var borda = pertoDaLinha(l, p), miolo = !borda && l instanceof L.Polygon && !!l._tipo && o.fillOpacity > 0 && l._containsPoint(p);
+        if (!borda && !miolo) return;
+        if (l._tipo) {
+          var x = textoDoBalao(l); if (!x) return;
+          var n = /^Proibido/.test(x.status) ? 1 : /^Liberado/.test(x.status) ? 3 : 2;
+          por("r" + n, n === 1 ? 1 : n === 2 ? 4 : 7, c, n === 1 ? "" : "6 5", (n === 1 ? "Vermelho: " : n === 2 ? "Amarelo: " : "Verde: ") + x.status.charAt(0).toLowerCase() + x.status.slice(1), x.nome + (x.resto ? ". " + x.resto : ""));
+        } else if (c === "#14171a" && l._popup) por("obra", 0, "#14171a", "6 5", "Preto e amarelo: interdição ou obra", "Este trecho pode estar fechado. Siga a sinalização.");
+        else if (c === "#c2185b") { var f = textoDoBalao(l); por("onibus", 5, c, "", "Rosa: faixa ou corredor de ônibus", f ? f.nome + ". " + f.resto : ""); }
+        else if (c === "#d99a00") { var k = textoDoBalao(l); por("conf", 4, c, "6 5", "Amarelo: restrição a confirmar", k ? k.nome + ". Confira a sinalização." : ""); }
+        else if (c === "#d50000" && !l._popup) por("lento", 2, c, "", "Vermelho na rota: trânsito parado", "");
+        else if (c === "#ffd400" && o.weight === 9) por("manobra", 6, c, "", "Amarelo forte: a próxima manobra", "É por aqui que você vai virar.");
+        else if (c === varCor("--rota") && !l._popup) rota = c;
+      });
+      var r = RL.riscoEm ? RL.riscoEm(ll.lng, ll.lat) : {};
+      if (r.area) {
+        var nv = r.area.nivel, N = RL.niveisRisco[nv];
+        por("risco", 3, N.cor, "area", (nv === 3 ? "Laranja escuro: risco alto de" : nv === 2 ? "Laranja: risco médio de" : "Laranja claro: atenção,") + " roubo de carga", "Evite parar aqui, principalmente à noite.");
+      } else if (r.ponto) por("risco", 3, "#ffb84d", "area", "Laranja claro: atenção", r.ponto.motoristas + " motoristas marcaram este local. Não é dado oficial.");
+      if (C && mapa.getZoom() >= ZOOM && C.dentro(ll.lng, ll.lat)) por("com", 3.5, marrom(), "com", "Marrom com listras: comunidade", "A rota não corta por dentro, só se a saída ou o destino for ali.");
+      var l = Object.keys(achou).map(function (k) { return achou[k]; }).sort(function (a, b) { return a.o - b.o; }).slice(0, 3);
+      if (!l.length && rota) l = [{ d: linha(rota), t: "Azul: a sua rota", p: "" }];
+      if (!l.length) { fecharCor(); return; }
+      ca.innerHTML = l.map(function (i) { return item(i.d, "<strong>" + e(i.t) + "</strong>", i.p ? e(i.p) : ""); }).join("");
+      ca.hidden = false; clearTimeout(some); some = setTimeout(fecharCor, 6000 + 2000 * l.length);
+    };
+    RL.ganchos.toqueCor = explicar;
+    mapa.on("click", function (ev) { if (document.body.classList.contains("navegando")) explicar(ev.latlng); });
+    new MutationObserver(function () { if (!document.body.classList.contains("navegando") && !ca.hidden) fecharCor(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
   var lugar = document.getElementById("mapa").parentNode, b = document.createElement("button"), cx = document.createElement("div");
   b.type = "button"; b.className = "lg-btn"; b.id = "btnLegenda"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "caixaLegenda");
   b.innerHTML = '<span class="lg-bolas" aria-hidden="true"><b style="background:#c8102e"></b><b style="background:#f58000"></b><b style="background:#6b3410"></b></span><span class="lg-nome">Cores<i aria-hidden="true"></i></span>';

@@ -2116,6 +2116,15 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     rotate: true, bearing: 0, touchRotate: false, shiftKeyRotate: false, rotateControl: false
   }).setView([-23.56, -46.64], 12);
   if (location.hostname === "localhost") { window._mapa = mapa; window._estado = estado; window._teste = function () { return { avisoProibido: atualizarAvisoProibido, trechosProibidos: trechosProibidos, marcarPassar: marcarPassar, marcarEvitada: marcarEvitada, evitadas: function () { return evitadas; }, separarTerra: separarTerra, terraNaRota: terraNaRota, medirRestrito: medirRestrito, trechosProibidos: trechosProibidos, conferir: conferir, dentroDe: dentroDe, areaComEntrada: areaComEntrada, caixasRestritas: caixasRestritas, areas: areas, itemTomTom: itemTomTom, confirmarBairros: confirmarBairros, calcularRota: calcularRota, rotaPelaTomTom: rotaPelaTomTom, tomtomCaminhao: tomtomCaminhao, ordemPelaTomTom: ordemPelaTomTom, definirPonto: definirPonto, momentoAtual: momentoAtual, retangulosDosProblemas: retangulosDosProblemas, amostrarVia: amostrarVia, nav: nav, desvio: desvio, DESVIO: DESVIO, conferirTransitoNavegando: conferirTransitoNavegando, desvioRespeitaRestricoes: desvioRespeitaRestricoes, rotaIgualAosApps: rotaIgualAosApps }; }; } // só para testes no computador
+  // Navegando, tocar numa rua ou área colorida não abre balão (ele arrasta o mapa): mapa-cores.js mostra um aviso curto
+  (function () {
+    var abrirBalao = L.Layer.prototype._openPopup;
+    L.Layer.include({ _openPopup: function (e) {
+      var t = e.propagatedFrom || e.layer || e.target || this;   // no grupo, quem foi tocado vem no evento
+      if (document.body.classList.contains("navegando") && t instanceof L.Path && !(t instanceof L.CircleMarker)) return;
+      return abrirBalao.call(this, e);
+    } });
+  })();
   mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua (é obrigatório)
   var camadaOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -3731,7 +3740,8 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     });
   }
   function abrirMenuPonto(latlng) {
-    if (nav.ativo || estado.marcando) return;
+    if (nav.ativo) { if (window.RL && RL.ganchos.toqueCor) RL.ganchos.toqueCor(latlng); return; }   // segurar o dedo navegando: explica a cor
+    if (estado.marcando) return;
     var lat = latlng.lat, lon = latlng.lng, nome = "";
     var div = document.createElement("div");
     div.className = "menu-ponto";
@@ -10026,6 +10036,7 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
     avisoAtual: function (f) { return avisos.fontes[f] || null; },
     registrarAviso: function (fonte, id) { AVISO_EL[fonte] = id; el(id).addEventListener("click", function () { var a = avisos.fontes[fonte]; if (a) { avisos.fechados[fonte + "|" + a.chave] = true; escolherAviso(); } }); },
     // ganchos que extras.js preenche (o app chama se existirem)
+    riscoEm: function (lon, lat) { return mostrarRisco ? { area: dentroRisco(lon, lat), ponto: pontoRiscoPerto(lon, lat) } : {}; }, niveisRisco: NIVEL_RISCO,   // mapa-cores.js
     pastaEstado: pastaEstado, nomeUF: function (uf) { return NOME_UF[uf] || uf; },
     ganchos: {}
   };
