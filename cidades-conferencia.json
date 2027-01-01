@@ -1,45 +1,1076 @@
 {
- "em": "2026-12-22",
+ "em": "2027-01-01",
  "cidades": {
   "guarulhos": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "https://www.guarulhos.sp.gov.br/06_prefeitura/leis/decretos_2021/37887decr.pdf",
-   "hash": "986e575bee2abf9b"
+   "erro": "fetch failed",
+   "hash": "986e575bee2abf9b",
+   "mudou": false
   },
   "diadema": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "https://eprocesso.diadema.sp.gov.br/atendimento/servico-info/55",
    "hash": "2c7e5714c9a2f654"
   },
   "itapevi": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "http://itapevi.sp.gov.br/wp-content/uploads/2019/03/n4.956-de-19-de-julho-de-2013.pdf",
    "hash": "51439c3b79a5630b"
   },
   "itapecerica": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "http://www.ecrie.com.br/sistema/conteudos/arquivo/arquivo_5_18102018164433.pdf",
    "hash": "26eade6eda56cfbe"
   },
   "cajamar": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "https://cajamar.sp.gov.br/seguranca/transito/caminhao/",
    "hash": "b537aba426bcbfa9"
   },
   "ribeirao-pires": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "https://www.ribeiraopires.sp.gov.br/portal/noticias/0/3/7946/prefeitura-ribeirao-pires-implanta-novas-regras-para-circulacao-de-caminhoes-na-regiao-central",
-   "hash": "2fad9fbfbe33fe44"
+   "hash": "5789e2fc0c93871f",
+   "mudou": true
   },
   "mairipora": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "https://www.mairipora.sp.gov.br/wp-content/uploads/2023/02/Lei-Ordinaria-3261-2013-de-Mairipora-SP.pdf",
-   "hash": "3b21a97ca6e36807"
+   "erro": "fetch failed",
+   "hash": "3b21a97ca6e36807",
+   "mudou": false
   },
   "belo-horizonte": {
-   "em": "2026-12-22",
+   "em": "2027-01-01",
    "link": "https://prefeitura.pbh.gov.br/bhtrans/carga-urbana/areas-de-carga-descarga-e-com-restricoes",
    "hash": "e7c0ed16529df280"
+  },
+  "sao-bernardo": {
+   "em": "2027-01-01",
+   "link": "https://www.saobernardo.sp.gov.br/en/radares",
+   "erro": "fetch failed"
+  },
+  "santo-andre": {
+   "em": "2027-01-01",
+   "link": "https://portais.santoandre.sp.gov.br/observatoriomob/wp-content/uploads/sites/14/2026/09/Portal-do-Transito-Equipamentos-de-Fiscalizacao-Eletronica.pdf",
+   "hash": "ba07642c77dcb8fa"
+  },
+  "osasco": {
+   "em": "2027-01-01",
+   "link": "https://web.archive.org/web/20120323221459/http://www.iomo.osasco.sp.gov.br:80/2012/ed840.pdf",
+   "erro": "HTTP 429"
+  },
+  "mogi": {
+   "em": "2027-01-01",
+   "link": "https://mobilidadeservicos.mogidascruzes.sp.gov.br/site/radares",
+   "hash": "5827877de04d9dfb"
+  },
+  "maua": {
+   "em": "2027-01-01",
+   "link": "https://www.maua.sp.gov.br/public/docs/locais/2567c20a9d4d6b4110e1581e2a185c21.pdf",
+   "hash": "104e9ecfed7aff9f"
+  },
+  "itaquaquecetuba": {
+   "em": "2027-01-01",
+   "link": "https://www.itaquaquecetuba.sp.gov.br/portal/noticias/ver.php?slug=itaqua-lanca-operacao-transito-livre-com-ampla-reestruturacao-viaria-para-melhorar-fluidez-e-seguranca",
+   "erro": "HTTP 403"
+  },
+  "barueri": {
+   "em": "2027-01-01",
+   "link": "https://portal.barueri.sp.gov.br/Upload/Diario/pdf/JOB-1169-14Set2019-web_637039980038937304.pdf",
+   "hash": "abe6427707db4b98"
+  },
+  "suzano": {
+   "em": "2027-01-01",
+   "link": "https://suzano.sp.gov.br/transporte-e-mobilidade-urbana/mapa-de-proibicao-de-trafego-de-caminhoes-no-centro-de-suzano/",
+   "hash": "7c9528aa07997c78"
+  },
+  "cotia": {
+   "em": "2027-01-01",
+   "link": "https://cotia.sp.gov.br/informacoes-dos-equipamentos-de-fiscalizacao-eletronica-instalados-no-municipio/",
+   "hash": "a52cae308a4fdd8e"
+  },
+  "sao-caetano": {
+   "em": "2027-01-01",
+   "link": "https://www.saocaetanodosul.sp.gov.br/noticia/6454",
+   "erro": "fetch failed"
+  },
+  "embu": {
+   "em": "2027-01-01",
+   "link": "https://cidadeembudasartes.sp.gov.br/autorizacao-especial-para-trafego-de-caminhao/",
+   "hash": "917fce67880aa1df"
+  },
+  "santana-parnaiba": {
+   "em": "2027-01-01",
+   "link": "https://www.santanadeparnaiba.sp.gov.br/imprensa_oficial/2020/Edi%C3%A7%C3%A3o%20338.pdf",
+   "hash": "e8db255e5767e6c3"
+  },
+  "aruja": {
+   "em": "2027-01-01",
+   "link": "https://www.prefeituradearuja.sp.gov.br/Atos/Decretos/Livro110_OCR/DECRETO%208.183_2023_OCR.pdf",
+   "erro": "HTTP 403"
+  },
+  "rio": {
+   "em": "2027-01-01",
+   "link": "https://www.1746.rio/hc/pt-br/articles/10872428930203-Informa%C3%A7%C3%B5es-sobre-tr%C3%A1fego-hor%C3%A1rios-de-circula%C3%A7%C3%A3o-de-carga",
+   "erro": "HTTP 403"
+  },
+  "vitoria": {
+   "em": "2027-01-01",
+   "link": "https://sistemas.vitoria.es.gov.br/atosnormativos/arquivos/2015/D16243.PDF",
+   "hash": "07c864e4d4bf41f4"
+  },
+  "franco-da-rocha": {
+   "em": "2027-01-01",
+   "link": "https://leis.francodarocha.sp.gov.br/api/leis/export/1747/html-view",
+   "hash": "d73f5226778fe3d1"
+  },
+  "campinas": {
+   "em": "2027-01-01",
+   "link": "https://bibliotecajuridica.campinas.sp.gov.br/index/visualizaroriginal/id/130887",
+   "erro": "fetch failed"
+  },
+  "sao-sebastiao": {
+   "em": "2027-01-01",
+   "link": "https://www.saosebastiao.sp.gov.br/sistemas/oficialdocs/arquivos/04259635.pdf",
+   "erro": "fetch failed"
+  },
+  "sorocaba": {
+   "em": "2027-01-01",
+   "link": "http://noticias.sorocaba.sp.gov.br/wp-content/uploads/2025/08/noticias.sorocaba.sp.gov.br-3773-12-de-agosto-de-2025-reserva.pdf",
+   "hash": "99393c2ed4561c52"
+  },
+  "piracicaba": {
+   "em": "2027-01-01",
+   "link": "https://piracicaba.sp.gov.br/wp-content/uploads/2024/05/6197-Area-restrita.pdf",
+   "hash": "29759a1f502e16d2"
+  },
+  "indaiatuba": {
+   "em": "2027-01-01",
+   "link": "https://sapl.indaiatuba.sp.leg.br/consultas/norma_juridica/norma_juridica_mostrar_proc?cod_norma=4098",
+   "hash": "ebce71705f0d4c69"
+  },
+  "jacarei": {
+   "em": "2027-01-01",
+   "link": "https://www.jacarei.sp.gov.br/wp-content/uploads/2017/08/decreto_247_rotas_cargas.pdf",
+   "hash": "a243d1d75c418bf7"
+  },
+  "tatui": {
+   "em": "2027-01-01",
+   "link": "https://portal.tatui.sp.gov.br/noticias/obras-e-infraestrutura/tatui-implanta-nova-regulamentacao-de-trafego-para-caminhoes-a-partir-de-15-de-dezembro",
+   "hash": "cfe4868cc5af89bd"
+  },
+  "jundiai": {
+   "em": "2027-01-01",
+   "link": "https://jundiai.sp.gov.br/noticias/2021/05/07/por-seguranca-fiscalizacoes-de-avanco-de-sinal-vermelho-e-parada-sobre-faixa-sao-suspensas-das-23h-as-5h/",
+   "hash": "80bea780066af0b2"
+  },
+  "santos": {
+   "em": "2027-01-01",
+   "link": "https://www.santos.sp.gov.br/?q=noticia%2Fcentro-de-santos-muda-viario-e-restringe-veiculos-pesados-para-preservacao-de-area-historica",
+   "hash": "7911e49f2cf7cdca"
+  },
+  "bauru": {
+   "em": "2027-01-01",
+   "link": "https://www.emdurb.bauru.sp.gov.br/NET/emdurb/institucional/decretos/Dec%2011096-09.pdf",
+   "hash": "928ea3a9d0f0486c"
+  },
+  "praia-grande": {
+   "em": "2027-01-01",
+   "link": "https://www.praiagrande.sp.gov.br/Administracao/leisdecretos_view.asp?codLeis=1259",
+   "hash": "f45a4eebcac26638"
+  },
+  "sao-vicente": {
+   "em": "2027-01-01",
+   "link": "https://sapl.saovicente.sp.leg.br/norma/5641",
+   "hash": "ca5e27565c890e11"
+  },
+  "taubate": {
+   "em": "2027-01-01",
+   "link": "https://www.taubate.sp.gov.br/wp-content/uploads/2016/09/13885-1.pdf",
+   "erro": "HTTP 403"
+  },
+  "limeira": {
+   "em": "2027-01-01",
+   "link": "https://legislacao.limeira.sp.leg.br/Limeira-SP/DecretosMunicipais/294-2007",
+   "hash": "ef7f9c1e96b08414"
+  },
+  "guaruja": {
+   "em": "2027-01-01",
+   "link": "https://www.guaruja.sp.gov.br/plataforma/wp-content/uploads/2026/03/Decreto-12827-2018-de-Guaruja-SP-1.pdf",
+   "erro": "HTTP 403"
+  },
+  "araraquara": {
+   "em": "2027-01-01",
+   "link": "https://consulta.camara-arq.sp.gov.br/Documentos/Documento/281194",
+   "hash": "b04608a559033121"
+  },
+  "rio-claro": {
+   "em": "2027-01-01",
+   "link": "https://rioclaro.sp.gov.br/mobilidade-urbana-e-sistema-viario/placas-orientam-sobre-circulacao-de-caminhoes-em-rio-claro/",
+   "erro": "HTTP 403"
+  },
+  "braganca": {
+   "em": "2027-01-01",
+   "link": "https://www.braganca.sp.gov.br/secretarias-municipais/mobilidade-urbana/restricao-de-veiculos-pesados",
+   "erro": "HTTP 403"
+  },
+  "pindamonhangaba": {
+   "em": "2027-01-01",
+   "link": "http://www2.admtransito.com.br/cvcp/assets/doc/268610-decretocaminhoes.html",
+   "hash": "3cdad523b55688d7"
+  },
+  "atibaia": {
+   "em": "2027-01-01",
+   "link": "https://prefeitura.atibaia.sp.gov.br/imprensa/pdf/2012/1354.pdf",
+   "hash": "d064a3743255982e"
+  },
+  "cubatao": {
+   "em": "2027-01-01",
+   "link": "https://cubatao.sp.gov.br/cubatao-intensifica-fiscalizacao-de-trafego-de-caminhoes-na-area-urbana/",
+   "hash": "3a0d5017c81d4987"
+  },
+  "porto-ferreira": {
+   "em": "2027-01-01",
+   "link": "https://www.portoferreira.sp.gov.br/noticias/mobilidade-urbana/restricao-de-circulacao-de-veiculos-pesados-na-regiao-central-tem-inicio-na-proxima-segunda-feira",
+   "erro": "HTTP 403"
+  },
+  "leme": {
+   "em": "2027-01-01",
+   "link": "https://www.leme.sp.gov.br/assets/files/imprensas/6775d073032105ec1cf8c91b3bd2d3ee.pdf",
+   "hash": "74af1f80821054ca"
+  },
+  "olimpia": {
+   "em": "2027-01-01",
+   "link": "https://www.imprensaoficialmunicipal.com.br/olimpia/ato/leis-2100150-b6af5f11304f",
+   "hash": "9b1f73464f872182"
+  },
+  "bebedouro": {
+   "em": "2027-01-01",
+   "link": "https://bebedouro.siscam.com.br/arquivo?Id=33274",
+   "hash": "cb284d49a4d7d20c"
+  },
+  "itapeva": {
+   "em": "2027-01-01",
+   "link": "https://imprensa.itapeva.sp.gov.br/2010/426/426.pdf",
+   "hash": "deb2022e16a8446e"
+  },
+  "matao": {
+   "em": "2027-01-01",
+   "link": "https://ecrie.com.br/sistema/conteudos/arquivo/a_248_0_1_13112026080825.pdf",
+   "hash": "8b5afb3453495524"
+  },
+  "nova-odessa": {
+   "em": "2027-01-01",
+   "link": "https://www.novaodessa.sp.gov.br/servicos/transito",
+   "erro": "HTTP 403"
+  },
+  "sao-roque": {
+   "em": "2027-01-01",
+   "link": "https://www.camarasaoroque.sp.gov.br/leis/decreto_municipal/2009/6800.pdf",
+   "hash": "dbe4ad0b6b972d39"
+  },
+  "lorena": {
+   "em": "2027-01-01",
+   "link": "http://www.lorena.sp.gov.br/wordpress/index.php/2018/06/15/secretaria-de-transito-e-transportes-restringe-circulacao-de-caminhoes-com-comprimento-superior-a-10-metros-na-estrada-municipal-do-campinho/",
+   "erro": "HTTP 500"
+  },
+  "bertioga": {
+   "em": "2027-01-01",
+   "link": "https://sapl.bertioga.sp.leg.br/media/sapl/public/normajuridica/2013/3493/3493_texto_integral.pdf",
+   "hash": "49fcb99761eb2b19"
+  },
+  "rod-sp055": {
+   "em": "2027-01-01",
+   "link": "https://dersp.der.sp.gov.br/Upload/Arquivos/BoletimAdm/Boletim%20Administrativo%20225_20261203145308943.pdf",
+   "hash": "bcab64e7c46b0386"
+  },
+  "rod-sp099": {
+   "em": "2027-01-01",
+   "link": "https://www.doe.sp.gov.br/executivo/secretaria-de-meio-ambiente-infraestrutura-e-logistica/portaria-sup-der-001-29-01-2024-2024013111301911109201",
+   "hash": "1a1d8f222ab508dc"
+  },
+  "rod-sp160": {
+   "em": "2027-01-01",
+   "link": "https://www.al.sp.gov.br/spl/2022/07/Acessorio/1000450389_1000555796_Acessorio.pdf",
+   "erro": "HTTP 503"
+  },
+  "niteroi": {
+   "em": "2027-01-01",
+   "link": "https://diariooficial.niteroi.rj.gov.br/do/2026/08_Ago/26.pdf",
+   "hash": "ef60bfe948a7810c"
+  },
+  "petropolis": {
+   "em": "2027-01-01",
+   "link": "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-408-de-14-de-novembro-de-2024-597103846",
+   "hash": "b832c01fe71c20fd"
+  },
+  "contagem": {
+   "em": "2027-01-01",
+   "link": "https://portal.contagem.mg.gov.br/portal/noticias/0/3/80440/transcon-faz-intervencao-para-impedir-circulacao-de-veiculos-pesados-na-rua-dos-suicos-no-riacho",
+   "hash": "bbc79f86e8c2aaa4"
+  },
+  "betim": {
+   "em": "2027-01-01",
+   "link": "https://www.betim.mg.gov.br/portal/noticias/0/3/11747/transito-betim-realiza-blitz-para-proibir-transito-de-veiculos-pesados-em-parte-do-bairro-brasileia",
+   "hash": "42e023d68cd0550d"
+  },
+  "santa-luzia": {
+   "em": "2027-01-01",
+   "link": "https://www.santaluzia.mg.gov.br/wp-content/uploads/2022/09/4.056-Dispoe-sobre-a-organizacao-promocao-controle.pdf",
+   "hash": "44f27223f282d9e8"
+  },
+  "nova-lima": {
+   "em": "2027-01-01",
+   "link": "https://www.novalima.mg.gov.br/inicio/portal-servicos/servico/autorizacao_especial_de_circulacao_na_mg_030_rotineira",
+   "hash": "484757fd059b2306"
+  },
+  "serra": {
+   "em": "2027-01-01",
+   "link": "https://legislacao.serra.es.gov.br/Arquivo/Documents/legislacao/migracao/image/D33122018.pdf",
+   "hash": "61b481686a0da161"
+  },
+  "guarapari": {
+   "em": "2027-01-01",
+   "link": "https://www.es.gov.br/Noticia/governo-regulamenta-trafego-de-caminhoes-na-rodovia-do-sol",
+   "hash": "8e3463d5506e893b"
+  },
+  "vitoria-16243": {
+   "em": "2027-01-01",
+   "link": "https://sistemas.vitoria.es.gov.br/atosnormativos/arquivos/2015/D16243.PDF",
+   "hash": "07c864e4d4bf41f4"
+  },
+  "belo-horizonte-corredores": {
+   "em": "2027-01-01",
+   "link": "https://prefeitura.pbh.gov.br/bhtrans/carga-urbana/areas-de-carga-descarga-e-com-restricoes",
+   "hash": "e7c0ed16529df280"
+  },
+  "curitiba": {
+   "em": "2027-01-01",
+   "link": "https://mid-transito.curitiba.pr.gov.br/2021/9/pdf/00005142.pdf",
+   "erro": "fetch failed"
+  },
+  "porto-alegre": {
+   "em": "2027-01-01",
+   "link": "https://prefeitura.poa.br/eptc/uso-da-publica-autorizacoes",
+   "hash": "9e8796f71fc09926"
+  },
+  "florianopolis": {
+   "em": "2027-01-01",
+   "link": "https://www.pmf.sc.gov.br/arquivos/diario/pdf/06_01_2022_22.02.19.ce40d4bd20eccf29e05a727c893a14b7.pdf",
+   "erro": "fetch failed"
+  },
+  "rod-sc401": {
+   "em": "2027-01-01",
+   "link": "https://noticias.sc.gov.br/sc-401-tera-restricao-para-veiculos-pesados-durante-a-temporada-de-verao/",
+   "erro": "fetch failed"
+  },
+  "goiania": {
+   "em": "2027-01-01",
+   "link": "https://www.goiania.go.gov.br/Download/legislacao/diariooficial/2011/do_20111021_000005214.pdf",
+   "hash": "5ed98ebc8cb7f0f5"
+  },
+  "campo-grande": {
+   "em": "2027-01-01",
+   "link": "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDQzNCJ9.pdf",
+   "hash": "2e58b00e1d36b2c2"
+  },
+  "cuiaba": {
+   "em": "2027-01-01",
+   "link": "https://www.cuiaba.mt.gov.br/noticias/operacao-remove-400-metros-de-fiacao-irregular-apos-denuncia-de-incidente-com-veiculo-pesado",
+   "hash": "7c932b8d78a653d5"
+  },
+  "brasilia": {
+   "em": "2027-01-01",
+   "link": "https://www.sinj.df.gov.br/sinj/Norma/e6f81ac4e3b041718c57b292a3f2abf7/Instru_o_Normativa_22_17_12_2026.html",
+   "erro": "This operation was aborted"
+  },
+  "belem": {
+   "em": "2027-01-01",
+   "link": "https://sistemas.belem.pa.gov.br/leisedecretos/#/visualizacao/2921",
+   "erro": "fetch failed"
+  },
+  "manaus": {
+   "em": "2027-01-01",
+   "link": "https://www.manaus.am.gov.br/noticia/mobilidade/prefeitura-immu-zonaderestricao-fiscalizacao/",
+   "hash": "016cf930eea88d95"
+  },
+  "porto-velho": {
+   "em": "2027-01-01",
+   "link": "https://www.portovelho.ro.gov.br/uploads/docman/lei_n_2.255_de_06.10.2015.pdf",
+   "hash": "660ce82bbdd1a8ef"
+  },
+  "rio-branco": {
+   "em": "2027-01-01",
+   "link": "https://www.riobranco.ac.gov.br/autarquias/rbtrans/",
+   "erro": "fetch failed"
+  },
+  "macapa": {
+   "em": "2027-01-01",
+   "link": "https://macapa.ap.gov.br/motoristas-de-transporte-de-carga-e-fretamento-devem-renovar-licenca-na-ctmac-veja-como/",
+   "hash": "f5fdab7d34e2786c"
+  },
+  "boa-vista": {
+   "em": "2027-01-01",
+   "link": "https://www.normasbrasil.com.br/norma/lei-2053-2019-boa-vista_386666.html",
+   "hash": "5778304b18e3a594"
+  },
+  "palmas": {
+   "em": "2027-01-01",
+   "link": "https://legislativo.palmas.to.gov.br/media/leis/decreto-1435-2017-08-09-14-8-2017-9-27-5.pdf",
+   "erro": "fetch failed"
+  },
+  "sao-luis": {
+   "em": "2027-01-01",
+   "link": "https://diariooficial.saoluis.ma.gov.br/documento/view/22521",
+   "hash": "0c1675958292e087"
+  },
+  "teresina": {
+   "em": "2027-01-01",
+   "link": "https://dom.pmt.pi.gov.br/admin/upload/DOM1682-12112014.pdf",
+   "erro": "fetch failed"
+  },
+  "fortaleza": {
+   "em": "2027-01-01",
+   "link": "https://www.legisweb.com.br/legislacao/?id=287365",
+   "hash": "bdf1fceaf21f01db"
+  },
+  "natal": {
+   "em": "2027-01-01",
+   "link": "https://www.natal.rn.gov.br/storage/app/media/sttu/Decreto_10670-2015.pdf",
+   "erro": "fetch failed"
+  },
+  "joao-pessoa": {
+   "em": "2027-01-01",
+   "link": "https://planodiretor.joaopessoa.pb.gov.br/wp-content/uploads/2025/03/Codigo-de-Posturas-1995.pdf",
+   "hash": "946751e3d2ff190f"
+  },
+  "recife": {
+   "em": "2027-01-01",
+   "link": "https://diariooficial.recife.pe.gov.br/dia/2012-05-19?edicao=3723&pagina=17",
+   "hash": "bea55271c08985e9"
+  },
+  "maceio": {
+   "em": "2027-01-01",
+   "link": "https://maceio.al.gov.br/noticias/dmtt/dmtt-reordena-circulacao-veiculos-pesados-no-entorno-do-mercado-da-producao",
+   "hash": "3df1c409d9c10146"
+  },
+  "aracaju": {
+   "em": "2027-01-01",
+   "link": "https://smtt.aracaju.se.gov.br/conselho-administrativo-da-smtt-regulamenta-nova-lei-de-carga-e-descarga/",
+   "hash": "b14c1fb8ac428c8b"
+  },
+  "salvador": {
+   "em": "2027-01-01",
+   "link": "https://transonline2.salvador.ba.gov.br/svc/web/index.php/site/download-portaria",
+   "hash": "df53d7ac06063a68"
+  },
+  "tri-artur-nogueira": {
+   "em": "2027-01-01",
+   "link": "https://sapl.arturnogueira.sp.leg.br/media/sapl/public/normajuridica/2000/2071/lei_no_2563.pdf",
+   "hash": "cbd995c2f059b760"
+  },
+  "tri-buritama": {
+   "em": "2027-01-01",
+   "link": "https://sapl.buritama.sp.leg.br/media/sapl/public/normajuridica/2021/5379/l4704.doc",
+   "hash": "79fd2d383ee2db88"
+  },
+  "tri-cunha": {
+   "em": "2027-01-01",
+   "link": "https://sapl.cunha.sp.leg.br/media/sapl/public/normajuridica/1995/216/lei_728_1995_regulamentacao_horario_transito_caminhoes_tratores.pdf",
+   "hash": "cd99b237461f360b"
+  },
+  "tri-guariba": {
+   "em": "2027-01-01",
+   "link": "https://sapl.guariba.sp.leg.br/media/sapl/public/normajuridica/2017/3508/3508_texto_integral.pdf",
+   "hash": "0590a857516cbb30"
+  },
+  "tri-guatapara": {
+   "em": "2027-01-01",
+   "link": "https://sapl.guatapara.sp.leg.br/media/sapl/public/normajuridica/2021/275/lei_ordinaria_n__977.pdf",
+   "hash": "f3745cd81e42a963"
+  },
+  "tri-igarapava": {
+   "em": "2027-01-01",
+   "link": "https://sapl.igarapava.sp.leg.br/media/sapl/public/normajuridica/2005/947/lei_202.2005.pdf",
+   "hash": "b8b14c8126e151ee"
+  },
+  "tri-meridiano": {
+   "em": "2027-01-01",
+   "link": "https://sapl.meridiano.sp.leg.br/media/sapl/public/normajuridica/2024/738/lei_1567.pdf",
+   "hash": "1878f89731c3c4bd"
+  },
+  "tri-planalto": {
+   "em": "2027-01-01",
+   "link": "https://sapl.planalto.sp.leg.br/media/sapl/public/normajuridica/2017/512/decreto-executivo-014.2017.pdf",
+   "hash": "a4dfb8bad43a4579"
+  },
+  "tri-serrana": {
+   "em": "2027-01-01",
+   "link": "https://sapl.serrana.sp.leg.br/media/sapl/public/normajuridica/2019/9/lei_1919_-_normas_trafego_veiculos_pesados.pdf",
+   "hash": "d1149e5d51962c38"
+  },
+  "rod-br365": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-sobre-novos-limites-operacionais-de-peso-e-dimensao-para-a-ponte-sobre-o-rio-das-velhas-na-br-365-mg",
+   "hash": "01e7018c1b362d1f"
+  },
+  "rod-br265": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-trafego-na-ponte-sobre-o-rio-sapucai-na-br-265-mg",
+   "hash": "9502956eb5a383fb"
+  },
+  "rod-ponte-niteroi": {
+   "em": "2027-01-01",
+   "link": "https://www.in.gov.br/web/dou/-/portaria-sprf-rj/prf-n-406-de-14-de-novembro-de-2024-597125791",
+   "erro": "HTTP 502"
+  },
+  "rio-vias": {
+   "em": "2027-01-01",
+   "link": "https://doweb.rio.rj.gov.br/",
+   "hash": "75bc8ae39cbd0069"
+  },
+  "juiz-de-fora": {
+   "em": "2027-01-01",
+   "link": "https://www.camarajf.mg.gov.br/sal/norma.php?njn=15748&njc=&njt=DECRE",
+   "hash": "af591e60d40fa660"
+  },
+  "montes-claros": {
+   "em": "2027-01-01",
+   "link": "https://www.mctransonline.com.br/index.php/about/carga-e-descarga-circulacao-de-veiculos-na-area-central",
+   "hash": "2ff4231520d513aa"
+  },
+  "ouro-preto": {
+   "em": "2027-01-01",
+   "link": "https://www.ouropreto.mg.gov.br/transparencia/diario-publicacoes/3850",
+   "hash": "8e72039538b63675"
+  },
+  "cascavel": {
+   "em": "2027-01-01",
+   "link": "https://www.transitarcascavel.com.br/wp-content/uploads/RESOLUCAO-002-2021-ZCT-REPUBLICACAO-23.10.2021.pdf",
+   "hash": "974d762d6d827453"
+  },
+  "campo-mourao": {
+   "em": "2027-01-01",
+   "link": "https://sapl.campomourao.pr.leg.br/norma/29315",
+   "hash": "81dfa0198f802599"
+  },
+  "rolandia": {
+   "em": "2027-01-01",
+   "link": "http://www.rolandia.pr.gov.br/noticias/Lei%20Ordin%C3%A1ria%204351%202025%20de%20Rol%C3%A2ndia%20PR.pdf",
+   "hash": "91f20552f946872a"
+  },
+  "rod-ponte-guaratuba": {
+   "em": "2027-01-01",
+   "link": "https://www.parana.pr.gov.br/aen/Noticia/DERPR-divulga-portaria-que-reforca-restricoes-para-veiculos-de-carga-na-Ponte-de",
+   "hash": "67badcd0d478e5fe"
+  },
+  "rod-br316": {
+   "em": "2027-01-01",
+   "link": "https://www.ioepa.com.br/",
+   "hash": "7cd6665775854c37"
+  },
+  "maringa": {
+   "em": "2027-01-01",
+   "link": "https://sapl.cmm.pr.gov.br/media/sapl/public/normajuridica/2007/9478/9478_texto_integral.pdf",
+   "hash": "ef9c3a3a186a119b"
+  },
+  "apucarana": {
+   "em": "2027-01-01",
+   "link": "http://sapl.apucarana.pr.leg.br/media/sapl/public/normajuridica/2015/7093/7093_texto_integral.pdf",
+   "hash": "b7b7318104eb6405"
+  },
+  "foz-do-iguacu": {
+   "em": "2027-01-01",
+   "link": "https://sapl.fozdoiguacu.pr.leg.br/media/sapl/public/materialegislativa/2026/52602/oficio_no_1839_-_req._66.pdf",
+   "hash": "985361363ee7d7e6"
+  },
+  "macae": {
+   "em": "2027-01-01",
+   "link": "https://macae.rj.gov.br/noticias/leitura/noticia/macae-regulamenta-transporte-de-carga",
+   "hash": "9835d55b18c9ce77"
+  },
+  "maraba": {
+   "em": "2027-01-01",
+   "link": "https://www.mpf.mp.br/o-mpf/unidades/pr-pa/noticias/justica-acata-pedido-do-mpf-e-determina-medidas-urgentes-para-pontes-em-maraba-pa",
+   "hash": "660b27d23776196b"
+  },
+  "pedro-afonso": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/assuntos/noticias-periodo-eleitoral/dnit-restringe-totalmente-o-trafego-na-ponte-sobre-o-rio-tocantins-br-235-to",
+   "erro": "HTTP 404"
+  },
+  "chapada-dos-guimaraes": {
+   "em": "2027-01-01",
+   "link": "https://www.legisweb.com.br/legislacao/?id=470403",
+   "hash": "e86c35c9ad112d8a"
+  },
+  "rod-br402": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-carga-em-pontes-na-br-402-ma",
+   "hash": "06e91b270acfc250"
+  },
+  "rod-pa287": {
+   "em": "2027-01-01",
+   "link": "https://agenciapara.com.br/noticia/81183/rotas-alternativas-garantem-trafego-apos-a-interdicao-da-ponte-sobre-o-rio-arraia-na-pa-287",
+   "hash": "2fb49505dca136c2"
+  },
+  "rod-br361": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-trafego-na-ponte-sobre-o-rio-pianco-na-br-361-pb",
+   "hash": "e3a55120b4ebe602"
+  },
+  "dourados": {
+   "em": "2027-01-01",
+   "link": "https://portal.dourados.ms.gov.br/index.php/decreto-no-472-2011-disciplina-o-trafego-de-caminhoes-e-o-servico-de-carga-e-descarga-e-no-perimetro-urbano/",
+   "erro": "fetch failed"
+  },
+  "vilhena": {
+   "em": "2027-01-01",
+   "link": "https://sapl.vilhena.ro.leg.br/media/sapl/public/normajuridica/2020/38/lei_no_5.361-2020.pdf",
+   "hash": "8aa019596523aded"
+  },
+  "rolim-de-moura": {
+   "em": "2027-01-01",
+   "link": "http://sapl.rolimdemoura.ro.leg.br/media/sapl/public/normajuridica/2010/3086/lei_no_1.885_2010.pdf",
+   "hash": "f672d0208be75212"
+  },
+  "mossoro": {
+   "em": "2027-01-01",
+   "link": "https://prefeiturademossoro.com.br/noticias/prefeitura-disciplinara-horarios-de-carga-e-descarga-no-centro-de-mossoro/3329",
+   "hash": "6121948459335c90"
+  },
+  "macaiba": {
+   "em": "2027-01-01",
+   "link": "https://macaiba.rn.gov.br/transito-de-macaiba-restringe-circulacao-para-caminhoes-pesados-nas-vias-do-centro/",
+   "erro": "HTTP 403"
+  },
+  "paulino-neves": {
+   "em": "2027-01-01",
+   "link": "https://pm.ssp.ma.gov.br/2021/12/batalhao-de-policia-militar-rodoviaria-realiza-operacoes-em-paulino-neves-e-codo/",
+   "hash": "b363fac6fdeb2a66"
+  },
+  "codo": {
+   "em": "2027-01-01",
+   "link": "https://pm.ssp.ma.gov.br/2021/12/em-codo-na-ma-026-a-presenca-do-bprv-e-garantia-de-rodovia-segura/",
+   "hash": "920eca13c627672c"
+  },
+  "ponta-pora": {
+   "em": "2027-01-01",
+   "link": "https://pontapora.ms.gov.br/v2/trafego-de-caminhoes-sera-proibido-na-rua-antonio-joao/",
+   "hash": "153339d4c67586de"
+  },
+  "porto-murtinho": {
+   "em": "2027-01-01",
+   "link": "https://alertas.mapas.ms.gov.br/",
+   "erro": "fetch failed"
+  },
+  "rod-jequitinhonha": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-restricao-de-veiculos-pesados-na-ponte-sobre-o-rio-jequitinhonha-na-br-101-ba-a-partir-desta-terca-14",
+   "hash": "d84a91bfbe282cc8"
+  },
+  "rod-corvo-branco": {
+   "em": "2027-01-01",
+   "link": "https://www.pm.sc.gov.br/rodoviaria/noticias/veiculos-com-mais-de-10-metros-ou-pbt-superior-a-16-toneladas-estao-proibidos-de-transitar-pela-serra-do-corvo-branco",
+   "hash": "0c0acb6da54b8753"
+  },
+  "rod-rio-do-rastro": {
+   "em": "2027-01-01",
+   "link": "https://www.pm.sc.gov.br/noticias/caminhoes-com-dimensoes-superiores-aos-limites-da-via-sao-flagrados-tentando-cruzar-a-serra-do-rio-do-rastro",
+   "hash": "3cfaea9641b566f1"
+  },
+  "rod-graciosa": {
+   "em": "2027-01-01",
+   "link": "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=289060",
+   "hash": "b38cb59c9e36d6f8"
+  },
+  "rod-estrada-do-mar": {
+   "em": "2027-01-01",
+   "link": "https://www.daer.rs.gov.br/upload/arquivos/202305/16091724-dn-152-2023-estrada-do-mar-doe.pdf",
+   "hash": "8f078de8287cabfe"
+  },
+  "rod-rota-do-sol": {
+   "em": "2027-01-01",
+   "link": "https://www.daer.rs.gov.br/upload/arquivos/202108/18172748-dn-135-21-rota-do-sol-alta-e-baixa-temporadas.pdf",
+   "hash": "e8d4310cd8d15588"
+  },
+  "itapoa": {
+   "em": "2027-01-01",
+   "link": "https://diariomunicipal.sc.gov.br/arquivosbd/atos/2026/12/1798041326_6d0c1d47fff1_decreto_8.401_2026_restricao_de_veiculos_de_grande_porte_ass_jfc.pdf",
+   "hash": "0c7c6afef3fc49b9"
+  },
+  "caruaru": {
+   "em": "2027-01-01",
+   "link": "https://sapl.caruaru.pe.leg.br/media/sapl/public/normajuridica/2011/4584/lei_5.124_de_agosto_de_2011_-_alteracao_disciplina_trafego_de_autocargas.pdf",
+   "erro": "fetch failed"
+  },
+  "vitoria-da-conquista": {
+   "em": "2027-01-01",
+   "link": "https://sapl.vitoriadaconquista.ba.leg.br/media/sapl/public/normajuridica/1997/1670/leis_1997_872.pdf",
+   "hash": "8dbef19ab3c1f4b2"
+  },
+  "cachoeiro": {
+   "em": "2027-01-01",
+   "link": "https://diario.cachoeiro.es.gov.br/uploads/dio/2/2024/d34592-1728072600.pdf",
+   "hash": "d55ec668c39b3dd1"
+  },
+  "araxa": {
+   "em": "2027-01-01",
+   "link": "http://sapl.araxa.mg.leg.br/media/sapl/public/normajuridica/2019/8184/lei_7.334.doc",
+   "hash": "cc00f950f89dc219"
+  },
+  "coronel-fabriciano": {
+   "em": "2027-01-01",
+   "link": "https://www.fabriciano.mg.gov.br/materia/prefeitura-de-fabriciano-restringe-transito-de-caminhoes-pesados-na-area-urbana",
+   "hash": "e35dfbd14698371a"
+  },
+  "santa-maria": {
+   "em": "2027-01-01",
+   "link": "https://www.santamaria.rs.gov.br/arquivos/baixar-arquivo/noticias/D07-721.pdf",
+   "erro": "fetch failed"
+  },
+  "navegantes": {
+   "em": "2027-01-01",
+   "link": "https://navegantes.sc.gov.br/2026/03/04/caminhoes-que-transportam-conteineres-terao-vias-especificas-para-circular-em-navegantes/",
+   "erro": "HTTP 403"
+  },
+  "jequie": {
+   "em": "2027-01-01",
+   "link": "https://sapl.jequie.ba.leg.br/media/sapl/public/normajuridica/2023/1299/lei_no_2.305-2023.pdf",
+   "hash": "e18fa6570c08c783"
+  },
+  "barra-mansa": {
+   "em": "2027-01-01",
+   "link": "http://sapl.barramansa.rj.leg.br/media/sapl/public/normajuridica/2016/1984/lei-4580-16.pdf",
+   "hash": "7e4e5760c5c2d23c"
+  },
+  "balneario-camboriu": {
+   "em": "2027-01-01",
+   "link": "https://www.bc.sc.gov.br/noticia/45183",
+   "hash": "e5b14df6106341db"
+  },
+  "rod-terceira-ponte": {
+   "em": "2027-01-01",
+   "link": "https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI96022010.html",
+   "erro": "fetch failed"
+  },
+  "porto-seguro": {
+   "em": "2027-01-01",
+   "link": "https://doem.org.br/ba/portoseguro/diarios/previsualizar/OjeYLzjB",
+   "hash": "cc3332baf18ab72e"
+  },
+  "feira-de-santana": {
+   "em": "2027-01-01",
+   "link": "https://diariooficial.feiradesantana.ba.gov.br/atos/legislativo/2MGNJ5FE311220241947.pdf",
+   "hash": "ba95c9f669004cbe"
+  },
+  "lages": {
+   "em": "2027-01-01",
+   "link": "https://www.lages.sc.gov.br/noticia-descricao/10473/ponte-do-bairro-habitacao-e-liberada-para-trafego-apos-obras-de-recuperacao-com-restricao-permanente-para-veiculos-acima-de-15-toneladas",
+   "hash": "a7c2692f3a662308"
+  },
+  "rorainopolis": {
+   "em": "2027-01-01",
+   "link": "https://www25.senado.leg.br/web/atividade/materias/-/materia/173466",
+   "hash": "f11ff7e4b09ca605"
+  },
+  "paranagua": {
+   "em": "2027-01-01",
+   "link": "https://www.paranagua.pr.gov.br/imgbank2/file/semur/pmtc/Produto%203.2%20%E2%80%93%20Propostas%20V4.pdf",
+   "hash": "4166f748a1fcea16"
+  },
+  "passo-fundo": {
+   "em": "2027-01-01",
+   "link": "https://www.pmpf.rs.gov.br/secretaria-de-seguranca-publica/2021/06/21/circulacao-de-caminhoes-no-centro-e-restringida-14921/",
+   "hash": "54b69ca41380f2d8"
+  },
+  "joinville": {
+   "em": "2027-01-01",
+   "link": "https://www.joinville.sc.gov.br/wp-content/uploads/2016/01/Joinville-Cidade-em-Dados-2016.pdf",
+   "hash": "17bc8199d2db49b7"
+  },
+  "tubarao": {
+   "em": "2027-01-01",
+   "link": "https://tubarao.sc.gov.br/ponte-que-divide-tubarao-e-treze-de-maio-e-parcialmente-interditada/",
+   "erro": "HTTP 403"
+  },
+  "teofilo-otoni": {
+   "em": "2027-01-01",
+   "link": "https://sapl.teofilootoni.mg.leg.br/media/sapl/public/normajuridica/2026/9725/lei_7942.pdf",
+   "hash": "5829f3a82f3ce245"
+  },
+  "pocos-de-caldas": {
+   "em": "2027-01-01",
+   "link": "https://siave.pocosdecaldas.mg.leg.br/arquivo?Id=135292",
+   "hash": "777ca79eadc4faa3"
+  },
+  "sao-joao-del-rei": {
+   "em": "2027-01-01",
+   "link": "https://saojoaodelrei.mg.gov.br/",
+   "erro": "HTTP 403"
+  },
+  "corumba": {
+   "em": "2027-01-01",
+   "link": "https://do.corumba.ms.gov.br/legislacao/corumba/download/56092",
+   "hash": "2e7f77e9afb1ba76"
+  },
+  "bonito-ms": {
+   "em": "2027-01-01",
+   "link": "https://www.bonito.ms.gov.br/2026/07/23/trafego-na-ponte-da-ms-345-sobre-o-rio-miranda-sera-interditado-no-dia-28-de-julho/",
+   "hash": "774edb8dc06dca81"
+  },
+  "caldas-novas": {
+   "em": "2027-01-01",
+   "link": "https://goias.gov.br/goinfra/wp-content/uploads/sites/77/2026/08/Portaria_020_2026_PR.pdf",
+   "hash": "423f28b6f68f7279"
+  },
+  "pirenopolis": {
+   "em": "2027-01-01",
+   "link": "https://goias.gov.br/goinfra/wp-content/uploads/sites/77/2026/08/Portaria_020_2026_PR.pdf",
+   "hash": "423f28b6f68f7279"
+  },
+  "erechim": {
+   "em": "2027-01-01",
+   "link": "https://pmerechim.rs.gov.br/uploads/paginas/27fb4337860ce1cb185f240159467799.pdf",
+   "hash": "f99e146da8a203dc"
+  },
+  "crato": {
+   "em": "2027-01-01",
+   "link": "https://mail.crato.ce.gov.br/site/conteudo/2/2958.pdf",
+   "hash": "5110ea30b53d1b52"
+  },
+  "senador-canedo": {
+   "em": "2027-01-01",
+   "link": "https://senadorcanedo.go.gov.br/wp-content/uploads/2025/06/Lei-Ordinaria-municipal-1-587-2011.pdf",
+   "hash": "670ebdb72efe1a9c"
+  },
+  "torres": {
+   "em": "2027-01-01",
+   "link": "https://www.mprs.mp.br/noticias/61228/",
+   "hash": "f1639d529839484c"
+  },
+  "passo-de-torres": {
+   "em": "2027-01-01",
+   "link": "https://www.mprs.mp.br/noticias/61228/",
+   "hash": "f1639d529839484c"
+  },
+  "rod-der-pr": {
+   "em": "2027-01-01",
+   "link": "https://www.der.pr.gov.br/Pagina/Restricao-de-Trafego",
+   "hash": "d46630044086290a"
+  },
+  "rod-ba": {
+   "em": "2027-01-01",
+   "link": "https://www.ba.gov.br/infraestrutura/12053/aet-autorizacao-especial-de-transito",
+   "hash": "d6058d1f5e639711"
+  },
+  "rod-ers030": {
+   "em": "2027-01-01",
+   "link": "https://www.daer.rs.gov.br/upload/arquivos/201607/26134642-decisao-normativa-n-59-07-restricao-para-veiculos-com-mais-de-3-eixos-em-trecho-da-ers-030.pdf",
+   "hash": "137709df625c50cc"
+  },
+  "rod-ers330": {
+   "em": "2027-01-01",
+   "link": "https://www.daer.rs.gov.br/ponte-sobre-o-rio-guarita-esta-interditada-na-ers-330",
+   "hash": "59eeaea35e7bc348"
+  },
+  "rod-rj154": {
+   "em": "2027-01-01",
+   "link": "https://www.legisweb.com.br/legislacao/?id=492830",
+   "hash": "8d7a2962edd762b8"
+  },
+  "rod-tunel-rei-pele": {
+   "em": "2027-01-01",
+   "link": "https://www.agenciabrasilia.df.gov.br/w/der-reforca-sinalizacao-para-proibicao-de-caminhoes-e-onibus-no-tunel-rei-pele",
+   "hash": "3055c4c1748d69a8"
+  },
+  "rod-br463": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-libera-transito-de-veiculos-pequenos-e-vans-na-ponte-sobre-o-rio-dourados-na-br-463-ms",
+   "hash": "e7c9ede4423b461d"
+  },
+  "rod-br487": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-interdita-ponte-sobre-o-rio-amambai-na-br-487-em-mato-grosso-do-sul-1",
+   "hash": "342a5827eaf4075a"
+  },
+  "rod-mgc383": {
+   "em": "2027-01-01",
+   "link": "https://www.agenciaminas.mg.gov.br/noticia/rodovia-mgc-383-e-interditada-para-obra-de-contencao-de-encosta",
+   "hash": "705ddb35b68fcb6b"
+  },
+  "manhuacu": {
+   "em": "2027-01-01",
+   "link": "https://sapl.manhuacu.mg.leg.br/media/sapl/public/normajuridica/2012/1431/lei_3.252_transito_de_veiculos_pesados_em_vias_publi_xQJNNdR.pdf",
+   "hash": "c3485ab99f7b8224"
+  },
+  "medianeira": {
+   "em": "2027-01-01",
+   "link": "https://legacy.medianeira.pr.gov.br/arquivos/administracao/pmu/documentos/LEI%201259.2024%20-%20Hierarquiza%C3%A7%C3%A3o%20do%20Sistema%20Vi%C3%A1rio.pdf",
+   "hash": "939829a859e80e20"
+  },
+  "pirai": {
+   "em": "2027-01-01",
+   "link": "https://sapl.pirai.rj.leg.br/media/sapl/public/normajuridica/2003/1202/1202_texto_integral.pdf",
+   "hash": "e6985e39e2c26d60"
+  },
+  "caceres": {
+   "em": "2027-01-01",
+   "link": "https://sapl.caceres.mt.leg.br/media/sapl/public/normajuridica/2023/956/lei_no_3.224_de_08_de_novembro_de_2023.pdf",
+   "hash": "1a2ccf40e704bfe1"
+  },
+  "itabirito": {
+   "em": "2027-01-01",
+   "link": "https://sapl.itabirito.mg.leg.br/media/sapl/public/normajuridica/2018/1785/lei_3288_2018.pdf",
+   "hash": "dbb615e32f4bc756"
+  },
+  "unai": {
+   "em": "2027-01-01",
+   "link": "https://sapl.unai.mg.leg.br/media/sapl/public/normajuridica/1993/858/858_texto_integral.pdf",
+   "hash": "f96844ff3497e2df"
+  },
+  "formiga": {
+   "em": "2027-01-01",
+   "link": "https://sapl.formiga.mg.leg.br/media/sapl/public/normajuridica/2003/303/lei_municipal_no_3528.2003.pdf",
+   "hash": "3f338c5abcd40632"
+  },
+  "santana-do-livramento": {
+   "em": "2027-01-01",
+   "link": "https://santanadolivramento.rs.gov.br/noticia/impressao?id=436",
+   "erro": "HTTP 403"
+  },
+  "baixo-guandu": {
+   "em": "2027-01-01",
+   "link": "https://der.es.gov.br/Not%C3%ADcia/es-164-der-proibe-cargas-acima-de-12-toneladas-na-ponte-sobre-o-rio-mutum-preto-em-baixo-guandu",
+   "hash": "03f68d53b0dea20c"
+  },
+  "vila-bela": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-inicia-operacao-de-recuperacao-de-ponte-e-restricao-de-trafego-na-br-174-mt-1",
+   "hash": "23bb080dc3257c5a"
+  },
+  "pilar-al": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/dnit-alerta-para-interdicao-da-br-316-al-para-veiculos-pesados-em-maceio",
+   "hash": "c2000a8313cd52b6"
+  },
+  "chorozinho": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/central-de-conteudos/noticias-alerta-de-servicos/dnit-alerta-para-interdicao-de-duas-pontes-localizadas-na-br-116-ce",
+   "hash": "f79024a05679d434"
+  },
+  "brasilandia-de-minas": {
+   "em": "2027-01-01",
+   "link": "https://www.der.mg.gov.br/noticias/4026-atencao-motorista-restricao-de-trafego-em-ponte-na-mg-181-no-noroeste-de-minas",
+   "hash": "6f31f606b6d49eca"
+  },
+  "terra-roxa": {
+   "em": "2027-01-01",
+   "link": "https://www.gov.br/dnit/pt-br/assuntos/noticias/dnit-atua-na-execucao-de-servicos-de-recuperacao-da-ponte-sobre-o-rio-piquiri-na-br-272-pr",
+   "hash": "ffba1665f0ac9704"
+  },
+  "sao-goncalo-do-sapucai": {
+   "em": "2027-01-01",
+   "link": "https://sapl.saogoncalodosapucai.mg.leg.br/media/sapl/public/normajuridica/2026/24/lei_no_3776-2026.pdf",
+   "hash": "a19137de1b2fcb9b"
+  },
+  "bom-jesus-do-amparo": {
+   "em": "2027-01-01",
+   "link": "https://sapl.bomjesusdoamparo.mg.leg.br/media/sapl/public/normajuridica/2024/183/lei_1567_2024.pdf",
+   "hash": "b1b6def923cefea4"
+  },
+  "bom-jardim-de-minas": {
+   "em": "2027-01-01",
+   "link": "https://sapl.bomjardimdeminas.mg.leg.br/media/sapl/public/normajuridica/2019/218/lei1529-2019.pdf",
+   "hash": "726455cf97d158c1"
+  },
+  "mangaratiba": {
+   "em": "2027-01-01",
+   "link": "https://sapl.mangaratiba.rj.leg.br/media/sapl/public/normajuridica/2016/362/362_texto_integral.pdf",
+   "hash": "1f46a9d4c60c1b8b"
+  },
+  "itabaiana-pb": {
+   "em": "2027-01-01",
+   "link": "https://sapl.itabaiana.pb.leg.br/media/sapl/public/normajuridica/2022/558/lei_no_856_-_restricao_de_veiculos.pdf",
+   "hash": "37f9d0313523fece"
+  },
+  "pimenta-bueno": {
+   "em": "2027-01-01",
+   "link": "https://sapl.pimentabueno.ro.leg.br/media/sapl/public/normajuridica/2008/1390/lei_1503-2008.pdf",
+   "hash": "1bd496c6fc4098a0"
+  },
+  "lagoa-da-confusao": {
+   "em": "2027-01-01",
+   "link": "https://sapl.lagoadaconfusao.to.leg.br/media/sapl/public/normajuridica/2012/733/733_texto_integral.pdf",
+   "hash": "8c396fa78c440cdc"
+  },
+  "arapongas": {
+   "em": "2027-01-01",
+   "link": "https://sapl.arapongas.pr.leg.br/media/sapl/public/normajuridica/1980/1160/1160_texto_integral.pdf",
+   "hash": "7c81eafb16f82501"
+  },
+  "rio-branco-do-sul": {
+   "em": "2027-01-01",
+   "link": "http://sapl.riobrancodosul.pr.leg.br/media/sapl/public/normajuridica/2015/85/85_texto_integral.pdf",
+   "hash": "c1e9c09b287fbd95"
+  },
+  "luziania": {
+   "em": "2027-01-01",
+   "link": "http://sapl.luziania.go.leg.br/media/sapl/public/normajuridica/2007/2847/3073.pdf",
+   "hash": "be0f35ead0f39eb3"
+  },
+  "sao-sebastiao-do-cai": {
+   "em": "2027-01-01",
+   "link": "http://sapl.saosebastiaodocai.rs.leg.br/media/sapl/public/normajuridica/2021/4931/lei_4.378_-_2021.pm102.cm380.dig..pdf",
+   "hash": "6a34ae8833703eda"
+  },
+  "telemaco-borba": {
+   "em": "2027-01-01",
+   "link": "http://sapl.telemacoborba.pr.leg.br/media/sapl/public/normajuridica/2007/847/847_texto_integral.pdf",
+   "hash": "414787e73cc54e0b"
+  },
+  "canoinhas": {
+   "em": "2027-01-01",
+   "link": "http://sapl.canoinhas.sc.leg.br/media/sapl/public/normajuridica/2010/4308/4308_texto_integral.pdf",
+   "hash": "8779b3c93fd52838"
+  },
+  "nova-bassano": {
+   "em": "2027-01-01",
+   "link": "http://sapl.novabassano.rs.leg.br/media/sapl/public/normajuridica/1997/1117/lei_1142-97.pdf",
+   "hash": "46ce35963e67f32b"
+  },
+  "ribas-do-rio-pardo": {
+   "em": "2027-01-01",
+   "link": "http://sapl.ribasdoriopardo.ms.leg.br/media/sapl/public/normajuridica/2022/1294/c5b1896801b140a3fbdb0d1a5ff6d1c5-no_0279_-_26-04-2022.pdf",
+   "hash": "5afc7adae6fec6dc"
+  },
+  "querencia": {
+   "em": "2027-01-01",
+   "link": "http://sapl.querencia.mt.leg.br/media/sapl/public/normajuridica/2015/1042/1042_texto_integral.pdf",
+   "hash": "c9b8ba3772dc7155"
+  },
+  "colniza": {
+   "em": "2027-01-01",
+   "link": "http://sapl.colniza.mt.leg.br/media/sapl/public/normajuridica/2022/1559/oficio_702_pmc_gab_2022.pdf",
+   "hash": "435f94fe1ef22b32"
+  },
+  "vera": {
+   "em": "2027-01-01",
+   "link": "http://sapl.vera.mt.leg.br/media/sapl/public/normajuridica/2025/159/lei_1574-2025.pdf",
+   "hash": "7ccfefc291941027"
+  },
+  "nova-xavantina": {
+   "em": "2027-01-01",
+   "link": "https://sapl.novaxavantina.mt.leg.br",
+   "hash": "1e3b5b2897afa06d"
   }
+ },
+ "triagem": {
+  "em": "2027-01-01",
+  "desde": "2026-11-22",
+  "indicios": [],
+  "erro": "Querido Diário fora do ar"
  }
 }
