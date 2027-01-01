@@ -9729,7 +9729,9 @@ body.navegando.cima-estreita .nav-cima > :not(.nav-topo) { margin-right: calc(va
   calcularRota = function (orig, dest, m, aoTentar, opcoes) {
     opcoes = opcoes || {};
     if (opcoes.soSP) return calcularRotaSP(orig, dest, m, aoTentar, opcoes);
-    if (viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarFechadaBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarAlturaBrasil(l, orig, dest, m, opcoes); });
+    // Plano GRÁTIS com a cobrança ligada: viagem longa também é a rota simples, sem gastar a cota da TomTom (01/01/2027)
+    var soSimples = !!(window.PLANOS && !window.PLANOS.liberado("rotaCaminhao"));
+    if (!soSimples && viagemBrasil(orig, dest)) return rotaBrasil(orig, dest, m, aoTentar, opcoes).then(function (l) { return desviarRiscoBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarFechadaBrasil(l, orig, dest, m, opcoes); }).then(function (l) { return desviarAlturaBrasil(l, orig, dest, m, opcoes); });
     return calcularRotaSP(orig, dest, m, aoTentar, opcoes).then(function (l) { (l || []).forEach(marcarCobertura); return l; });
   };
 

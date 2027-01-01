@@ -36,6 +36,7 @@
     youtube:           { plano: "gratis", nome: "Acompanhe no YouTube (item do menu)" },
     // ---------- PLUS ----------
     rotaCaminhao:      { plano: "plus", nome: "Rota de caminhão que desvia das restrições (ZMRC, horários, vias proibidas, tipo de caminhão)" },
+    transitoAoVivo:    { plano: "plus", nome: "Trânsito em tempo real (hora de chegada e caminho mais rápido)" },   // regra do Ricardo, 01/01/2027; quem bloqueia é transitoLiberado(), no index.html
     avisosRestricao:   { plano: "plus", nome: "Avisos de área restrita durante a viagem" },
     entregas:          { plano: "plus", nome: "Roteirização / otimizador de várias entregas (entregue, motivo e foto)" },
     esperarLiberar:    { plano: "plus", nome: "Esperar liberar" },

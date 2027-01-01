@@ -82,6 +82,17 @@
     return t;
   }
   function daPergunta(s, c) { s.tema = c; s.falhas = 0; s.vez++; return { txt: montar(s, c), c: c, humano: !!c.humano, urgente: !!c.urgente, fim: !c.humano && !c.urgente && s.vez % 3 === 0 ? sortear("fim", ["Deu certo aí?", "Ficou claro? Se não, pergunte de outro jeito.", "Se travar em algum passo, me diga onde parou."]) : "" }; }
+  // "Qual a vantagem de…", "para que serve…": responde por que vale a pena, e não como usar
+  var VANT = g.CADERNO_VANTAGENS || {}, PEDE_VANT = /\b(vantage(m|ns)|vantajos\w*|diferencia(l|is)|beneficios?|(pra|para) que (que )?serve\w*|serve (pra|para) (o )?que|vale a pena( usar| ter)?|por ?que (eu )?(usar|usaria|devo usar|preciso (de|do|da))|o que (eu )?ganho (com|usando)|(no|em) que (isso )?(me )?ajuda|(me )?ajuda em que|qual (a|e a) (utilidade|graca))\b/g;
+  function vantagem(s, l) {
+    if (l.search(PEDE_VANT) < 0) return null;
+    var resto = l.replace(PEDE_VANT, " "); if (!palavras(resto).length) return null;
+    var achou = procurar(resto), a = achou.filter(function (x) { return x.n >= .5 && x.n >= achou[0].n * .8 && VANT[x.c.id]; })[0];
+    if (/\b(plus|assinar|assinatura|plano pago|versao paga)\b/.test(resto)) a = BASE.filter(function (b) { return b.c.id === "plus"; })[0];
+    if (!a) return null;
+    var cobra = g.PLANOS && g.PLANOS.COBRANCA_LIGADA, r = daPergunta(s, Object.assign({}, a.c, { r: VANT[a.c.id] + (a.c.id === "plus" ? "" : "\n\nFaz parte do Plus" + (cobra ? "." : " e, até o lançamento, está liberado para você experimentar.")) }));
+    r.vantagem = true; r.fim = ""; s.tema = a.c; return r;
+  }
   function virgula(s) { return s.nome ? ", " + s.nome : ""; }
 
   // assuntos que não são do app: melhor dizer logo do que mostrar opções sem sentido
@@ -89,7 +100,8 @@
   // s = conversa (nome, último assunto). Devolve { txt, c, opcoes, humano, urgente }
   function responder(s, txt) {
     var l = limpar(txt), curta = l.split(" ").length <= 5;
-    var igual = CAD.filter(function (c) { return limpar(c.p) === l; })[0]; if (igual) return daPergunta(s, igual);
+    var igual = CAD.filter(function (c) { return limpar(c.p) === l; })[0] || l.indexOf(" ") > 0 && CAD.filter(function (c) { return c.j.split("|").some(function (f) { return limpar(f) === l; }); })[0]; if (igual) return daPergunta(s, igual);
+    var vt = vantagem(s, l); if (vt) return vt;
     if (FORA.test(l)) return { txt: sortear("fora", ["Essa foge do que eu sei" + virgula(s) + ". Eu só entendo do Rota Liberada: rota, caminhão, restrições e as ferramentas do app.", "Nisso eu não consigo ajudar" + virgula(s) + ". Mas, se for algo do Rota Liberada, pode perguntar."]), naoSei: true };
     var ach = procurar(txt), a = ach[0], b = ach[1];
     var urg = BASE.filter(function (x) { return x.c.urgente; })[0];
