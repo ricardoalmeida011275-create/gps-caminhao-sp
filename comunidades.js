@@ -137,6 +137,6 @@
     }
     return vez(1);
   }
-  window.COMUN = { dentro: dentro, naRota: naRota, caixas: caixas, pedirTomTom: pedirTomTom, pedirNosso: pedirNosso, fonte: D.fonte,
+  window.COMUN = { ler: ler, contem: contem, dentro: dentro, naRota: naRota, caixas: caixas, pedirTomTom: pedirTomTom, pedirNosso: pedirNosso, fonte: D.fonte,
     naTela: function (b) { preparar(); return lista.filter(function (c) { var q = c.caixa; return q[0] <= b[2] && q[2] >= b[0] && q[1] <= b[3] && q[3] >= b[1]; }); } };
 })();

@@ -31,29 +31,57 @@
       var svg = rend._container; if (!svg) return;
       var d = svg.querySelector("#lgDefs"); if (d) d.remove();
       d = document.createElementNS(NS, "defs"); d.id = "lgDefs";
-      d.innerHTML = '<pattern id="lgListras" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="' + marrom() + '" fill-opacity=".16"/><rect width="3" height="9" fill="' + marrom() + '" fill-opacity=".62"/></pattern>';
+      d.innerHTML = '<pattern id="lgListras" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="' + marrom() + '" fill-opacity=".15"/><rect width="3" height="9" fill="' + marrom() + '" fill-opacity="' + (mapa.getZoom() < PERTO ? ".2" : ".38") + '"/></pattern>';
       svg.insertBefore(d, svg.firstChild);
+    };
+    /* Só o desenho (a rota usa comunidades.js, que não muda): de longe, as vizinhas viram um contorno só (comunidades-desenho.js);
+       de perto e navegando, cada uma com os 12 m de borda que o cálculo da rota tira, para chegar perto da rua */
+    var PERTO = 15, longe = null;
+    var deLonge = function () {
+      if (!longe) longe = ((window.COMUN_DESENHO && window.COMUN_DESENHO.l) || []).map(function (t, id) {
+        var an = t.split(" ").map(C.ler), b = [180, 90, -180, -90];
+        an[0].forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; });
+        return { id: "L" + id, aneis: an, caixa: b };
+      });
+      return longe;
+    };
+    var comBorda = function (c) {
+      if (c.borda) return c.borda;
+      var r = { id: c.id, aneis: c.aneis, caixa: c.caixa };
+      try {
+        var g = turf.buffer({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c.aneis.slice(0, 1).map(function (n) { return n.concat([n[0]]); }) } }, 0.012, { units: "kilometers", steps: 2 });
+        if (g && g.geometry.type === "Polygon") r = { id: c.id, aneis: [g.geometry.coordinates[0]].concat(c.aneis.slice(1)), caixa: turf.bbox(g) };
+      } catch (e) {}
+      return (c.borda = r);
+    };
+    var naCaixa = function (b) {
+      if (mapa.getZoom() >= PERTO || !deLonge().length) return C.naTela(b).map(comBorda);
+      return deLonge().filter(function (c) { var q = c.caixa; return q[0] <= b[2] && q[2] >= b[0] && q[1] <= b[3] && q[3] >= b[1]; });
+    };
+    var noDesenho = function (ll) {   // o toque vale na área pintada
+      if (mapa.getZoom() < ZOOM) return null;
+      return naCaixa([ll.lng, ll.lat, ll.lng, ll.lat]).concat(mapa.getZoom() >= PERTO ? C.naTela([ll.lng - 2e-4, ll.lat - 2e-4, ll.lng + 2e-4, ll.lat + 2e-4]).map(comBorda) : []).filter(function (c) { return C.contem(c, ll.lng, ll.lat); })[0] || null;
     };
     var desenhar = function () {
       if (mapa.getZoom() < ZOOM) { if (camada) { mapa.removeLayer(camada); camada = null; ultima = ""; } return; }
-      var b = mapa.getBounds().pad(0.3), l = C.naTela([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
-      var ch = (escuro() ? "e" : "c") + l.map(function (c) { return c.id; }).join(",");
+      var b = mapa.getBounds().pad(0.3), l = naCaixa([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
+      var ch = (escuro() ? "e" : "c") + (mapa.getZoom() < PERTO ? "l" : "p") + l.map(function (c) { return c.id; }).join(",");
       if (ch === ultima) return;
       ultima = ch; if (camada) mapa.removeLayer(camada); camada = null;
       if (!l.length) return;
       camada = L.polygon(l.map(function (c) { return c.aneis.map(function (r) { return r.map(function (p) { return [p[1], p[0]]; }); }); }),
-        { pane: "comunidades", renderer: rend, interactive: false, color: marrom(), weight: 1.5, opacity: 0.9, fillColor: "url(#lgListras)", fillOpacity: 1 }).addTo(mapa);
+        { pane: "comunidades", renderer: rend, interactive: false, color: marrom(), weight: mapa.getZoom() < PERTO ? 1 : 1.5, opacity: mapa.getZoom() < PERTO ? 0.55 : 0.75, fillColor: "url(#lgListras)", fillOpacity: 1 }).addTo(mapa);
       listras();
     };
     mapa.on("moveend zoomend", desenhar);
     new MutationObserver(desenhar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     setTimeout(desenhar, 600);
     mapa.on("click", function (e) {
-      if (document.body.classList.contains("navegando") || mapa.getZoom() < ZOOM || !C.dentro(e.latlng.lng, e.latlng.lat)) return;
-      var html = '<div class="pop-risco"><b>Comunidade: a rota não corta por dentro</b><br>Ruas estreitas e risco para quem não é do local. O app só entra se a saída ou o destino for ali.<br><span class="nota">Contorno: ' + C.fonte + '.</span></div>';
+      if (document.body.classList.contains("navegando") || !noDesenho(e.latlng)) return;
+      var html = '<div class="pop-risco"><b>' + (mapa.getZoom() < PERTO ? "Região com comunidades: a rota não corta por dentro delas" : "Comunidade: a rota não corta por dentro") + '</b><br>Ruas estreitas e risco para quem não é do local. O app só entra se a saída ou o destino for ali.' + (mapa.getZoom() < PERTO ? " Aproxime o mapa para ver o contorno de cada uma." : "") + '<br><span class="nota">Contorno: ' + C.fonte + '.</span></div>';
       setTimeout(function () {   // se outro balão já abriu no toque, junta nele
         var p = mapa._popup;
-        if (p && p.isOpen() && p.getElement()) { var k = p.getElement().querySelector(".leaflet-popup-content"); if (k && k.innerHTML.indexOf("Comunidade: a rota") < 0) { k.insertAdjacentHTML("beforeend", html); p.update(); } }
+        if (p && p.isOpen() && p.getElement()) { var k = p.getElement().querySelector(".leaflet-popup-content"); if (k && k.innerHTML.indexOf(": a rota não corta") < 0) p.setContent(k.innerHTML + html); }
         else L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(html).openOn(mapa);
       }, 60);
     });
@@ -133,7 +161,7 @@
         var nv = r.area.nivel, N = RL.niveisRisco[nv];
         por("risco", 3, N.cor, "area", (nv === 3 ? "Laranja escuro: risco alto de" : nv === 2 ? "Laranja: risco médio de" : "Laranja claro: atenção,") + " roubo de carga", "Evite parar aqui, principalmente à noite.");
       } else if (r.ponto) por("risco", 3, "#ffb84d", "area", "Laranja claro: atenção", r.ponto.motoristas + " motoristas marcaram este local. Não é dado oficial.");
-      if (C && mapa.getZoom() >= ZOOM && C.dentro(ll.lng, ll.lat)) por("com", 3.5, marrom(), "com", "Marrom com listras: comunidade", "A rota não corta por dentro, só se a saída ou o destino for ali.");
+      if (C && noDesenho(ll)) por("com", 3.5, marrom(), "com", "Marrom com listras: comunidade", "A rota não corta por dentro, só se a saída ou o destino for ali.");
       var l = Object.keys(achou).map(function (k) { return achou[k]; }).sort(function (a, b) { return a.o - b.o; }).slice(0, 3);
       if (!l.length && rota) l = [{ d: linha(rota), t: "Azul: a sua rota", p: "" }];
       if (!l.length) { fecharCor(); return; }
