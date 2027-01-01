@@ -160,6 +160,8 @@ window.CADERNO = [
 { id: "painelparceiro", p: "Como entro no painel do parceiro?", j: "painel do parceiro | site dos parceiros | ver meus indicados | acompanhar minhas indicacoes | acesso do parceiro",
   r: "Abra https://gps.topvtrine.com/parceiro.html e entre com o seu WhatsApp e o seu PIN. Se ainda não tem PIN, o Ricardo cria para você." },
 /* ---------- Assuntos que pedem cuidado: o assistente não resolve, encaminha ---------- */
+{ id: "pedidos", p: "O que o assistente pode fazer por mim?", j: "pedidos ao assistente | microfone do assistente",
+  r: "Eu respondo dúvidas do app e também ligo ou desligo algumas opções. É só pedir, por exemplo: \"evita pedágio\", \"para de evitar balsa\", \"usa sempre a rota mais curta\", \"liga o modo escuro\" ou \"mostra as comunidades no mapa\".\n\nSe o seu celular tiver o botão 🎤, toque nele e fale em vez de digitar. Use com o caminhão parado." },
 { id: "emergencia", p: "Estou em perigo ou sofri um acidente", j: "sofri um acidente | fui roubado | fui assaltado | estao me seguindo | estou passando mal | socorro | bati o caminhao | sequestro | preciso de ambulancia | incendio no caminhao | tombou o caminhao", urgente: 1,
   r: "{nome}isso é urgente, não espere resposta por aqui. Ligue agora:\n\n190 – Polícia\n192 – SAMU\n193 – Bombeiros\n191 – Polícia Rodoviária Federal\n\nSe puder, fique em lugar seguro e ligue o pisca-alerta." },
 { id: "comunidade", p: "A rota passa por dentro de comunidade?", j: "favela | passa em favela | entra em comunidade | rota pelo morro | me jogou no morro | desvia de favela | evitar comunidade | cortar por dentro da comunidade",

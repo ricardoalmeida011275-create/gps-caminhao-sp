@@ -10,7 +10,7 @@ nao ta saindo som|voz
 como faço pra nao pagar pedajio|opcoes
 quero fugir de pedágio|opcoes
 ele ta me jogando em estrada de chão|terra
-nao quero rua de barro|terra
+evitar rua de barro|terra
 onde coloco a altura da carreta|caminhao
 mudar o peso do bruto|caminhao
 comprei outro caminhão, como troco|caminhao
