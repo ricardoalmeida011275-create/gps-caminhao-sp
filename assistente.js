@@ -1,7 +1,8 @@
 /* =====================================================================
    ASSISTENTE DO ROTA (01/01/2027) – tira dúvidas do app na hora, sem custo de IA.
    Entende a pergunta (com erro de digitação, sem acento, com gíria) e responde com o que está no caderno.js.
-   Roda inteiro no celular: funciona sem internet e a pergunta não sai do aparelho.
+   Roda inteiro no celular e funciona sem internet. Só a pergunta que ele NÃO soube vai para o servidor, com
+   o cadastro de quem perguntou (o Ricardo vê o nome no painel), para ele responder e ensinar a resposta (duvidas-api.php; aba "Dúvidas do assistente" no painel).
    Não sabe? Não inventa: mostra as dúvidas parecidas ou leva a pergunta pronta para as Mensagens do Ricardo.
    ===================================================================== */
 (function (g) {
@@ -111,11 +112,28 @@
     }
     s.falhas++;
     if (!palavras(txt).length) return { txt: "Pode me contar um pouco mais" + virgula(s) + "? Por exemplo: \"como evito pedágio\" ou \"o GPS está sem voz\"." };
-    return { txt: s.falhas > 1 ? "Essa também eu não sei" + virgula(s) + ", e prefiro não chutar. Mande para o Ricardo no botão aqui embaixo, que a sua pergunta já vai escrita." :
-      sortear("nsei", ["Essa eu ainda não sei responder" + virgula(s) + ", e não quero te passar coisa errada. Posso levar a sua pergunta para o Ricardo?", "Boa pergunta" + virgula(s) + ", mas essa eu ainda não aprendi. Mande para o Ricardo no botão aqui embaixo, que ele responde em Mensagens."]), humano: true, naoSei: true };
+    return { txt: s.falhas > 1 ? "Essa também eu não sei" + virgula(s) + ", e prefiro não chutar." :
+      sortear("nsei", ["Essa eu ainda não sei responder" + virgula(s) + ", e não quero te passar coisa errada.", "Boa pergunta" + virgula(s) + ", mas essa eu ainda não aprendi."]), humano: true, naoSei: true };
   }
   g.AssistenteRota = { nova: nova, responder: responder, procurar: procurar, abrir: abrir };
   if (!g.document || !document.getElementById("menuCorpo")) return;
+
+  /* ---------- Perguntas que eu não soube: o Ricardo vê, com o nome de quem perguntou ---------- */
+  var K_DUV = "rotaLiberada.duvidas", API_DUV = "https://gps.topvtrine.com/duvidas-api.php", mandando = false;
+  function semDados(x) {   // telefone, e-mail, placa e link não saem do celular
+    return String(x).replace(/[^\s@]+@[^\s@]+/g, "[e-mail]").replace(/(https?:\/\/|www\.)\S+/gi, "[link]").replace(/\b(?:[A-Za-z]{3}-?|[A-Z]{3} )\d[A-Za-z0-9]\d{2}\b/g, "[placa]").replace(/\+?\(?\d(?:[\s().\/-]*\d){6,}/g, "[número]").replace(/\s+/g, " ").trim().slice(0, 200);
+  }
+  function meuCad() { var c = g.Fundadores && g.Fundadores.cadastro && g.Fundadores.cadastro(); return c && c.id && c.token ? c : null; }
+  function avisoAnotei() { return "\n\n" + (meuCad() ? "Anotei a sua pergunta com o seu nome, para o Ricardo ver e me ensinar." : "Anotei a sua pergunta, para o Ricardo ver e me ensinar.") + " Se você precisa de uma resposta dele, toque no botão aqui embaixo."; }
+  function fila(n) { try { if (n) localStorage.setItem(K_DUV, JSON.stringify(n.slice(-20))); var l = JSON.parse(localStorage.getItem(K_DUV) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function anotar(txt) { txt = semDados(txt); if (limpar(txt).length < 4) return; var l = fila(); if (l.indexOf(txt) < 0) { l.push(txt); fila(l); } mandarFila(); }
+  function mandarFila() {   // sem internet fica guardada e vai na próxima vez
+    var l = fila(); if (mandando || !l.length || navigator.onLine === false) return; mandando = true;
+    var c = meuCad(), corte = g.AbortController ? new AbortController() : null, rel = setTimeout(function () { if (corte) corte.abort(); }, 12000);
+    fetch(API_DUV, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ acao: "guardar", txt: l[0], id: c ? String(c.id) : "", token: c ? String(c.token) : "" }), cache: "no-store", credentials: "omit", signal: corte ? corte.signal : undefined })
+      .then(function (r) { return r.ok || r.status === 400; }, function () { return false; })
+      .then(function (foi) { clearTimeout(rel); mandando = false; if (foi && fila(fila().filter(function (x) { return x !== l[0]; })).indexOf(l[0]) < 0) mandarFila(); });
+  }
 
   /* ---------- Tela ---------- */
   var conversa = null, falas = [], t = null;
@@ -149,7 +167,7 @@
     var bs = [];
     (f.opcoes || []).forEach(function (c) { bs.push(["", c.p, function () { perguntar(c.p, c); }]); });
     if (f.c && f.c.ir && document.getElementById(f.c.ir)) bs.push(["", "Abrir " + f.c.rt, function () { irPara(f.c.ir); }]);
-    if (f.duvida) bs.push(["", "Nenhuma dessas", function () { f.duvida = false; f.opcoes = null; falar({ txt: "Tudo bem. Tente me perguntar com outras palavras, ou mande a pergunta para o Ricardo.", humano: true, pergunta: f.pergunta }); }]);
+    if (f.duvida) bs.push(["", "Nenhuma dessas", function () { f.duvida = false; f.opcoes = null; anotar(f.pergunta); falar({ txt: "Tudo bem. Você pode tentar com outras palavras." + avisoAnotei(), humano: true, pergunta: f.pergunta }); }]);
     if (f.humano) bs.push(["as-p", "Mandar para o Ricardo", function () { paraRicardo(f.pergunta); }]);
     return bs;
   }
@@ -170,6 +188,7 @@
     txt = String(txt || "").trim(); if (!txt) return;
     falar({ eu: true, txt: txt });
     var r = certo ? daPergunta(conversa, certo) : responder(conversa, txt); r.pergunta = r.assunto ? r.assunto + " " + txt : txt;
+    if (r.naoSei && r.humano) { anotar(txt); r.txt += avisoAnotei(); }
     var l = $(".as-l"), d = document.createElement("div"); d.className = "as-f as-d"; d.textContent = "escrevendo…"; l.appendChild(d); l.scrollTop = l.scrollHeight;
     setTimeout(function () { falar(r); }, r.urgente ? 0 : 450);
   }
@@ -199,7 +218,7 @@
       var por = {}; CAD.forEach(function (c) { por[c.id] = c; });
       falas = [{ txt: saudacao() + (nome ? ", " + nome : "") + "! Sou o assistente do Rota Liberada. Pode perguntar do seu jeito, como se estivesse falando com um colega.\n\nSe quiser, comece por uma destas:", opcoes: ["caminhao", "opcoes", "voz", "entregas"].map(function (i) { return por[i]; }).filter(Boolean) }];
     } else conversa.nome = nome;
-    desenhar();
+    desenhar(); mandarFila();
     if (txt) perguntar(txt);
   }
 
