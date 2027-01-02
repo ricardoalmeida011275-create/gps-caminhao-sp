@@ -181,6 +181,9 @@
     ".fu-erro{color:#b71c1c!important;font-weight:700;min-height:1.3em;margin:10px 0 0!important;font-size:15px!important}" +
     ".fu-caixa .fu-mini{font-size:13px;color:#5d6f82}.fu-caixa .fu-num{font-size:20px;font-weight:800;color:#14202e}" +
     ".fu-selo{font-size:44px;line-height:1;text-align:center;margin-bottom:8px}" +
+    ".fu-topo{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:-8px 0 4px;font-size:15px;font-weight:700;color:#5d6f82}.fu-topo button{width:auto;margin:0;min-height:44px;padding:0 10px;border:0;background:transparent;font:inherit;color:#0b3d7a;cursor:pointer}" +
+    ".fu-passos{list-style:none;counter-reset:p;margin:0 0 12px;padding:0}.fu-passos li{counter-increment:p;display:flex;gap:12px;align-items:center;min-height:44px;margin:0 0 8px;font-size:17px;line-height:1.35;color:#14202e}.fu-passos li::before{content:counter(p);flex:none;width:32px;height:32px;border-radius:50%;background:#ffd400;color:#14171a;font-weight:800;display:flex;align-items:center;justify-content:center}" +
+    ".fu-pontos{display:flex;justify-content:center;gap:8px;margin:6px 0 0}.fu-pontos i{width:9px;height:9px;border-radius:50%;background:#c9d3de}.fu-pontos i.on{background:#0b3d7a}" +
     "#fuDias{align-self:flex-start;display:inline-block;margin:0 0 8px;font:600 13px/1.2 var(--f-texto,system-ui,sans-serif);padding:7px 12px;border-radius:999px;border:1px solid var(--linha,#d6dad6);background:var(--papel,#fff);color:var(--suave,#5c666b);cursor:pointer}" +
     "#fuDias[hidden]{display:none}";
   function porCss() { if (!$("fuCss")) { var s = document.createElement("style"); s.id = "fuCss"; s.textContent = css; document.head.appendChild(s); } }
@@ -204,23 +207,50 @@
   function textoTeste() { if (planoSemFim()) return PLANOS_SEM_FIM[planoSemFim()] + ": tudo liberado, sem data de fim."; return obrigatorio() && cadastro() && antesDoLancamento() ? "Grátis, com tudo liberado, até o lançamento." : plural(diasRestantes()) + " de teste."; }
   function plural(d) { return d === 1 ? "Falta 1 dia" : "Faltam " + d + " dias"; }
 
-  /* Boas-vindas: aparece uma vez (na 1ª entrada liberada) e quando a pessoa toca no selo de dias.
+  /* Boas-vindas com mini treinamento (pedido do Ricardo, 02/01/2027): abre sozinho logo depois do cadastro, uma vez só.
+     Depois fica em ☰ › Treinamento rápido e no selo de dias. Passa com o dedo ou nos botões; dá para pular.
      Sem falar de fundadores: as vagas de fundador foram encerradas (18/12/2026); vitalício agora só pelo ADM. */
   var K_BOAS = "rotaLiberada.boasVindas";
-  function aviso() {
-    var n = cadastro() && cadastro().nome ? String(cadastro().nome).trim().split(/\s+/)[0] : "";
-    tela('<div style="text-align:center"><img src="icones/logo-192.png" alt="" width="112" height="112" style="border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.25)">' +
-      '<h2 style="margin:14px 0 4px;font-size:24px">Seja bem-vindo' + (n ? ", " + esc(n) : "") + '!</h2>' +
-      '<p style="margin:0 0 14px">O GPS feito para o caminhoneiro rodar tranquilo.</p></div>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">' +
-        '<div style="display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700;color:#14202e"><span style="font-size:26px">🚚</span>Rotas pensadas para caminhão</div>' +
-        '<div style="display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700;color:#14202e"><span style="font-size:26px">⛔</span>Desvia das zonas de restrição</div>' +
-        '<div style="display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700;color:#14202e"><span style="font-size:26px">🔊</span>Fala cada curva, com a placa de velocidade</div>' +
-      '</div>' +
-      '<p style="background:#fff7cc;border-radius:12px;padding:10px 12px;margin:0;font-weight:700;text-align:center;color:#14202e">' + textoTeste() + '</p>' +
-      '<button type="button" class="fu-bt op-fechar" id="fuDepois">Começar a usar</button>' +
-      '<p class="fu-mini" style="margin:10px 0 0;text-align:center">Gostou ou achou algo para melhorar? Conte para o Ricardo: a sua opinião deixa o app melhor.</p>');
-    $("fuDepois").onclick = fechar;
+  function aviso(feito) {
+    var n = cadastro() && cadastro().nome ? String(cadastro().nome).trim().split(/\s+/)[0] : "", i = 0, x0 = null, y0 = 0;
+    var passos = [
+      '<div style="text-align:center"><img src="icones/logo-192.png" alt="" width="96" height="96" style="border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)"></div>' +
+        '<h2 style="text-align:center;margin-top:14px">Boas-vindas' + (n ? ", " + esc(n) : "") + '!</h2>' +
+        '<p>' + (feito ? "Seu cadastro está feito. " : "") + 'Obrigado por rodar com a gente. O Rota Liberada é o GPS feito para quem vive na estrada.</p>' +
+        '<p>Em 4 passos rápidos, veja o principal para começar bem.</p>' +
+        '<p style="background:#fff7cc;border-radius:12px;padding:10px 12px;font-weight:700;text-align:center;color:#14202e">' + textoTeste() + '</p>',
+      passo("🚚", "Coloque as medidas do caminhão", "A rota depende disso. Escolha o tipo e confira altura, peso e comprimento.", ["Toque em <b>☰</b>, no alto da tela", "Toque em <b>Meu caminhão</b>", "Toque em <b>Editar caminhão</b>. Na altura, conte com a carga"]),
+      passo("📍", "Trace a sua primeira rota", "O app confere as restrições que temos cadastradas e avisa.", ["Toque em <b>Para onde?</b> e digite o endereço ou o CEP", "Confira a rota na tela", "Toque em <b>Iniciar navegação</b>"], "Na rua, a placa vale sempre mais que o app."),
+      passo("💡", "Ficou com dúvida? Pergunte", "O assistente responde na hora, e você pode escrever ou falar.", ["Toque em <b>☰</b>", "Toque em <b>Tire sua dúvida</b>", "Pergunte do seu jeito, por exemplo: <b>como evito pedágio?</b>"], "Use com o caminhão parado."),
+      passo("💬", "Fale com a gente", "Precisou de ajuda ou achou um problema? O Ricardo lê as mensagens.", ["Toque em <b>☰</b>", "Toque em <b>Mensagens do Ricardo</b>", "Escreva e envie. A resposta chega nesse mesmo lugar"])
+    ];
+    function passo(ic, tit, txt, l, obs) {
+      return '<div class="fu-selo">' + ic + '</div><h2 style="text-align:center">' + tit + '</h2><p>' + txt + '</p><ol class="fu-passos">' + l.map(function (x) { return "<li><span>" + x + "</span></li>"; }).join("") + '</ol>' + (obs ? '<p class="fu-mini" style="font-size:15px">' + obs + '</p>' : '');
+    }
+    function sair(ir) { fechar(); if (ir) ir(); else convidarAviso(); }
+    function mostrar() {
+      var fim = i === passos.length - 1, el = tela('<div class="fu-topo"><span>' + (i ? "Passo " + i + " de " + (passos.length - 1) : "") + '</span><button type="button" class="op-fechar" id="fuPular">' + (fim ? "Fechar" : "Pular") + '</button></div>' +
+        '<div class="fu-corpo" aria-live="polite">' + passos[i] + '</div><div class="fu-pontos" aria-hidden="true">' + passos.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
+        '<button type="button" class="fu-bt" id="fuDepois">' + (fim ? "Começar a usar" : i ? "Próximo" : "Vamos lá") + '</button>' +
+        (fim ? '<button type="button" class="fu-bt fu-sec" id="fuIrCam">🚚 Colocar as medidas agora</button><button type="button" class="fu-bt fu-sec" id="fuIrMsg">💬 Abrir as mensagens</button>' : '') +
+        (i ? '<button type="button" class="fu-bt fu-sec" id="fuAntes">Voltar</button>' : ''));
+      $("fuPular").onclick = function () { sair(); };
+      $("fuDepois").onclick = function () { if (fim) sair(); else { i++; mostrar(); } };
+      if (i) $("fuAntes").onclick = function () { i--; mostrar(); };
+      if (fim) {
+        $("fuIrMsg").onclick = function () { sair(function () { $("secMensagens").click(); }); };
+        $("fuIrCam").onclick = function () { sair(function () { if (window.AssistenteRota && window.AssistenteRota.irPara) window.AssistenteRota.irPara("secVeiculo"); else if ($("btnMenu")) $("btnMenu").click(); }); };
+      }
+      var cx = el.firstChild;
+      cx.ontouchstart = function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; };
+      cx.ontouchend = function (e) {
+        if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0; x0 = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(t.clientY - y0)) return;
+        if (dx < 0 && !fim) { i++; mostrar(); } else if (dx > 0 && i) { i--; mostrar(); }
+      };
+    }
+    gravar(K_BOAS, ler(K_BOAS) || Date.now());
+    mostrar();
   }
 
   /* Cadastro de fundador (ou lista de espera, com as 50 vagas completas) */
@@ -403,10 +433,12 @@
   }
   function rotuloCad() { return paraMsgs ? "Ver as mensagens" : "Começar a usar"; }
   function bemVindo(ja) {
+    if (!ja) { aviso(true); atualizarSelo(); ligarAviso(); return; }   // cadastro novo: boas-vindas com o treinamento
+    gravar(K_BOAS, ler(K_BOAS) || Date.now());
     tela('<div class="fu-selo">✅</div><h2>' + (ja ? "Que bom te ver de novo!" : "Cadastro feito!") + "</h2>" +
       (antesDoLancamento() ? "<p>Use o Rota Liberada grátis, com tudo liberado, até o lançamento.</p>" : "<p>" + plural(diasRestantes()) + " de teste grátis.</p>") +
-      '<button type="button" class="fu-bt op-fechar" id="fuOk">Usar o app</button>');
-    $("fuOk").onclick = function () { fechar(); convidarAviso(); }; atualizarSelo(); ligarAviso();
+      '<button type="button" class="fu-bt op-fechar" id="fuOk">Usar o app</button><button type="button" class="fu-bt fu-sec" id="fuTreino">Ver o treinamento rápido</button>');
+    $("fuOk").onclick = function () { fechar(); convidarAviso(); }; atualizarSelo(); ligarAviso(); $("fuTreino").onclick = function () { aviso(); };
   }
   function telaSegurado() {
     tela('<div class="fu-selo">⏳</div><h2>Cadastro recebido</h2><p>Muita gente entrando ao mesmo tempo. Seu acesso será liberado em breve; ' +
@@ -738,6 +770,10 @@
     sg.innerHTML = '<span class="mi-icone" aria-hidden="true">📝</span><span class="mi-texto">Enviar sugestão<small>Ajude a melhorar o app</small></span>';
     sg.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaSugestao(); };
     corpo.appendChild(sg);
+    var tr = document.createElement("button"); tr.type = "button"; tr.className = "menu-item"; tr.id = "btnTreino";
+    tr.innerHTML = '<span class="mi-icone" aria-hidden="true">🎓</span><span class="mi-texto">Treinamento rápido<small>O principal do app em 4 passos</small></span>';
+    tr.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; aviso(); };
+    corpo.appendChild(tr);
     var x = document.createElement("button"); x.type = "button"; x.className = "menu-item"; x.id = "secExcluirConta";
     x.innerHTML = '<span class="mi-icone" aria-hidden="true">🗑️</span><span class="mi-texto">Excluir minha conta<small>Apaga do servidor tudo o que é seu</small></span>';
     x.onclick = function () { var m = $("menuFundo"); if (m) m.hidden = true; telaExcluir(); };
@@ -774,7 +810,7 @@
       // O aviso aparece na entrada, no máximo uma vez por dia
       var hoje = new Date().toDateString();
       // boas-vindas: só uma vez (o aviso diário dos fundadores foi desligado em 18/12/2026)
-      if (!ler(K_BOAS)) { gravar(K_BOAS, Date.now()); aviso(); }
+      if (!ler(K_BOAS)) aviso();
     }
     if (location.hash === "#mensagens") { try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} abrirConversa(); }
     ligarAviso(); setTimeout(convidarAviso, 6000);

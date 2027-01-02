@@ -70,7 +70,7 @@ onde tem borracharia|lugares
 tenho uma ideia pro app|sugestao
 quem ganhou o jogo ontem|?
 qual a previsão do tempo em santos|?
-me indica um restaurante bom de peixe|?
+me indica um restaurante bom de peixe|comer
 vc conhece mulher solteira|?
 qual o telefone da prefeitura|?
 qual o salario de um motorista|?

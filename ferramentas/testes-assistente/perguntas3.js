@@ -31,7 +31,7 @@ mandar pro cliente onde estou|aovivo
 me avisa quando vencer a cnh|documentos
 vale a pena esse frete?|frete
 descanso de 11 horas|jornada
-funciona em moto ou carro|carro
+funciona em moto ou carro|moto
 liga na tela do caminhão?|multimidia
 caminhao pode entrar na cidade de osasco agora|podepassar
 tem ladrão me seguindo|emergencia

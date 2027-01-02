@@ -178,6 +178,9 @@
   function lembrar(s, txt, r) {
     var l = limpar(txt), q;
     s.pend = null;
+    if (r.dados) { s.ped = s.sug = null; s.ditas = []; s.rep = false; s.tema = card(r.dados) || s.tema; return r; }
+    if (r.pedido) s.ultGasto = null;   // "desfaz" vale para a última coisa feita
+    if (r.c) { s.ditas = [marca(r)]; s.cit = citados(l); s.rep = false; } else if (r.fimConversa || r.pedido) { s.ditas = []; s.rep = false; }
     if (r.pedido) { s.ped = r.pedido; s.sug = null; q = r.pedido[0][0]; s.tema = card(q === "tema" ? "aparencia" : q === "comunidades" ? "comunidade" : "opcoes") || s.tema; }
     else if (r.c && !r.abrirTela) {
       var id = r.c.id, its = citados(l);
@@ -193,7 +196,29 @@
     else if (r.opcoes) s.pend = { opcoes: r.opcoes };
     return r;
   }
-  function responder(s, txt) { return lembrar(s, txt, continuar(s, txt, limpar(txt)) || entender(s, txt)); }
+  /* ---------- Não repetir a mesma resposta (pedido do Ricardo, 02/01/2027) ----------
+     Perguntou de outro jeito e ia sair a resposta que acabei de dar? Então eu não entendi: mostro os outros assuntos
+     parecidos. Na segunda vez seguida, assumo que não sei, anoto a pergunta e ofereço o Ricardo. s.ditas = o que já respondi. */
+  function marca(r) { return r.c ? r.c.id + (r.vantagem ? "+" : "") : ""; }
+  function semRepetir(s, txt, r) {
+    var ditas = s.ditas || [], its = citados(limpar(txt)), novo = r.c && r.c.id === "opcoes" && its.some(function (k) { return (s.cit || []).indexOf(k) < 0; });
+    function ja(id) { return ditas.indexOf(id) >= 0; }
+    if (!ditas.length || r.urgente || r.pedido) return r;
+    if (r.c ? !ja(marca(r)) : !r.opcoes) return r;
+    if (novo) return { txt: "Essa fica na mesma tela" + virgula(s) + ": ☰ › Opções de rota. É só ligar ou desligar lá.", c: r.c };   // "e balsa?" depois de "pedágio"
+    var ops = r.opcoes ? r.opcoes.filter(function (c) { return !ja(c.id); }) : [];
+    if (r.opcoes && ops.length === r.opcoes.length) return r;
+    if (r.c) ops = procurar(txt).filter(function (x) { return x.n >= .34 && !ja(x.c.id) && !x.c.urgente; }).slice(0, 3).map(function (x) { return x.c; });
+    var segunda = s.rep; s.rep = true;
+    if (ops.length && !segunda) return { txt: "Eu ia te dar a mesma resposta de antes" + virgula(s) + ", então acho que não entendi. É alguma destas?", opcoes: ops, duvida: true, humano: true, repetiu: true };
+    return { txt: (segunda ? "Continuo sem entender" + virgula(s) + ", e não vou ficar repetindo a mesma coisa." : "Eu ia te dar a mesma resposta de antes" + virgula(s) + ", e pelo jeito não era isso que você queria saber.") + " Essa eu ainda preciso aprender.", humano: true, naoSei: true, repetiu: true };
+  }
+  function responder(s, txt) { 
+    var d = g.AssistenteDados && g.AssistenteDados.tentar(s, txt);   // gastos, documentos e jornada do próprio motorista (assistente-dados.js)
+    var r = lembrar(s, txt, d || continuar(s, txt, limpar(txt)) || semRepetir(s, txt, entender(s, txt)));
+    if (s.largou) { if (!r.urgente) r.nota = s.largou; s.largou = null; }
+    return r;
+  }
   // s = conversa (nome, último assunto). Devolve { txt, c, opcoes, humano, urgente }
   function entender(s, txt) {
     var l = limpar(txt), curta = l.split(" ").length <= 5;
@@ -207,13 +232,14 @@
     var urg = BASE.filter(function (x) { return x.c.urgente; })[0];
     if (urg && /\b(socorro|me roubaram|fui (roubado|assaltado)|assalt(o|ado|ando) agora|sofri (um )?acidente|bati (o|a|de|com|meu) ?(caminhao|carreta|carro|frente)?|capotei|tombei|tombou|pegando fogo|passando mal|me seguindo|infarto|sequestr\w*|estou ferid\w|estou machucad\w)\b/.test(l)) return daPergunta(s, urg.c);
     if (/\b(falar|conversar|chama|chamar|atendente|humano|pessoa de verdade|contato|whatsapp|numero)\b.*\b(ricardo|atendente|alguem|humano|pessoa|dono|suporte)\b|^(ricardo|atendente|humano|suporte)$/.test(l)) return { txt: "Claro" + virgula(s) + ". Toque no botão aqui embaixo e escreva para o Ricardo. A resposta dele chega em Mensagens.", humano: true };
-    if (/\b(voce|vc|tu) (e|eh) (um |uma )?(robo|ia|humano|pessoa|gente|maquina|real|o ricardo)|inteligencia artificial|\bquem (e|eh) (voce|vc)\b|\bestou falando com quem\b|\bcom quem (eu )?(estou|to) falando\b/.test(l)) return { txt: "Sou o assistente automático do Rota Liberada. Não sou uma pessoa, mas conheço bem o app e respondo na hora. O que eu não souber, a gente passa para o Ricardo." };
+    if (/\b(voce|vc|tu) (e|eh) (um |uma )?(robo|ia|humano|pessoa|gente|maquina|real|o ricardo)|inteligencia artificial|\b(qual (e )?(o )?(seu|teu) nome|como (voce|vc) se chama)\b|\bquem (e|eh) (voce|vc)\b|\bestou falando com quem\b|\bcom quem (eu )?(estou|to) falando\b/.test(l)) return { txt: "Sou o assistente automático do Rota Liberada. Não sou uma pessoa, mas conheço bem o app e respondo na hora. O que eu não souber, a gente passa para o Ricardo." };
     var puro = /^(mas |ainda |isso |ja fiz e |fiz e |tentei e |aqui )*(nao (deu|funcionou|resolveu|consegui|adiantou|entendi|apareceu|deu certo)|continua (igual|do mesmo jeito)|mesma coisa|nada ainda|ainda nao|nao foi|nao|nada)( certo| nada| ainda| nao| isso)*$/.test(l);
     if (puro && !s.tema) return { txt: "Me conte o que você estava tentando fazer" + virgula(s) + ", que eu explico o passo a passo." };
     if (puro || !/\b(como|qual|onde|quanto)\b/.test(l) && /\b(nao (deu|funcionou|resolveu|consegui|adiantou|entendi|apareceu|deu certo)|continua (igual|do mesmo jeito)|mesma coisa|nada ainda)\b/.test(l) && curta && s.tema && !(a && a.n > .5)) return { txt: sortear("nao", ["Poxa" + virgula(s) + ". Então não vale ficar insistindo: me conte com mais detalhes o que aparece na tela, ou mande direto para o Ricardo, que ele olha com você.", "Entendi, ainda não foi. Tente me contar em que passo parou. Se preferir, mande para o Ricardo, que ele vê o seu caso."]), humano: true, assunto: s.tema.p };
     if (/^(ok |blz |beleza |show |certo |ah |muito |valeu )*(obrigad\w*|valeu|vlw|brigad\w*|agradec\w*|tmj|show|deu certo|resolveu|funcionou|consegui|perfeito|beleza|blz|top|ok|entendi|certo|joia)\b/.test(l) && curta && !(a && a.n > .72)) return { txt: sortear("obg", ["Por nada" + virgula(s) + "! Boa viagem e vá com Deus.", "Que bom que ajudou. Precisando, é só chamar.", "Disponha" + virgula(s) + ". Boa estrada!"]), fimConversa: true };
+    if (/^(tchau|ate (mais|logo|amanha|depois)|falou|fui|boa viagem)( .{0,15})?$/.test(l) && curta && !(a && a.n > .5)) return { txt: "Até mais" + virgula(s) + "! Boa estrada.", fimConversa: true };
     if (/^(oi+|ola|opa|e ai|eai|salve|fala|bom dia|boa tarde|boa noite|tudo bem|hey|alo)\b/.test(l) && !palavras(l.replace(/^(oi+|ola|opa|e ai|eai|salve|fala|alo|hey)\b|bom dia|boa tarde|boa noite|tudo (bem|bom|certo)|beleza|blz/g, " ")).length) return { txt: sortear("oi", [saudacao() + virgula(s) + "! Me conte, qual é a dúvida?", "Opa" + virgula(s) + ", tudo certo? Em que posso ajudar?"]) };
-    if (/\b(porcaria|lixo|merda|bosta|pessimo|horrivel|nao presta|uma droga|vergonha)\b/.test(l) && !(a && a.n > .5)) return { txt: "Entendo a irritação" + virgula(s) + ", e peço desculpa. Me diga o que aconteceu, que eu tento resolver agora. Se preferir, conte direto para o Ricardo: reclamação assim ele quer ler.", humano: true };
+    if (/\b(burr[oa]|idiota|inutil|porcaria|lixo|merda|bosta|pessimo|horrivel|nao presta|uma droga|vergonha)\b/.test(l) && !(a && a.n > .5)) return { txt: "Entendo a irritação" + virgula(s) + ", e peço desculpa. Me diga o que aconteceu, que eu tento resolver agora. Se preferir, conte direto para o Ricardo: reclamação assim ele quer ler.", humano: true };
     // "pode passar / entrar na rua tal": nunca garantir
     var pp = BASE.filter(function (x) { return x.c.id === "podepassar"; })[0];
     if (pp && /\b(posso|pode|da (pra|para)|consigo|e proibido|passa)\b.*\b(passar|entrar|circular|andar|rodar|trafegar|na|pela|no|pelo|nessa)\b.*\b(rua|avenida|av|marginal|rodovia|centro|ponte|viaduto|cidade|tunel|bairro|br|sp)\b/.test(l) && !/\b(aqui|evitar|evito|app|rota passar)\b/.test(l)) return daPergunta(s, pp.c);
@@ -227,7 +253,7 @@
     return { txt: s.falhas > 1 ? "Essa também eu não sei" + virgula(s) + ", e prefiro não chutar." :
       sortear("nsei", ["Essa eu ainda não sei responder" + virgula(s) + ", e não quero te passar coisa errada.", "Boa pergunta" + virgula(s) + ", mas essa eu ainda não aprendi."]), humano: true, naoSei: true };
   }
-  g.AssistenteRota = { nova: nova, responder: responder, procurar: procurar, abrir: abrir };
+  g.AssistenteRota = { nova: nova, responder: responder, procurar: procurar, abrir: abrir, irPara: irPara };
   if (!g.document || !document.getElementById("menuCorpo")) return;
 
   /* ---------- Perguntas que eu não soube: o Ricardo vê, com o nome de quem perguntou ---------- */
@@ -343,6 +369,8 @@
     var bs = [];
     (f.opcoes || []).forEach(function (c) { bs.push(["", c.p, function () { perguntar(c.p, c); }]); });
     if (f.c && f.c.ir && document.getElementById(f.c.ir)) bs.push(["", "Abrir " + f.c.rt, function () { irPara(f.c.ir); }]);
+    (f.rapidas || []).forEach(function (x) { bs.push([x[2] || "", x[0], function () { perguntar(x[1]); }]); });
+    if (f.tela && document.getElementById(f.tela[0])) bs.push(["", "Abrir " + f.tela[1], function () { irPara(f.tela[0]); }]);
     if (f.oferta) bs.push(["as-p", f.oferta[0][1] === false ? "Sim, desligar" : "Sim, ligar", function () { perguntar("Sim"); }]);
     if (f.volta && f.volta.length) bs.push(["", "Desfazer", function () { f.volta = null; perguntar("Desfazer"); }]);
     if (f.duvida) bs.push(["", "Nenhuma dessas", function () { f.duvida = false; f.opcoes = null; anotar(f.pergunta); falar({ txt: "Tudo bem. Você pode tentar com outras palavras." + avisoAnotei(), humano: true, pergunta: f.pergunta }); }]);
@@ -365,7 +393,8 @@
   function perguntar(txt, certo) {
     txt = String(txt || "").trim(); if (!txt) return;
     falar({ eu: true, txt: txt });
-    var r = certo ? lembrar(conversa, txt, daPergunta(conversa, certo)) : responder(conversa, txt); r.pergunta = r.assunto ? r.assunto + " " + txt : txt;
+    if (certo) conversa.gasto = null;
+    var r = certo ? lembrar(conversa, txt, daPergunta(conversa, certo)) : responder(conversa, txt), nota = r.nota; r.pergunta = r.assunto ? r.assunto + " " + txt : txt;
     if (r.pedido) { r = fazer(r.pedido); conversa.volta = r.volta; }
     else if (r.desfazer) {
       var v = conversa.volta; conversa.volta = null;
@@ -373,6 +402,7 @@
     } else if (r.oferta && r.oferta.every(ligado)) { r.oferta = null; conversa.pend = null; if (r.c) r.fim = "Essa opção já está ligada aí no seu app."; else r.txt = "Essa já está ligada" + virgula(conversa) + "."; }
     if (r.abrirTela) setTimeout(function () { irPara(r.abrirTela); }, 1300);
     if (r.naoSei && r.humano) { anotar(txt); r.txt += avisoAnotei(); }
+    if (nota) r.txt += "\n\n" + nota;
     var l = $(".as-l"), d = document.createElement("div"); d.className = "as-f as-d"; d.textContent = "escrevendo…"; l.appendChild(d); l.scrollTop = l.scrollHeight;
     setTimeout(function () { falar(r); }, r.urgente ? 0 : 450);
   }
@@ -401,7 +431,7 @@
     if (!conversa) {
       conversa = nova(nome); conversa.semNome = 1;
       var por = {}; CAD.forEach(function (c) { por[c.id] = c; });
-      falas = [{ txt: saudacao() + (nome ? ", " + nome : "") + "! Sou o assistente do Rota Liberada. Pode perguntar do seu jeito, como se estivesse falando com um colega. Também ligo opções para você: é só dizer \"evita pedágio\", por exemplo.\n\nSe quiser, comece por uma destas:", opcoes: ["caminhao", "opcoes", "voz", "entregas"].map(function (i) { return por[i]; }).filter(Boolean) }];
+      falas = [{ txt: saudacao() + (nome ? ", " + nome : "") + "! Sou o assistente do Rota Liberada. Pode perguntar do seu jeito, como se estivesse falando com um colega. Também ligo opções e anoto gastos: é só dizer \"evita pedágio\" ou \"gastei 300 de diesel\", por exemplo.\n\nSe quiser, comece por uma destas:", opcoes: ["caminhao", "opcoes", "voz", "entregas"].map(function (i) { return por[i]; }).filter(Boolean) }];
     } else conversa.nome = nome;
     desenhar(); mandarFila();
     if (txt) perguntar(txt);

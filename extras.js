@@ -455,10 +455,11 @@
       if (foto) { item.foto = "gasto-" + item.id; RL.guardarFoto(item.foto, foto).then(salvar, function () { delete item.foto; salvar(); }); } else salvar();
     };
   }
-  function addLancamento(cat, valor, obs) {
-    var item = { id: "l" + Date.now() + Math.floor(Math.random() * 1000), data: Date.now(), cat: cat, valor: Math.round(valor * 100) / 100, obs: String(obs || "").slice(0, 80), viagem: null };
+  function addLancamento(cat, valor, obs, data) {
+    var item = { id: "l" + Date.now() + Math.floor(Math.random() * 1000), data: data || Date.now(), cat: cat, valor: Math.round(valor * 100) / 100, obs: String(obs || "").slice(0, 80), viagem: null };
     var l = lancamentos(); l.unshift(item); G(CHAVE_LANC, l.slice(0, 3000)); return item;
   }
+  function tirarLancamento(id) { G(CHAVE_LANC, lancamentos().filter(function (x) { return x.id !== id; })); }   // "Desfazer" do assistente
   // Relatório do mês
   var mesVisto = null;
   function chaveMes(ms) { var d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
@@ -1165,7 +1166,7 @@
   };
 
   window.RLExtras = { todosAlertas: todosAlertas, desenharAlertas: desenharAlertas, distAlerta: distAlerta, tick: function (t) { ganchosTick.forEach(function (f) { f(t); }); }, jornada: function () { return jor; }, REGRAS_JORNADA: REGRAS_JORNADA,
-    paradasPerto: paradasPerto, fontesParada: fontesParada, addLancamento: addLancamento, telaLancar: telaLancar, ganchosFimViagem: ganchosFimViagem,
+    paradasPerto: paradasPerto, fontesParada: fontesParada, addLancamento: addLancamento, tirarLancamento: tirarLancamento, situacaoDoc: situacaoDoc, situacaoManut: situacaoManut, telaLancar: telaLancar, ganchosFimViagem: ganchosFimViagem,
     viagens: viagens, lancamentos: lancamentos, docs: function () { return docs; }, conferirVencimentos: conferirVencimentos, telaDocs: telaDocs, kmCaminhao: kmCaminhao, odometro: function () { return odo; }, telaFimViagem: telaFimViagem, quandoLivre: quandoLivre, ganchosTick: ganchosTick, distM: distM, aoVivo: function () { return aoVivo; }, comecarAoVivo: comecarAoVivo, pararAoVivo: pararAoVivo, dispararEmergencia: dispararEmergencia,
     janela: janela, itemMenu: itemMenu, ganchosFim: ganchosFim, ganchosInicio: ganchosInicio, J: J, G: G, dinheiro: dinheiro, numero: numero,
     dataBR: dataBR, horaBR: horaBR, hm: hm, diaChave: diaChave, zap: zap, parado: parado, exigir: exigir, conta: conta };
