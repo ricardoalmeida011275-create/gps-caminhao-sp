@@ -578,7 +578,7 @@
         (lista === null ? '<p class="fu-mini">Carregando…</p>' : lista.length ? lista.map(function (x) {
           var eu = x.de === "eu";
           return '<div style="display:flex;justify-content:' + (eu ? "flex-end" : "flex-start") + ';margin:6px 0"><div style="max-width:86%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;text-align:left;font-size:16px;background:' + (eu ? "#fff4b8" : "#e8eef6") + ';color:#14202e">' +
-            esc(x.txt) + '<div style="font-size:12px;color:#5d6f82;margin-top:3px">' + (eu ? "Você" : "Ricardo") + " · " + esc(quandoMsg(x.em)) + "</div></div></div>";
+            esc(x.txt) + (!eu && /☰ › Treinamento rápido/.test(x.txt) ? '<button type="button" class="fu-bt fu-treino" style="font-size:16px;padding:12px">🎓 Abrir o treinamento</button>' : "") + '<div style="font-size:12px;color:#5d6f82;margin-top:3px">' + (eu ? "Você" : "Ricardo") + " · " + esc(quandoMsg(x.em)) + "</div></div></div>";
         }).join("") : '<p class="fu-mini">Nenhuma mensagem ainda' + (primeiro ? ", " + esc(primeiro) : "") + ". Escreva abaixo para falar com o Ricardo.</p>") + "</div>" +
         '<p class="fu-erro" id="fuErro" role="alert">' + esc(erro) + "</p>" +
         '<textarea id="fuMsgTxt" rows="3" maxlength="1000" placeholder="Escreva sua mensagem…" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1px solid #8fa0b3;border-radius:12px"></textarea>' +
@@ -586,6 +586,7 @@
         '<button type="button" class="fu-bt fu-sec op-fechar" id="fuMsgVoltar">Voltar</button>');
       var l = $("fuMsgLista"); if (l) l.scrollTop = l.scrollHeight;
       $("fuMsgVoltar").onclick = fechar;
+      [].forEach.call(telaEl.querySelectorAll(".fu-treino"), function (b) { b.onclick = function () { aviso(); }; });   // convite mandado pelo painel do ADM
       if ($("fuMsgAssist")) $("fuMsgAssist").onclick = function () { var x = $("fuMsgTxt").value; fechar(); window.AssistenteRota.abrir(x); };
       if ($("fuMsgAviso")) $("fuMsgAviso").onclick = function () {
         var b = this; b.disabled = true; b.textContent = "Ligando…";
